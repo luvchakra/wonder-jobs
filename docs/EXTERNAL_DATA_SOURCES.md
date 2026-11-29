@@ -289,7 +289,7 @@ Each was fetched on 2026-11-29 through the gateway's own validate-and-crawl code
 | Nord Anglia Education careers | `nord-anglia-careers.json` | Crawl of its SuccessFactors sitemap, through the page reader (`pageMeta`: School, Location, Job Posting Date) | Gulf, India, Asia, Europe, Americas | 7 teaching posts of 12 pages; sitemap lists 300 vacancies (about 170 teaching, 42 in the Gulf, 13 in India) |
 | GEMS Education careers | `gems-education-careers.json` | Crawl of the newest jobs its `/en/` page links (JobPosting) | **UAE** | 10 of 10 pages |
 | Taaleem careers | `taaleem-careers.json` | Same platform as GEMS | **UAE** | 9 of 10 pages |
-| Bayt.com teacher jobs | `bayt-teaching-gulf.json` | Crawl of the UAE, Saudi, Qatar and Kuwait teacher-jobs pages (30 posts each) | **Gulf** | 10 teaching posts of 19 pages read in one run (121 found) |
+| Bayt.com teacher jobs | `bayt-teaching-gulf.json` | Crawl of the UAE, Saudi, Qatar and Kuwait teacher-jobs pages (30 posts each) | **Gulf** | 16 teaching posts of 20 pages read in one run (85 found), once its category pages are left out (`pathExclude`, WJ-952; before: 10 of 19, 121 found) |
 
 Two small generic gateway changes came with them: the page reader matches a label written with its colon ("School:") only to the page's own "School:" line, so a search filter of the same name earlier on the page is passed over; and a JSON-LD block that fails to parse because of raw line breaks or an escaped apostrophe in its strings (GEMS's and Taaleem's) is read again with those fixed (`collect.mjs::lenientJson`).
 
@@ -447,6 +447,14 @@ The module reads both as their own sources (`modules/therapists/directories.ts`:
 | Recovery.com, Practo, SAMHSA, New York, FINESS, CMHA, headspace, Mindtalk | Already added by WJ-980; this pass re-fetched SAMHSA (5,880 and 6,122 valid in two 13-page runs of 500), New York (6,337 programmes), FINESS (2,439 with CMPP centres), CMHA (83) and headspace (12 a run of 177 pages) and found them working. |
 | US Socrata catalogue (mental-health clinics, counselling and behavioural-health facilities, updated since 2025-06) | Nothing new beyond New York's register: survey statistics, King County (http-only websites, no page per provider) and Medicaid provider lists that include individuals. |
 | Overpass, India-wide | Still unreachable from the build network (timeouts and resets on all three servers). |
+
+**NPI Registry, organisations (2026-11-29, WJ-982)**
+
+| Source (files) | Where | Kind | Records in one run | Per-record URL, date | Terms pending (owner confirms) |
+|---|---|---|---|---|---|
+| NPI Registry, CMS NPPES (`npi-mental-health-organisations-{1..4}.json`) | United States, all states and DC | JSON: the registry's free API, organisations (NPI-2) with taxonomy "Mental Health", 200 a request, the first 200 of every state and the next 200 of the 29 largest (80 requests over four files) | 2,838 / 2,897 / 2,920 / 2,980 valid (11,635) | The organisation's page on npiregistry.cms.hhs.gov; the record's last-updated date | CMS's data-dissemination notice |
+
+The practice location's town, state and phone are read with WJ-915's list pick (`addresses[address_purpose=LOCATION]`), never the mailing address (first in about 75% of records, another town in about 22%), the street, the authorised official or any individual. A `moduleFilter` keeps only names that read as a practice (counselling, clinic, centre, behavioural, therapy and the like), which drops "220 FRONT STREET LLC"-style entities, and leaves out crisis centres (legal review). This supersedes the "Not added" lines for NPI above and below. Read as its own source, `thp_npi`.
 
 **Tried and not added (2026-11-29)**
 

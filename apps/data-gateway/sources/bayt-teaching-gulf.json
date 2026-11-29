@@ -4,6 +4,7 @@
   "discover": "links",
   "pathPrefix": "/en/",
   "pathPattern": "/en/*/jobs/*",
+  "pathExclude": "/en/*/jobs/*-jobs**",
   "extraUrls": [
     "https://www.bayt.com/en/saudi-arabia/jobs/teacher-jobs/",
     "https://www.bayt.com/en/qatar/jobs/teacher-jobs/",
