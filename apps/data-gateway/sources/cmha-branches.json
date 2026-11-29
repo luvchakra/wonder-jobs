@@ -1,0 +1,28 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "url": "https://cmha.ca/wp-json/wp/v2/wpsl_stores?per_page=100&page=1&_fields=id,link,title,modified_gmt",
+  "kind": "json_api",
+  "geography": [
+    "CA"
+  ],
+  "permissionEvidence": "cmha.ca (Canadian Mental Health Association), read 2026-11-29: the site's own public WordPress API lists its branches and regional offices (name and the branch's page on cmha.ca). The association's own offices, never a person; only the name and link are read. Terms pending: the owner confirms CMHA's terms of use.",
+  "attribution": "Canadian Mental Health Association (cmha.ca)",
+  "requestDelayMs": 1000,
+  "itemsPath": "",
+  "mapping": {
+    "id": "id",
+    "title": "title.rendered",
+    "organization": "title.rendered",
+    "applyUrl": "link",
+    "publishedAt": "modified_gmt"
+  },
+  "retentionHours": 720,
+  "minIntervalMinutes": 10080
+}

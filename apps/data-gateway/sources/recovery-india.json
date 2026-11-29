@@ -1,0 +1,20 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "robotsReviewed": true,
+  "url": "https://recovery.com/india/",
+  "kind": "structured",
+  "geography": [
+    "IN"
+  ],
+  "permissionEvidence": "recovery.com/robots.txt (read 2026-11-29) allows / and disallows only review, browse, list and account paths. Its India page lists mental-health and addiction treatment centres in India as schema.org MedicalBusiness (name, town, state, the centre's page). Centres only, no people; no phone, email or street address is kept. Terms pending: the owner confirms Recovery.com's terms of use.",
+  "attribution": "Recovery.com",
+  "retentionHours": 336,
+  "minIntervalMinutes": 1440
+}

@@ -297,6 +297,9 @@ export function parseNextData(html, path, mapping = {}) {
 }
 
 /** Whether a schema.org type is a scholarship, grant or programme (Scholarships & Projects). */
+// A clinic, centre or hospital as its own page states it (schema.org MedicalBusiness and its kinds): read as a business,
+// like LocalBusiness. Never Physician or Person: a practice, not a practitioner (Therapists, WJ-980).
+const MEDICAL_BUSINESS = /^(MedicalBusiness|MedicalClinic|Hospital|Psychiatric)$/;
 const PROGRAM = /ScholarshipProgram|EducationalOccupationalProgram|MonetaryGrant|^Grant$/i;
 
 export function parseStructured(html) {
@@ -324,14 +327,14 @@ export function parseStructured(html) {
         }
         return;
       }
-      if (!kinds.some((k) => PROGRAM.test(String(k)) || /JobPosting|Event|Product|Service|LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber/i.test(String(k)))) return;
+      if (!kinds.some((k) => PROGRAM.test(String(k)) || /JobPosting|Event|Product|Service|LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber/i.test(String(k)) || MEDICAL_BUSINESS.test(String(k)))) return;
       const first = (v) => (Array.isArray(v) ? v[0] : v);
       const org = first(o.hiringOrganization || o.organizer || o.seller || o.provider || o.brand || o.publisher);
       // An event's place may be a list (a venue and its stream): the first one with an address, else the first.
       const places = [o.jobLocation || o.location || o.availableAtOrFrom].flat().filter(Boolean);
       const place = places.find((x) => typeof x === "string" || x?.address) ?? places[0];
       const event = kinds.some((k) => /Event/i.test(String(k)) && !/JobPosting/i.test(String(k)));
-      const business = !event && kinds.some((k) => /LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber|ProfessionalService/i.test(String(k)));
+      const business = !event && kinds.some((k) => /LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber|ProfessionalService/i.test(String(k)) || MEDICAL_BUSINESS.test(String(k)));
       if (business) { const rec = businessRecord(o); businesses.add(rec); out.push(rec); return; }
       if (kinds.some((k) => PROGRAM.test(String(k)))) {
         // A scholarship, grant or programme: who offers it, and its deadline and amount as stated.

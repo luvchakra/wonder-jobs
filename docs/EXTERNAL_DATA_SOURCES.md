@@ -314,6 +314,41 @@ Still not built: any register or directory of individuals; licence checks; crisi
 
 All three are lines on Admin → Data → Setup to-do (`therapists-cqc`, `therapists-nhs-service-search`, `therapists-findtreatment`); the two keys are in `server/jobslake/platformKeys.ts`. A fetcher is added when the documented request and a sample response are in hand, never before.
 
+**Directories and registers of practices (2026-11-29, WJ-980): eight sources, fifteen gateway files, each fetched live on 2026-11-29 with the gateway's own validation and collector**
+
+All are `modules: ["therapists"]`, `publicBusinesses`, paused until Admin → Sources → Import tests and activates them. The module shows each as its own source (`modules/therapists/directories.ts`, `server/therapists/sources.ts::fetchDirectory`): a listing carries the source's name ("Listed on …"), only what the source states, and no rating, fee, licence or "verified" claim. No key is needed for any of them. "Records" is what one dry run returned (valid / found); crawls add to earlier runs, so their first run is a fraction of the site.
+
+| Source (files) | Where | Kind | Records in one run | Per-record URL, date | Terms pending (owner confirms) |
+|---|---|---|---|---|---|
+| Practo clinics (`practo-clinics-{north,west,south,east}.json`) | India, 16 cities | Crawl: the city pages "psychiatry clinics" and "psychology clinics" link to clinic pages (schema.org MedicalClinic). 35 clinic pages found per file | 14 / 14 in a 45 s run (south); about 140 across the four files once covered | The clinic's Practo page; no date | Practo's terms on automated access. robots.txt allows `/<city>/clinics/` and `/<city>/clinic/`. Doctors' pages are never read |
+| Recovery.com, India (`recovery-india.json`) | India | One page (`/india/`) stating 50 centres as schema.org MedicalBusiness | 50 / 50 | The centre's Recovery.com page; no date | Recovery.com's terms of use. robots.txt allows `/` |
+| Recovery.com, all centres (`recovery-centres.json`) | Worldwide | Crawl of `centers-sitemap.xml`: 27,487 centre pages (rehab, outpatient, therapy practices) | 28 / 28 in a 45 s run; 50 pages a run, 300 on the long runner | The centre's Recovery.com page; no date | As above. Covering the whole sitemap takes weeks at this pace, by design |
+| Mindtalk centres (`mindtalk-centres.json`) | Bengaluru | Crawl of its sitemap under `/centers/` (LocalBusiness + MedicalClinic) | 4 / 4 | The centre's own page | Mindtalk's terms |
+| FindTreatment.gov, SAMHSA (`samhsa-mental-health-{1..4}.json`) | United States | JSON: the locator's own export, mental-health facilities, 200 a page, 67 pages (13,264 records) | 3,180 / 3,369 and 2,325 / 2,510 (files 1 and 4; 92–94% valid, the rest have no https website) | The facility's own website (the export has no per-facility page); no date | SAMHSA's developer guide says access is for "approved users"; the export answered without a key. Owner decision `therapists-findtreatment` |
+| New York State OMH programmes (`ny-omh-programs.json`) | New York State | JSON (Socrata, data.ny.gov `6nvr-tbv8`), outpatient and support programmes only; emergency and crisis programmes left out | 4,182 / 4,182 | The programme's own record on data.ny.gov (JSON); the dataset's monthly date | The Open NY terms of use and credit wording |
+| FINESS, centres médico-psychologiques (`finess-cmp-france.json`) | France | JSON (Opendatasoft mirror of FINESS, category 156) | 1,947 / 1,947 | The establishment's row on public.opendatasoft.com; the register's last-change date | Licence Ouverte credit wording |
+| CMHA branches (`cmha-branches.json`) | Canada | JSON (cmha.ca's public WordPress API, `wpsl_stores`) | 83 / 83 | The branch's page on cmha.ca; its last-modified date | CMHA's terms of use. Name and link only: the API gives no town |
+| headspace centres (`headspace-centres.json`) | Australia | Crawl: the centre index links to 177 pages, each a schema.org LocalBusiness | 13 / 13 in a 45 s run | The centre's own page | headspace's terms of use |
+
+Two small generic changes to shared code went with it (said in the PR): the gateway's page reader (`collect.mjs::parseStructured`) reads schema.org MedicalBusiness, MedicalClinic, Hospital and Psychiatric as businesses (never Physician or Person), and `server/gateway/listings.ts::gatewayListings` takes `sourceNames`, so a module reads one source's listings at a time. Without that, OpenStreetMap's practices (read from the module's first 1,000 gateway rows) would have been crowded out by the registers.
+
+**Tried and not added (2026-11-29)**
+
+| Candidate | What happened |
+|---|---|
+| US NPI Registry (organisations, NPI-2, taxonomy "Mental Health") | Works without a key (2,546 valid in one run), but the records are billing entities ("220 FRONT STREET LLC", one-person PLLCs), and the practice address is not at a fixed position in the record, so towns came out wrong. SAMHSA covers US facilities better. Not added. |
+| NHS ODS organisation API (England) | Works without a key, but none of its 206 organisation roles identifies mental-health or talking-therapy services. Not a source of practices. |
+| NHS Talking Therapies finder (nhs.uk) | The list of services is behind a "find your GP" search form, with no list page or feed. Still needs the keyed NHS Service Search API (`therapists-nhs-service-search`). |
+| Mind (mind.org.uk), Relate (relate.org.uk) | 403 with a Cloudflare challenge. Not passed; recorded and left. |
+| data.gov.in, api.data.gov.in, Tele-MANAS, Manodarpan, Karnataka e-Manas and KSMHA, MoSJE grants portal, NHP | Connection reset or no answer from the build network (nmba.dosje.gov.in answered 503/500, facility.abdm.gov.in 403). Could not be verified from here; unchanged from the 2026-11-01 finding. |
+| Overpass, India-wide query | The three public Overpass servers timed out or reset from the build network, so a country-wide OpenStreetMap query could not be tested. The existing city files are unchanged. |
+| Indian chains without centre data: Amaha, Athena, Lissun, Cadabams, Tulasi, Samarpan, Hope Trust, Alpha Healing, Veda | Sitemaps load. The centre pages opened (Amaha, Athena, Lissun, Cadabams) carry no schema.org business block (FAQ, article or organisation only); the others' sitemaps show treatment and blog pages but no page per centre, and were not opened further. Mpower's city pages do carry LocalBusiness, but named "Best Psychiatrist in Pune - Mpower", which is not a practice's name; left out. |
+| ClinicSpots, Lybrate | Their psychiatry pages list doctors (schema.org Physician): individuals, not taken. |
+| King County (WA) providers, Chicago CDPH mental-health resources, Norfolk (VA) | King County's websites are http only and it has no page per provider; Chicago's dataset was retired in 2023; Norfolk's is service hours, not places. |
+| Healthpoint (NZ), Medicare Mental Health (AU), Jigsaw, Pieta and MyMind (IE) | Healthpoint's mental-health page has no structured data; medicarementalhealth.gov.au did not answer; Jigsaw's sitemap shows no centre pages; Pieta's and MyMind's sites have no open list API. One request each, not explored further. |
+| Not tried at all | Canadian, Australian, Irish and EU government open-data portals (other than France), Finland's service register (one wrong request, 400), Singapore, Hong Kong, the UAE, South Africa. Worth a second pass. |
+| Overture Maps Places (counselling, psychotherapy, psychologist categories, India) | Not tried here: it is collected by the shared layer's own workflow (`overture-collect.py`) for the prospect dataset, which a module session does not edit. Asked of the shared-layer session; likely the largest India source still open. |
+
 ## 8. Co-founders
 
 Dataset `cofounders`. WonderWorks founders only (`server/cofounders/sources.ts`).
