@@ -1,7 +1,9 @@
 /**
  * Co-founders' outside listings (owner, 2026-11-05, WJ-612): posts people published for others to read, and startups from
- * public directories. They come from WorksLake's data gateway (Hacker News posts, Y Combinator companies: collected on a
- * schedule, never per search) and from two keyed sources (Reddit, Product Hunt: keyed.ts).
+ * public directories. They come from WorksLake's data gateway (collected on a schedule, never per search) and from two
+ * keyed sources (Reddit, Product Hunt: keyed.ts). More gateway sources since WJ-960 (owner, 2026-11-28: "go deeper, look
+ * for more sources"): founding-team roles startups posted on job boards, as posts, and more startup lists (investors' and
+ * incubators' portfolios, India first, and launch feeds).
  *
  * Privacy: a post is its title, the first lines of its text (email addresses and phone numbers were removed where the
  * gateway stored it), its date and the author's public handle only, linking to the post. Never a profile, never contact
@@ -15,8 +17,10 @@ import { POST_MAX_AGE_DAYS, type CofounderListing, type CofounderTerms, type Lis
 export const COF_OUTSIDE = "cof_outside";
 
 /** The gateway sources' names (their attribution) that are posts, and that are startup directories. */
-export const POST_SOURCES = new Set(["Hacker News", "Reddit"]);
-export const STARTUP_SOURCES = new Set(["Y Combinator", "Product Hunt"]);
+export const POST_SOURCES = new Set(["Hacker News", "Reddit", "Hacker News jobs", "Himalayas", "Remote OK", "Berlin Startup Jobs"]);
+export const STARTUP_SOURCES = new Set(["Y Combinator", "Product Hunt", "SOSV", "Social Alpha", "Hyderabad Angels", "Kae Capital", "Sauce.vc", "Eximius Ventures", "BEENEXT", "Deshpande Startups", "BetaList", "Launching Next", "Hacker News launches"]);
+/** How many gateway pages of 100 a read covers: what the sources above hold together (about 4,300 on 2026-11-29), with room. */
+const PAGES = 50;
 
 const MS_DAY = 86_400_000;
 const EXCERPT = 400;
@@ -45,20 +49,23 @@ export function fromGateway(l: GatewayListing, now = Date.now()): CofounderListi
     if (!Number.isFinite(at) || now - at > POST_MAX_AGE_DAYS * MS_DAY || at > now + MS_DAY) return null;
     const handle = str(a.handle).replace(/^\/?u\//, "").slice(0, 40);
     const terms: CofounderTerms = handle ? { handle } : {};
-    return { id: l.id, kind, title: scrubContacts(l.title), company: l.sourceName, location: "", terms, description: excerpt(scrubContacts(l.description)), postedAt: l.publishedAt!, url, sourceId: COF_OUTSIDE, sourceName: l.sourceName, shareable: true };
+    // A role a startup posted names the startup: "Founding Engineer at Clera".
+    const org = str(l.organization);
+    const title = scrubContacts(l.title);
+    return { id: l.id, kind, title: org && !title.toLowerCase().includes(org.toLowerCase()) ? `${title} at ${org}`.slice(0, 240) : title, company: l.sourceName, location: "", terms, description: excerpt(scrubContacts(l.description)), postedAt: l.publishedAt!, url, sourceId: COF_OUTSIDE, sourceName: l.sourceName, shareable: true };
   }
   const batch = str(a.batch) || undefined;
   const teamSize = num(a.teamSize);
   const terms: CofounderTerms = { ...(batch ? { batch } : {}), ...(teamSize ? { teamSize } : {}), ...(typeof a.hiring === "boolean" ? { hiring: a.hiring } : {}) };
   const line = str(a.oneLiner);
-  return { id: l.id, kind, title: l.title, company: line || l.sourceName, location: l.location || "", terms, description: excerpt(l.description || line), ...(l.publishedAt ? { postedAt: l.publishedAt } : {}), url, sourceId: COF_OUTSIDE, sourceName: l.sourceName, shareable: true };
+  return { id: l.id, kind, title: l.title, company: line || l.sourceName, location: l.location || "", terms, description: excerpt(scrubContacts(l.description || line)), ...(l.publishedAt ? { postedAt: l.publishedAt } : {}), url, sourceId: COF_OUTSIDE, sourceName: l.sourceName, shareable: true };
 }
 
 /**
  * Every post and startup the gateway holds for Co-founders (active sources only, unexpired), up to a bound. `configured`
  * is false where the gateway isn't set up on this deployment, so a search can say "Needs setup" instead of "none".
  */
-export async function gatewayOutside(now = Date.now(), pages = 12): Promise<{ configured: boolean; listings: CofounderListing[] }> {
+export async function gatewayOutside(now = Date.now(), pages = PAGES): Promise<{ configured: boolean; listings: CofounderListing[] }> {
   // Shared, slow-changing and the same for everyone, so a short in-memory copy is safe: one search reads the gateway once, not per source and per result.
   if (memo && now - memo.at < 5 * 60_000) return memo.value;
   const value = await readGateway(now, pages);

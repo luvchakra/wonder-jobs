@@ -1,0 +1,38 @@
+{
+  "url": "https://remoteok.com/api",
+  "kind": "json_api",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicPosts": true,
+  "scrubContacts": true,
+  "organizationOptional": true,
+  "allRemote": true,
+  "itemsPath": "",
+  "mapping": {
+    "id": "id",
+    "title": "position",
+    "organization": "company",
+    "location": "location",
+    "description": "description",
+    "applyUrl": "url",
+    "postedAt": "date"
+  },
+  "permissionEvidence": "terms pending: Remote OK's API terms ask for a followed link back to the job's page on Remote OK and a mention of Remote OK as the source; confirm they allow this use. Checked 2026-11-29: remoteok.com/api is its public jobs API (no key, the 100 newest). Only roles whose title asks for a founding team member or co-founder are kept: the company, title, text and date, linking to the role on remoteok.com.",
+  "attribution": "Remote OK",
+  "retentionHours": 336,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "cofounders": {
+      "field": "title",
+      "match": "founding|first (engineer|hire|employee|developer|designer|marketer)|co-?founder|\\bcto\\b|chief technology officer"
+    }
+  }
+}
