@@ -51,7 +51,7 @@ A crawl source may add `pageMeta` for pages that carry neither schema.org listin
 }
 ```
 
-Title: `og:title`, else `<title>` (less `titleStrip`). Description: `og:description`, else the meta description. Address: the canonical link, else `og:url`, else the page read. `labels` maps a field (`organization`, `location`, `description`, `publishedAt`, `attr.<name>`) to the label printed on the page; its value is the text that follows the label. `links` maps an `attr.<name>` to a link's own words; its value is where the link goes (https only). Up to 12 of each. Only what is named is read, so never name a label for a person or a contact detail. Not together with `nextDataPath`. See `sources/kerala-startup-mission-startups.json` and `test/page-meta.test.mjs`.
+Title: `og:title`, else `<title>` (less `titleStrip`). Description: `og:description`, else the meta description. Address: the canonical link, else `og:url`, else the page read. `labels` maps a field (`organization`, `location`, `description`, `publishedAt`, `attr.<name>`) to the label printed on the page; its value is the text that follows the label. `links` maps an `attr.<name>` to a link's own words; its value is where the link goes (https only). Up to 12 of each. Only what is named is read, so never name a label for a person or a contact detail. `titleFrom: "h1"` (or `"h2"`) reads the listing's name from the page's first such heading, for pages with no share title. A label followed by text that ends in a colon (a sentence introducing a list) gives no value. Share text escaped twice and typographic entities (`&rsquo;`, `&ndash;`) are decoded (WJ-914). Not together with `nextDataPath`. See `sources/kerala-startup-mission-startups.json` and `test/page-meta.test.mjs`.
 
 ## Reviewed sources
 
