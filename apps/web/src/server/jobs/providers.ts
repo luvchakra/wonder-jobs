@@ -245,6 +245,48 @@ const weworkremotely: SourceFetcher = {
 const usajobs: SourceFetcher = { id: "usajobs", available: usaJobsAvailable, fetch: (c) => fetchUsaJobs("usajobs", c) };
 const jooble: SourceFetcher = { id: "jooble", available: joobleAvailable, fetch: (c) => fetchJooble("jooble", corePhrase(c.query), c) };
 
+/* ---------- NHS Jobs (England and Wales' NHS vacancies; public XML search API, no key; terms pending, WJ-897) ---------- */
+/** One vacancy as NHS Jobs' search_xml answers it. */
+export interface NhsVacancy { id: string; title: string; description: string; employer: string; type: string; salary: string; closeDate: string; postDate: string; url: string; locations: string[] }
+const nhsTag = (block: string, tag: string) => htmlToText((block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1] ?? "").replace(/<!\[CDATA\[|\]\]>/g, "")).trim();
+/** NHS Jobs' search_xml answer as vacancies (each <vacancyDetails> block). */
+export function parseNhsJobs(xml: string): NhsVacancy[] {
+  return [...xml.matchAll(/<vacancyDetails>([\s\S]*?)<\/vacancyDetails>/g)].map(([, b]) => ({
+    id: nhsTag(b, "id"),
+    title: nhsTag(b, "title"),
+    description: nhsTag(b, "description"),
+    employer: nhsTag(b, "employer"),
+    type: nhsTag(b, "type"),
+    salary: nhsTag(b, "salary"),
+    closeDate: nhsTag(b, "closeDate"),
+    postDate: nhsTag(b, "postDate"),
+    url: nhsTag(b, "url"),
+    locations: [...b.matchAll(/<location>([\s\S]*?)<\/location>/g)].map(([, l]) => htmlToText(l).trim()).filter(Boolean),
+  }));
+}
+/** "£49387.00 to £56515.00" → 49387 and 56515 a year (GBP); anything else stays text only. */
+export function nhsSalary(text: string): { min: number | null; max: number | null } {
+  const n = [...text.matchAll(/£\s?([\d,]+(?:\.\d+)?)/g)].map((m) => Number(m[1].replace(/,/g, ""))).filter((x) => x > 0);
+  return n.length ? { min: n[0], max: n[1] ?? n[0] } : { min: null, max: null };
+}
+export function rawFromNhs(v: NhsVacancy): RawPosting {
+  const pay = nhsSalary(v.salary);
+  return { externalId: `nhs:${v.id}`, title: v.title, company: v.employer, location: [...v.locations, "United Kingdom"].join(", "), description: v.description, tags: [v.type].filter(Boolean), postedAt: v.postDate, applyUrl: v.url, salaryMin: pay.min, salaryMax: pay.max, currency: pay.min ? "GBP" : null, salaryText: v.salary || null, industryHint: "Healthcare", employerSite: false, applyPath: "platform" as const, jobType: v.type || null };
+}
+const NHS_PAGES = 3;
+const nhsjobs: SourceFetcher = {
+  id: "nhsjobs",
+  available: () => true,
+  async fetch(c) {
+    // Asked with the words and each place (at most two; none is all of England and Wales), 10 vacancies a page.
+    const places = c.locations.filter((l) => !/^(remote|anywhere|worldwide)$/i.test(l.trim())).slice(0, 2);
+    const asks = (places.length ? places : [""]).flatMap((place) => Array.from({ length: NHS_PAGES }, (_, i) => `https://www.jobs.nhs.uk/api/v1/search_xml?keyword=${encodeURIComponent(corePhrase(c.query))}${place ? `&location=${encodeURIComponent(place)}` : ""}&page=${i + 1}`));
+    const pages = await Promise.all(asks.map((u) => fetch(u, { headers: { accept: "application/xml", "user-agent": UA }, cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).catch(() => "")));
+    if (pages.every((x) => !x)) throw new Error("www.jobs.nhs.uk did not answer");
+    return finish("nhsjobs", pages.flatMap(parseNhsJobs).map(rawFromNhs), c);
+  },
+};
+
 /* ---------- Recruitee and Personio career sites (WorksLake's shared connectors; public, no key, WJ-550) ---------- */
 const recruitee: SourceFetcher = { id: "recruitee", available: () => true, fetch: (c) => fetchRecruitee("recruitee", c) };
 const personio: SourceFetcher = { id: "personio", available: () => true, fetch: (c) => fetchPersonio("personio", c) };
@@ -416,6 +458,31 @@ export const WORKDAY_BOARDS: { slug: string; company: string; domain: string }[]
   { slug: "mmc.wd1.MMC", company: "Marsh McLennan", domain: "marshmclennan.com" },
   { slug: "bbinsurance.wd1.Careers", company: "Brown & Brown", domain: "bbinsurance.com" },
   { slug: "hubinternational.wd1.HUBInternational", company: "HUB International", domain: "hubinternational.com" },
+  // Large employers hiring in India, the UK, the US and the Gulf (WJ-897), each checked live 2026-11-29 (the public jobs
+  // endpoint answered with the named company's own openings, many in Bengaluru, Hyderabad, Pune, Mumbai or Gurugram).
+  // Banking and payments
+  { slug: "citi.wd5.2", company: "Citi", domain: "citigroup.com" },
+  { slug: "mastercard.wd1.CorporateCareers", company: "Mastercard", domain: "mastercard.com" },
+  { slug: "statestreet.wd1.Global", company: "State Street", domain: "statestreet.com" },
+  { slug: "blackrock.wd1.BlackRock_Professional", company: "BlackRock", domain: "blackrock.com" },
+  // Pharma, medical devices and health
+  { slug: "pfizer.wd1.PfizerCareers", company: "Pfizer", domain: "pfizer.com" },
+  { slug: "gsk.wd5.GSKCareers", company: "GSK", domain: "gsk.com" },
+  { slug: "jj.wd5.JJ", company: "Johnson & Johnson", domain: "jnj.com" },
+  { slug: "abbott.wd5.abbottcareers", company: "Abbott", domain: "abbott.com" },
+  { slug: "medtronic.wd1.MedtronicCareers", company: "Medtronic", domain: "medtronic.com" },
+  { slug: "cvshealth.wd1.CVS_Health_Careers", company: "CVS Health", domain: "cvshealth.com" },
+  // Technology and engineering
+  { slug: "nvidia.wd5.NVIDIAExternalCareerSite", company: "NVIDIA", domain: "nvidia.com" },
+  { slug: "salesforce.wd12.External_Career_Site", company: "Salesforce", domain: "salesforce.com" },
+  { slug: "adobe.wd5.external_experienced", company: "Adobe", domain: "adobe.com" },
+  { slug: "intel.wd1.External", company: "Intel", domain: "intel.com" },
+  { slug: "hp.wd5.ExternalCareerSite", company: "HP", domain: "hp.com" },
+  { slug: "boeing.wd1.EXTERNAL_CAREERS", company: "Boeing", domain: "boeing.com" },
+  { slug: "3m.wd1.Search", company: "3M", domain: "3m.com" },
+  // Retail and consumer
+  { slug: "target.wd5.targetcareers", company: "Target", domain: "target.com" },
+  { slug: "nike.wd1.nke", company: "Nike", domain: "nike.com" },
 ];
 
 /* ---------- Company career sites (Greenhouse / Lever / Ashby) ---------- */
@@ -708,7 +775,7 @@ const employers: SourceFetcher = {
   },
 };
 
-export const SOURCE_FETCHERS: Record<string, SourceFetcher> = { employers, careers, smartrecruiters, themuse, remotive, jobicy, remoteok, himalayas, himalayas_parttime: himalayasParttime, arbeitnow, workingnomads, weworkremotely, usajobs, jooble, recruitee, personio, adzuna_in: adzunaIn, adzuna_in_parttime: adzunaInParttime, freelancer, jazzhr, theirstack, jsearch };
+export const SOURCE_FETCHERS: Record<string, SourceFetcher> = { employers, careers, smartrecruiters, themuse, remotive, jobicy, remoteok, himalayas, himalayas_parttime: himalayasParttime, arbeitnow, workingnomads, weworkremotely, usajobs, jooble, recruitee, personio, nhsjobs, adzuna_in: adzunaIn, adzuna_in_parttime: adzunaInParttime, freelancer, jazzhr, theirstack, jsearch };
 
 /**
  * Re-derives one specific career-site posting from its job id's hash suffix,

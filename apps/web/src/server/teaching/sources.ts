@@ -12,6 +12,7 @@
  *   Adzuna credentials as India (`adzuna.ts`); a posting's pay counts only when it states it, never Adzuna's prediction.
  * - USAJOBS: US federal teaching and education roles — needs USAJOBS_API_KEY and USAJOBS_EMAIL (free).
  * - Arbetsförmedlingen (Sweden): its open JobSearch API, education field, no key, licence CC0 (`jobtech.ts`).
+ * - School boards: schools' and teaching companies' own public job boards on six applicant-tracking systems (`boards.ts`).
  * Not here, on purpose: Naukri, Indeed and LinkedIn publish no open job-search API, and WorksLake never scrapes a site
  * against its terms.
  */
@@ -20,7 +21,7 @@ import { PROTOCOL_VERSION } from "@/domain/jobslake/protocol";
 import { adzunaAvailable, adzunaSearch, finish, getJson, rawFromHimalayas, type HimalayasJob, type SearchCriteria } from "@/server/jobs/providers";
 import { fetchUsaJobs, usaJobsAvailable } from "@/server/jobslake/usajobs";
 import { runAdzunaTeaching } from "./adzuna";
-import { fetchTeachingPersonio, fetchTeachingRecruitee } from "./boards";
+import { fetchTeachingAts, fetchTeachingPersonio, fetchTeachingRecruitee } from "./boards";
 import { fetchJobTechTeaching } from "./jobtech";
 import { corePhrase, type RawPosting } from "@/services/jobs/normalize";
 import { fixtureJobsOn } from "@/server/jobslake/e2eFixture";
@@ -47,6 +48,7 @@ export const TEACHING_SOURCES: SourceRecord[] = [
   source({ id: "teach_jobtech", name: "Arbetsförmedlingen teaching jobs (Sweden)", provider: "Arbetsförmedlingen", category: "portal", geography: ["SE"], description: "Sweden's public employment service's job ads in the education field, from its open JobSearch API (licence CC0)." }),
   source({ id: "teach_recruitee", name: "School boards on Recruitee", provider: "Recruitee", category: "ats", geography: ["global"], description: "Teaching posts from schools and teaching companies whose own Recruitee job boards are public (no key)." }),
   source({ id: "teach_personio", name: "School boards on Personio", provider: "Personio", category: "ats", geography: ["DE"], description: "Teaching posts from international schools and universities whose own Personio job boards are public (no key)." }),
+  source({ id: "teach_school_boards", name: "School networks' own job boards", provider: "Greenhouse, Lever, Ashby, SmartRecruiters", category: "ats", geography: ["US", "global"], description: "Teaching posts from school networks, tutoring programmes and teaching companies whose own job boards are public (no key)." }),
   source({ id: "teach_himalayas", name: "Himalayas teaching jobs", provider: "Himalayas", category: "aggregator", geography: ["remote"], capabilities: [...FEED_CAPS, "Salary"], description: "Remote and online teaching and tutoring from Himalayas' search API." }),
 ];
 
@@ -115,6 +117,8 @@ export async function runTeachingSource(s: SourceRecord, c: SearchCriteria, need
       return { jobs: (await fetchTeachingRecruitee("teach_recruitee", c)).filter(isTeaching), warnings: [] };
     case "teach_personio":
       return { jobs: (await fetchTeachingPersonio("teach_personio", c)).filter(isTeaching), warnings: [] };
+    case "teach_school_boards":
+      return fetchTeachingAts("teach_school_boards", c);
     case "teach_himalayas":
       return { jobs: (await fetchHimalayasTeaching(c)).filter(isTeaching), warnings: [] };
     default:

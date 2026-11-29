@@ -174,9 +174,10 @@ export async function fetchAtsBoard(b: AtsBoard, c: SearchCriteria, depth: Depth
 
 /**
  * Many boards of one platform (a built-in source). Board failures are isolated and reported; the
- * source only fails when every board failed.
+ * source only fails when every board failed. Another module's own source passes its id (Teaching's school boards),
+ * so its postings belong to that source; Jobs' keep the legacy one.
  */
-export async function fetchAtsBoards(boards: AtsBoard[], c: SearchCriteria, depth: Depth = "normal"): Promise<{ jobs: Job[]; failures: { slug: string; message: string }[] }> {
+export async function fetchAtsBoards(boards: AtsBoard[], c: SearchCriteria, depth: Depth = "normal", sourceId: string = ATS_LEGACY_SOURCE): Promise<{ jobs: Job[]; failures: { slug: string; message: string }[] }> {
   const failures: { slug: string; message: string }[] = [];
   const raws = await Promise.all(
     boards.map((b) =>
@@ -187,5 +188,5 @@ export async function fetchAtsBoards(boards: AtsBoard[], c: SearchCriteria, dept
     ),
   );
   if (boards.length && failures.length === boards.length) throw new Error(`All ${boards.length} boards failed (${failures[0].message})`);
-  return { jobs: finish(ATS_LEGACY_SOURCE, raws.flat(), c), failures };
+  return { jobs: finish(sourceId, raws.flat(), c), failures };
 }

@@ -188,7 +188,9 @@ export function validateSource(source) {
   if (source.extraUrls !== undefined) {
     const jsonOk = source.kind === "json_api" && !source.nextPath;
     const linksOk = source.kind === "crawl" && source.discover === "links";
-    if (!(jsonOk || linksOk) || !Array.isArray(source.extraUrls) || source.extraUrls.length > 60) throw new ApiError(400, "INVALID_REQUEST", "extraUrls: up to 60, for a JSON source that isn't paged or a links crawl");
+    // A structured source may read several listing pages of one site (a city's events page each, WJ-990).
+    const pagesOk = source.kind === "structured";
+    if (!(jsonOk || linksOk || pagesOk) || !Array.isArray(source.extraUrls) || source.extraUrls.length > 60) throw new ApiError(400, "INVALID_REQUEST", "extraUrls: up to 60, for a JSON source that isn't paged, a links crawl or a structured source");
     for (const u of source.extraUrls) {
       let x;
       try { x = new URL(u); } catch { throw new ApiError(400, "INVALID_REQUEST", "extraUrls must be URLs"); }
@@ -210,6 +212,16 @@ export function validateSource(source) {
   }
   if (source.dropPastAfter !== undefined && (typeof source.dropPastAfter !== "string" || !/^\w{1,40}$/.test(source.dropPastAfter) || !(source.mapping?.["attr." + source.dropPastAfter] || ((source.kind === "crawl" || source.kind === "structured") && ["startDate", "endDate"].includes(source.dropPastAfter))))) throw new ApiError(400, "INVALID_REQUEST", "dropPastAfter must name a mapped attr.<field>");
   if (source.mapping && Object.values(source.mapping).some((v) => !(typeof v === "string" && v.length <= 100) && !(Array.isArray(v) && v.length >= 1 && v.length <= 5 && v.every((x) => typeof x === "string" && x.length <= 100)))) throw new ApiError(400, "INVALID_REQUEST", "Mapping paths must be short strings, or a list of up to 5");
+  // A feed that names the organisation in another field (owner, 2026-11-28, more sources): Dublin Core's creator (Academic
+  // Jobs Online: "CNRS, LAPTh"), or part of the title or description ("University of Arkansas (Fayetteville, AR)").
+  if (source.organizationFrom !== undefined) {
+    const of = source.organizationFrom;
+    if (source.kind !== "rss" || !of || typeof of !== "object" || !["creator", "title", "description"].includes(of.field)) throw new ApiError(400, "INVALID_REQUEST", "organizationFrom: field creator, title or description, on a feed");
+    if (of.match !== undefined) {
+      if (typeof of.match !== "string" || !of.match || of.match.length > 200) throw new ApiError(400, "INVALID_REQUEST", "organizationFrom.match must be a pattern of 1-200 characters");
+      try { new RegExp(of.match, "i"); } catch { throw new ApiError(400, "INVALID_REQUEST", "organizationFrom.match isn't a valid pattern"); }
+    }
+  }
   if (source.requestDelayMs !== undefined && (!Number.isInteger(source.requestDelayMs) || source.requestDelayMs < 250 || source.requestDelayMs > 5000)) throw new ApiError(400, "INVALID_REQUEST", "requestDelayMs must be 250-5000");
   // A partner's own list needs its written permission, not just open terms; it is kept until the partner sends a new one.
   if (source.kind === "upload" && source.permission !== "granted_in_writing") throw new ApiError(403, "SOURCE_NOT_PERMITTED", "A partner upload needs the partner's written permission");
@@ -217,7 +229,7 @@ export function validateSource(source) {
   if (!Number.isInteger(retentionHours) || retentionHours < 1 || retentionHours > 720) throw new ApiError(400, "INVALID_REQUEST", "Retention must be 1-720 hours");
   const minIntervalMinutes = Number(source.minIntervalMinutes ?? 120);
   if (!Number.isInteger(minIntervalMinutes) || minIntervalMinutes < 15 || minIntervalMinutes > 10080) throw new ApiError(400, "INVALID_REQUEST", "Crawl interval must be 15-10080 minutes");
-  return { id: id("src"), url: url.toString(), kind: source.kind, modules: [...new Set(source.modules)], ...(datasets.length ? { datasets: [...new Set(datasets)] } : {}), ...(source.datasetMapping ? { datasetMapping: { ...source.datasetMapping } } : {}), ...(source.channelType ? { channelType: source.channelType } : {}), permission: source.permission, permissionEvidence: source.permissionEvidence.trim().slice(0, 500), termsReviewed: true, robotsReviewed: source.robotsReviewed === true, redistributionAllowed: true, externalRedistributionAllowed: source.externalRedistributionAllowed === true, consentVerified: source.consentVerified === true, ...(source.publicBusinesses === true ? { publicBusinesses: true } : {}), ...(publicPosts ? { publicPosts: true } : {}), ...(publicCompanies ? { publicCompanies: true } : {}), ...(source.scrubContacts === true ? { scrubContacts: true } : {}), attribution: String(source.attribution || url.hostname).slice(0, 180), itemsPath: source.itemsPath || "", mapping: source.mapping || {}, titleCompanyPrefix: source.titleCompanyPrefix === true, allRemote: source.allRemote === true, organizationOptional: source.organizationOptional === true, ...(source.requestDelayMs ? { requestDelayMs: source.requestDelayMs } : {}), ...(source.extraUrls ? { extraUrls: [...new Set(source.extraUrls)] } : {}), ...(source.dropPastAfter ? { dropPastAfter: source.dropPastAfter } : {}), ...(source.moduleFilter ? { moduleFilter: Object.fromEntries(Object.entries(source.moduleFilter).map(([m, f]) => [m, { field: f.field, match: f.match, ...(f.negate ? { negate: true } : {}) }])) } : {}), ...(source.timezone ? { timezone: source.timezone } : {}), ...(source.geography?.length ? { geography: [...new Set(source.geography)] } : {}), ...(source.kind === "json_api" && source.nextPath ? { nextPath: source.nextPath, maxPagesPerRun: Number(source.maxPagesPerRun ?? 5), crawlCursor: null } : {}), ...(source.kind === "crawl" ? { discover: source.discover, pathPrefix: source.pathPrefix || "/", ...(source.pathPattern ? { pathPattern: source.pathPattern } : {}), ...(source.sitemap ? { sitemap: new URL(source.sitemap).toString() } : {}), ...(source.sitemapOrder ? { sitemapOrder: source.sitemapOrder } : {}), ...(source.newestPages ? { newestPages: source.newestPages } : {}), ...(source.nextDataPath ? { nextDataPath: source.nextDataPath } : {}), maxPagesPerRun: Number(source.maxPagesPerRun ?? 20), crawlDelayMs: Number(source.crawlDelayMs ?? 1000), crawlCursor: 0 } : {}), retentionHours, minIntervalMinutes, enabled: false, nextRunAt: null, lastSuccessAt: null, lastError: null, createdAt: iso() };
+  return { id: id("src"), url: url.toString(), kind: source.kind, modules: [...new Set(source.modules)], ...(datasets.length ? { datasets: [...new Set(datasets)] } : {}), ...(source.datasetMapping ? { datasetMapping: { ...source.datasetMapping } } : {}), ...(source.channelType ? { channelType: source.channelType } : {}), permission: source.permission, permissionEvidence: source.permissionEvidence.trim().slice(0, 500), termsReviewed: true, robotsReviewed: source.robotsReviewed === true, redistributionAllowed: true, externalRedistributionAllowed: source.externalRedistributionAllowed === true, consentVerified: source.consentVerified === true, ...(source.publicBusinesses === true ? { publicBusinesses: true } : {}), ...(publicPosts ? { publicPosts: true } : {}), ...(publicCompanies ? { publicCompanies: true } : {}), ...(source.scrubContacts === true ? { scrubContacts: true } : {}), attribution: String(source.attribution || url.hostname).slice(0, 180), itemsPath: source.itemsPath || "", mapping: source.mapping || {}, titleCompanyPrefix: source.titleCompanyPrefix === true, allRemote: source.allRemote === true, organizationOptional: source.organizationOptional === true, ...(source.organizationFrom ? { organizationFrom: { field: source.organizationFrom.field, ...(source.organizationFrom.match ? { match: source.organizationFrom.match } : {}) } } : {}), ...(source.requestDelayMs ? { requestDelayMs: source.requestDelayMs } : {}), ...(source.extraUrls ? { extraUrls: [...new Set(source.extraUrls)] } : {}), ...(source.dropPastAfter ? { dropPastAfter: source.dropPastAfter } : {}), ...(source.moduleFilter ? { moduleFilter: Object.fromEntries(Object.entries(source.moduleFilter).map(([m, f]) => [m, { field: f.field, match: f.match, ...(f.negate ? { negate: true } : {}) }])) } : {}), ...(source.timezone ? { timezone: source.timezone } : {}), ...(source.geography?.length ? { geography: [...new Set(source.geography)] } : {}), ...(source.kind === "json_api" && source.nextPath ? { nextPath: source.nextPath, maxPagesPerRun: Number(source.maxPagesPerRun ?? 5), crawlCursor: null } : {}), ...(source.kind === "crawl" ? { discover: source.discover, pathPrefix: source.pathPrefix || "/", ...(source.pathPattern ? { pathPattern: source.pathPattern } : {}), ...(source.sitemap ? { sitemap: new URL(source.sitemap).toString() } : {}), ...(source.sitemapOrder ? { sitemapOrder: source.sitemapOrder } : {}), ...(source.newestPages ? { newestPages: source.newestPages } : {}), ...(source.nextDataPath ? { nextDataPath: source.nextDataPath } : {}), maxPagesPerRun: Number(source.maxPagesPerRun ?? 20), crawlDelayMs: Number(source.crawlDelayMs ?? 1000), crawlCursor: 0 } : {}), retentionHours, minIntervalMinutes, enabled: false, nextRunAt: null, lastSuccessAt: null, lastError: null, createdAt: iso() };
 }
 /** Source text as plain text: no markup (even markup that arrived escaped), no script/style bodies, single spaces. */
 export function plainText(value) {
@@ -313,11 +325,18 @@ export function scrubContacts(text) {
     .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
+/** A remote-only source's events are online (WJ-990: CodeChef's contests), unless a record states otherwise. */
+function onlineOnly(source, attributes) {
+  if (source.allRemote !== true || !source.modules.includes("events") || attributes?.online !== undefined) return attributes;
+  return { ...(attributes ?? {}), online: true };
+}
 export function normalize(source, raw, module, observedAt = iso()) {
   // An unmapped field is absent, never the whole record; and only text, numbers and booleans count as values.
   const one = (path) => {
     // A template ("https://www.openstreetmap.org/{type}/{id}") is filled from the record's paths; any missing one leaves
     // the field unset, so no half-made link is ever stored.
+    // A literal ("=Amazon"): the same text for every record, for a source that is one company's own board.
+    if (typeof path === "string" && path.startsWith("=")) return path.slice(1).trim() || undefined;
     if (typeof path === "string" && path.includes("{")) {
       let missing = false;
       const filled = path.replace(/\{([\w.]{1,80})\}/g, (_, p) => {
@@ -348,6 +367,12 @@ export function normalize(source, raw, module, observedAt = iso()) {
   // brand, a maker or a stock code, not who sells the item. Only the organisation and extra fields take a "=" value.
   const stated = source.kind === "json_api" ? [source.mapping.organization, source.mapping.employer].find((p) => typeof p === "string" && p.startsWith("=") && p.slice(1).trim()) : undefined;
   let organization = source.kind === "rss" && source.publicCompanies === true ? "" : scrub(plainText(stated ? stated.slice(1).trim() : field("organization") ?? field("employer"))).slice(0, 200);
+  // A feed whose organisation is in another field says which (and, with a pattern, which part: its first group).
+  if (source.organizationFrom && source.kind === "rss") {
+    const text = plainText(raw?.[source.organizationFrom.field]);
+    const m = source.organizationFrom.match ? new RegExp(source.organizationFrom.match, "i").exec(text) : null;
+    organization = scrub(String(source.organizationFrom.match ? m?.[1] ?? "" : text).trim()).slice(0, 200);
+  }
   // A feed that names the company only as "Company: Title" says so in its own format; the source opts in to reading it.
   if (!organization && source.titleCompanyPrefix) {
     const at = title.indexOf(": ");
@@ -368,7 +393,7 @@ export function normalize(source, raw, module, observedAt = iso()) {
   const orgUrl = String(field("organizationUrl") ?? "").trim();
   const domainOf = (u) => { try { const h = new URL(/^https?:\/\//i.test(u) ? u : "https://" + u).hostname.toLowerCase().replace(/^www\./, ""); return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(h) ? h : ""; } catch { return ""; } };
   const organizationDomain = domainOf(orgUrl) || (source.organizationOptional ? domainOf(parsed.toString()) : "");
-  return { id: module + "_" + unique, module, sourceId: source.id, sourceName: source.attribution, sourceMethod: source.kind, title, organization, location: plainText(field("location")).slice(0, 180), description: scrub(richText(field("description"))).slice(0, 12000), canonicalUrl: parsed.toString(), publishedAt, observedAt, expiresAt: new Date(Date.parse(observedAt) + source.retentionHours * 3600000).toISOString(), remote: source.allRemote === true || field("remote") === true || field("remote") === "true", externalRedistributionAllowed: source.externalRedistributionAllowed, attributes: withZone(source, attributesOf(source, value, raw)), ...(organizationDomain ? { organizationDomain } : {}), status: "active" };
+  return { id: module + "_" + unique, module, sourceId: source.id, sourceName: source.attribution, sourceMethod: source.kind, title, organization, location: plainText(field("location")).slice(0, 180), description: scrub(richText(field("description"))).slice(0, 12000), canonicalUrl: parsed.toString(), publishedAt, observedAt, expiresAt: new Date(Date.parse(observedAt) + source.retentionHours * 3600000).toISOString(), remote: source.allRemote === true || field("remote") === true || field("remote") === "true", externalRedistributionAllowed: source.externalRedistributionAllowed, attributes: withZone(source, onlineOnly(source, attributesOf(source, value, raw))), ...(organizationDomain ? { organizationDomain } : {}), status: "active" };
 }
 function signCursor(payload, secret) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");

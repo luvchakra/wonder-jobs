@@ -1,0 +1,42 @@
+{
+  "url": "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_45001,limit=200,sortBy=POSTING_DATES_DESC,offset=0",
+  "kind": "json_api",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "US",
+    "IN",
+    "GB",
+    "AE"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Oracle's careers terms allow reuse of its job listings. Checked 2026-11-29: Oracle's own careers site (Oracle Recruiting Cloud, eeho.fa.us2.oraclecloud.com, site CX_45001) answers its public job-search API without sign-in with Oracle's current openings (about 2,900: title, place, posted date, short description), each linked to its job page. Large teams in India (Bengaluru, Hyderabad, Noida), the US, the UK and the Gulf.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Oracle careers",
+  "itemsPath": "items.0.requisitionList",
+  "extraUrls": [
+    "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_45001,limit=200,sortBy=POSTING_DATES_DESC,offset=200",
+    "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_45001,limit=200,sortBy=POSTING_DATES_DESC,offset=400",
+    "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_45001,limit=200,sortBy=POSTING_DATES_DESC,offset=600",
+    "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_45001,limit=200,sortBy=POSTING_DATES_DESC,offset=800"
+  ],
+  "requestDelayMs": 2000,
+  "mapping": {
+    "id": "Id",
+    "title": "Title",
+    "employer": "=Oracle",
+    "organizationUrl": "=https://www.oracle.com",
+    "location": "PrimaryLocation",
+    "description": "ShortDescriptionStr",
+    "applyUrl": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_45001/job/{Id}",
+    "postedAt": "PostedDate",
+    "attr.category": "JobFamily",
+    "attr.function": "JobFunction"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440
+}

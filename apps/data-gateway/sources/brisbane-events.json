@@ -1,0 +1,54 @@
+{
+  "url": "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=0&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+  "extraUrls": [
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=100&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=200&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=300&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=400&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=500&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=600&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=700&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=800&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=900&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1000&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1100&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1200&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1300&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1400&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1500&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1600&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1700&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1800&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime",
+    "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/brisbane-city-council-events/records?limit=100&offset=1900&where=end_datetime%20%3E%3D%20now()%20and%20start_datetime%20%3E%3D%20now(months%3D-1)&order_by=start_datetime"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "AU"
+  ],
+  "timezone": "Australia/Brisbane",
+  "itemsPath": "results",
+  "requestDelayMs": 1000,
+  "permissionEvidence": "Brisbane City Council's events open data (data.brisbane.qld.gov.au), licensed CC BY 4.0 per the dataset's metadata (read 2026-11-29). Library talks, tours, workshops, markets and festivals, each with its council page. Its robots.txt disallows /api/ (owner decision opendatasoft-robots). Terms pending: the owner confirms the CC BY attribution is met.",
+  "attribution": "Brisbane City Council events (CC BY 4.0)",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "web_link",
+    "title": "subject",
+    "description": "description",
+    "location": "venue",
+    "applyUrl": "web_link",
+    "attr.startDate": "start_datetime",
+    "attr.endDate": "end_datetime",
+    "attr.city": "venue"
+  },
+  "retentionHours": 72,
+  "minIntervalMinutes": 1440
+}

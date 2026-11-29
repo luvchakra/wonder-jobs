@@ -1,0 +1,36 @@
+{
+  "url": "https://hackathons.hackclub.com/api/events/upcoming/",
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "global"
+  ],
+  "itemsPath": "",
+  "permissionEvidence": "Hack Club's public hackathons API (hackathons.hackclub.com/api/events/upcoming, open source at github.com/hackclub/hackathons; no robots.txt on the host, 404 on 2026-11-29): upcoming high-school and student hackathons worldwide, with dates, place, whether virtual, and each one's own site. Terms pending: no data licence is stated for the listings; the owner confirms reuse.",
+  "attribution": "Hack Club Hackathons (hackathons.hackclub.com)",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "id",
+    "title": "name",
+    "location": [
+      "city",
+      "state",
+      "country"
+    ],
+    "applyUrl": "website",
+    "attr.startDate": "start",
+    "attr.endDate": "end",
+    "attr.online": "virtual",
+    "attr.country": "country",
+    "attr.city": "city"
+  },
+  "retentionHours": 48,
+  "minIntervalMinutes": 1440
+}

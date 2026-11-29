@@ -1,0 +1,40 @@
+{
+  "url": "https://api.mycareersfuture.gov.sg/v2/jobs?search=teacher&limit=100&page=0&sortBy=new_posting_date",
+  "kind": "json_api",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "geography": [
+    "SG"
+  ],
+  "itemsPath": "results",
+  "nextPath": "_links.next.href",
+  "maxPagesPerRun": 5,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  },
+  "mapping": {
+    "id": "uuid",
+    "title": "title",
+    "employer": "postedCompany.name",
+    "location": [
+      "address.districts.0.location",
+      "address.overseasCountry"
+    ],
+    "description": "description",
+    "applyUrl": "metadata.jobDetailsUrl",
+    "postedAt": "metadata.newPostingDate",
+    "organizationUrl": "postedCompany.companyUrl"
+  },
+  "attribution": "MyCareersFuture (Workforce Singapore)",
+  "permissionEvidence": "terms pending: confirm MyCareersFuture's terms of use allow reading its public job-search API and showing its listings with a link back. Checked 2026-11-29: the API its own site reads answers without a key or sign-in (about 1,800 posts for \"teacher\"); each has the employer, posting date and its own page. Singapore schools, preschools and tuition centres. Only teaching titles are kept."
+}

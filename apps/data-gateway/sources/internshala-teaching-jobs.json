@@ -1,0 +1,32 @@
+{
+  "url": "https://internshala.com/jobs/teaching-jobs/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job/detail/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "IN"
+  ],
+  "maxPagesPerRun": 30,
+  "attribution": "Internshala · Teaching jobs",
+  "extraUrls": [
+    "https://internshala.com/jobs/teaching-jobs/page-2/"
+  ],
+  "permissionEvidence": "terms pending: confirm Internshala's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows /job/details/ and /job/search/, not /jobs/ or /job/detail/; its teaching-jobs pages link /job/detail/<slug> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation). Teaching jobs for freshers at Indian schools, preschools and ed-tech companies. Only teaching titles are kept.",
+  "robotsReviewed": true,
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  }
+}
