@@ -264,6 +264,32 @@ A crawl reads up to 30 pages a run and adds to earlier runs, so the India source
 | Ed-tech and school boards with no teaching posts on the day | Khan Academy, Coursera, Udemy, GoStudent, Outschool, Cambly, Relay, Minerva, Guild, BASIS, Unacademy, Newton School (boards answer; none had a teaching-titled post). No public board found for Cuemath, Vedantu, BYJU'S, PhysicsWallah, upGrad, LEAD, Orchids, VIBGYOR or Teach For India on the six platforms. |
 | KVS, NVS, state boards, Indian university recruitment pages | Not re-tried: the 2026-11-01 result stands (no feed or JobPosting data; KVS and NVS don't answer from our servers). |
 
+**Second pass, 2026-11-29 (WJ-951): India, the Gulf, school groups**
+
+Each was fetched on 2026-11-29 through the gateway's own validate-and-crawl code against the live site (one short run each; a crawl carries on from where the last run stopped, so the counts grow over runs). All are gateway sources in the catalogue, paused until Test and Activate, and all are **terms pending** (what to confirm is in each one's permission evidence).
+
+| Source | File | Kind | Place | Tested |
+|---|---|---|---|---|
+| JobsInEducation.net | `jobsineducation-india.json` | Crawl of its newest-jobs sitemap, read from each page's Next.js data (school, city, posting and closing dates) | **India**: schools, colleges, coaching, ed-tech | 10 of 10 pages; its sitemap lists 10,000 jobs posted in November 2026 (5,000 read per cycle, 50 pages an hour). Some posts name the employer only as the site shows it ("Renowned College"). Contact details (masked on the page) are never read. |
+| Nord Anglia Education careers | `nord-anglia-careers.json` | Crawl of its SuccessFactors sitemap, through the page reader (`pageMeta`: School, Location, Job Posting Date) | Gulf, India, Asia, Europe, Americas | 7 teaching posts of 12 pages; sitemap lists 300 vacancies (about 170 teaching, 42 in the Gulf, 13 in India) |
+| GEMS Education careers | `gems-education-careers.json` | Crawl of the newest jobs its `/en/` page links (JobPosting) | **UAE** | 10 of 10 pages |
+| Taaleem careers | `taaleem-careers.json` | Same platform as GEMS | **UAE** | 9 of 10 pages |
+| Bayt.com teacher jobs | `bayt-teaching-gulf.json` | Crawl of the UAE, Saudi, Qatar and Kuwait teacher-jobs pages (30 posts each) | **Gulf** | 10 teaching posts of 19 pages read in one run (121 found) |
+
+Two small generic gateway changes came with them: the page reader matches a label written with its colon ("School:") only to the page's own "School:" line, so a search filter of the same name earlier on the page is passed over; and a JSON-LD block that fails to parse because of raw line breaks or an escaped apostrophe in its strings (GEMS's and Taaleem's) is read again with those fixed (`collect.mjs::lenientJson`).
+
+**Tried 2026-11-29 (second pass), not added**
+
+| Source | Result |
+|---|---|
+| foundit.in (Monster India), Quikr Jobs, GulfTalent | Refused the fetch (403); skipped. |
+| Naukrigulf, Laimoon, jobhai | Did not answer from our servers. |
+| Naukri, TimesJobs, Talentmate | Listing and job pages are drawn by script, with no JobPosting or page data a crawl can read. |
+| 21K School (on Keka) | Its Keka board's pages are drawn by script and its job links sit on another host; no feed found. |
+| ISP (Jobvite), Cognita | No public job listing found at the addresses tried (Jobvite sends to a "job not found" page). |
+| Indian and global tutoring and ed-tech boards on Greenhouse, Lever, Ashby, Workable and SmartRecruiters | PlanetSpark, Bhanzu, BrightChamps, Codeyoung, JetLearn, Cuemath, Vedantu, Toppr, Extramarks, Eruditus, Great Learning, Simplilearn, Scaler, Masai, Coding Ninjas, Leverage Edu, Teachmint, LEAD, Suraasa, Varsity Tutors, Chegg, Lingoda, italki, Wyzant, Kaplan, Kumon, Mathnasium, Teach For America, City Year, IDEA, BASIS, Amplify, Newsela and others: no board on those platforms, or no teaching-titled post on the day. Indian ed-techs mostly hire through Keka, Darwinbox or Zoho Recruit, whose boards have no documented public feed. |
+| TeacherOn and similar tutor-request sites | Not built: posts are private individuals' requests for tutors. |
+
 **Open issues**
 1. **No official Indian school-vacancy feed.** Coverage comes from six Indian job sites' teaching pages (above, once activated), Adzuna/Jooble keys, and schools posting on WonderWorks.
 2. **Private schools and tutors** mostly hire through channels with no API.

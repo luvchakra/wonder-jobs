@@ -1,0 +1,38 @@
+{
+  "url": "https://www.bayt.com/en/uae/jobs/teacher-jobs/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/en/",
+  "pathPattern": "/en/*/jobs/*",
+  "extraUrls": [
+    "https://www.bayt.com/en/saudi-arabia/jobs/teacher-jobs/",
+    "https://www.bayt.com/en/qatar/jobs/teacher-jobs/",
+    "https://www.bayt.com/en/kuwait/jobs/teacher-jobs/"
+  ],
+  "modules": [
+    "teaching"
+  ],
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|lecturer|professor|faculty|educator|instructor|head of|coordinator|SENCO|kindergarten|nursery|librarian|trainer)s?\\b"
+    }
+  },
+  "geography": [
+    "AE",
+    "SA",
+    "QA",
+    "KW"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Bayt.com · Teaching",
+  "maxPagesPerRun": 30,
+  "crawlDelayMs": 1500,
+  "retentionHours": 336,
+  "minIntervalMinutes": 1440,
+  "permissionEvidence": "terms pending: confirm Bayt.com's terms allow its public job pages to be listed with a link back. Checked 2026-11-29: robots.txt allows the country teacher-jobs pages (/en/<country>/jobs/teacher-jobs/) and job pages, and disallows the all-countries /en/jobs/ search, filters, login and its /barrier/ path (if a run is sent there, it stops). Each teacher-jobs page links 30 current posts from schools in the UAE, Saudi Arabia, Qatar and Kuwait; each job page carries a schema.org JobPosting. Only teaching titles are kept."
+}

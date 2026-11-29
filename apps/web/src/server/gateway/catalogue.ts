@@ -184,6 +184,11 @@ import teachPlacementindiaTeachingJobs from "../../../../data-gateway/sources/pl
 import teachTesJobs from "../../../../data-gateway/sources/tes-jobs.json";
 import teachAjarnThailand from "../../../../data-gateway/sources/ajarn-thailand.json";
 import teachNzEducationGazette from "../../../../data-gateway/sources/nz-education-gazette.json";
+import teachNordAngliaCareers from "../../../../data-gateway/sources/nord-anglia-careers.json";
+import teachGemsEducationCareers from "../../../../data-gateway/sources/gems-education-careers.json";
+import teachTaaleemCareers from "../../../../data-gateway/sources/taaleem-careers.json";
+import teachBaytTeachingGulf from "../../../../data-gateway/sources/bayt-teaching-gulf.json";
+import teachJobsineducationIndia from "../../../../data-gateway/sources/jobsineducation-india.json";
 import weWorkRemotelyProgramming from "../../../../data-gateway/sources/we-work-remotely-programming.json";
 import weWorkRemotelyFullStack from "../../../../data-gateway/sources/we-work-remotely-full-stack.json";
 import weWorkRemotelyBackEnd from "../../../../data-gateway/sources/we-work-remotely-back-end.json";
@@ -442,6 +447,11 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "tes-jobs.json": teachTesJobs as Record<string, unknown>,
   "ajarn-thailand.json": teachAjarnThailand as Record<string, unknown>,
   "nz-education-gazette.json": teachNzEducationGazette as Record<string, unknown>,
+  "nord-anglia-careers.json": teachNordAngliaCareers as Record<string, unknown>,
+  "gems-education-careers.json": teachGemsEducationCareers as Record<string, unknown>,
+  "taaleem-careers.json": teachTaaleemCareers as Record<string, unknown>,
+  "bayt-teaching-gulf.json": teachBaytTeachingGulf as Record<string, unknown>,
+  "jobsineducation-india.json": teachJobsineducationIndia as Record<string, unknown>,
   "we-work-remotely-programming.json": weWorkRemotelyProgramming as Record<string, unknown>,
   "we-work-remotely-full-stack.json": weWorkRemotelyFullStack as Record<string, unknown>,
   "we-work-remotely-back-end.json": weWorkRemotelyBackEnd as Record<string, unknown>,
