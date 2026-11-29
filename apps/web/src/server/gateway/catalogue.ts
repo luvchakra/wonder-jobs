@@ -180,6 +180,10 @@ import thpSamhsaMentalHealth1 from "../../../../data-gateway/sources/samhsa-ment
 import thpSamhsaMentalHealth2 from "../../../../data-gateway/sources/samhsa-mental-health-2.json";
 import thpSamhsaMentalHealth3 from "../../../../data-gateway/sources/samhsa-mental-health-3.json";
 import thpSamhsaMentalHealth4 from "../../../../data-gateway/sources/samhsa-mental-health-4.json";
+import thpNpiMentalHealthOrganisations1 from "../../../../data-gateway/sources/npi-mental-health-organisations-1.json";
+import thpNpiMentalHealthOrganisations2 from "../../../../data-gateway/sources/npi-mental-health-organisations-2.json";
+import thpNpiMentalHealthOrganisations3 from "../../../../data-gateway/sources/npi-mental-health-organisations-3.json";
+import thpNpiMentalHealthOrganisations4 from "../../../../data-gateway/sources/npi-mental-health-organisations-4.json";
 import thpAthenaCentres from "../../../../data-gateway/sources/athena-centres.json";
 import teachaway from "../../../../data-gateway/sources/teachaway-international.json";
 import ukTeachingVacancies from "../../../../data-gateway/sources/uk-teaching-vacancies.json";
@@ -468,6 +472,10 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "samhsa-mental-health-2.json": thpSamhsaMentalHealth2 as Record<string, unknown>,
   "samhsa-mental-health-3.json": thpSamhsaMentalHealth3 as Record<string, unknown>,
   "samhsa-mental-health-4.json": thpSamhsaMentalHealth4 as Record<string, unknown>,
+  "npi-mental-health-organisations-1.json": thpNpiMentalHealthOrganisations1 as Record<string, unknown>,
+  "npi-mental-health-organisations-2.json": thpNpiMentalHealthOrganisations2 as Record<string, unknown>,
+  "npi-mental-health-organisations-3.json": thpNpiMentalHealthOrganisations3 as Record<string, unknown>,
+  "npi-mental-health-organisations-4.json": thpNpiMentalHealthOrganisations4 as Record<string, unknown>,
   "athena-centres.json": thpAthenaCentres as Record<string, unknown>,
   "teachaway-international.json": teachaway as Record<string, unknown>,
   "uk-teaching-vacancies.json": ukTeachingVacancies as Record<string, unknown>,

@@ -1,0 +1,63 @@
+{
+  "url": "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=MI&limit=200&skip=200",
+  "kind": "json_api",
+  "modules": [
+    "therapists"
+  ],
+  "geography": [
+    "US"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "NPPES NPI Registry API (US CMS), read 2026-11-29: free, public, no key; NPI data is disclosable under FOIA. Organisations only (NPI-2) with a mental-health taxonomy whose name reads as a practice (moduleFilter); the practice location's town, state and phone, never the mailing address, the authorised official or any individual. Terms pending: the owner confirms CMS's data-dissemination notice.",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "NPI Registry (CMS NPPES)",
+  "extraUrls": [
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=NJ&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=VA&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=WA&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=AZ&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=MA&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=TN&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=IN&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=MO&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=MD&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=WI&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=CO&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=MN&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=SC&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=AL&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=LA&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=KY&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=OR&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=OK&limit=200&skip=200",
+    "https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Mental%20Health&state=CT&limit=200&skip=200"
+  ],
+  "requestDelayMs": 1000,
+  "itemsPath": "results",
+  "moduleFilter": {
+    "therapists": {
+      "field": "title",
+      "match": "^(?!.*crisis).*(clinic|cent(er|re)|counsel|behavio|mental|psych|therap|wellness|health|services|institute|foundation|recovery|family|associates|group|program|care|solutions|ministr|agency|hospital)"
+    }
+  },
+  "mapping": {
+    "id": "number",
+    "title": "basic.organization_name",
+    "organization": "basic.organization_name",
+    "applyUrl": "https://npiregistry.cms.hhs.gov/provider-view/{number}",
+    "location": [
+      "addresses[address_purpose=LOCATION].city",
+      "addresses[address_purpose=LOCATION].state",
+      "=US"
+    ],
+    "publishedAt": "basic.last_updated",
+    "attr.phone": "addresses[address_purpose=LOCATION].telephone_number",
+    "attr.city": "addresses[address_purpose=LOCATION].city",
+    "attr.region": "addresses[address_purpose=LOCATION].state"
+  },
+  "retentionHours": 720,
+  "minIntervalMinutes": 10080
+}

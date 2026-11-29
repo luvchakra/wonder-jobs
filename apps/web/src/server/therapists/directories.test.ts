@@ -92,6 +92,34 @@ describe("Overture's places and Athena's centres (WJ-981)", () => {
   });
 });
 
+describe("the NPI Registry (WJ-982)", () => {
+  const folder = join(process.cwd(), "..", "data-gateway", "sources");
+  // An NPI-2 record as the registry's API returned it on 2026-11-29 (CA, taxonomy "Mental Health"): its mailing address first.
+  const record = (name: string, number: string) => ({
+    number,
+    basic: { organization_name: name, last_updated: "2017-05-15", authorized_official_first_name: "RONNIE", authorized_official_last_name: "FERNANDEZ", authorized_official_telephone_number: "3237933595" },
+    addresses: [
+      { address_purpose: "MAILING", address_1: "PO BOX 1404", city: "REDONDO BEACH", state: "CA", postal_code: "902770000", telephone_number: "310-000-0000" },
+      { address_purpose: "LOCATION", address_1: "2390 CRENSHAW BLVD", city: "TORRANCE", state: "CA", postal_code: "905011234", telephone_number: "310-291-9997" },
+    ],
+    taxonomies: [{ desc: "Counselor, Mental Health", primary: true }],
+  });
+
+  it("keeps organisations named as practices at their practice location, and never the official, a street or a crisis line", () => {
+    const def = JSON.parse(readFileSync(join(folder, "npi-mental-health-organisations-1.json"), "utf8"));
+    const { normalizeAll } = gatewayCore as unknown as { normalizeAll: (s: unknown, items: unknown[], at: string) => { results: GatewayListing[]; filtered: number } };
+    const out = normalizeAll({ ...validateSource(def), id: "src_npi" }, [record("1404 FAMILY CENTER", "1639606221"), record("10-20 CLUB INC.", "1831665538"), record("1736 FAMILY CRISIS CENTER", "1992837694")], "2026-11-29T00:00:00.000Z");
+    expect(out.filtered).toBe(2);
+    expect(out.results).toHaveLength(1);
+    const l = out.results[0];
+    expect(l).toMatchObject({ title: "1404 FAMILY CENTER", location: "TORRANCE, CA, United States", canonicalUrl: "https://npiregistry.cms.hhs.gov/provider-view/1639606221", sourceName: dir("npi").gatewayName });
+    expect(JSON.stringify(l)).not.toMatch(/RONNIE|FERNANDEZ|3237933595|CRENSHAW|905011234|REDONDO|PO BOX/);
+    const raw = rawFromDirectory(l, dir("npi"))!;
+    expect(raw).toMatchObject({ location: "TORRANCE, CA, United States", city: "TORRANCE" });
+    expect(readDirectoryTags(raw.tags!)).toEqual({ dir: "npi", kind: "Mental-health practice", web: undefined, phone: "310-291-9997" });
+  });
+});
+
 describe("reading a directory from the gateway", () => {
   it("reads only its own source's listings, by place under its everyday names, and each practice once", async () => {
     gateway.rows = [PRACTO, { ...PRACTO, id: "t_4b" }, SAMHSA];
@@ -148,11 +176,11 @@ describe("a directory's practice in Find", () => {
 
 describe("the Therapists directory source files", () => {
   const folder = join(process.cwd(), "..", "data-gateway", "sources");
-  const mine = readdirSync(folder).filter((f) => /^(practo-clinics|recovery|mindtalk|headspace|samhsa-mental-health|ny-omh|finess-cmp|cmha|athena|overture-therapists)/.test(f));
+  const mine = readdirSync(folder).filter((f) => /^(practo-clinics|recovery|mindtalk|headspace|samhsa-mental-health|ny-omh|finess-cmp|cmha|athena|overture-therapists|npi-mental-health)/.test(f));
   const defs = mine.map((f) => [f, JSON.parse(readFileSync(join(folder, f), "utf8")) as Record<string, unknown>] as const);
 
   it("are valid, Therapists only, practices only, start paused, and each belongs to a directory the module shows", () => {
-    expect(defs).toHaveLength(17);
+    expect(defs).toHaveLength(21);
     for (const [f, def] of defs) {
       const s = validateSource(def);
       expect(s.modules, f).toEqual(["therapists"]);
