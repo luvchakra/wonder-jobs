@@ -365,6 +365,41 @@ Still not built: any register or directory of individuals; licence checks; crisi
 
 All three are lines on Admin → Data → Setup to-do (`therapists-cqc`, `therapists-nhs-service-search`, `therapists-findtreatment`); the two keys are in `server/jobslake/platformKeys.ts`. A fetcher is added when the documented request and a sample response are in hand, never before.
 
+**Directories and registers of practices (2026-11-29, WJ-980): eight sources, fifteen gateway files, each fetched live on 2026-11-29 with the gateway's own validation and collector**
+
+All are `modules: ["therapists"]`, `publicBusinesses`, paused until Admin → Sources → Import tests and activates them. The module shows each as its own source (`modules/therapists/directories.ts`, `server/therapists/sources.ts::fetchDirectory`): a listing carries the source's name ("Listed on …"), only what the source states, and no rating, fee, licence or "verified" claim. No key is needed for any of them. "Records" is what one dry run returned (valid / found); crawls add to earlier runs, so their first run is a fraction of the site.
+
+| Source (files) | Where | Kind | Records in one run | Per-record URL, date | Terms pending (owner confirms) |
+|---|---|---|---|---|---|
+| Practo clinics (`practo-clinics-{north,west,south,east}.json`) | India, 16 cities | Crawl: the city pages "psychiatry clinics" and "psychology clinics" link to clinic pages (schema.org MedicalClinic). 35 clinic pages found per file | 14 / 14 in a 45 s run (south); about 140 across the four files once covered | The clinic's Practo page; no date | Practo's terms on automated access. robots.txt allows `/<city>/clinics/` and `/<city>/clinic/`. Doctors' pages are never read |
+| Recovery.com, India (`recovery-india.json`) | India | One page (`/india/`) stating 50 centres as schema.org MedicalBusiness | 50 / 50 | The centre's Recovery.com page; no date | Recovery.com's terms of use. robots.txt allows `/` |
+| Recovery.com, all centres (`recovery-centres.json`) | Worldwide | Crawl of `centers-sitemap.xml`: 27,487 centre pages (rehab, outpatient, therapy practices) | 28 / 28 in a 45 s run; 50 pages a run, 300 on the long runner | The centre's Recovery.com page; no date | As above. Covering the whole sitemap takes weeks at this pace, by design |
+| Mindtalk centres (`mindtalk-centres.json`) | Bengaluru | Crawl of its sitemap under `/centers/` (LocalBusiness + MedicalClinic) | 4 / 4 | The centre's own page | Mindtalk's terms |
+| FindTreatment.gov, SAMHSA (`samhsa-mental-health-{1..4}.json`) | United States | JSON: the locator's own export, mental-health facilities, 200 a page, 67 pages (13,264 records) | 3,180 / 3,369 and 2,325 / 2,510 (files 1 and 4; 92–94% valid, the rest have no https website) | The facility's own website (the export has no per-facility page); no date | SAMHSA's developer guide says access is for "approved users"; the export answered without a key. Owner decision `therapists-findtreatment` |
+| New York State OMH programmes (`ny-omh-programs.json`) | New York State | JSON (Socrata, data.ny.gov `6nvr-tbv8`), outpatient and support programmes only; emergency and crisis programmes left out | 4,182 / 4,182 | The programme's own record on data.ny.gov (JSON); the dataset's monthly date | The Open NY terms of use and credit wording |
+| FINESS, centres médico-psychologiques (`finess-cmp-france.json`) | France | JSON (Opendatasoft mirror of FINESS, category 156) | 1,947 / 1,947 | The establishment's row on public.opendatasoft.com; the register's last-change date | Licence Ouverte credit wording |
+| CMHA branches (`cmha-branches.json`) | Canada | JSON (cmha.ca's public WordPress API, `wpsl_stores`) | 83 / 83 | The branch's page on cmha.ca; its last-modified date | CMHA's terms of use. Name and link only: the API gives no town |
+| headspace centres (`headspace-centres.json`) | Australia | Crawl: the centre index links to 177 pages, each a schema.org LocalBusiness | 13 / 13 in a 45 s run | The centre's own page | headspace's terms of use |
+
+Two small generic changes to shared code went with it (said in the PR): the gateway's page reader (`collect.mjs::parseStructured`) reads schema.org MedicalBusiness, MedicalClinic, Hospital and Psychiatric as businesses (never Physician or Person), and `server/gateway/listings.ts::gatewayListings` takes `sourceNames`, so a module reads one source's listings at a time. Without that, OpenStreetMap's practices (read from the module's first 1,000 gateway rows) would have been crowded out by the registers.
+
+**Tried and not added (2026-11-29)**
+
+| Candidate | What happened |
+|---|---|
+| US NPI Registry (organisations, NPI-2, taxonomy "Mental Health") | Works without a key (2,546 valid in one run), but the records are billing entities ("220 FRONT STREET LLC", one-person PLLCs), and the practice address is not at a fixed position in the record, so towns came out wrong. SAMHSA covers US facilities better. Not added. |
+| NHS ODS organisation API (England) | Works without a key, but none of its 206 organisation roles identifies mental-health or talking-therapy services. Not a source of practices. |
+| NHS Talking Therapies finder (nhs.uk) | The list of services is behind a "find your GP" search form, with no list page or feed. Still needs the keyed NHS Service Search API (`therapists-nhs-service-search`). |
+| Mind (mind.org.uk), Relate (relate.org.uk) | 403 with a Cloudflare challenge. Not passed; recorded and left. |
+| data.gov.in, api.data.gov.in, Tele-MANAS, Manodarpan, Karnataka e-Manas and KSMHA, MoSJE grants portal, NHP | Connection reset or no answer from the build network (nmba.dosje.gov.in answered 503/500, facility.abdm.gov.in 403). Could not be verified from here; unchanged from the 2026-11-01 finding. |
+| Overpass, India-wide query | The three public Overpass servers timed out or reset from the build network, so a country-wide OpenStreetMap query could not be tested. The existing city files are unchanged. |
+| Indian chains without centre data: Amaha, Athena, Lissun, Cadabams, Tulasi, Samarpan, Hope Trust, Alpha Healing, Veda | Sitemaps load. The centre pages opened (Amaha, Athena, Lissun, Cadabams) carry no schema.org business block (FAQ, article or organisation only); the others' sitemaps show treatment and blog pages but no page per centre, and were not opened further. Mpower's city pages do carry LocalBusiness, but named "Best Psychiatrist in Pune - Mpower", which is not a practice's name; left out. |
+| ClinicSpots, Lybrate | Their psychiatry pages list doctors (schema.org Physician): individuals, not taken. |
+| King County (WA) providers, Chicago CDPH mental-health resources, Norfolk (VA) | King County's websites are http only and it has no page per provider; Chicago's dataset was retired in 2023; Norfolk's is service hours, not places. |
+| Healthpoint (NZ), Medicare Mental Health (AU), Jigsaw, Pieta and MyMind (IE) | Healthpoint's mental-health page has no structured data; medicarementalhealth.gov.au did not answer; Jigsaw's sitemap shows no centre pages; Pieta's and MyMind's sites have no open list API. One request each, not explored further. |
+| Not tried at all | Canadian, Australian, Irish and EU government open-data portals (other than France), Finland's service register (one wrong request, 400), Singapore, Hong Kong, the UAE, South Africa. Worth a second pass. |
+| Overture Maps Places (counselling, psychotherapy, psychologist categories, India) | Not tried here: it is collected by the shared layer's own workflow (`overture-collect.py`) for the prospect dataset, which a module session does not edit. Asked of the shared-layer session; likely the largest India source still open. |
+
 ## 8. Co-founders
 
 Dataset `cofounders`. WonderWorks founders only (`server/cofounders/sources.ts`).
@@ -644,6 +679,125 @@ Dataset `marketplace`. WonderWorks listings (`server/marketplace/sources.ts`), p
 | TJORI (`tjori-products`) | about 2,500 | Handcrafted fashion, jewellery and home accessories. |
 
 Looked at, not added: **Nicobar** (rate-limits our servers, 429), **India Circus**, **Jaypore**, **Fabindia** (no public product feed), **Craftsvilla**, **Dastkari Haat**, **Rangreez** (did not answer), **KVIC** (robots.txt disallows everything), **Tribes India** (no robots or feed), **eauctionsindia.com** (bank auctions, mostly property: out of scope), **MSTC**, **IBAPI**, **data.gov.in** (no answer from our servers). Pre-loved: no open Indian dealer feed found; OLX, Quikr and Facebook Marketplace are never read. Terms are pending for all three shops; images stay off until the security policy allows the shops' image host (owner decision on Setup to-do).
+
+**More shops (2026-11-29, WJ-1000; owner, 2026-11-28: "go deeper, look for more sources").** 83 more shops' own product feeds, found by asking about 300 craft, handloom, emporium, pre-loved, refurbished, rental and fair-trade sites for `/products.json`. Each is a paused gateway source of the same shape as the first three (`modules: ["marketplace"]`, `publicBusinesses: true`, "terms pending", 1.5 s between pages, twice a day at most, 4-day retention, at most about 1,000 items a run, so the biggest catalogues are read in part). Each was run through the gateway's own collector against the live shop: 59,016 records read in all, 45,642 of them showable (a price of at least 1 and in stock; the rest drop out in Find). Three things differ from the first three shops:
+
+- **The seller is the shop**, named in its file (`"employer": "=Khadi India (KVIC)"`): these feeds' vendor field is a brand, a maker's stock name or a code, and sometimes a person's name, which is never read.
+- **A shop that prices in dollars or pounds says so** (`"attr.currency": "=USD"`), and Find shows its price as stated.
+- **A shop that sells only pre-owned goods marks every item Used** (`"attr.condition": "=Used"`; Open box for mobex.in). Where a shop also sells new goods, a filter keeps only the items whose title or type says pre-owned, refurbished or open box.
+
+These use the gateway's literal mapping value (`=text`, added by the Jobs session in WJ-897); no gateway code changes here. No shop file states a title, a link, a price or availability: those are always the record's own (a test checks).
+
+*Indian craft, handloom and home shops (66; rupees).*
+
+| Source | In its catalogue | Live test, 2026-11-29 | Notes |
+|---|---|---|---|
+| iTokri (`itokri-products`) | 25,000+ | 1,000 read, 929 showable | Handmade textiles, crafts and art from artisan groups across India (Gwalior). |
+| Rangsutra (`rangsutra-products`) | 574 | 574 read, 509 showable | An artisan-owned company: hand-embroidered and handwoven clothing and home textiles from rural Rajasthan and elsewhere. |
+| Suta (`suta-products`) | 6,436 | 1,000 read, 576 showable | Handwoven and handcrafted sarees and clothing made with weaver clusters. |
+| ellementry (`ellementry-products`) | 1,237 | 1,000 read, 459 showable | Handcrafted tableware, kitchen and home goods (Jaipur). |
+| Nestasia (`nestasia-products`) | 14,908 | 1,000 read, 877 showable | Home decor, tableware and gifts. robots.txt bars 32 named crawlers, not ours. |
+| The Decor Kart (`the-decor-kart-products`) | 2,351 | 1,000 read, 993 showable | Home decor, frames, tableware and gifts. |
+| Freedom Tree (`freedom-tree-products`) | 2,122 | 1,000 read, 967 showable | Design-led furniture, textiles and home decor (Mumbai). |
+| Peepul Tree (`peepul-tree-products`) | 275 | 275 read, 227 showable | Handmade Indian crafts and home textiles sold with their makers' stories. |
+| Brown Living (`brown-living-products`) | 4,936 | 1,000 read, 543 showable | A marketplace of sustainable, plastic-free everyday goods from Indian makers. |
+| Sirohi (`sirohi-products`) | 483 | 483 read, 403 showable | A social enterprise: baskets, bags and furniture handwoven by women artisans from upcycled and natural fibres. |
+| Zishta (`zishta-products`) | 403 | 403 read, 362 showable | Traditional cookware and home goods made by artisan clusters (brass, clay, iron, soapstone). robots.txt bars 2 named crawlers, not ours. |
+| Chidiyaa (`chidiyaa-products`) | 1,113 | 1,000 read, 672 showable | Hand-block-printed and handwoven sarees and clothing. |
+| The Indian Ethnic Co. (`the-indian-ethnic-co-products`) | 1,140 | 1,000 read, 708 showable | Handcrafted clothing in traditional Indian textiles. |
+| P-TAL (`ptal-products`) | 119 | 119 read, 94 showable | Brass, copper and kansa utensils hand-beaten by the Thathera artisans of Punjab. |
+| WeaverStory (`weaverstory-products`) | 13,643 | 1,000 read, 771 showable | Handwoven sarees and textiles from Banaras, Kanchipuram and other weaving clusters. |
+| The India Craft House (`india-craft-house-products`) | 3,848 | 1,000 read, 782 showable | Traditional Indian handicrafts from artisan groups and craft enterprises. |
+| Kashmir Box (`kashmir-box-products`) | 1,000 | 1,000 read, 865 showable | Kashmiri crafts: pashmina, embroidery, papier-mache, foods. |
+| Kadam Haat (`kadam-haat-products`) | 269 | 269 read, 234 showable | A social enterprise: baskets and bags woven from natural fibres by rural artisans. |
+| Craft Maestros (`craft-maestros-products`) | 1,241 | 1,000 read, 371 showable | Indian master artisans' handicrafts. |
+| EkiBeki (`ekibeki-products`) | 367 | 367 read, 299 showable | A social enterprise reviving Indian crafts: bidri, lacquerware, dhokra and others. |
+| The Bombay Store (`the-bombay-store-products`) | 1,736 | 1,000 read, 650 showable | Indian gifts, crafts and home decor (Mumbai, since 1906). |
+| Zwende (`zwende-products`) | 25,000+ | 1,000 read, 721 showable | A marketplace of independent Indian artists and craft studios. robots.txt bars 1 named crawlers, not ours. |
+| Phool (`phool-products`) | 147 | 147 read, 107 showable | Incense and wellness goods handmade from recycled temple flowers (Kanpur). |
+| Dharavi Market (`dharavi-market-products`) | 230 | 230 read, 222 showable | Leather goods and crafts made by Dharavi's artisans (Mumbai). |
+| IKKIS (`ikkis-products`) | 180 | 180 read, 148 showable | Contemporary takes on everyday Indian objects, made by craftspeople. |
+| Auroville Online Store (`auroville-products`) | 2,220 | 1,000 read, 943 showable | Goods made by Auroville's units: handmade paper, incense, clothing, foods. |
+| Indiehaat (`indiehaat-products`) | 5,173 | 1,000 read, 995 showable | Handloom and hand-printed sarees, fabrics and clothing. |
+| Parisera (`parisera-products`) | 2,354 | 1,000 read, 902 showable | Handwoven sarees and textiles from weavers and heritage shops. |
+| Khadi India (KVIC) (`khadi-india-products`) | 787 | 787 read, 651 showable | The Khadi and Village Industries Commission's own online shop: khadi cloth, clothing and village-industry goods. |
+| Nicobar (`nicobar-products`) | 16,228 | 1,000 read, 836 showable | Design-led clothing and home goods (Delhi). |
+| Fabindia (`fabindia-products`) | 25,000+ | 1,000 read, 808 showable | Clothing, furnishings and home goods made with craft clusters across India. |
+| Orange Tree Home (`orange-tree-products`) | 765 | 765 read, 757 showable | Handcrafted furniture and lighting (Jodhpur). |
+| VarEesha (`vareesha-products`) | 1,322 | 1,000 read, 454 showable | Handcrafted home decor and tableware from Indian design studios. |
+| Artisera (`artisera-products`) | 4,397 | 1,000 read, 533 showable | Indian fine art and collectibles. |
+| Shilpsutra (`shilpsutra-products`) | 359 | 359 read, 291 showable | Handcrafted clothing and accessories. |
+| Iraaya (`iraaya-products`) | 162 | 162 read, 159 showable | Handwoven sarees. |
+| Indethnic (`indethnic-products`) | 106 | 250 read, 209 showable | Handloom sarees and clothing. |
+| Claymango (`claymango-products`) | 1,317 | 1,000 read, 783 showable | Handmade home goods from Indian craft studios. |
+| Upcycleluxe (`upcycleluxe-products`) | 4,156 | 1,000 read, 897 showable | A marketplace of upcycled and sustainable goods from Indian makers. |
+| EcoKaari (`ecokaari-products`) | 754 | 754 read, 745 showable | A social enterprise: bags and accessories handwoven from waste plastic on charkha and handloom (Pune). |
+| Dwij (`dwij-products`) | 213 | 214 read, 194 showable | Bags and accessories upcycled from post-consumer jeans (Mumbai). |
+| Bandhej (`bandhej-products`) | 475 | 475 read, 474 showable | Handcrafted clothing and textiles (Ahmedabad). |
+| Avani Earthcraft (`avani-earthcraft-products`) | 143 | 143 read, 95 showable | A Kumaon cooperative: naturally dyed, handspun and handwoven textiles. |
+| Peoli (`peoli-products`) | 176 | 176 read, 71 showable | Hand-knitted and handwoven woollens made by women artisans in Almora. |
+| Baro Market (`baro-market-products`) | 415 | 415 read, 385 showable | A marketplace of Indian artists and craft makers. |
+| Nalli (`nalli-products`) | 25,000+ | 1,000 read, 989 showable | Silk and handloom sarees (Chennai, since 1928). |
+| IKIRU (`ikiru-products`) | 7,248 | 1,000 read, 893 showable | Furniture and home goods from Indian design studios. |
+| Oorjaa (`oorjaa-products`) | 332 | 339 read, 339 showable | Handmade lighting from banana fibre, cork and other sustainable materials (Bengaluru). |
+| Kankatala (`kankatala-products`) | 12,725 | 1,000 read, 835 showable | Handloom sarees from weaving clusters across India (Visakhapatnam). |
+| Pinklay (`pinklay-products`) | 1,562 | 1,000 read, 873 showable | Hand-block-printed clothing and home furnishings. |
+| Home Artisan (`home-artisan-products`) | 1,146 | 1,000 read, 545 showable | Home decor, tableware and furnishings. |
+| ExclusiveLane (`exclusivelane-products`) | 1,444 | 1,000 read, 552 showable | Handcrafted home decor and tableware from Indian artisans. |
+| Aapno Rajasthan (`aapno-rajasthan-products`) | 4,338 | 1,000 read, 348 showable | Rajasthani handicrafts and home decor (Jaipur). |
+| eCraftIndia (`ecraftindia-products`) | 14,592 | 1,000 read, 427 showable | Indian handicrafts and decor (Jaipur). |
+| Nappa Dori (`nappa-dori-products`) | 540 | 540 read, 348 showable | Handcrafted leather goods (Delhi). |
+| Indic Inspirations (`indic-inspirations-products`) | 1,042 | 1,000 read, 711 showable | Indian craft and heritage gifts. |
+| Terracotta by Sachii (`terracotta-by-sachii-products`) | 299 | 299 read, 214 showable | Longpi black pottery and other handmade tableware from North-East India. |
+| Upasana (`upasana-products`) | 251 | 251 read, 243 showable | Auroville design studio: handwoven and organic-cotton clothing from its social projects. |
+| Doodlage (`doodlage-products`) | 272 | 272 read, 150 showable | Clothing upcycled from factory waste fabric (Delhi). |
+| 11.11 / eleven eleven (`eleven-eleven-products`) | 896 | 896 read, 896 showable | Handspun, handwoven and naturally dyed clothing. robots.txt bars 1 named crawlers, not ours. |
+| The Madras Trunk (`the-madras-trunk-products`) | 1,098 | 1,000 read, 960 showable | Handloom sarees and clothing (Chennai). |
+| Ekaya Banaras (`ekaya-products`) | 1,669 | 1,000 read, 873 showable | Handwoven Banarasi sarees and textiles. robots.txt bars 1 named crawlers, not ours. |
+| Kanakavalli (`kanakavalli-products`) | 1,752 | 1,000 read, 990 showable | Handwoven Kanjivaram saris (Chennai). |
+| House of Ekam (`house-of-ekam-products`) | 1,003 | 500 read, 379 showable | Hand-block-printed curtains and home furnishings. |
+| SootiSyahi (`sootisyahi-products`) | 924 | 924 read, 877 showable | Hand-block-printed home furnishings and clothing (Jaipur). |
+| Cottons Jaipur (`cottons-jaipur-products`) | 683 | 683 read, 435 showable | Hand-block-printed cotton clothing (Jaipur). |
+
+*Indian pre-owned and refurbished shops (7; rupees; every item marked Used or Open box).*
+
+| Source | In its catalogue | Live test, 2026-11-29 | Notes |
+|---|---|---|---|
+| Ziniosa (`ziniosa-products`) | 1,410 | 1,000 read, 902 showable | Pre-owned, authenticated luxury bags, shoes and accessories. |
+| Confidential Couture (`confidential-couture-products`) | 4,496 | 1,000 read, 427 showable | Pre-owned, authenticated luxury bags, watches and accessories. |
+| Maple Store (`maple-store-products`) | 7,722 | 679 read, 465 showable (321 others left out by its filter) | Pre-owned Apple devices. |
+| Newjaisa (`newjaisa-products`) | 971 | 956 read, 82 showable (15 others left out by its filter) | Refurbished laptops and desktops. |
+| Grest (`grest-products`) | 79 | 40 read, 10 showable (39 others left out by its filter) | Refurbished Apple devices. |
+| Control Z (`controlz-products`) | 81 | 73 read, 34 showable (8 others left out by its filter) | Renewed iPhones, iPads and Apple Watches. |
+| mobex.in (`mobex-products`) | 1,873 | 327 read, 120 showable (673 others left out by its filter) | Open-box home appliances. |
+
+*Shops that price in dollars or pounds (10): fair trade, and second-hand clothing and gear.*
+
+| Source | In its catalogue | Live test, 2026-11-29 | Notes |
+|---|---|---|---|
+| Ten Thousand Villages (`ten-thousand-villages-products`) | 749 | 749 read, 692 showable | Fair-trade handicrafts from artisan groups in Asia, Africa and Latin America (US non-profit). |
+| Global Goods Partners (`global-goods-partners-products`) | 406 | 406 read, 384 showable | Fair-trade handmade goods from women-led artisan groups (US non-profit). |
+| Matr Boomie (`matr-boomie-products`) | 553 | 553 read, 510 showable | Fair-trade gifts and decor handmade by artisan communities in India (US). |
+| Fair Trade Winds (`fair-trade-winds-products`) | 1,054 | 1,000 read, 962 showable | Fair-trade goods from artisan and producer groups. |
+| Sustainable Threads (`sustainable-threads-products`) | 222 | 222 read, 214 showable | Fair-trade hand-block-printed and handwoven textiles made by Indian artisan groups (US). |
+| SOKO (`soko-products`) | 80 | 80 read, 29 showable | Jewellery handmade by artisans in Kenya. |
+| Artisans Crest (`artisans-crest-products`) | 680 | 680 read, 679 showable | Indian sculpture and heritage crafts by master artisans, priced in US dollars. |
+| Geartrade (`geartrade-products`) | 25,000+ | 1,000 read, 680 showable | Used outdoor gear and clothing sold on consignment (US). robots.txt bars 1 named crawlers, not ours. |
+| Thrifted.com (`thrifted-products`) | 25,000+ | 1,000 read, 977 showable | Second-hand and vintage clothing (UK). |
+| Rokit (`rokit-products`) | 25,000+ | 1,000 read, 927 showable | Vintage and second-hand clothing (UK). |
+
+**Tried 2026-11-29 and not added**
+
+- **Feed pages over the gateway's 2 MB page limit:** Kalakaari Haath and Sowpeace (single pages of 4–15 MB at any page size that covers the catalogue).
+- **Nothing in stock or mislabelled:** ReFit Global (3 of 250 items in stock), The Summer House (its feed works; dropped when its vendor field read "Clothing", before shops were named in their files, so it can be added in the next pass), Sasha World (a WooCommerce catalogue with no prices).
+- **New and used mixed with no field that tells them apart:** Kitabay (about 25,000 books), 99bookscart (about 18,000), World of Books (first price is 0 on most items). Adding them would show used books as New.
+- **Rental:** The Stylease's feed works (463 outfits) but its price is a rent, and an outside item has only a sale price; RentoMojo, Furlenco, Cityfurnish, Rentickle, Fabrento, Flyrobe, Rent It Bae, Sharepal, RentSher publish no feed or refuse (403, 404, 503). Owner decision `marketplace-rental-and-reverb`.
+- **Reverb** (`api.reverb.com/api/listings`, about 660,000 used instruments, no key): needs an `Accept-Version` header the collector doesn't send, and many sellers are private people. Same owner decision.
+- **Government and co-operative emporia:** Khadi India now answers (added). Tribes India (403), Central Cottage Industries (503), Co-optex (503), Poompuhar (503, 404), Gurjari (503), Cauvery, Lepakshi, Boyanika, Biswa Bangla, Tantuja, APCO, Utkalika (404: no product feed), Jharcraft (a page, not a feed).
+- **Refused our collector (401 or 403):** Karagiri, Indian Shelf, Jaipur Rugs, Kiabza, Mojarto, Flyrobe, Unravel India, Book Thela, Bookflow, The Luxury Closet, Electronics Bazaar, Goodfair, SecondSale, Traidcraft, Oxfam Australia.
+- **No public product feed (404 or a web page):** Jaypore, Gaatha, Anokhi, Good Earth, GoCoop, Craftsvilla, Dastkar, Shrujan, Khamir, Urmul, Tisser, Coppre, Fabriclore, Pashmina.com, Isha Life, Luxepolis, Ovantica, Cashify, BookChor, Bookswagon, Pustakkosh, Used Books Factory, Novica, Serrv, The Citizenry, The Little Market, Patagonia Worn Wear, Beyond Retro, thredUP, Vestiaire, Reebelo, Decluttr, Gazelle.
+- **Feed works, left out as outside the module's line** (general fashion or goods, not craft or pre-loved): Go Colors, The Label Life, Aachho, Bunaai, Ambraee, Farida Gupta, Torani, Mokobara, The Postbox, Tarinika, Amouve, Bare Anatomy, Loom Solar, Daughters of India, Book Outlet. Any can be added from the same shape if the owner wants them.
+- **Now answering, noted earlier as failing:** Nicobar (was 429) and Fabindia (was "no feed") both answered and are added.
 
 Gateway change (shared layer): `publicBusinesses` is now also allowed for `marketplace` (a shop's or dealer's own catalogue); a private seller still needs verified consent.
 

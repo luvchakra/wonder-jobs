@@ -1,0 +1,48 @@
+{
+  "url": "https://mobex.in/products.json?limit=250&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: mobex.in's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: mobex.in/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in INR (meta.json). Open-box home appliances; only items whose title says Open Box are read. Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "mobex.in (mobex.in)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://mobex.in/products.json?limit=250&page=2",
+    "https://mobex.in/products.json?limit=250&page=3",
+    "https://mobex.in/products.json?limit=250&page=4"
+  ],
+  "requestDelayMs": 1500,
+  "moduleFilter": {
+    "marketplace": {
+      "field": "title",
+      "match": "open box"
+    }
+  },
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "=mobex.in",
+    "organizationUrl": "https://mobex.in/",
+    "description": "body_html",
+    "applyUrl": "https://mobex.in/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src",
+    "attr.condition": "=Open box"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}

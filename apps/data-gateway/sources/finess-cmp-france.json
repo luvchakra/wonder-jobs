@@ -1,0 +1,57 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "url": "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=0&refine=categetab%3A156&order_by=nofinesset",
+  "kind": "json_api",
+  "geography": [
+    "FR"
+  ],
+  "permissionEvidence": "FINESS, France's national register of health and social establishments (Ministère de la Santé), as republished on public.opendatasoft.com (healthref-france-finess), read 2026-11-29: Licence Ouverte / Open Licence, reuse allowed with the source credited. Only category 156, Centre Médico-Psychologique (public community mental-health centres): establishments, never a person. Terms pending: the owner confirms the credit wording.",
+  "attribution": "FINESS (Ministère de la Santé, France)",
+  "extraUrls": [
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=100&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=200&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=300&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=400&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=500&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=600&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=700&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=800&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=900&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1000&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1100&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1200&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1300&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1400&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1500&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1600&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1700&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1800&refine=categetab%3A156&order_by=nofinesset",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?limit=100&offset=1900&refine=categetab%3A156&order_by=nofinesset"
+  ],
+  "requestDelayMs": 1000,
+  "itemsPath": "results",
+  "mapping": {
+    "id": "nofinesset",
+    "title": "rs",
+    "organization": "rs",
+    "applyUrl": "https://public.opendatasoft.com/explore/dataset/healthref-france-finess/table/?q={nofinesset}",
+    "location": [
+      "com_name",
+      "dep_name"
+    ],
+    "publishedAt": "datemaj_structure",
+    "attr.kind": "libcategetab",
+    "attr.phone": "telephone",
+    "attr.city": "com_name",
+    "attr.region": "reg_name"
+  },
+  "retentionHours": 720,
+  "minIntervalMinutes": 10080
+}

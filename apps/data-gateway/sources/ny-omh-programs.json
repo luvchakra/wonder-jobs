@@ -1,0 +1,47 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "url": "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=0",
+  "kind": "json_api",
+  "geography": [
+    "US"
+  ],
+  "permissionEvidence": "data.ny.gov \"Local Mental Health Programs\" (New York State Office of Mental Health), read 2026-11-29, updated monthly: programmes OMH licenses or funds, published as open data under the Open NY terms of use. Programmes of agencies only (name, town, county, kind of programme, published phone), never a person. Emergency and crisis programmes are left out. Terms pending: the owner confirms the Open NY terms and the credit wording.",
+  "attribution": "New York State Office of Mental Health (data.ny.gov)",
+  "extraUrls": [
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=500",
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=1000",
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=1500",
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=2000",
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=2500",
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=3000",
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=3500",
+    "https://data.ny.gov/resource/6nvr-tbv8.json?%24where=program_category_description+in%28%27Outpatient%27%2C%27Support%27%29&%24order=facility_code%2Cprogram_code&%24limit=500&%24offset=4000"
+  ],
+  "requestDelayMs": 1000,
+  "itemsPath": "",
+  "mapping": {
+    "id": "{facility_code}-{program_code}",
+    "title": "facility_name",
+    "organization": "agency_name",
+    "applyUrl": "https://data.ny.gov/resource/6nvr-tbv8?facility_code={facility_code}&program_code={program_code}",
+    "location": "program_city",
+    "description": "program_type_description",
+    "publishedAt": "row_created_date_time",
+    "attr.kind": "program_type_description",
+    "attr.category": "program_category_description",
+    "attr.serves": "populations_served",
+    "attr.phone": "program_phone",
+    "attr.city": "program_city",
+    "attr.region": "program_state",
+    "attr.county": "program_county"
+  },
+  "retentionHours": 720,
+  "minIntervalMinutes": 10080
+}

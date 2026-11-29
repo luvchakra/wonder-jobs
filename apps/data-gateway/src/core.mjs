@@ -362,11 +362,13 @@ export function normalize(source, raw, module, observedAt = iso()) {
     return ["string", "number", "boolean"].includes(typeof found) ? found : undefined;
   };
   // A mapping may list several paths (town, region, country): their values, as given, joined in order, empty ones and
-  // repeats left out, a two-letter country code shown as the country's name.
+  // repeats left out. Only the last path is read as a country: a two-letter code there is shown as the country's name,
+  // while one earlier is a region's own code and stays as it is (a US state "CA" is California, not Canada; WJ-912).
   const value = (path) => {
     if (!Array.isArray(path)) return one(path);
     const seen = new Set();
-    const parts = path.map((p) => one(p)).filter((v) => v !== undefined && String(v).trim()).map((v) => countryName(String(v).trim())).filter((v) => !seen.has(v.toLowerCase()) && seen.add(v.toLowerCase()));
+    const last = path.length - 1;
+    const parts = path.map((p, i) => [i, one(p)]).filter(([, v]) => v !== undefined && String(v).trim()).map(([i, v]) => (i === last ? countryName(String(v).trim()) : String(v).trim())).filter((v) => !seen.has(v.toLowerCase()) && seen.add(v.toLowerCase()));
     return parts.length ? parts.join(", ") : undefined;
   };
   const field = (name) => source.kind === "json_api" ? value(source.mapping[name]) : raw && ["string", "number", "boolean"].includes(typeof raw[name]) ? raw[name] : undefined;
