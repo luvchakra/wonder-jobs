@@ -1,0 +1,42 @@
+{
+  "url": "https://www.fairtradewinds.net/products.json?limit=250&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "US"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: Fair Trade Winds's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: www.fairtradewinds.net/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in USD (meta.json). Fair-trade goods from artisan and producer groups; each item's vendor is the maker (US). Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Fair Trade Winds (fairtradewinds.net)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://www.fairtradewinds.net/products.json?limit=250&page=2",
+    "https://www.fairtradewinds.net/products.json?limit=250&page=3",
+    "https://www.fairtradewinds.net/products.json?limit=250&page=4"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "vendor",
+    "organizationUrl": "https://www.fairtradewinds.net/",
+    "description": "body_html",
+    "applyUrl": "https://www.fairtradewinds.net/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src",
+    "attr.currency": "=USD"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}

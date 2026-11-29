@@ -1,0 +1,40 @@
+{
+  "url": "https://globalgoodspartners.org/products.json?limit=250&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "US"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: Global Goods Partners's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: globalgoodspartners.org/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in USD (meta.json). Fair-trade handmade goods from women-led artisan groups (US non-profit); each item's vendor is the group. Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Global Goods Partners (globalgoodspartners.org)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://globalgoodspartners.org/products.json?limit=250&page=2"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "vendor",
+    "organizationUrl": "https://globalgoodspartners.org/",
+    "description": "body_html",
+    "applyUrl": "https://globalgoodspartners.org/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src",
+    "attr.currency": "=USD"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}

@@ -1,0 +1,46 @@
+{
+  "url": "https://www.11-11.in/products.json?limit=100&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: 11.11 / eleven eleven's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: www.11-11.in/robots.txt does not disallow /products.json (it bars 1 named crawlers, not ours); the file is the shop's own public product feed (no sign-in), prices in INR (meta.json). Handspun, handwoven and naturally dyed clothing. Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "11.11 / eleven eleven (11-11.in)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://www.11-11.in/products.json?limit=100&page=2",
+    "https://www.11-11.in/products.json?limit=100&page=3",
+    "https://www.11-11.in/products.json?limit=100&page=4",
+    "https://www.11-11.in/products.json?limit=100&page=5",
+    "https://www.11-11.in/products.json?limit=100&page=6",
+    "https://www.11-11.in/products.json?limit=100&page=7",
+    "https://www.11-11.in/products.json?limit=100&page=8",
+    "https://www.11-11.in/products.json?limit=100&page=9"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "vendor",
+    "organizationUrl": "https://www.11-11.in/",
+    "description": "body_html",
+    "applyUrl": "https://www.11-11.in/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}

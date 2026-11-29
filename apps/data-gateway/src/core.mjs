@@ -282,7 +282,9 @@ function attributesOf(source, value, raw) {
   if (!source.mapping) return out;
   for (const [key, path] of Object.entries(source.mapping)) {
     if (!key.startsWith("attr.")) continue;
-    const v = value(path);
+    // "=USD": a fact about the whole source that its records don't repeat (a shop's currency, a pre-owned shop's
+    // condition), written in the reviewed definition. Only an extra field can be one; a title or link never is.
+    const v = typeof path === "string" && path.startsWith("=") ? path.slice(1).trim() || undefined : value(path);
     if (v === undefined) continue;
     out[key.slice(5)] = typeof v === "string" ? plainText(v).slice(0, 300) : v;
   }

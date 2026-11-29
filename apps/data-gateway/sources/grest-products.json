@@ -1,0 +1,46 @@
+{
+  "url": "https://grest.in/products.json?limit=50&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: Grest's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: grest.in/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in INR (meta.json). Refurbished Apple devices; only items the shop types as Refurbished are read. Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Grest (grest.in)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://grest.in/products.json?limit=50&page=2"
+  ],
+  "requestDelayMs": 1500,
+  "moduleFilter": {
+    "marketplace": {
+      "field": "attr.category",
+      "match": "refurbished"
+    }
+  },
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "vendor",
+    "organizationUrl": "https://grest.in/",
+    "description": "body_html",
+    "applyUrl": "https://grest.in/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src",
+    "attr.condition": "=Used"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}

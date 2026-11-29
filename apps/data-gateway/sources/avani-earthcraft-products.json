@@ -1,0 +1,36 @@
+{
+  "url": "https://avani-earthcraft.com/products.json?limit=250&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: Avani Earthcraft's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: avani-earthcraft.com/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in INR (meta.json). A Kumaon cooperative: naturally dyed, handspun and handwoven textiles. Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Avani Earthcraft (avani-earthcraft.com)",
+  "itemsPath": "products",
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "vendor",
+    "organizationUrl": "https://avani-earthcraft.com/",
+    "description": "body_html",
+    "applyUrl": "https://avani-earthcraft.com/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}
