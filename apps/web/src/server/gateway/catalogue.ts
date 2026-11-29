@@ -210,6 +210,7 @@ import cofHimalayasFoundingRoles from "../../../../data-gateway/sources/himalaya
 import cofRemoteokFoundingRoles from "../../../../data-gateway/sources/remoteok-founding-roles.json";
 import cofBerlinStartupJobsFoundingRoles from "../../../../data-gateway/sources/berlin-startup-jobs-founding-roles.json";
 import overturePlacesIn from "../../../../data-gateway/sources/overture-places-in.json";
+import overtureTherapistsIn from "../../../../data-gateway/sources/overture-therapists-in.json";
 import stackExchangeSites from "../../../../data-gateway/sources/stack-exchange-sites.json";
 
 // Events & Social (WJ-990)
@@ -449,6 +450,7 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "berlin-startup-jobs-founding-roles.json": cofBerlinStartupJobsFoundingRoles as Record<string, unknown>,
   // Prospect data only (WJ-817): no module reads it; it is added and activated from the Prospect data card.
   "overture-places-in.json": overturePlacesIn as Record<string, unknown>,
+  "overture-therapists-in.json": overtureTherapistsIn as Record<string, unknown>,
   // Channels for WonderArk (WJ-823): the Stack Exchange network's sites, as forums.
   "stack-exchange-sites.json": stackExchangeSites as Record<string, unknown>,
   "allevents-india.json": evtAlleventsIndia as Record<string, unknown>,
