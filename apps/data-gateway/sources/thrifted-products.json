@@ -1,0 +1,49 @@
+{
+  "url": "https://thrifted.com/products.json?limit=100&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "GB"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: Thrifted.com's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: thrifted.com/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in GBP (meta.json). Second-hand and vintage clothing (UK). Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Thrifted.com (thrifted.com)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://thrifted.com/products.json?limit=100&page=2",
+    "https://thrifted.com/products.json?limit=100&page=3",
+    "https://thrifted.com/products.json?limit=100&page=4",
+    "https://thrifted.com/products.json?limit=100&page=5",
+    "https://thrifted.com/products.json?limit=100&page=6",
+    "https://thrifted.com/products.json?limit=100&page=7",
+    "https://thrifted.com/products.json?limit=100&page=8",
+    "https://thrifted.com/products.json?limit=100&page=9",
+    "https://thrifted.com/products.json?limit=100&page=10"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "=Thrifted.com",
+    "organizationUrl": "https://thrifted.com/",
+    "description": "body_html",
+    "applyUrl": "https://thrifted.com/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src",
+    "attr.currency": "=GBP",
+    "attr.condition": "=Used"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}
