@@ -359,7 +359,53 @@ Two new listing kinds, shown with the source and a link back, never mixed with p
 | Product Hunt API v2 | startups | Built as a direct source, **Needs setup**: PRODUCTHUNT_TOKEN (free developer token). Terms pending: its API terms limit commercial use. | Not run live (no token). Asks for the product's own fields only, never a maker. |
 | Indie Hackers | posts | **Not read.** robots.txt allows the sitemap (about 11 MB each, over the gateway's 2 MB limit), but every page answers a Cloudflare "Just a moment" challenge, a bot block we do not get past. | 0 |
 | BetaList, Microlaunch, Uneed | startups | **Not built.** Product launch sites, not startup directories; Uneed's tool pages carry SoftwareApplication JSON-LD, which the crawler does not read, and BetaList has no sitemap. | 0 |
-| Accelerator portfolios: Techstars, Antler, 500 Global, Seedcamp, SOSV, Berkeley SkyDeck, Entrepreneurs First, Founder Institute, StartX, NSRCEL (Plug and Play: stub page; IIMCIP: 404) | startups | **Not built.** Each answers with a portfolio list page, but none publishes companies as structured data (the JSON-LD on them is site-level), so the crawler reads nothing. Needs a list reader per site: owner decision `cofounders-accelerator-portfolios`. | 0 |
+| Accelerator portfolios: Techstars, Antler, 500 Global, Seedcamp, Berkeley SkyDeck, (SOSV: added 2026-11-29, see below) Entrepreneurs First, Founder Institute, StartX, NSRCEL (Plug and Play: stub page; IIMCIP: 404) | startups | **Not built.** Each answers with a portfolio list page, but none publishes companies as structured data (the JSON-LD on them is site-level), so the crawler reads nothing. Needs a list reader per site: owner decision `cofounders-accelerator-portfolios`. | 0 |
+
+**More sources (2026-11-29, WJ-960)**
+
+Owner, 2026-11-28: "go deeper, look for more sources". About 260 sites and endpoints were fetched with the gateway's own User-Agent; 18 gateway source files were added, each dry-run against its live source (the count is what that run returned). All are registered for Co-founders only and start paused. Every one is **terms pending** (what to confirm is in its file's `permissionEvidence`); none needs a key. Two new kinds of content, inside the two existing listing kinds: **founding-team roles** a startup posted on a job board are *posts* (title, company, excerpt, date; listed 60 days; no handle), and **portfolio lists** of investors and incubators are *New startups* (a company, its short text where the list gives one, the entry's date; never a founder).
+
+| Source file | Kind | Place | Live test 2026-11-29 | Terms pending |
+|---|---|---|---|---|
+| `social-alpha-startups.json` (socialalpha.org open WordPress list, 4 pages) | startups | India | 243 of 352 (the rest name no https site) | Social Alpha's permission to list its portfolio |
+| `hyderabad-angels-startups.json` | startups | India | 84 | Hyderabad Angels' permission |
+| `kae-capital-startups.json` | startups | India | 47 | Kae Capital's permission |
+| `sauce-vc-startups.json` | startups | India | 55 | Sauce.vc's permission |
+| `eximius-startups.json` | startups | India | 32 | Eximius Ventures' permission |
+| `deshpande-startups.json` (Hubballi incubator) | startups | India | 13 | Deshpande Startups' permission |
+| `beenext-startups.json` (2 pages) | startups | India and South-East Asia | 142 | BEENEXT's permission |
+| `yc-startups-india-2019-2026.json` (13 batch files of the yc-oss mirror, companies located in India) | startups | India | 186 | As `yc-startups.json`: YC's terms and the mirror |
+| `yc-startups-india-2012-2018.json` (10 batch files) | startups | India | 33 | Same |
+| `sosv-startups.json` (sosv.com open WordPress list, 8 pages) | startups | Global | 791 | SOSV's permission |
+| `betalist-startups.json` (its Atom feed) | startups | Global | 25 (the newest; adds daily) | BetaList's feed terms |
+| `launching-next-startups.json` (its RSS feed) | startups | Global | 15 (the newest) | Launching Next's feed terms |
+| `producthunt-feed.json` (its public Atom feed, no key) | startups | Global | 50 (the newest) | Product Hunt's terms limit commercial use; the poster's name in the feed is never kept |
+| `hn-launches.json` ("Launch HN" posts, HN's Algolia API) | startups | Global | 95 | HN's terms, as `hn-cofounder-posts.json` |
+| `hn-founding-jobs.json` (YC startups' job posts on HN whose title asks for a founding team member, first engineer or co-founder) | posts | Global | 132 (of 180 read; about 15 are under 60 days old) | HN's terms |
+| `himalayas-founding-roles.json` (its documented jobs API, search "founding engineer", "co-founder") | posts | Remote | 97 | Himalayas' API terms: link back, no passing on to other job boards |
+| `remoteok-founding-roles.json` (its jobs API, newest 100) | posts | Remote | 1 (of 100; varies daily) | Remote OK's API terms: followed link back and a mention |
+| `berlin-startup-jobs-founding-roles.json` (its RSS feed) | posts | Germany | 3 (of 12) | Berlin Startup Jobs' feed terms |
+
+Gateway changes made for these (small, generic; `apps/data-gateway/src`): a registered source now keeps `publicPosts`, `publicCompanies` and `scrubContacts` (before, `validateSource` dropped them, so a stored post's text was scrubbed only when the module read it; `reconcileSource` gives them to sources registered earlier); a date given as Unix time is read; a company feed's `<author>` (a person) is never kept as the organisation; an Atom link's `&amp;` is decoded.
+
+**Tried and not added (2026-11-29)**
+
+| Tried | Result |
+|---|---|
+| Startup India (`api.startupindia.gov.in/sih/api/noauth/search/profiles`, and its search page in a browser) | Refused: 403 "Request blocked" from its CDN; the page timed out. Not worked around. |
+| Kerala Startup Mission (`startups.startupmission.in/startups`, paged list and a page per startup) | Answers, with thousands of recognised startups, but the pages carry only a WebPage block, no company data the crawler reads. Needs the list reader (owner decision `cofounders-accelerator-portfolios`). |
+| StartupTN, MeitY Startup Hub, T-Hub, 100X.VC, Startup Karnataka, iStart Rajasthan, Startup Odisha, 10000 Startups, CIIE.CO | JavaScript shells with no data request seen, 404s, timeouts or no answer from our servers. |
+| Techstars portfolio (Typesense), Venture Catalysts portfolio (Supabase) | Their lists load with a client key written into the page. Not read; owner decision `cofounders-embedded-keys`. |
+| WordPress lists refused or closed: NSRCEL, Entrepreneur First, iCreate (401, REST closed), Villgro, Titan Capital, IvyCap, IIMCIP, Venture Catalysts (403), Bhau Institute (bot protection), EU-Startups, Seedtable, TiE (Cloudflare check) | Not worked around. |
+| About 130 other incubators, angel networks and funds, mostly Indian, probed for an open list (Blume, 3one4, Stellaris, Elevation, Chiratae, Kalaari, India Quotient, SINE, IIT Madras, SIIC, FITT, Venture Center, Axilor, GUSEC, Antler, 500 Global, Seedcamp and others) | No open list of companies (404, standard pages only, or two stale entries). Axilor's list is 2024 job ads; GUSEC has 2 entries. |
+| dev.to (`/api/articles?tag=cofounder`), Mastodon (#cofounder, #cofounders), GitHub issue search, Lemmy, Medium's tag feed | Answer, but hold almost no co-founder requests: dev.to 1 in the last year (none under 60 days), the rest articles and noise. |
+| Discourse forums (Bubble, Hugging Face, OpenAI, Replit, Rails, freeCodeCamp, n8n, Cursor, Glide, Godot, fast.ai) | `search.json` answers and Bubble has 41 co-founder threads, but none on any forum is under 60 days old, so nothing would be listed. Unity refuses crawlers. |
+| Bluesky public search, Indie Hackers, startup.jobs, Peerlist, e27, F6S, Wellfound | Refused (403, Cloudflare or a browser check). |
+| We Work Remotely all-jobs feed, filtered to founding roles | Not added: the feed is over the gateway's size limit and a test keeps it out; it held 1 such role. |
+| The Hub (thehub.io, Nordic startups; 4 co-founder roles) | Its API gives no posting date, so a post could not be shown as recent. |
+| Remotive, Jobicy, Working Nomads, Arbeitnow, 4 Day Week, Tech in Asia jobs, Hasjob, Jobspresso, NoDesk, Larajobs, Authentic Jobs | Answer, but 0 to 3 founding roles each on the day; not worth a source. |
+| Uneed, DevHunt, Microlaunch, Fazier, TinyLaunch, Hashnode tag feed | No feed (404 or a page). SideProjectors' feed is projects for sale, not startups. |
+| Devpost, MLH, Startup Weekend, Devfolio team-finding | Not checked in this pass: they list events (Scholarships & Projects reads Devfolio), and no public "team looking for members" list was found. |
 
 **Open issues**
 1. **By design, people are listed only by their own choice**, and contact is shared only when both sides are interested. No outside source fits that.

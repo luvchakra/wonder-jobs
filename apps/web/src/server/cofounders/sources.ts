@@ -47,7 +47,7 @@ export const COFOUNDERS_SOURCES: SourceRecord[] = [
     jobTypes: [],
     module: "cofounders",
   },
-  outsideSource(COF_OUTSIDE, "Posts and startups (data gateway)", "WorksLake data gateway", "Co-founder requests on Hacker News and companies from Y Combinator's public directory, collected on a schedule by the data gateway: a post is its title, excerpt, date and the author's public handle, a startup is a company. Terms pending: see the gateway sources' rows."),
+  outsideSource(COF_OUTSIDE, "Posts and startups (data gateway)", "WorksLake data gateway", "Co-founder requests on Hacker News, founding-team roles startups posted (Hacker News jobs, Himalayas, Remote OK, Berlin Startup Jobs) and startups from public lists (Y Combinator, SOSV, Social Alpha and other Indian investors' and incubators' portfolios, BetaList, Launching Next, Product Hunt's feed, Launch HN), collected on a schedule by the data gateway: a post is its title, excerpt and date, a startup is a company. Terms pending: see the gateway sources' rows."),
   outsideSource(COF_REDDIT, "Reddit co-founder posts", "Reddit", "Recent co-founder requests in r/cofounder, r/startups, r/Entrepreneur, r/SideProject and r/StartUpIndia, through Reddit's Data API. Needs REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET. Terms pending: Reddit's Data API terms limit commercial use; confirm a licence.", "env:REDDIT"),
   outsideSource(COF_PRODUCT_HUNT, "Product Hunt startups", "Product Hunt", "The newest products on Product Hunt, as startups (never their makers), through its API v2. Needs PRODUCTHUNT_TOKEN. Terms pending: Product Hunt's API terms limit commercial use; confirm a licence.", "env:PRODUCTHUNT"),
 ];
