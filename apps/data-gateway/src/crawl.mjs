@@ -209,8 +209,13 @@ export async function crawlRecords(source, deps = {}) {
   // A page sitemap that lists its newest pages last (Buddy4Study's, oldest first and mostly expired) sets newestPages:
   // only its last N pages are read, newest first, so each cycle covers what is current. Otherwise pages go in a stable
   // sorted order.
+  // One that lists its newest pages first (WeMakeScholars', whose later pages have closed) sets firstPages: only its
+  // first N pages are read, in the order listed.
   const newest = source.discover === "sitemap" && Number.isInteger(source.newestPages) && source.newestPages > 0 ? source.newestPages : 0;
-  const targets = newest ? crawlTargets(found, source, policy.rules, { keepOrder: true }).slice(-newest).reverse() : crawlTargets(found, source, policy.rules);
+  const firstN = source.discover === "sitemap" && !newest && Number.isInteger(source.firstPages) && source.firstPages > 0 ? source.firstPages : 0;
+  const targets = newest ? crawlTargets(found, source, policy.rules, { keepOrder: true }).slice(-newest).reverse()
+    : firstN ? crawlTargets(found, source, policy.rules, { keepOrder: true }).slice(0, firstN)
+    : crawlTargets(found, source, policy.rules);
   if (!targets.length) throw new ApiError(422, "INVALID_SOURCE", "No pages to crawl under the source's path");
 
   // Read this run's share: pages new or changed since the last run first (their sitemap <lastmod>), then on from the cursor.
@@ -218,7 +223,7 @@ export async function crawlRecords(source, deps = {}) {
     ? Math.min(LONG_CRAWL_LIMITS.maxPagesPerRun, (source.maxPagesPerRun ?? 20) * LONG_CRAWL_LIMITS.pageScale)
     : Math.min(CRAWL_LIMITS.maxPagesPerRun, source.maxPagesPerRun ?? 20));
   const watermark = Date.parse(source.crawlWatermark ?? "");
-  const { order, fresh } = readOrder(targets, newest ? null : lastmod, watermark, source.crawlCursor);
+  const { order, fresh } = readOrder(targets, newest || firstN ? null : lastmod, watermark, source.crawlCursor);
   const items = [];
   let read = 0, failed = 0, backoffs = 0, stoppedEarly = false;
   while (read < perRun && read < order.length) {

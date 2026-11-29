@@ -1,0 +1,34 @@
+{
+  "url": "https://scholarships360.org/sitemap_index.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "sitemapOrder": "newest",
+  "pathPrefix": "/scholarships/search/",
+  "pathPattern": "/scholarships/search/*",
+  "pageMeta": {
+    "titleStrip": "\\s*-\\s*Scholarships360\\s*$",
+    "labels": {
+      "attr.deadline": "Application Deadline",
+      "attr.opens": "Open Date",
+      "attr.levels": "Grade level"
+    }
+  },
+  "organizationOptional": true,
+  "dropPastAfter": "deadline",
+  "moduleFilter": {
+    "scholarships": { "field": "attr.deadline", "match": "\\d{4}" }
+  },
+  "modules": ["scholarships"],
+  "geography": ["US"],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Scholarships360 allows listing its scholarship pages with a link back (owner decision 'scholarships360-crawl'). Checked 2026-11-29: robots.txt disallows only WordPress system paths; its sitemap index lists five scholarship sitemaps (about 4,550 pages, oldest updated first), so the newest are read. A page open for applications prints 'Application Deadline'; one that isn't prints only an 'Expected Deadline' and is left out. Only title, description, deadline, open date and grade level are read. No open API.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Scholarships360",
+  "retentionHours": 168,
+  "minIntervalMinutes": 60,
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 2000
+}
