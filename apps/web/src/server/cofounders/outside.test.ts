@@ -45,6 +45,25 @@ describe("a post from the gateway", () => {
   });
 });
 
+describe("a founding-team role from the gateway (WJ-960)", () => {
+  it("is a post that names the startup once, with no handle", () => {
+    const l = fromGateway(gw({ sourceName: "Himalayas", title: "Founding Engineer", organization: "Clera", canonicalUrl: "https://himalayas.app/companies/clera/jobs/founding-engineer", attributes: {} }), NOW)!;
+    expect(l).toMatchObject({ kind: "post", title: "Founding Engineer at Clera", company: "Himalayas", sourceName: "Himalayas", terms: {} });
+    expect(fromGateway(gw({ sourceName: "Hacker News jobs", title: "Clera (YC F25) is hiring a founding engineer", organization: "Clera", attributes: {} }), NOW)!.title).toBe("Clera (YC F25) is hiring a founding engineer");
+    expect(fromGateway(gw({ sourceName: "Remote OK", publishedAt: day(61) }), NOW)).toBeNull();
+  });
+});
+
+describe("a startup from a portfolio or launch feed (WJ-960)", () => {
+  it("is a company with its date, and never carries an email address from a launch post", () => {
+    const l = fromGateway(gw({ id: "cofounders_s1", sourceName: "Social Alpha", title: "Vayujal", organization: "", location: "India", canonicalUrl: "https://vayujal.com/", description: "", attributes: {} }), NOW)!;
+    expect(l).toMatchObject({ kind: "startup", title: "Vayujal", company: "Social Alpha", location: "India", terms: {} });
+    const h = fromGateway(gw({ sourceName: "Hacker News launches", title: "Launch HN: Versine (YC F26) – MCP to send and receive money", description: "Hey HN, write to founders@versine.com about payments." }), NOW)!;
+    expect(h.kind).toBe("startup");
+    expect(JSON.stringify(h)).not.toMatch(/founders@versine/);
+  });
+});
+
 describe("a startup from the gateway", () => {
   it("is a company with its batch, size and link; no author, and no date it doesn't have", () => {
     const l = fromGateway(gw({ id: "cofounders_y1", sourceName: "Y Combinator", title: "Menza", organization: "", location: "London, England, United Kingdom", publishedAt: null, canonicalUrl: "https://www.ycombinator.com/companies/menza", description: "The AI data analyst for consumer brands.", attributes: { batch: "Winter 2026", teamSize: 3, hiring: false, oneLiner: "The AI data analyst" } }), NOW)!;

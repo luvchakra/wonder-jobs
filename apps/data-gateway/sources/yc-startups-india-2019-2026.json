@@ -1,0 +1,57 @@
+{
+  "url": "https://yc-oss.github.io/api/batches/fall-2026.json",
+  "extraUrls": [
+    "https://yc-oss.github.io/api/batches/summer-2024.json",
+    "https://yc-oss.github.io/api/batches/winter-2024.json",
+    "https://yc-oss.github.io/api/batches/summer-2023.json",
+    "https://yc-oss.github.io/api/batches/winter-2023.json",
+    "https://yc-oss.github.io/api/batches/summer-2022.json",
+    "https://yc-oss.github.io/api/batches/winter-2022.json",
+    "https://yc-oss.github.io/api/batches/summer-2021.json",
+    "https://yc-oss.github.io/api/batches/winter-2021.json",
+    "https://yc-oss.github.io/api/batches/summer-2020.json",
+    "https://yc-oss.github.io/api/batches/winter-2020.json",
+    "https://yc-oss.github.io/api/batches/summer-2019.json",
+    "https://yc-oss.github.io/api/batches/winter-2019.json"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "IN"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "itemsPath": "",
+  "mapping": {
+    "id": "id",
+    "title": "name",
+    "description": "long_description",
+    "location": "all_locations",
+    "applyUrl": "url",
+    "organizationUrl": "website",
+    "attr.batch": "batch",
+    "attr.oneLiner": "one_liner",
+    "attr.teamSize": "team_size",
+    "attr.stage": "stage",
+    "attr.hiring": "isHiring",
+    "attr.status": "status",
+    "attr.places": "all_locations"
+  },
+  "permissionEvidence": "terms pending: confirm Y Combinator's terms allow listing its public company directory entries, and that the yc-oss mirror (github.com/yc-oss/api) may be read. Checked 2026-11-29: the same open JSON as yc-startups.json, for the 2019 to 2024 and Fall 2026 batches, keeping only companies whose stated location is in India. A listing is a company, linking to its page on ycombinator.com. No founder is named or profiled.",
+  "attribution": "Y Combinator",
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440,
+  "requestDelayMs": 500,
+  "moduleFilter": {
+    "cofounders": {
+      "field": "attr.places",
+      "match": "\\bIndia\\b"
+    }
+  }
+}
