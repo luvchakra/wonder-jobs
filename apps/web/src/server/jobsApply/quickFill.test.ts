@@ -4,7 +4,8 @@ import { defaultPolicy } from "@/domain/automation/policy";
 import type { ApplicationField } from "@/domain/jobs-apply/types";
 import { writeClientState } from "@/server/clientState";
 import { resumeFileStore } from "@/server/resume/files";
-import { quickPlan } from "./quickFill";
+import { POLICY_VERSION } from "@/domain/automation/policy";
+import { helperFillMode, quickPlan } from "./quickFill";
 
 const dna: CareerDNA = {
   ...EMPTY_DNA,
@@ -36,9 +37,10 @@ const form = {
 };
 const noModel = vi.fn(async () => null);
 
-async function seed(tenant: string, over: { policy?: Record<string, string> } = {}) {
+async function seed(tenant: string, over: { policy?: Record<string, string>; level?: string } = {}) {
   await writeClientState(tenant, "wj.career", 1, { dna, onboarded: true, answerMemory: [{ key: "salaryExpectation", value: "₹60,00,000", confirmedAt: "2026-10-05T00:00:00Z", source: "USER_PROVIDED" }] } as never);
-  await writeClientState(tenant, "wj.automation", 2, { policy: { ...defaultPolicy(), ...(over.policy ?? {}) }, defaultLevel: "guided" } as never);
+  // Saved at the current version: what's seeded is the candidate's own choice, not an old default to migrate.
+  await writeClientState(tenant, "wj.automation", POLICY_VERSION, { policy: { ...defaultPolicy(), ...(over.policy ?? {}) }, defaultLevel: over.level ?? "guided" } as never);
 }
 
 describe("quick plan — Fill on a page with no WonderWorks application", () => {
@@ -64,6 +66,31 @@ describe("quick plan — Fill on a page with no WonderWorks application", () => 
   it("refuses when filling is turned off in Automation", async () => {
     await seed("t-quick-2", { policy: { fill_application: "off" } });
     expect(await quickPlan("t-quick-2", form, { match: noModel })).toMatchObject({ allowed: false, fills: [] });
+  });
+
+  it("a fill nobody pressed is answered only when the candidate's setting resolves to run", async () => {
+    await seed("t-auto-run");
+    expect(await helperFillMode("t-auto-run")).toBe("run");
+    expect((await quickPlan("t-auto-run", form, { match: noModel }, { auto: true })).allowed).toBe(true);
+    // "Ask me": their own press fills, the helper alone doesn't.
+    await seed("t-auto-ask", { policy: { fill_application: "ask" } });
+    expect(await helperFillMode("t-auto-ask")).toBe("ask");
+    expect(await quickPlan("t-auto-ask", form, { match: noModel }, { auto: true })).toMatchObject({ allowed: false, fills: [] });
+    expect((await quickPlan("t-auto-ask", form, { match: noModel })).allowed).toBe(true);
+    // Automatic at the "Help me" level still asks.
+    await seed("t-auto-assist", { level: "assist" });
+    expect(await helperFillMode("t-auto-assist")).toBe("ask");
+    expect((await quickPlan("t-auto-assist", form, { match: noModel }, { auto: true })).allowed).toBe(false);
+    // Off refuses both.
+    await seed("t-auto-off", { policy: { fill_application: "off" } });
+    expect(await helperFillMode("t-auto-off")).toBe("skip");
+    expect((await quickPlan("t-auto-off", form, { match: noModel }, { auto: true })).allowed).toBe(false);
+  });
+
+  it("an account's setting is its own: another account's Automatic never fills for one that said Ask", async () => {
+    await seed("t-gate-a");
+    await seed("t-gate-b", { policy: { fill_application: "ask" } });
+    expect([await helperFillMode("t-gate-a"), await helperFillMode("t-gate-b")]).toEqual(["run", "ask"]);
   });
 
   it("never fills a payment page", async () => {

@@ -1,0 +1,48 @@
+{
+  "url": "https://allevents.in/kochi/all",
+  "extraUrls": [
+    "https://allevents.in/indore/all",
+    "https://allevents.in/coimbatore/all",
+    "https://allevents.in/nagpur/all",
+    "https://allevents.in/surat/all",
+    "https://allevents.in/vadodara/all",
+    "https://allevents.in/bhubaneswar/all",
+    "https://allevents.in/visakhapatnam/all",
+    "https://allevents.in/mysore/all",
+    "https://allevents.in/thiruvananthapuram/all",
+    "https://allevents.in/bhopal/all",
+    "https://allevents.in/patna/all",
+    "https://allevents.in/guwahati/all",
+    "https://allevents.in/dehradun/all",
+    "https://allevents.in/mangalore/all",
+    "https://allevents.in/nashik/all",
+    "https://allevents.in/ludhiana/all",
+    "https://allevents.in/varanasi/all",
+    "https://allevents.in/amritsar/all",
+    "https://allevents.in/ranchi/all",
+    "https://allevents.in/raipur/all",
+    "https://allevents.in/madurai/all",
+    "https://allevents.in/vijayawada/all",
+    "https://allevents.in/udaipur/all"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "allevents.in/robots.txt (read 2026-11-29) allows the city pages (/<city>/all) for every agent. Each city page lists its events as schema.org Event JSON-LD. India's other cities (Kochi, Indore, Coimbatore, Nagpur and 20 more). Terms pending: the owner confirms AllEvents' terms for reuse of its listings.",
+  "attribution": "AllEvents (allevents.in)",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}

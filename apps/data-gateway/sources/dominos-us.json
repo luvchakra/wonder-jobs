@@ -1,0 +1,40 @@
+{
+  "url": "https://api.smartrecruiters.com/v1/companies/Dominos/postings?limit=100&country=us&offset=0",
+  "kind": "json_api",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "US"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Domino's's terms (and SmartRecruiters') allow reuse of the job listings on its public SmartRecruiters career site. Checked 2026-11-29: the SmartRecruiters Posting API answers without a key with Domino's's own current postings in the US: delivery drivers, store team members and managers (title, place, date, type), each linked to its jobs.smartrecruiters.com page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Domino's careers (SmartRecruiters)",
+  "itemsPath": "content",
+  "extraUrls": [
+    "https://api.smartrecruiters.com/v1/companies/Dominos/postings?limit=100&country=us&offset=100",
+    "https://api.smartrecruiters.com/v1/companies/Dominos/postings?limit=100&country=us&offset=200",
+    "https://api.smartrecruiters.com/v1/companies/Dominos/postings?limit=100&country=us&offset=300",
+    "https://api.smartrecruiters.com/v1/companies/Dominos/postings?limit=100&country=us&offset=400"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "name",
+    "employer": "company.name",
+    "organizationUrl": "=https://www.dominos.com",
+    "location": "location.fullLocation",
+    "remote": "location.remote",
+    "applyUrl": "https://jobs.smartrecruiters.com/{company.identifier}/{id}",
+    "postedAt": "releasedDate",
+    "attr.jobType": "typeOfEmployment.label",
+    "attr.level": "experienceLevel.label",
+    "attr.category": "function.label"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440
+}

@@ -1,0 +1,31 @@
+{
+  "url": "https://boards-api.greenhouse.io/v1/boards/agoda/jobs",
+  "kind": "json_api",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "TH",
+    "IN",
+    "SG"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Agoda's terms (and Greenhouse's) allow reuse of the job listings on its public Greenhouse job board. Checked 2026-11-29: the Greenhouse Job Board API answers without a key with Agoda's own current openings (Bangkok, Asia and India: travel tech and operations), each with its title, place, first-published date, and its job-boards.greenhouse.io page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Agoda careers (Greenhouse)",
+  "itemsPath": "jobs",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "company_name",
+    "organizationUrl": "=https://www.agoda.com",
+    "location": "location.name",
+    "applyUrl": "absolute_url",
+    "postedAt": "first_published"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440
+}

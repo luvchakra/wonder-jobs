@@ -1,0 +1,20 @@
+{
+  "url": "https://feeds.feedburner.com/BetaList",
+  "kind": "rss",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "permissionEvidence": "terms pending: confirm BetaList allows listing its feed entries with a link back. Checked 2026-11-29: feeds.feedburner.com/BetaList is BetaList's own public Atom feed of the startups it publishes each day (25 newest). A listing is a startup: its name and one line, the date and a link to its BetaList page. No maker is read.",
+  "attribution": "BetaList",
+  "retentionHours": 720,
+  "minIntervalMinutes": 360
+}

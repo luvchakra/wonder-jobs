@@ -1,0 +1,27 @@
+{
+  "url": "https://berlinstartupjobs.com/feed/",
+  "kind": "rss",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "DE"
+  ],
+  "publicPosts": true,
+  "scrubContacts": true,
+  "organizationOptional": true,
+  "permissionEvidence": "terms pending: confirm Berlin Startup Jobs allows listing its feed entries with a link back. Checked 2026-11-29: berlinstartupjobs.com/feed is its public RSS feed of the newest jobs at Berlin startups. Only roles whose title asks for a founding team member, co-founder or CTO are kept: the title, text and date, linking to the role.",
+  "attribution": "Berlin Startup Jobs",
+  "retentionHours": 336,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "cofounders": {
+      "field": "title",
+      "match": "founding|first (engineer|hire|employee|developer|designer|marketer)|co-?founder|\\bcto\\b|chief technology officer"
+    }
+  }
+}

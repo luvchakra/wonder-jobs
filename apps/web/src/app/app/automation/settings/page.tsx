@@ -32,7 +32,7 @@ const SHOWN: { keys: Capability[]; label: string; desktop?: true }[] = [
   { keys: ["generate_resume"], label: "Draft a tailored résumé" },
   { keys: ["generate_cover_letter"], label: "Draft a cover letter" },
   { keys: ["interview_practice"], label: "Write interview practice (test, flashcards, mock interview)" },
-  { keys: ["fill_application"], label: "Fill an employer's form in your browser", desktop: true },
+  { keys: ["fill_application"], label: "Fill forms in your browser", desktop: true },
   { keys: ["submit_application"], label: "Open the employer's page with your materials", desktop: true },
   { keys: ["final_submit"], label: "Submit applications", desktop: true },
   { keys: ["send_email"], label: "Draft a follow-up email" },

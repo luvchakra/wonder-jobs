@@ -214,8 +214,10 @@ const rawTag = (s, key) => { const m = s.match(new RegExp("<(?:[\\w]+:)?" + key 
 const tag = (s, key) => { const m = s.match(new RegExp("<(?:[\\w]+:)?" + key + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w]+:)?" + key + ">", "i")); return m ? strip(m[1]) : ""; };
 export function parseFeed(xml) {
   return [...xml.matchAll(/<(item|entry)\b[^>]*>[\s\S]*?<\/\1>/gi)].slice(0, 500).map(([block]) => {
-    const atom = block.match(/<link\b[^>]*\bhref=["']([^"']+)["']/i)?.[1];
-    return { id: tag(block, "guid") || tag(block, "id") || tag(block, "link") || atom, title: tag(block, "title"), organization: tag(block, "company") || tag(block, "organization") || tag(block, "author"), location: tag(block, "location") || tag(block, "city") || tag(block, "region"), canonicalUrl: tag(block, "link") || atom || tag(block, "url"), description: rawTag(block, "description") || rawTag(block, "summary") || rawTag(block, "content"), publishedAt: tag(block, "pubDate") || tag(block, "published") || tag(block, "updated") };
+    // An Atom link is an attribute, so its "&" arrives as "&amp;".
+    const href = block.match(/<link\b[^>]*\bhref=["']([^"']+)["']/i)?.[1];
+    const atom = href ? decodeEntities(href) : href;
+    return { id: tag(block, "guid") || tag(block, "id") || tag(block, "link") || atom, title: tag(block, "title"), organization: tag(block, "company") || tag(block, "organization") || tag(block, "author"), location: tag(block, "location") || tag(block, "city") || tag(block, "region"), canonicalUrl: tag(block, "link") || atom || tag(block, "url"), description: rawTag(block, "description") || rawTag(block, "summary") || rawTag(block, "content"), publishedAt: tag(block, "pubDate") || tag(block, "published") || tag(block, "updated") || tag(block, "date"), creator: tag(block, "creator") };
   });
 }
 /**
@@ -388,7 +390,7 @@ export async function fetchRecords(source, deps = {}) {
   if (!source.termsReviewed || !source.redistributionAllowed || !["terms_permit", "granted_in_writing"].includes(source.permission)) throw new ApiError(403, "SOURCE_NOT_PERMITTED", "Permission missing");
   if (source.kind === "crawl") return crawlRecords(source, deps);
   if (source.kind === "json_api" && source.nextPath) return pagedRecords(source, deps);
-  if (source.kind === "structured") await checkRobots(source);
+  const policy = source.kind === "structured" ? await (deps.robots ?? checkRobots)(source) : null;
   const get = deps.get ?? safeGet;
   const sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const now = deps.now ?? (() => Date.now());
@@ -409,6 +411,25 @@ export async function fetchRecords(source, deps = {}) {
       const list = source.itemsPath.split(".").filter(Boolean).reduce((v, k) => v?.[k], parsed);
       if (!Array.isArray(list)) { if (i === 0) throw new ApiError(502, "INVALID_SOURCE", "Configured itemsPath is not an array"); failed++; continue; }
       items.push(...list.slice(0, 500));
+    }
+  } else if (source.kind === "structured" && source.extraUrls?.length) {
+    // Several listing pages of one site (WJ-990: a city's events page each), a delay apart, each allowed by robots.txt
+    // and fetched from the source's own host; a page that fails or is disallowed is skipped, the first must load.
+    const host = new URL(source.url).hostname;
+    const started = now();
+    items = [];
+    for (const [i, u] of [source.url, ...source.extraUrls].entries()) {
+      const at = new URL(u);
+      if (i > 0) {
+        if (now() - started > 40000) break;
+        if (!allowedBy(policy?.rules ?? [], at.pathname + at.search)) { failed++; continue; }
+        await sleep(Math.max(source.requestDelayMs ?? 1000, (policy?.crawlDelay ?? 0) * 1000));
+      }
+      read++;
+      let found;
+      try { found = parseStructured(await get(u, { origin: host, accept: PAGE_ACCEPT })); }
+      catch (e) { if (i === 0) throw e; failed++; continue; }
+      for (const item of found) items.push({ ...item, canonicalUrl: item.canonicalUrl || u });
     }
   } else {
     const body = await get(source.url, source.kind === "rss" ? { partial: true } : undefined);

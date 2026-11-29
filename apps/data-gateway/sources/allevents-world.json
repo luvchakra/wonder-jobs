@@ -1,0 +1,46 @@
+{
+  "url": "https://allevents.in/new-york/all",
+  "extraUrls": [
+    "https://allevents.in/london/all",
+    "https://allevents.in/singapore/all",
+    "https://allevents.in/dubai/all",
+    "https://allevents.in/toronto/all",
+    "https://allevents.in/sydney/all",
+    "https://allevents.in/melbourne/all",
+    "https://allevents.in/san-francisco/all",
+    "https://allevents.in/chicago/all",
+    "https://allevents.in/berlin/all",
+    "https://allevents.in/amsterdam/all",
+    "https://allevents.in/dublin/all",
+    "https://allevents.in/kuala-lumpur/all",
+    "https://allevents.in/bangkok/all",
+    "https://allevents.in/hong-kong/all",
+    "https://allevents.in/tokyo/all",
+    "https://allevents.in/auckland/all",
+    "https://allevents.in/nairobi/all",
+    "https://allevents.in/johannesburg/all",
+    "https://allevents.in/kathmandu/all",
+    "https://allevents.in/dhaka/all",
+    "https://allevents.in/colombo/all",
+    "https://allevents.in/abu-dhabi/all"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "global"
+  ],
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "allevents.in/robots.txt (read 2026-11-29) allows the city pages (/<city>/all) for every agent. Each city page lists its events as schema.org Event JSON-LD. Major cities outside India, where members travel or live. Terms pending: the owner confirms AllEvents' terms for reuse of its listings.",
+  "attribution": "AllEvents (allevents.in)",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 1440
+}

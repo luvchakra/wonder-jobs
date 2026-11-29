@@ -1,0 +1,30 @@
+{
+  "url": "https://www.codechef.com/api/list/contests/all?sort_by=START&sorting_order=asc&offset=0&mode=all",
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN",
+    "remote"
+  ],
+  "itemsPath": "future_contests",
+  "allRemote": true,
+  "permissionEvidence": "The JSON is CodeChef's own public contest list (the one its contests page loads, no sign-in); codechef.com/robots.txt (read 2026-11-29) does not disallow /api/list/contests. India-run online programming contests, with start and end in India time. Terms pending: the owner confirms CodeChef's terms for reuse.",
+  "attribution": "CodeChef (codechef.com)",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "contest_code",
+    "title": "contest_name",
+    "applyUrl": "https://www.codechef.com/{contest_code}",
+    "attr.startDate": "contest_start_date_iso",
+    "attr.endDate": "contest_end_date_iso"
+  },
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}

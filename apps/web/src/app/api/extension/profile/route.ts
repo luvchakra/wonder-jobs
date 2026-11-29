@@ -4,6 +4,7 @@ import { buildApplicationProfile, missingProfileFields } from "@/domain/jobs-app
 import { readClientState } from "@/server/clientState";
 import { tenantFromAuthHeader } from "@/server/extensionToken";
 import { rateLimit } from "@/server/rateLimit";
+import { helperFillMode } from "@/server/jobsApply/quickFill";
 import { getSupabaseAdmin } from "@/server/supabase";
 
 export const runtime = "nodejs";
@@ -20,6 +21,8 @@ interface AutofillProfile {
   location: string;
   /** Fields an employer's form commonly asks for that WonderJobs genuinely doesn't hold yet — the extension tells the candidate to fill these by hand rather than guessing. */
   missing: string[];
+  /** The candidate's "Fill forms" setting as the gate resolves it: "run" fills a form the helper finds, "ask" waits for their press, "skip" is off. */
+  fill: "run" | "ask" | "skip";
 }
 
 async function accountEmail(tenantId: string): Promise<string> {
@@ -49,6 +52,6 @@ export async function GET(req: Request) {
   const p = buildApplicationProfile(dna ?? EMPTY_DNA, { accountEmail: await accountEmail(tenantId) });
   const missing = missingProfileFields(p).map((m) => (m === "Your name" ? "Your name (add it to Career Profile)" : m));
   const val = (k: keyof typeof p) => p[k]?.value ?? "";
-  const profile: AutofillProfile = { fullName: val("fullName"), firstName: val("firstName"), lastName: val("lastName"), email: val("email"), headline: dna?.headline?.trim() ?? "", phone: val("phone"), linkedinUrl: val("linkedinUrl"), location: val("location"), missing };
+  const profile: AutofillProfile = { fullName: val("fullName"), firstName: val("firstName"), lastName: val("lastName"), email: val("email"), headline: dna?.headline?.trim() ?? "", phone: val("phone"), linkedinUrl: val("linkedinUrl"), location: val("location"), missing, fill: await helperFillMode(tenantId) };
   return NextResponse.json(profile, { headers: { "cache-control": "no-store" } });
 }

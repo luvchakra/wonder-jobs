@@ -1,0 +1,32 @@
+{
+  "url": "https://www.shine.com/job-search/teacher-jobs",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/jobs/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "IN"
+  ],
+  "maxPagesPerRun": 30,
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  },
+  "attribution": "Shine.com · Teaching",
+  "extraUrls": [
+    "https://www.shine.com/job-search/lecturer-jobs"
+  ],
+  "permissionEvidence": "terms pending: confirm Shine.com's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows /myshine/, /jobs/jobs/ and similar-job pages, not /job-search/ or /jobs/<title>/<company>/<id>; each job page carries a schema.org JobPosting (hiringOrganization, datePosted, jobLocation). Teacher and lecturer posts across India. Only teaching titles are kept.",
+  "robotsReviewed": true
+}

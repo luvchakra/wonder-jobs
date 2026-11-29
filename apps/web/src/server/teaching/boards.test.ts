@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
 
-import { TEACHING_PERSONIO_BOARDS, TEACHING_RECRUITEE_BOARDS } from "./boards";
+import { TEACHING_ATS_BOARDS, TEACHING_PERSONIO_BOARDS, TEACHING_RECRUITEE_BOARDS } from "./boards";
 import { runTeachingSource, TEACHING_SOURCES, teachingSourceAvailable } from "./sources";
 
 const src = (id: string) => TEACHING_SOURCES.find((s) => s.id === id)!;
@@ -46,5 +46,26 @@ describe("School boards on Recruitee and Personio", () => {
     const r = await runTeachingSource(src("teach_personio"), { query: "german teacher", locations: [] }, needsSetup);
     expect(r.jobs.map((j) => j.title)).toEqual(["German Language and Literature Teacher MYP/DP"]);
     expect(r.jobs[0]).toMatchObject({ company: "Bavarian International School" });
+  });
+
+  it("School networks' boards: each board's teaching posts under Teaching's own source; a board that fails is reported, never faked", async () => {
+    expect(src("teach_school_boards")).toMatchObject({ module: "teaching" });
+    expect(src("teach_school_boards").secretRef).toBeUndefined();
+    expect(new Set(TEACHING_ATS_BOARDS.map((b) => `${b.platform}:${b.slug.toLowerCase()}`)).size).toBe(TEACHING_ATS_BOARDS.length);
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      calls.push(url);
+      if (url === "https://api.lever.co/v0/postings/rocketship?mode=json") return new Response(JSON.stringify([
+        { id: "a1", text: "Elementary Teacher", hostedUrl: "https://jobs.lever.co/rocketship/a1", applyUrl: "https://jobs.lever.co/rocketship/a1/apply", createdAt: Date.now() - 2 * 86_400_000, categories: { location: "Redwood City, CA", commitment: "Full-time" }, descriptionPlain: "Teach a class of Rocketeers." },
+        { id: "a2", text: "Office Manager", hostedUrl: "https://jobs.lever.co/rocketship/a2", applyUrl: "https://jobs.lever.co/rocketship/a2/apply", createdAt: Date.now() - 2 * 86_400_000, categories: { location: "San Jose, CA" }, descriptionPlain: "Run the school office." },
+      ]), { status: 200 });
+      return new Response("nope", { status: 503 });
+    }));
+    const r = await runTeachingSource(src("teach_school_boards"), { query: "teacher", locations: [] }, needsSetup);
+    expect(calls.every((u) => /^https:\/\/(boards-api\.greenhouse\.io|api\.lever\.co|api\.ashbyhq\.com|api\.smartrecruiters\.com)\//.test(u))).toBe(true);
+    expect(r.jobs.map((j) => j.title)).toEqual(["Elementary Teacher"]);
+    expect(r.jobs[0]).toMatchObject({ company: "Rocketship Public Schools", sourceId: "teach_school_boards" });
+    expect(r.jobs[0].applyUrl).toContain("https://jobs.lever.co/rocketship/a1");
+    expect(r.warnings).toEqual([`${TEACHING_ATS_BOARDS.length - 1} of ${TEACHING_ATS_BOARDS.length} school boards didn't answer.`]);
   });
 });

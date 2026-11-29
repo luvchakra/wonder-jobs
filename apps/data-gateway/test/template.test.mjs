@@ -18,3 +18,14 @@ test("a node and a way with the same number are two listings, and a template wit
   assert.notEqual(node.id, way.id);
   assert.equal(normalize(source, { id: 7, tags: { name: "A" } }, "services"), null);
 });
+
+test("a mapping value starting with = is the same text for every record (one company's own board)", () => {
+  const board = { id: "src_amzn", kind: "json_api", attribution: "Amazon Jobs (amazon.jobs)", retentionHours: 168, mapping: { id: "id_icims", title: "title", employer: "=Amazon", organizationUrl: "=https://www.amazon.jobs", applyUrl: "https://www.amazon.jobs/en/jobs/{id_icims}", "attr.entity": "company_name" } };
+  const r = normalize(board, { id_icims: "10615801", title: "Data Center Logistics Specialist", company_name: "ADSIPL - Maharashtra" }, "jobs");
+  assert.equal(r.organization, "Amazon");
+  assert.equal(r.organizationDomain, "amazon.jobs");
+  assert.equal(r.canonicalUrl, "https://www.amazon.jobs/en/jobs/10615801");
+  assert.deepEqual(r.attributes, { entity: "ADSIPL - Maharashtra" });
+  // An empty literal is no value.
+  assert.equal(normalize({ ...board, mapping: { ...board.mapping, employer: "=" } }, { id_icims: "1", title: "T" }, "jobs"), null);
+});

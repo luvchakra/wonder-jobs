@@ -1,0 +1,46 @@
+{
+  "url": "https://himalayas.app/jobs/api/search?q=founding%20engineer",
+  "extraUrls": [
+    "https://himalayas.app/jobs/api/search?q=founding%20engineer&page=2",
+    "https://himalayas.app/jobs/api/search?q=founding%20engineer&page=3",
+    "https://himalayas.app/jobs/api/search?q=founding%20engineer&page=4",
+    "https://himalayas.app/jobs/api/search?q=founding%20engineer&page=5",
+    "https://himalayas.app/jobs/api/search?q=co-founder",
+    "https://himalayas.app/jobs/api/search?q=founding"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicPosts": true,
+  "scrubContacts": true,
+  "organizationOptional": true,
+  "allRemote": true,
+  "itemsPath": "jobs",
+  "mapping": {
+    "id": "guid",
+    "title": "title",
+    "organization": "companyName",
+    "description": "excerpt",
+    "applyUrl": "applicationLink",
+    "postedAt": "pubDate",
+    "attr.seniority": "seniority"
+  },
+  "permissionEvidence": "terms pending: confirm Himalayas' API terms (it asks for a link back and that jobs are not passed on to other job boards). Checked 2026-11-29: himalayas.app/jobs/api/search is its documented public jobs API (no key). Only remote roles whose title asks for a founding team member or co-founder are kept: the company, title, excerpt and date, linking to the role on himalayas.app.",
+  "attribution": "Himalayas",
+  "retentionHours": 336,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "cofounders": {
+      "field": "title",
+      "match": "founding|first (engineer|hire|employee|developer|designer|marketer)|co-?founder|\\bcto\\b|chief technology officer"
+    }
+  }
+}

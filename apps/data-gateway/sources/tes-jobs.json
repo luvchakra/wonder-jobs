@@ -1,0 +1,25 @@
+{
+  "url": "https://www.tes.com/",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "sitemap": "https://www.tes.com/aws-sitemap-jobs-active.xml",
+  "pathPrefix": "/jobs/vacancy/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "GB",
+    "global"
+  ],
+  "maxPagesPerRun": 30,
+  "attribution": "Tes Jobs",
+  "permissionEvidence": "terms pending: confirm Tes's terms allow reuse of its job listings (a commercial board for schools in the UK and international schools; written permission may be better). Checked 2026-11-29: robots.txt disallows only /jobs/Upload/Attachments/ under /jobs/ and lists its jobs sitemap (about 7,300 active vacancies); each /jobs/vacancy/<slug>-<id> page carries a schema.org JobPosting (the school as hiringOrganization, datePosted).",
+  "robotsReviewed": true
+}

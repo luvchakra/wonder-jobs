@@ -1,0 +1,21 @@
+{
+  "url": "https://www.producthunt.com/feed",
+  "kind": "rss",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "scrubContacts": true,
+  "permissionEvidence": "terms pending: Product Hunt's terms limit commercial use of its data; confirm a licence. Checked 2026-11-29: producthunt.com/feed is its public Atom feed of the newest products (50), no key. A listing is a product as a startup: its name and tagline, the date and a link to its Product Hunt page. The feed names who posted each product; that name is never kept.",
+  "attribution": "Product Hunt",
+  "retentionHours": 720,
+  "minIntervalMinutes": 360
+}

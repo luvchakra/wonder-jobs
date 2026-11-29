@@ -149,3 +149,17 @@ body.popup {
 .job-head h2 { margin: 0; }
 .logo { flex: none; width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e5e7eb; object-fit: contain; padding: 4px; background: #fff; }
 .logo[hidden] { display: none; }
+#everywhere {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f5f6f8;
+}
+#everywhere p {
+  margin-bottom: 6px;
+}
+#everywhere .ghost {
+  margin-top: 0;
+  background: #fff;
+  color: #111827;
+}

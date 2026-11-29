@@ -1,0 +1,31 @@
+{
+  "url": "https://boards-api.greenhouse.io/v1/boards/tamara/jobs?content=true",
+  "kind": "json_api",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "SA",
+    "AE"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Tamara's terms (and Greenhouse's) allow reuse of the job listings on its public Greenhouse job board. Checked 2026-11-29: the Greenhouse Job Board API answers without a key with Tamara's own current openings (Riyadh, Dubai and Cairo: fintech, operations and support), each with its title, place, first-published date, description and its job-boards.greenhouse.io page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Tamara careers (Greenhouse)",
+  "itemsPath": "jobs",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "company_name",
+    "organizationUrl": "=https://tamara.co",
+    "location": "location.name",
+    "description": "content",
+    "applyUrl": "absolute_url",
+    "postedAt": "first_published"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440
+}

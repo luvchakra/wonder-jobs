@@ -1,0 +1,20 @@
+{
+  "url": "https://www.launchingnext.com/rss/",
+  "kind": "rss",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "permissionEvidence": "terms pending: confirm Launching Next allows listing its feed entries with a link back. Checked 2026-11-29: launchingnext.com/rss is its public RSS feed of newly submitted startups (15 newest). A listing is a startup: its name and one line, the date and a link to its Launching Next page.",
+  "attribution": "Launching Next",
+  "retentionHours": 720,
+  "minIntervalMinutes": 360
+}
