@@ -456,7 +456,7 @@ async function getVia(u, opts, get, seed, deadline, now) {
 export async function fetchRecords(source, deps = {}) {
   if (!source.termsReviewed || !source.redistributionAllowed || !["terms_permit", "granted_in_writing"].includes(source.permission)) throw new ApiError(403, "SOURCE_NOT_PERMITTED", "Permission missing");
   if (source.kind === "crawl") return crawlRecords(source, deps);
-  if (source.kind === "json_api" && source.nextPath) return pagedRecords(source, deps);
+  if (source.kind === "json_api" && (source.nextPath || source.pageParam)) return pagedRecords(source, deps);
   const policy = source.kind === "structured" ? await (deps.robots ?? checkRobots)(source) : null;
   const get = deps.get ?? safeGet;
   const sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
@@ -513,6 +513,8 @@ const dig = (obj, path) => String(path || "").split(".").filter(Boolean).reduce(
  * `maxPagesPerRun` pages, a second apart, starting where the last run stopped (`crawlCursor`), and only follows next
  * links on the source's own host. When the last page is reached the next run starts again from the first. What a run
  * finds is added to earlier runs' finds, so the whole feed is covered over several runs.
+ * A feed paged by a number in its address instead (`pageParam`, e.g. a shop's /products.json?page=N, WJ-913) goes on to
+ * the next number while a page has items; an empty page is the end.
  */
 export async function pagedRecords(source, deps = {}) {
   const get = deps.get ?? safeGet;
@@ -543,9 +545,20 @@ export async function pagedRecords(source, deps = {}) {
       if (read === 1 && url.toString() !== source.url && !restarted) { restarted = true; read = 0; next = source.url; continue; }
       if (read === 1) throw new ApiError(502, "INVALID_SOURCE", "Configured itemsPath is not an array"); break;
     }
+    // Past the end of a numbered feed on the run's first read: back to the first page at once, not a run with nothing.
+    if (source.pageParam && !page.length && read === 1 && url.toString() !== source.url && !restarted) { restarted = true; read = 0; next = source.url; continue; }
     items.push(...page.slice(0, 500));
-    const n = dig(parsed, source.nextPath);
-    next = typeof n === "string" && n ? new URL(n, url).toString() : null;
+    if (source.pageParam) {
+      // The next number while this page had items; an empty page is past the end, so the next run starts again.
+      const at = Number(url.searchParams.get(source.pageParam));
+      if (page.length && Number.isInteger(at)) {
+        url.searchParams.set(source.pageParam, String(at + 1));
+        next = url.toString();
+      } else next = null;
+    } else {
+      const n = dig(parsed, source.nextPath);
+      next = typeof n === "string" && n ? new URL(n, url).toString() : null;
+    }
   }
   const observedAt = new Date(now()).toISOString();
   const n = normalizeAll(source, items, observedAt, now());
