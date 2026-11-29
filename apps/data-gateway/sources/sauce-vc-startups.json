@@ -1,0 +1,28 @@
+{
+  "url": "https://www.sauce.vc/wp-json/wp/v2/portfolio?per_page=100&page=1&orderby=date&order=desc&_fields=id,date,link,title,excerpt",
+  "kind": "json_api",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "IN"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "itemsPath": "",
+  "mapping": {
+    "id": "id",
+    "title": "title.rendered",
+    "description": "excerpt.rendered",
+    "applyUrl": "link",
+    "postedAt": "date"
+  },
+  "permissionEvidence": "terms pending: confirm Sauce.vc allows listing its public portfolio entries with a link back. Checked 2026-11-29: www.sauce.vc publishes the Indian consumer brands it invested in (55 on that date) through its site's open WordPress REST API (no key, no login). A listing is a company: its name, short text and entry date, linking to the page it names. No founder or team member is read.",
+  "attribution": "Sauce.vc",
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440
+}

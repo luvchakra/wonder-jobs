@@ -1,0 +1,35 @@
+{
+  "url": "https://hn.algolia.com/api/v1/search_by_date?query=%22Launch%20HN%22&tags=story&hitsPerPage=100",
+  "kind": "json_api",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "scrubContacts": true,
+  "itemsPath": "hits",
+  "mapping": {
+    "id": "objectID",
+    "title": "title",
+    "description": "story_text",
+    "applyUrl": "https://news.ycombinator.com/item?id={objectID}",
+    "postedAt": "created_at"
+  },
+  "permissionEvidence": "terms pending: confirm Hacker News's terms allow reusing a post's title and excerpt with a link back. Checked 2026-11-29: hn.algolia.com is HN's own public search API (no key). Each hit is a \"Launch HN\" post, a Y Combinator startup announcing itself: its title, the first lines of its text (email addresses and phone numbers removed) and its date, linking to the post. The author's handle is not kept.",
+  "attribution": "Hacker News launches",
+  "retentionHours": 720,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "cofounders": {
+      "field": "title",
+      "match": "^Launch HN:"
+    }
+  }
+}
