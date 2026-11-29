@@ -483,6 +483,66 @@ export const WORKDAY_BOARDS: { slug: string; company: string; domain: string }[]
   // Retail and consumer
   { slug: "target.wd5.targetcareers", company: "Target", domain: "target.com" },
   { slug: "nike.wd1.nke", company: "Nike", domain: "nike.com" },
+  // Second Jobs pass (WJ-930), each checked live 2026-11-29 (the public jobs endpoint answered with the named company's
+  // own current openings). Includes the banks the first pass saw answer 429; the rest of those still answer 422.
+  // Banking, payments and financial data
+  { slug: "barclays.wd3.External_Career_Site_Barclays", company: "Barclays", domain: "barclays.com" },
+  { slug: "ms.wd5.External", company: "Morgan Stanley", domain: "morganstanley.com" },
+  { slug: "db.wd3.DBWebSite", company: "Deutsche Bank", domain: "db.com" },
+  { slug: "ghr.wd1.Lateral-US", company: "Bank of America", domain: "bankofamerica.com" },
+  { slug: "wf.wd1.WellsFargoJobs", company: "Wells Fargo", domain: "wellsfargo.com" },
+  { slug: "capitalone.wd12.Capital_One", company: "Capital One", domain: "capitalone.com" },
+  { slug: "usbank.wd1.US_Bank_Careers", company: "U.S. Bank", domain: "usbank.com" },
+  { slug: "pnc.wd5.External", company: "PNC", domain: "pnc.com" },
+  { slug: "truist.wd1.Careers", company: "Truist", domain: "truist.com" },
+  { slug: "td.wd3.TD_Bank_Careers", company: "TD Bank", domain: "td.com" },
+  { slug: "synchronyfinancial.wd5.Careers", company: "Synchrony", domain: "synchrony.com" },
+  { slug: "fis.wd5.SearchJobs", company: "FIS", domain: "fisglobal.com" },
+  { slug: "fiserv.wd5.EXT", company: "Fiserv", domain: "fiserv.com" },
+  { slug: "spgi.wd5.SPGI_Careers", company: "S&P Global", domain: "spglobal.com" },
+  { slug: "lseg.wd3.Careers", company: "LSEG", domain: "lseg.com" },
+  { slug: "equifax.wd5.External", company: "Equifax", domain: "equifax.com" },
+  // Consulting, legal and information services
+  { slug: "pwc.wd3.Global_Experienced_Careers", company: "PwC", domain: "pwc.com" },
+  { slug: "accenture.wd103.AccentureCareers", company: "Accenture", domain: "accenture.com" },
+  { slug: "thomsonreuters.wd5.External_Career_Site", company: "Thomson Reuters", domain: "thomsonreuters.com" },
+  { slug: "relx.wd3.ElsevierJobs", company: "Elsevier", domain: "elsevier.com" },
+  { slug: "jll.wd1.jllcareers", company: "JLL", domain: "jll.com" },
+  // Pharma, medical devices, labs and care (nurses, technicians, pharmacists)
+  { slug: "astrazeneca.wd3.Careers", company: "AstraZeneca", domain: "astrazeneca.com" },
+  { slug: "novartis.wd3.Novartis_Careers", company: "Novartis", domain: "novartis.com" },
+  { slug: "sanofi.wd3.SanofiCareers", company: "Sanofi", domain: "sanofi.com" },
+  { slug: "msd.wd5.SearchJobs", company: "MSD", domain: "msd.com" },
+  { slug: "bristolmyerssquibb.wd5.BMS", company: "Bristol Myers Squibb", domain: "bms.com" },
+  { slug: "amgen.wd1.Careers", company: "Amgen", domain: "amgen.com" },
+  { slug: "gilead.wd1.gileadcareers", company: "Gilead", domain: "gilead.com" },
+  { slug: "baxter.wd1.baxter", company: "Baxter", domain: "baxter.com" },
+  { slug: "thermofisher.wd5.ThermoFisherCareers", company: "Thermo Fisher Scientific", domain: "thermofisher.com" },
+  { slug: "gehc.wd5.GEHC_ExternalSite", company: "GE HealthCare", domain: "gehealthcare.com" },
+  { slug: "philips.wd3.jobs-and-careers", company: "Philips", domain: "philips.com" },
+  { slug: "stryker.wd1.StrykerCareers", company: "Stryker", domain: "stryker.com" },
+  { slug: "labcorp.wd1.External", company: "Labcorp", domain: "labcorp.com" },
+  { slug: "davita.wd1.DKC_External", company: "DaVita", domain: "davita.com" },
+  { slug: "sutterhealth.wd1.SH", company: "Sutter Health", domain: "sutterhealth.org" },
+  { slug: "mckesson.wd3.External_Careers", company: "McKesson", domain: "mckesson.com" },
+  { slug: "cardinalhealth.wd1.EXT", company: "Cardinal Health", domain: "cardinalhealth.com" },
+  { slug: "cigna.wd5.cignacareers", company: "Cigna", domain: "cigna.com" },
+  { slug: "humana.wd5.Humana_External_Career_Site", company: "Humana", domain: "humana.com" },
+  { slug: "elevancehealth.wd1.ANT", company: "Elevance Health", domain: "elevancehealth.com" },
+  // Retail, restaurants and consumer (store, warehouse and distribution roles)
+  { slug: "tjx.wd1.TJX_EXTERNAL", company: "TJX", domain: "tjx.com" },
+  { slug: "lowes.wd5.LWS_External_CS", company: "Lowe's", domain: "lowes.com" },
+  { slug: "homedepot.wd5.CareerDepot", company: "The Home Depot", domain: "homedepot.com" },
+  { slug: "gapinc.wd1.GAPINC", company: "Gap Inc.", domain: "gapinc.com" },
+  { slug: "chipotle.wd5.ChipotleCareers", company: "Chipotle", domain: "chipotle.com" },
+  { slug: "mdlz.wd3.External", company: "Mondelēz International", domain: "mondelezinternational.com" },
+  // Industry, energy, autos and telecoms
+  { slug: "cat.wd5.CaterpillarCareers", company: "Caterpillar", domain: "caterpillar.com" },
+  { slug: "gevernova.wd5.Vernova_ExternalSite", company: "GE Vernova", domain: "gevernova.com" },
+  { slug: "geaerospace.wd5.GE_ExternalSite", company: "GE Aerospace", domain: "geaerospace.com" },
+  { slug: "generalmotors.wd5.Careers_GM", company: "General Motors", domain: "gm.com" },
+  { slug: "chevron.wd5.jobs", company: "Chevron", domain: "chevron.com" },
+  { slug: "att.wd1.ATTGeneral", company: "AT&T", domain: "att.com" },
 ];
 
 /* ---------- Company career sites (Greenhouse / Lever / Ashby) ---------- */
@@ -635,6 +695,8 @@ export const SMARTRECRUITERS_COMPANIES: { slug: string; company: string; domain:
   // Checked live 2026-11-01 (WJ-544): dozens of open roles in India each.
   { slug: "LinkedIn3", company: "LinkedIn", domain: "linkedin.com" },
   { slug: "ServiceNow", company: "ServiceNow", domain: "servicenow.com" },
+  // Checked live 2026-11-29 (WJ-930): ~790 club, trainer and front-desk roles across US cities.
+  { slug: "Equinox", company: "Equinox", domain: "equinox.com" },
 ];
 export interface SmartRecruitersPosting { id: string; name: string; releasedDate?: string; location?: { city?: string; region?: string; country?: string; remote?: boolean; hybrid?: boolean }; department?: { label?: string }; typeOfEmployment?: { label?: string }; experienceLevel?: { label?: string }; industry?: { label?: string }; function?: { label?: string }; applyUrl?: string; postingUrl?: string; jobAd?: { sections?: Record<string, { title?: string; text?: string }> } }
 const COUNTRY_NAME: Record<string, string> = { in: "India", us: "United States", gb: "United Kingdom", de: "Germany", sg: "Singapore", ae: "United Arab Emirates", nl: "Netherlands", pl: "Poland", au: "Australia", ca: "Canada" };

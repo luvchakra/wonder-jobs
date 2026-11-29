@@ -27,6 +27,11 @@ import deliverooCareersSrc from "../../../../data-gateway/sources/deliveroo-care
 import tamaraCareersSrc from "../../../../data-gateway/sources/tamara-careers.json";
 import agodaCareersSrc from "../../../../data-gateway/sources/agoda-careers.json";
 import placementindiaJobsSrc from "../../../../data-gateway/sources/placementindia-jobs.json";
+import workindiaJobsSrc from "../../../../data-gateway/sources/workindia-jobs.json";
+import apnaTradesJobsSrc from "../../../../data-gateway/sources/apna-trades-jobs.json";
+import shineJobsSrc from "../../../../data-gateway/sources/shine-jobs.json";
+import internshalaJobsSrc from "../../../../data-gateway/sources/internshala-jobs.json";
+import baytGulfJobsSrc from "../../../../data-gateway/sources/bayt-gulf-jobs.json";
 import wedmegood1 from "../../../../data-gateway/sources/wedmegood-vendors-1.json";
 import wedmegood2 from "../../../../data-gateway/sources/wedmegood-vendors-2.json";
 import wedmegood3 from "../../../../data-gateway/sources/wedmegood-vendors-3.json";
@@ -277,6 +282,11 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "tamara-careers.json": tamaraCareersSrc as Record<string, unknown>,
   "agoda-careers.json": agodaCareersSrc as Record<string, unknown>,
   "placementindia-jobs.json": placementindiaJobsSrc as Record<string, unknown>,
+  "workindia-jobs.json": workindiaJobsSrc as Record<string, unknown>,
+  "apna-trades-jobs.json": apnaTradesJobsSrc as Record<string, unknown>,
+  "shine-jobs.json": shineJobsSrc as Record<string, unknown>,
+  "internshala-jobs.json": internshalaJobsSrc as Record<string, unknown>,
+  "bayt-gulf-jobs.json": baytGulfJobsSrc as Record<string, unknown>,
   "wedmegood-vendors-1.json": wedmegood1 as Record<string, unknown>,
   "wedmegood-vendors-2.json": wedmegood2 as Record<string, unknown>,
   "wedmegood-vendors-3.json": wedmegood3 as Record<string, unknown>,
