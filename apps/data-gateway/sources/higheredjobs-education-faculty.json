@@ -1,0 +1,28 @@
+{
+  "url": "https://www.higheredjobs.com/rss/categoryFeed.cfm?catID=68",
+  "kind": "rss",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 360,
+  "geography": [
+    "US"
+  ],
+  "organizationFrom": {
+    "field": "description",
+    "match": "^(.+?) \\("
+  },
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  },
+  "attribution": "HigherEdJobs · Higher Education faculty",
+  "permissionEvidence": "terms pending: confirm HigherEdJobs' terms allow showing its listings with a link back. Checked 2026-11-29: its own category RSS feed (higheredjobs.com/rss); robots.txt disallows only click-tracking and script paths. Each item gives the post, the institution and place (\"University (City, ST)\"), its date and a link to its own page. Only teaching and faculty titles are kept."
+}

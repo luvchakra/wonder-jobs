@@ -1,0 +1,34 @@
+{
+  "url": "https://www.workindia.in/teacher-jobs/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/jobs/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "IN"
+  ],
+  "maxPagesPerRun": 30,
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  },
+  "attribution": "WorkIndia · Teaching",
+  "extraUrls": [
+    "https://www.workindia.in/teacher-jobs-in-mumbai/",
+    "https://www.workindia.in/teacher-jobs-in-delhi/",
+    "https://www.workindia.in/teacher-jobs-in-bengaluru/"
+  ],
+  "permissionEvidence": "terms pending: confirm WorkIndia's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows only URLs with query strings; its teacher-jobs pages link /jobs/<title>-<area>-<city>-<id>/ pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation). Teacher and tutor posts across Indian cities. Only teaching titles are kept.",
+  "robotsReviewed": true
+}

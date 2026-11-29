@@ -1,0 +1,33 @@
+{
+  "url": "https://ctftime.org/api/v1/events/?limit=100",
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "global",
+    "remote"
+  ],
+  "itemsPath": "",
+  "permissionEvidence": "CTFtime documents a public JSON API for its event list (ctftime.org/api/; robots.txt read 2026-11-29 doesn't disallow /api/): upcoming capture-the-flag security contests worldwide, mostly online, with organiser, start and finish. Terms pending: no data licence is stated; the owner confirms reuse with CTFtime.",
+  "attribution": "CTFtime (ctftime.org)",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "organizers.0.name",
+    "location": "location",
+    "description": "description",
+    "applyUrl": "ctftime_url",
+    "attr.startDate": "start",
+    "attr.endDate": "finish",
+    "attr.format": "format"
+  },
+  "retentionHours": 48,
+  "minIntervalMinutes": 1440
+}

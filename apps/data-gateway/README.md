@@ -53,7 +53,7 @@ Title: `og:title`, else `<title>` (less `titleStrip`). Description: `og:descript
 
 ## Reviewed sources
 
-`sources/*.json` hold source definitions that have been checked (permission evidence included). Register one with `GATEWAY_ADMIN_TOKEN=… node src/register.mjs sources/we-work-remotely-design.json`; it starts paused, and still needs `/test` and `/activate`. Two per-source options read a feed's own format: `titleCompanyPrefix` (company named as "Company: Title") and `allRemote` (a remote-only board). Source text is stored as plain text; markup, even escaped, is removed.
+`sources/*.json` hold source definitions that have been checked (permission evidence included). Register one with `GATEWAY_ADMIN_TOKEN=… node src/register.mjs sources/we-work-remotely-design.json`; it starts paused, and still needs `/test` and `/activate`. A `structured` source may list `extraUrls` (≤ 60, same host): several listing pages of one site (a city's events page each), read a `requestDelayMs` apart, each allowed by robots.txt (WJ-990). Three per-source options read a feed's own format: `titleCompanyPrefix` (company named as "Company: Title"), `organizationFrom` (the organisation is in another field: `{ "field": "creator" }` for Dublin Core's creator, or `title`/`description` with a `match` pattern whose first group is the name) and `allRemote` (a remote-only board). Source text is stored as plain text; markup, even escaped, is removed.
 
 ## Behaviour worth knowing
 

@@ -9,6 +9,22 @@ import edjoin from "../../../../data-gateway/sources/edjoin-california-schools.j
 import jobsAcUk from "../../../../data-gateway/sources/jobs-ac-uk.json";
 import cutshortJobs from "../../../../data-gateway/sources/cutshort-jobs.json";
 import apnaJobs from "../../../../data-gateway/sources/apna-jobs.json";
+import amazonJobsIndiaSrc from "../../../../data-gateway/sources/amazon-jobs-india.json";
+import amazonJobsUaeSrc from "../../../../data-gateway/sources/amazon-jobs-uae.json";
+import amazonJobsSaudiArabiaSrc from "../../../../data-gateway/sources/amazon-jobs-saudi-arabia.json";
+import amazonJobsUkSrc from "../../../../data-gateway/sources/amazon-jobs-uk.json";
+import amazonJobsUsSrc from "../../../../data-gateway/sources/amazon-jobs-us.json";
+import jpmorganchaseCareersSrc from "../../../../data-gateway/sources/jpmorganchase-careers.json";
+import oracleCareersSrc from "../../../../data-gateway/sources/oracle-careers.json";
+import primarkUkSrc from "../../../../data-gateway/sources/primark-uk.json";
+import dominosUsSrc from "../../../../data-gateway/sources/dominos-us.json";
+import abbvieCareersSrc from "../../../../data-gateway/sources/abbvie-careers.json";
+import sutherlandIndiaSrc from "../../../../data-gateway/sources/sutherland-india.json";
+import boschIndiaSrc from "../../../../data-gateway/sources/bosch-india.json";
+import deliverooCareersSrc from "../../../../data-gateway/sources/deliveroo-careers.json";
+import tamaraCareersSrc from "../../../../data-gateway/sources/tamara-careers.json";
+import agodaCareersSrc from "../../../../data-gateway/sources/agoda-careers.json";
+import placementindiaJobsSrc from "../../../../data-gateway/sources/placementindia-jobs.json";
 import wedmegood1 from "../../../../data-gateway/sources/wedmegood-vendors-1.json";
 import wedmegood2 from "../../../../data-gateway/sources/wedmegood-vendors-2.json";
 import wedmegood3 from "../../../../data-gateway/sources/wedmegood-vendors-3.json";
@@ -44,6 +60,24 @@ import osmTherapistsSouth from "../../../../data-gateway/sources/osm-therapists-
 import osmTherapistsWest from "../../../../data-gateway/sources/osm-therapists-west.json";
 import teachaway from "../../../../data-gateway/sources/teachaway-international.json";
 import ukTeachingVacancies from "../../../../data-gateway/sources/uk-teaching-vacancies.json";
+import teachAcademicJobsOnline from "../../../../data-gateway/sources/academic-jobs-online.json";
+import teachMathjobs from "../../../../data-gateway/sources/mathjobs.json";
+import teachTheUnijobs from "../../../../data-gateway/sources/the-unijobs.json";
+import teachTheUnijobsProfessor from "../../../../data-gateway/sources/the-unijobs-professor.json";
+import teachChronicleJobs from "../../../../data-gateway/sources/chronicle-jobs.json";
+import teachInsideHigherEdCareers from "../../../../data-gateway/sources/inside-higher-ed-careers.json";
+import teachMlaJobList from "../../../../data-gateway/sources/mla-job-list.json";
+import teachHigheredjobsEducationFaculty from "../../../../data-gateway/sources/higheredjobs-education-faculty.json";
+import teachMycareersfutureTeaching from "../../../../data-gateway/sources/mycareersfuture-teaching.json";
+import teachFacultyplusIndia from "../../../../data-gateway/sources/facultyplus-india.json";
+import teachApnaTeachingJobs from "../../../../data-gateway/sources/apna-teaching-jobs.json";
+import teachWorkindiaTeachingJobs from "../../../../data-gateway/sources/workindia-teaching-jobs.json";
+import teachInternshalaTeachingJobs from "../../../../data-gateway/sources/internshala-teaching-jobs.json";
+import teachShineTeachingJobs from "../../../../data-gateway/sources/shine-teaching-jobs.json";
+import teachPlacementindiaTeachingJobs from "../../../../data-gateway/sources/placementindia-teaching-jobs.json";
+import teachTesJobs from "../../../../data-gateway/sources/tes-jobs.json";
+import teachAjarnThailand from "../../../../data-gateway/sources/ajarn-thailand.json";
+import teachNzEducationGazette from "../../../../data-gateway/sources/nz-education-gazette.json";
 import weWorkRemotelyProgramming from "../../../../data-gateway/sources/we-work-remotely-programming.json";
 import weWorkRemotelyFullStack from "../../../../data-gateway/sources/we-work-remotely-full-stack.json";
 import weWorkRemotelyBackEnd from "../../../../data-gateway/sources/we-work-remotely-back-end.json";
@@ -80,6 +114,23 @@ import cofBerlinStartupJobsFoundingRoles from "../../../../data-gateway/sources/
 import overturePlacesIn from "../../../../data-gateway/sources/overture-places-in.json";
 import stackExchangeSites from "../../../../data-gateway/sources/stack-exchange-sites.json";
 
+// Events & Social (WJ-990)
+import evtAlleventsIndia from "../../../../data-gateway/sources/allevents-india.json";
+import evtAlleventsIndiaCities from "../../../../data-gateway/sources/allevents-india-cities.json";
+import evtAlleventsWorld from "../../../../data-gateway/sources/allevents-world.json";
+import evtDevEvents from "../../../../data-gateway/sources/dev-events.json";
+import evtUnstopHackathons from "../../../../data-gateway/sources/unstop-hackathons.json";
+import evtUnstopWorkshops from "../../../../data-gateway/sources/unstop-workshops.json";
+import evtUnstopConferences from "../../../../data-gateway/sources/unstop-conferences.json";
+import evtCodechefContests from "../../../../data-gateway/sources/codechef-contests.json";
+import evtBicEvents from "../../../../data-gateway/sources/bic-events.json";
+import evtCtftimeEvents from "../../../../data-gateway/sources/ctftime-events.json";
+import evtCfptimeConferences from "../../../../data-gateway/sources/cfptime-conferences.json";
+import evtHackclubHackathons from "../../../../data-gateway/sources/hackclub-hackathons.json";
+import evtParisQueFaire from "../../../../data-gateway/sources/paris-que-faire.json";
+import evtOpenagendaFrance from "../../../../data-gateway/sources/openagenda-france.json";
+import evtBrisbaneEvents from "../../../../data-gateway/sources/brisbane-events.json";
+import evtEuskadiEvents from "../../../../data-gateway/sources/euskadi-events.json";
 /**
  * The reviewed source definitions that ship with the gateway (`apps/data-gateway/sources/*.json`), so an admin can add
  * one from the Gateway page with a tap instead of running `register.mjs` with the admin token. Adding a file there means
@@ -97,6 +148,22 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "jobs-ac-uk.json": jobsAcUk as Record<string, unknown>,
   "cutshort-jobs.json": cutshortJobs as Record<string, unknown>,
   "apna-jobs.json": apnaJobs as Record<string, unknown>,
+  "amazon-jobs-india.json": amazonJobsIndiaSrc as Record<string, unknown>,
+  "amazon-jobs-uae.json": amazonJobsUaeSrc as Record<string, unknown>,
+  "amazon-jobs-saudi-arabia.json": amazonJobsSaudiArabiaSrc as Record<string, unknown>,
+  "amazon-jobs-uk.json": amazonJobsUkSrc as Record<string, unknown>,
+  "amazon-jobs-us.json": amazonJobsUsSrc as Record<string, unknown>,
+  "jpmorganchase-careers.json": jpmorganchaseCareersSrc as Record<string, unknown>,
+  "oracle-careers.json": oracleCareersSrc as Record<string, unknown>,
+  "primark-uk.json": primarkUkSrc as Record<string, unknown>,
+  "dominos-us.json": dominosUsSrc as Record<string, unknown>,
+  "abbvie-careers.json": abbvieCareersSrc as Record<string, unknown>,
+  "sutherland-india.json": sutherlandIndiaSrc as Record<string, unknown>,
+  "bosch-india.json": boschIndiaSrc as Record<string, unknown>,
+  "deliveroo-careers.json": deliverooCareersSrc as Record<string, unknown>,
+  "tamara-careers.json": tamaraCareersSrc as Record<string, unknown>,
+  "agoda-careers.json": agodaCareersSrc as Record<string, unknown>,
+  "placementindia-jobs.json": placementindiaJobsSrc as Record<string, unknown>,
   "wedmegood-vendors-1.json": wedmegood1 as Record<string, unknown>,
   "wedmegood-vendors-2.json": wedmegood2 as Record<string, unknown>,
   "wedmegood-vendors-3.json": wedmegood3 as Record<string, unknown>,
@@ -132,6 +199,25 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "osm-therapists-west.json": osmTherapistsWest as Record<string, unknown>,
   "teachaway-international.json": teachaway as Record<string, unknown>,
   "uk-teaching-vacancies.json": ukTeachingVacancies as Record<string, unknown>,
+  // Teaching: more sources (WJ-950), each tested live 2026-11-29; terms pending in each one's permission evidence.
+  "academic-jobs-online.json": teachAcademicJobsOnline as Record<string, unknown>,
+  "mathjobs.json": teachMathjobs as Record<string, unknown>,
+  "the-unijobs.json": teachTheUnijobs as Record<string, unknown>,
+  "the-unijobs-professor.json": teachTheUnijobsProfessor as Record<string, unknown>,
+  "chronicle-jobs.json": teachChronicleJobs as Record<string, unknown>,
+  "inside-higher-ed-careers.json": teachInsideHigherEdCareers as Record<string, unknown>,
+  "mla-job-list.json": teachMlaJobList as Record<string, unknown>,
+  "higheredjobs-education-faculty.json": teachHigheredjobsEducationFaculty as Record<string, unknown>,
+  "mycareersfuture-teaching.json": teachMycareersfutureTeaching as Record<string, unknown>,
+  "facultyplus-india.json": teachFacultyplusIndia as Record<string, unknown>,
+  "apna-teaching-jobs.json": teachApnaTeachingJobs as Record<string, unknown>,
+  "workindia-teaching-jobs.json": teachWorkindiaTeachingJobs as Record<string, unknown>,
+  "internshala-teaching-jobs.json": teachInternshalaTeachingJobs as Record<string, unknown>,
+  "shine-teaching-jobs.json": teachShineTeachingJobs as Record<string, unknown>,
+  "placementindia-teaching-jobs.json": teachPlacementindiaTeachingJobs as Record<string, unknown>,
+  "tes-jobs.json": teachTesJobs as Record<string, unknown>,
+  "ajarn-thailand.json": teachAjarnThailand as Record<string, unknown>,
+  "nz-education-gazette.json": teachNzEducationGazette as Record<string, unknown>,
   "we-work-remotely-programming.json": weWorkRemotelyProgramming as Record<string, unknown>,
   "we-work-remotely-full-stack.json": weWorkRemotelyFullStack as Record<string, unknown>,
   "we-work-remotely-back-end.json": weWorkRemotelyBackEnd as Record<string, unknown>,
@@ -168,6 +254,22 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "overture-places-in.json": overturePlacesIn as Record<string, unknown>,
   // Channels for WonderArk (WJ-823): the Stack Exchange network's sites, as forums.
   "stack-exchange-sites.json": stackExchangeSites as Record<string, unknown>,
+  "allevents-india.json": evtAlleventsIndia as Record<string, unknown>,
+  "allevents-india-cities.json": evtAlleventsIndiaCities as Record<string, unknown>,
+  "allevents-world.json": evtAlleventsWorld as Record<string, unknown>,
+  "dev-events.json": evtDevEvents as Record<string, unknown>,
+  "unstop-hackathons.json": evtUnstopHackathons as Record<string, unknown>,
+  "unstop-workshops.json": evtUnstopWorkshops as Record<string, unknown>,
+  "unstop-conferences.json": evtUnstopConferences as Record<string, unknown>,
+  "codechef-contests.json": evtCodechefContests as Record<string, unknown>,
+  "bic-events.json": evtBicEvents as Record<string, unknown>,
+  "ctftime-events.json": evtCtftimeEvents as Record<string, unknown>,
+  "cfptime-conferences.json": evtCfptimeConferences as Record<string, unknown>,
+  "hackclub-hackathons.json": evtHackclubHackathons as Record<string, unknown>,
+  "paris-que-faire.json": evtParisQueFaire as Record<string, unknown>,
+  "openagenda-france.json": evtOpenagendaFrance as Record<string, unknown>,
+  "brisbane-events.json": evtBrisbaneEvents as Record<string, unknown>,
+  "euskadi-events.json": evtEuskadiEvents as Record<string, unknown>,
 };
 
 export interface CatalogueEntry {

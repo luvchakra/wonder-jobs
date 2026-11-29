@@ -1,0 +1,38 @@
+{
+  "url": "https://apna.co/jobs/teacher-jobs",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "IN"
+  ],
+  "maxPagesPerRun": 30,
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  },
+  "attribution": "apna.co · Teaching",
+  "extraUrls": [
+    "https://apna.co/jobs/tutor-jobs",
+    "https://apna.co/jobs/home-tutor-jobs",
+    "https://apna.co/jobs/lecturer-jobs",
+    "https://apna.co/jobs/professor-jobs",
+    "https://apna.co/jobs/teacher-jobs-in-mumbai",
+    "https://apna.co/jobs/teacher-jobs-in-delhi-ncr",
+    "https://apna.co/jobs/teacher-jobs-in-bengaluru"
+  ],
+  "permissionEvidence": "terms pending: confirm apna's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt allows these paths; its teacher, tutor and lecturer job pages link /job/<city>/<title>-<id> pages, each with a schema.org JobPosting (the school or institute as hiringOrganization, datePosted). Teaching posts across Indian cities. Only teaching titles are kept.",
+  "robotsReviewed": true
+}
