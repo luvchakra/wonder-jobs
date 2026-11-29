@@ -23,6 +23,8 @@ import devfolioHackathons from "../../../../data-gateway/sources/devfolio-hackat
 import buddy4studyScholarships from "../../../../data-gateway/sources/buddy4study-scholarships.json";
 import wemakescholarsScholarships from "../../../../data-gateway/sources/wemakescholars-scholarships.json";
 import scholarships360Scholarships from "../../../../data-gateway/sources/scholarships360-scholarships.json";
+import fastwebScholarships from "../../../../data-gateway/sources/fastweb-scholarships.json";
+import fastwebScholarshipsActive from "../../../../data-gateway/sources/fastweb-scholarships-active.json";
 import districtEvents from "../../../../data-gateway/sources/district-events.json";
 import edjoin from "../../../../data-gateway/sources/edjoin-california-schools.json";
 import jobsAcUk from "../../../../data-gateway/sources/jobs-ac-uk.json";
@@ -310,6 +312,8 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "buddy4study-scholarships.json": buddy4studyScholarships as Record<string, unknown>,
   "wemakescholars-scholarships.json": wemakescholarsScholarships as Record<string, unknown>,
   "scholarships360-scholarships.json": scholarships360Scholarships as Record<string, unknown>,
+  "fastweb-scholarships.json": fastwebScholarships as Record<string, unknown>,
+  "fastweb-scholarships-active.json": fastwebScholarshipsActive as Record<string, unknown>,
   "district-events.json": districtEvents as Record<string, unknown>,
   "edjoin-california-schools.json": edjoin as Record<string, unknown>,
   "jobs-ac-uk.json": jobsAcUk as Record<string, unknown>,
