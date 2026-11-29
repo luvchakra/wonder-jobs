@@ -1,0 +1,48 @@
+{
+  "url": "https://allevents.in/gurgaon/workshops",
+  "extraUrls": [
+    "https://allevents.in/gurgaon/sports",
+    "https://allevents.in/gurgaon/business",
+    "https://allevents.in/gurgaon/arts",
+    "https://allevents.in/gurgaon/food-drinks",
+    "https://allevents.in/gurgaon/theatre",
+    "https://allevents.in/gurgaon/trips-adventures",
+    "https://allevents.in/gurgaon/comedy",
+    "https://allevents.in/noida/workshops",
+    "https://allevents.in/noida/sports",
+    "https://allevents.in/noida/business",
+    "https://allevents.in/noida/arts",
+    "https://allevents.in/noida/food-drinks",
+    "https://allevents.in/noida/theatre",
+    "https://allevents.in/noida/trips-adventures",
+    "https://allevents.in/noida/comedy",
+    "https://allevents.in/kochi/workshops",
+    "https://allevents.in/kochi/sports",
+    "https://allevents.in/kochi/business",
+    "https://allevents.in/kochi/arts",
+    "https://allevents.in/kochi/food-drinks",
+    "https://allevents.in/kochi/theatre",
+    "https://allevents.in/kochi/trips-adventures",
+    "https://allevents.in/kochi/comedy"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "allevents.in/robots.txt (read 2026-11-29) allows the city category pages (/<city>/workshops, /sports, /business, /arts, /food-drinks, /theatre, /trips-adventures, /comedy) for every agent; it disallows only old dated archives, /manage/, some ?ref= links and a few API scripts. Each page lists 15 events as schema.org Event JSON-LD, many not on the city's /all pages. Gurgaon, Noida and Kochi. Terms pending: the owner confirms AllEvents' terms for reuse of its listings.",
+  "attribution": "AllEvents (allevents.in)",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}

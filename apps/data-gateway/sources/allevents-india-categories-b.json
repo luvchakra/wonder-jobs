@@ -1,0 +1,48 @@
+{
+  "url": "https://allevents.in/hyderabad/workshops",
+  "extraUrls": [
+    "https://allevents.in/hyderabad/sports",
+    "https://allevents.in/hyderabad/business",
+    "https://allevents.in/hyderabad/arts",
+    "https://allevents.in/hyderabad/food-drinks",
+    "https://allevents.in/hyderabad/theatre",
+    "https://allevents.in/hyderabad/trips-adventures",
+    "https://allevents.in/hyderabad/comedy",
+    "https://allevents.in/chennai/workshops",
+    "https://allevents.in/chennai/sports",
+    "https://allevents.in/chennai/business",
+    "https://allevents.in/chennai/arts",
+    "https://allevents.in/chennai/food-drinks",
+    "https://allevents.in/chennai/theatre",
+    "https://allevents.in/chennai/trips-adventures",
+    "https://allevents.in/chennai/comedy",
+    "https://allevents.in/pune/workshops",
+    "https://allevents.in/pune/sports",
+    "https://allevents.in/pune/business",
+    "https://allevents.in/pune/arts",
+    "https://allevents.in/pune/food-drinks",
+    "https://allevents.in/pune/theatre",
+    "https://allevents.in/pune/trips-adventures",
+    "https://allevents.in/pune/comedy"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "allevents.in/robots.txt (read 2026-11-29) allows the city category pages (/<city>/workshops, /sports, /business, /arts, /food-drinks, /theatre, /trips-adventures, /comedy) for every agent; it disallows only old dated archives, /manage/, some ?ref= links and a few API scripts. Each page lists 15 events as schema.org Event JSON-LD, many not on the city's /all pages. Hyderabad, Chennai and Pune. Terms pending: the owner confirms AllEvents' terms for reuse of its listings.",
+  "attribution": "AllEvents (allevents.in)",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}

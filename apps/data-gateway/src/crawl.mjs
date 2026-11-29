@@ -108,6 +108,9 @@ export function crawlTargets(urls, source, rules, { keepOrder = false } = {}) {
     let u;
     try { u = new URL(raw); } catch { continue; }
     u.hash = "";
+    // A sitemap may name its pages on the bare host while the site serves them on www. (or the other way): the same site,
+    // read on the source's own host, where they would redirect anyway (India Running, 2026-11-29).
+    if (u.hostname === "www." + host || host === "www." + u.hostname) u.hostname = host;
     const key = u.toString();
     if (u.protocol !== "https:" || u.hostname !== host || u.username || u.password || u.port) continue;
     if (!u.pathname.startsWith(prefix) || (pattern && !pattern.test(u.pathname)) || seen.has(key)) continue;

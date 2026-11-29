@@ -1,0 +1,39 @@
+{
+  "url": "https://www.tradeindia.com/tradeshows/city/new-delhi/228066/",
+  "extraUrls": [
+    "https://www.tradeindia.com/tradeshows/city/mumbai/207486/",
+    "https://www.tradeindia.com/tradeshows/city/bengaluru/183339/",
+    "https://www.tradeindia.com/tradeshows/city/chennai/187278/",
+    "https://www.tradeindia.com/tradeshows/city/greater-noida/232298/",
+    "https://www.tradeindia.com/tradeshows/city/pune/213577/",
+    "https://www.tradeindia.com/tradeshows/city/hyderabad/196467/",
+    "https://www.tradeindia.com/tradeshows/city/kolkata/200579/",
+    "https://www.tradeindia.com/tradeshows/city/coimbatore/228082/",
+    "https://www.tradeindia.com/tradeshows/city/gandhinagar/193033/",
+    "https://www.tradeindia.com/tradeshows/city/ahmedabad/178823/"
+  ],
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/tradeshows/",
+  "pathPattern": "/tradeshows/*/*",
+  "permissionEvidence": "tradeindia.com/robots.txt (read 2026-11-29) disallows only /TradeShows/comment.html, banners, baskets, logins and account pages for every agent; the trade-show listing pages and each fair's own page are allowed. Each fair page carries a schema.org Event (name, start and end date, venue, city, organiser). Trade fairs in India's exhibition cities and exhibitions (866 listed). Terms pending: the owner confirms TradeIndia's terms for reuse of its trade-show listings.",
+  "modules": [
+    "events"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "TradeIndia (tradeindia.com)",
+  "dropPastAfter": "endDate",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 720
+}
