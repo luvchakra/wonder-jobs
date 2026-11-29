@@ -1,0 +1,33 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "robotsReviewed": true,
+  "url": "https://www.practo.com/kolkata/clinics/psychiatry-clinics",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPattern": "/*/clinic/*",
+  "extraUrls": [
+    "https://www.practo.com/kolkata/clinics/psychology-clinics",
+    "https://www.practo.com/lucknow/clinics/psychiatry-clinics",
+    "https://www.practo.com/lucknow/clinics/psychology-clinics",
+    "https://www.practo.com/jaipur/clinics/psychiatry-clinics",
+    "https://www.practo.com/jaipur/clinics/psychology-clinics",
+    "https://www.practo.com/indore/clinics/psychiatry-clinics",
+    "https://www.practo.com/indore/clinics/psychology-clinics"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permissionEvidence": "practo.com/robots.txt (read 2026-11-29) allows /<city>/clinics/ and /<city>/clinic/ pages. Clinics Practo lists under psychiatry and psychology in each city; each clinic's own page states it as schema.org MedicalClinic (name, area, city). Clinics only: doctors' pages (Physician) are never read; no phone, email or street address is kept. Terms pending: the owner confirms Practo's terms on automated access.",
+  "attribution": "Practo (practo.com)",
+  "maxPagesPerRun": 40,
+  "crawlDelayMs": 1500,
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440
+}

@@ -1,0 +1,46 @@
+{
+  "url": "https://jobsearch.api.jobtechdev.se/search?limit=100&sort=pubdate-desc&q=trainee",
+  "kind": "json_api",
+  "modules": [
+    "internships"
+  ],
+  "geography": [
+    "SE"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Platsbanken (JobTech, Arbetsf\u00f6rmedlingen)",
+  "itemsPath": "hits",
+  "extraUrls": [
+    "https://jobsearch.api.jobtechdev.se/search?limit=100&sort=pubdate-desc&q=internship",
+    "https://jobsearch.api.jobtechdev.se/search?limit=100&sort=pubdate-desc&q=praktikant",
+    "https://jobsearch.api.jobtechdev.se/search?limit=100&sort=pubdate-desc&q=examensarbete",
+    "https://jobsearch.api.jobtechdev.se/search?limit=100&sort=pubdate-desc&q=praktikplats"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "headline",
+    "employer": "employer.name",
+    "organizationUrl": "employer.url",
+    "description": "description.text",
+    "location": [
+      "workplace_address.municipality",
+      "workplace_address.country"
+    ],
+    "applyUrl": "webpage_url",
+    "postedAt": "publication_date",
+    "attr.closes": "application_deadline"
+  },
+  "moduleFilter": {
+    "internships": {
+      "field": "title",
+      "match": "prakti|trainee|\\b(interns?|internships?)\\b|examensarbete|exjobb|master thesis|thesis"
+    }
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 720,
+  "permissionEvidence": "terms pending: confirm the JobTech JobSearch API's open-data licence (CC0, per jobtechdev.se) covers showing Platsbanken ads with a link back. Checked 2026-11-29: the API answers without a key; trainee, internship, praktikant, examensarbete and praktikplats searches give current ads, each linked to its arbetsformedlingen.se page. Swedish-language titles. Only trainee, praktik, intern and thesis titles are kept."
+}

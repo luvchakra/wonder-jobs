@@ -24,7 +24,7 @@ export const shareOf = (l: TherapistListing): ListingShareProps => {
     ],
     details: l.description,
     // Map data keeps its credit wherever it is shown, the public page included (ODbL); it is its own field, so it never counts as the description.
-    ...(l.origin === "outside" ? { originalLabel: "Their page on OpenStreetMap", ...(l.attribution ? { credit: l.attribution } : {}) } : {}),
+    ...(l.origin === "outside" ? { originalLabel: `Their page on ${l.listedOn ?? "OpenStreetMap"}`, ...(l.attribution ? { credit: l.attribution } : {}) } : {}),
     url: publicPath("therapists", l.id),
     source: l.sourceName,
   };

@@ -48,6 +48,9 @@ IN_STATES = {
 }
 STATES = {"IN": IN_STATES}
 
+# A module that keeps its own copy of one group's places (its source file decides whether it is delivered): module -> group.
+MODULE_GROUPS = {"therapists": "mental_health"}
+
 
 def get(url, timeout=60):
     req = urllib.request.Request(url, headers={"user-agent": UA})
@@ -269,20 +272,29 @@ def main():
             continue
         if args.dry_run or not items:
             continue
-        url = json.loads((HERE.parent / "sources" / f"overture-places-{country.lower()}.json").read_text())["url"]
-        stored = 0
-        for start in range(0, len(items), BATCH):
-            batch = items[start:start + BATCH]
-            last = start + BATCH >= len(items)
-            status, body = deliver(site, secret, url, batch, not last, observed_at)
-            ok = status == 200 and body.get("ok") is True
-            if not ok:
-                failed += 1
-                print(f"::error::{country}: batch at row {start} was refused ({status} {json.dumps(body.get('error') or body.get('results') or '')[:300]}); stopping, the source keeps what it holds")
-                break
-            stored += len(batch)
-            time.sleep(1)
-        print(f"{country}: delivered {stored} of {len(items)} places")
+        # The businesses dataset takes every row; a module's own Overture source (sources/overture-<module>-<cc>.json, e.g.
+        # Therapists' mental-health practices, WJ-912) takes its group's rows too, each to its own URL.
+        targets = [(f"overture-places-{country.lower()}.json", items)]
+        for module, group in MODULE_GROUPS.items():
+            if (HERE.parent / "sources" / f"overture-{module}-{country.lower()}.json").exists():
+                targets.append((f"overture-{module}-{country.lower()}.json", [it for r, it in zip(rows, items) if r["grp"] == group]))
+        for file, chosen in targets:
+            if not chosen:
+                continue
+            url = json.loads((HERE.parent / "sources" / file).read_text())["url"]
+            stored = 0
+            for start in range(0, len(chosen), BATCH):
+                batch = chosen[start:start + BATCH]
+                last = start + BATCH >= len(chosen)
+                status, body = deliver(site, secret, url, batch, not last, observed_at)
+                ok = status == 200 and body.get("ok") is True
+                if not ok:
+                    failed += 1
+                    print(f"::error::{country} ({file}): batch at row {start} was refused ({status} {json.dumps(body.get('error') or body.get('results') or '')[:300]}); stopping, the source keeps what it holds")
+                    break
+                stored += len(batch)
+                time.sleep(1)
+            print(f"{country} ({file}): delivered {stored} of {len(chosen)} places")
     if out:
         out.close()
     return 1 if failed else 0

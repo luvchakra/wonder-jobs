@@ -82,6 +82,15 @@ describe("outside listings", () => {
     expect(termsFromAttributes(opp({ title: "Live data project", description: "Six-week project with a mentor.", attributes: { kind: "project", stipend: "5,000" } } as never))).toMatchObject({ kind: "project", stipend: 5000 });
   });
 
+  it("read a deadline as a scholarship page prints it (WeMakeScholars, Scholarships360), and drop one that has passed", () => {
+    const at = (deadline: string) => termsFromAttributes(opp({ attributes: { kind: "scholarship", deadline } } as never)).deadline;
+    expect(at("18 Jan, 2027")).toBe("2027-01-18");
+    expect(at("March 21, 2027")).toBe("2027-03-21");
+    expect(at("2027-02-01T00:00:00Z")).toBe("2027-02-01");
+    expect(at("Expired")).toBeUndefined();
+    expect(outside(opp({ attributes: { kind: "scholarship", deadline: "29 Jul, 2016", officialUrl: "https://trust.example.org/apply" } } as never), "2026-11-29")).toBeNull();
+  });
+
   it("drop one past its deadline, one that mentions a fee to apply, and one without an official https link", () => {
     expect(outside(opp({ attributes: { deadline: "2020-01-01" } } as never))).toBeNull();
     expect(outside(opp({ description: "Registration fee of ₹500 applies." }))).toBeNull();

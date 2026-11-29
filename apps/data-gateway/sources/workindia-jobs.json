@@ -1,0 +1,36 @@
+{
+  "url": "https://www.workindia.in/driver-jobs/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/jobs/",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm WorkIndia's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows only URLs with query strings; its driver, delivery, nurse, hotel, security, cook, housekeeping, retail, sales, office and accounts job pages link /jobs/<title>-<area>-<city>-<id>/ pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation, baseSalary).",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "WorkIndia",
+  "extraUrls": [
+    "https://www.workindia.in/delivery-jobs/",
+    "https://www.workindia.in/nurse-jobs/",
+    "https://www.workindia.in/hotel-jobs/",
+    "https://www.workindia.in/security-guard-jobs/",
+    "https://www.workindia.in/cook-jobs/",
+    "https://www.workindia.in/housekeeping-jobs/",
+    "https://www.workindia.in/retail-jobs/",
+    "https://www.workindia.in/sales-executive-jobs/",
+    "https://www.workindia.in/receptionist-jobs/",
+    "https://www.workindia.in/accountant-jobs/",
+    "https://www.workindia.in/office-boy-jobs/"
+  ],
+  "crawlDelayMs": 2000,
+  "maxPagesPerRun": 30,
+  "retentionHours": 168,
+  "minIntervalMinutes": 360
+}

@@ -67,3 +67,10 @@ test("a schema.org ScholarshipProgram or Grant is a listing: who offers it, its 
   assert.equal(rec.organization, "Acme Foundation");
   assert.deepEqual(rec.attributes, { deadline: "2026-12-31", amount: 50000, currency: "INR" });
 });
+
+test("a JSON-LD script whose type writes the + as an HTML entity is still read (WJ-940: Built In)", () => {
+  const block = (t) => `<script type="application/ld${t}json">{"@context":"https://schema.org","@graph":[{"@type":"JobPosting","title":"Data Intern ${t.length}","hiringOrganization":{"name":"Acme"},"datePosted":"2026-11-28"}]}</script>`;
+  const html = `<html><head>${block("&#x2B;")}${block("&#43;")}</head></html>`;
+  assert.deepEqual(parseStructured(html).map((r) => r.title), ["Data Intern 6", "Data Intern 5"]);
+  assert.equal(parseStructured(`<script type="application/ldjson">{"@type":"JobPosting","title":"x"}</script>`).length, 0);
+});

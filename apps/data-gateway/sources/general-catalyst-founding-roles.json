@@ -1,0 +1,38 @@
+{
+  "url": "https://jobs.generalcatalyst.com/sitemap.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/companies/",
+  "pathPattern": "/companies/*/jobs/*founding*",
+  "sitemapOrder": "newest",
+  "nextDataPath": "props.pageProps.initialState.jobs.currentJob",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "organization": "organization.name",
+    "location": "locations",
+    "description": "organization.description",
+    "publishedAt": "postedAt",
+    "attr.stage": "organization.stage"
+  },
+  "modules": [
+    "cofounders"
+  ],
+  "geography": [
+    "global"
+  ],
+  "publicPosts": true,
+  "scrubContacts": true,
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm General Catalyst (and Getro, which hosts its portfolio job board) allow reusing a job's title, company and the company's short text with a link back. Checked 2026-11-29: jobs.generalcatalyst.com/robots.txt allows everything (crawl delay 1 s); its sitemaps list its portfolio companies' open jobs, 88 of them with \"founding\" in the address on that date. Only those are read, from the page's own data: title, company, the company's one-line description, stage, place and date. No recruiter or founder is kept.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "General Catalyst portfolio jobs",
+  "maxPagesPerRun": 30,
+  "crawlDelayMs": 1500,
+  "retentionHours": 720,
+  "minIntervalMinutes": 720
+}

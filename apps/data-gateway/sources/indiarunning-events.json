@@ -1,0 +1,27 @@
+{
+  "url": "https://www.indiarunning.com/sitemap.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/events/",
+  "pathPattern": "/events/*",
+  "modules": [
+    "events"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "permissionEvidence": "indiarunning.com/robots.txt (read 2026-11-29): 'User-agent: * Allow: /' and lists its sitemap, which names 134 published race pages under /events/. Each race page carries a schema.org Event (name, start and end, venue, city, organiser). Runs, marathons, cycling and triathlons across India. Terms pending: the owner confirms India Running's terms for reuse of its race listings.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "India Running (indiarunning.com)",
+  "dropPastAfter": "endDate",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 720
+}

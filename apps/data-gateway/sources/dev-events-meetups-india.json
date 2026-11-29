@@ -1,0 +1,50 @@
+{
+  "url": "https://dev.events/meetups/AS/IN",
+  "extraUrls": [
+    "https://dev.events/meetups/AS/IN/tech",
+    "https://dev.events/meetups/AS/IN/ai",
+    "https://dev.events/meetups/AS/IN/data",
+    "https://dev.events/meetups/AS/IN/datascience",
+    "https://dev.events/meetups/AS/IN/cloud",
+    "https://dev.events/meetups/AS/IN/devops",
+    "https://dev.events/meetups/AS/IN/sre",
+    "https://dev.events/meetups/AS/IN/web",
+    "https://dev.events/meetups/AS/IN/security",
+    "https://dev.events/meetups/AS/IN/python",
+    "https://dev.events/meetups/AS/IN/java",
+    "https://dev.events/meetups/AS/IN/javascript",
+    "https://dev.events/meetups/AS/IN/Bengaluru/tech",
+    "https://dev.events/meetups/AS/IN/Bangalore/tech",
+    "https://dev.events/meetups/AS/IN/Mumbai/tech",
+    "https://dev.events/meetups/AS/IN/Hyderabad/tech",
+    "https://dev.events/meetups/AS/IN/New_Delhi/tech",
+    "https://dev.events/meetups/AS/IN/Pune/tech",
+    "https://dev.events/meetups/AS/IN/Chennai/tech",
+    "https://dev.events/meetups/AS/IN/Kolkata/tech",
+    "https://dev.events/meetups/AS/IN/Ahmedabad/tech",
+    "https://dev.events/meetups/AS/IN/Goa/tech",
+    "https://dev.events/meetups/AS/IN/Surat/tech",
+    "https://dev.events/meetups/AS/IN/Vijayawada/tech",
+    "https://dev.events/meetups/AS/IN/Gwalior/tech",
+    "https://dev.events/meetups/AS/IN/Amravati/tech"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "dev.events/robots.txt (read 2026-11-29) allows every path for every agent but two Meta crawlers. Its India meetup pages (/meetups/AS/IN, by topic and by city) list each upcoming meetup as a schema.org Event (name, start, place, own page): AWS, GDG, PyData, CNCF and other community meetups in Indian cities. Terms pending: the owner confirms dev.events' terms (no data licence stated).",
+  "attribution": "dev.events",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 1440
+}

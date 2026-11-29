@@ -1,0 +1,39 @@
+{
+  "url": "https://sirohi.org/products.json?limit=250&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: Sirohi's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: sirohi.org/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in INR (meta.json). A social enterprise: baskets, bags and furniture handwoven by women artisans from upcycled and natural fibres. Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Sirohi (sirohi.org)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://sirohi.org/products.json?limit=250&page=2"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "=Sirohi",
+    "organizationUrl": "https://sirohi.org/",
+    "description": "body_html",
+    "applyUrl": "https://sirohi.org/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}

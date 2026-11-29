@@ -1,0 +1,55 @@
+{
+  "url": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=0",
+  "kind": "json_api",
+  "modules": [
+    "internships"
+  ],
+  "geography": [
+    "global"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Bosch's terms (and SmartRecruiters') allow reuse of the job listings on its public SmartRecruiters career site. Checked 2026-11-29: the SmartRecruiters Posting API answers without a key with Bosch's own current postings worldwide; q=intern, then only internship, working-student, apprentice, trainee, Praktikum and stage titles are kept, each linked to its jobs.smartrecruiters.com page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Bosch careers (SmartRecruiters)",
+  "itemsPath": "content",
+  "extraUrls": [
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=100",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=200",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=300",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=400",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=500",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=600",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=700",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=800",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=900",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=1000",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=1100",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=1200",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=intern&limit=100&offset=1300"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "name",
+    "employer": "company.name",
+    "organizationUrl": "=https://www.bosch.com",
+    "location": "location.fullLocation",
+    "remote": "location.remote",
+    "applyUrl": "https://jobs.smartrecruiters.com/{company.identifier}/{id}",
+    "postedAt": "releasedDate",
+    "attr.jobType": "typeOfEmployment.label",
+    "attr.level": "experienceLevel.label",
+    "attr.category": "function.label"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "internships": {
+      "field": "title",
+      "match": "\\b(interns?|internships?|co-op|apprentice(ship)?|trainee(ship)?|working student|werkstudent(in)?|praktik(um|ant|antin)|stage|stagiaire|tirocinio|placement year|summer analyst)\\b"
+    }
+  }
+}

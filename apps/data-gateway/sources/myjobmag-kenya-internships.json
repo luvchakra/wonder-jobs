@@ -1,0 +1,35 @@
+{
+  "url": "https://www.myjobmag.co.ke/jobs-by-title/internship",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job/",
+  "modules": [
+    "internships"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 720,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "KE"
+  ],
+  "maxPagesPerRun": 30,
+  "attribution": "MyJobMag Kenya",
+  "extraUrls": [
+    "https://www.myjobmag.co.ke/jobs-by-title/graduate-trainee",
+    "https://www.myjobmag.co.ke/jobs-by-title/industrial-attachment",
+    "https://www.myjobmag.co.ke/jobs-by-title/trainee",
+    "https://www.myjobmag.co.ke/jobs-by-title/graduate-internship"
+  ],
+  "permissionEvidence": "terms pending: confirm MyJobMag's terms allow reuse of its job listings (a jobs board for Kenya). Checked 2026-11-29: robots.txt disallows /search/jobs?, query strings and account paths, not /jobs-by-title/ or /job/; its internship and graduate-trainee pages link /job/<slug> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation). Only intern, trainee, attachment and learnership titles are kept.",
+  "robotsReviewed": true,
+  "moduleFilter": {
+    "internships": {
+      "field": "title",
+      "match": "\\b(intern|interns|internship|internships|apprentice|apprenticeship|trainee|traineeship|attachment|attach[e\u00e9]e|graduate programme|graduate program|learnership)\\b"
+    }
+  }
+}
