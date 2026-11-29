@@ -186,3 +186,9 @@ test("a description keeps its shape: paragraphs, headings and list items on thei
   assert.equal(richText("Line one\nLine two\n\n\n\nNext"), "Line one\nLine two\n\nNext", "plain text keeps its own lines");
   assert.equal(richText(null), "");
 });
+
+test("an Atom entry's link is read with its & decoded (WJ-960)", async () => {
+  const { parseFeed } = await import("../src/collect.mjs");
+  const [e] = parseFeed('<feed><entry><id>1</id><title>A</title><link rel="alternate" href="https://example.com/a?x=1&amp;y=2"/><updated>2026-11-28T00:00:00Z</updated></entry></feed>');
+  assert.equal(e.canonicalUrl, "https://example.com/a?x=1&y=2");
+});

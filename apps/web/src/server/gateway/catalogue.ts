@@ -75,6 +75,25 @@ import weWorkRemotelyManagementFinance from "../../../../data-gateway/sources/we
 import weWorkRemotelyOther from "../../../../data-gateway/sources/we-work-remotely-other.json";
 import hnCofounderPosts from "../../../../data-gateway/sources/hn-cofounder-posts.json";
 import ycStartups from "../../../../data-gateway/sources/yc-startups.json";
+// Co-founders (WJ-960): more startup lists and founding-team roles.
+import cofSosvStartups from "../../../../data-gateway/sources/sosv-startups.json";
+import cofSocialAlphaStartups from "../../../../data-gateway/sources/social-alpha-startups.json";
+import cofHyderabadAngelsStartups from "../../../../data-gateway/sources/hyderabad-angels-startups.json";
+import cofKaeCapitalStartups from "../../../../data-gateway/sources/kae-capital-startups.json";
+import cofSauceVcStartups from "../../../../data-gateway/sources/sauce-vc-startups.json";
+import cofEximiusStartups from "../../../../data-gateway/sources/eximius-startups.json";
+import cofBeenextStartups from "../../../../data-gateway/sources/beenext-startups.json";
+import cofDeshpandeStartups from "../../../../data-gateway/sources/deshpande-startups.json";
+import cofYcStartupsIndia20192026 from "../../../../data-gateway/sources/yc-startups-india-2019-2026.json";
+import cofYcStartupsIndia20122018 from "../../../../data-gateway/sources/yc-startups-india-2012-2018.json";
+import cofBetalistStartups from "../../../../data-gateway/sources/betalist-startups.json";
+import cofLaunchingNextStartups from "../../../../data-gateway/sources/launching-next-startups.json";
+import cofProducthuntFeed from "../../../../data-gateway/sources/producthunt-feed.json";
+import cofHnLaunches from "../../../../data-gateway/sources/hn-launches.json";
+import cofHnFoundingJobs from "../../../../data-gateway/sources/hn-founding-jobs.json";
+import cofHimalayasFoundingRoles from "../../../../data-gateway/sources/himalayas-founding-roles.json";
+import cofRemoteokFoundingRoles from "../../../../data-gateway/sources/remoteok-founding-roles.json";
+import cofBerlinStartupJobsFoundingRoles from "../../../../data-gateway/sources/berlin-startup-jobs-founding-roles.json";
 import overturePlacesIn from "../../../../data-gateway/sources/overture-places-in.json";
 import stackExchangeSites from "../../../../data-gateway/sources/stack-exchange-sites.json";
 
@@ -162,6 +181,24 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "we-work-remotely-other.json": weWorkRemotelyOther as Record<string, unknown>,
   "hn-cofounder-posts.json": hnCofounderPosts as Record<string, unknown>,
   "yc-startups.json": ycStartups as Record<string, unknown>,
+  "sosv-startups.json": cofSosvStartups as Record<string, unknown>,
+  "social-alpha-startups.json": cofSocialAlphaStartups as Record<string, unknown>,
+  "hyderabad-angels-startups.json": cofHyderabadAngelsStartups as Record<string, unknown>,
+  "kae-capital-startups.json": cofKaeCapitalStartups as Record<string, unknown>,
+  "sauce-vc-startups.json": cofSauceVcStartups as Record<string, unknown>,
+  "eximius-startups.json": cofEximiusStartups as Record<string, unknown>,
+  "beenext-startups.json": cofBeenextStartups as Record<string, unknown>,
+  "deshpande-startups.json": cofDeshpandeStartups as Record<string, unknown>,
+  "yc-startups-india-2019-2026.json": cofYcStartupsIndia20192026 as Record<string, unknown>,
+  "yc-startups-india-2012-2018.json": cofYcStartupsIndia20122018 as Record<string, unknown>,
+  "betalist-startups.json": cofBetalistStartups as Record<string, unknown>,
+  "launching-next-startups.json": cofLaunchingNextStartups as Record<string, unknown>,
+  "producthunt-feed.json": cofProducthuntFeed as Record<string, unknown>,
+  "hn-launches.json": cofHnLaunches as Record<string, unknown>,
+  "hn-founding-jobs.json": cofHnFoundingJobs as Record<string, unknown>,
+  "himalayas-founding-roles.json": cofHimalayasFoundingRoles as Record<string, unknown>,
+  "remoteok-founding-roles.json": cofRemoteokFoundingRoles as Record<string, unknown>,
+  "berlin-startup-jobs-founding-roles.json": cofBerlinStartupJobsFoundingRoles as Record<string, unknown>,
   // Prospect data only (WJ-817): no module reads it; it is added and activated from the Prospect data card.
   "overture-places-in.json": overturePlacesIn as Record<string, unknown>,
   // Channels for WonderArk (WJ-823): the Stack Exchange network's sites, as forums.

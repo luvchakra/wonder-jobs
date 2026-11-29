@@ -214,7 +214,9 @@ const rawTag = (s, key) => { const m = s.match(new RegExp("<(?:[\\w]+:)?" + key 
 const tag = (s, key) => { const m = s.match(new RegExp("<(?:[\\w]+:)?" + key + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w]+:)?" + key + ">", "i")); return m ? strip(m[1]) : ""; };
 export function parseFeed(xml) {
   return [...xml.matchAll(/<(item|entry)\b[^>]*>[\s\S]*?<\/\1>/gi)].slice(0, 500).map(([block]) => {
-    const atom = block.match(/<link\b[^>]*\bhref=["']([^"']+)["']/i)?.[1];
+    // An Atom link is an attribute, so its "&" arrives as "&amp;".
+    const href = block.match(/<link\b[^>]*\bhref=["']([^"']+)["']/i)?.[1];
+    const atom = href ? decodeEntities(href) : href;
     return { id: tag(block, "guid") || tag(block, "id") || tag(block, "link") || atom, title: tag(block, "title"), organization: tag(block, "company") || tag(block, "organization") || tag(block, "author"), location: tag(block, "location") || tag(block, "city") || tag(block, "region"), canonicalUrl: tag(block, "link") || atom || tag(block, "url"), description: rawTag(block, "description") || rawTag(block, "summary") || rawTag(block, "content"), publishedAt: tag(block, "pubDate") || tag(block, "published") || tag(block, "updated") || tag(block, "date"), creator: tag(block, "creator") };
   });
 }

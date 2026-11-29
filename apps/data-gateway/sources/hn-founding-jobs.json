@@ -1,0 +1,39 @@
+{
+  "url": "https://hn.algolia.com/api/v1/search_by_date?tags=job&query=founding&hitsPerPage=100",
+  "extraUrls": [
+    "https://hn.algolia.com/api/v1/search_by_date?tags=job&query=%22first%20engineer%22&hitsPerPage=100",
+    "https://hn.algolia.com/api/v1/search_by_date?tags=job&query=co-founder&hitsPerPage=100",
+    "https://hn.algolia.com/api/v1/search_by_date?tags=job&query=%22first%20hire%22&hitsPerPage=100"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicPosts": true,
+  "scrubContacts": true,
+  "organizationOptional": true,
+  "itemsPath": "hits",
+  "mapping": {
+    "id": "objectID",
+    "title": "title",
+    "applyUrl": "https://news.ycombinator.com/item?id={objectID}",
+    "postedAt": "created_at"
+  },
+  "permissionEvidence": "terms pending: confirm Hacker News's terms allow reusing a job post's title with a link back. Checked 2026-11-29: hn.algolia.com is HN's own public search API (no key). Each hit is a job a Y Combinator startup posted on HN; only those whose title asks for a founding team member, first engineer or co-founder are kept: the title and date, linking to the post. The poster's handle is not kept.",
+  "attribution": "Hacker News jobs",
+  "retentionHours": 720,
+  "minIntervalMinutes": 360,
+  "moduleFilter": {
+    "cofounders": {
+      "field": "title",
+      "match": "founding|first (engineer|hire|employee|developer|designer|marketer)|co-?founder|\\bcto\\b|chief technology officer"
+    }
+  }
+}

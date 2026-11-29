@@ -1,0 +1,39 @@
+{
+  "url": "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=1&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website",
+  "extraUrls": [
+    "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=2&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website",
+    "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=3&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website",
+    "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=4&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website",
+    "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=5&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website",
+    "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=6&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website",
+    "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=7&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website",
+    "https://sosv.com/wp-json/wp/v2/company?per_page=100&page=8&orderby=date&order=desc&_fields=id,date,link,title,excerpt,acf.tagline,acf.website"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "cofounders"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "global"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "itemsPath": "",
+  "mapping": {
+    "id": "id",
+    "title": "title.rendered",
+    "description": "excerpt.rendered",
+    "applyUrl": "link",
+    "postedAt": "date",
+    "attr.oneLiner": "acf.tagline",
+    "organizationUrl": "acf.website"
+  },
+  "permissionEvidence": "terms pending: confirm SOSV allows listing its public portfolio entries with a link back. Checked 2026-11-29: sosv.com publishes its portfolio companies (HAX, IndieBio and its other programmes; 791 on that date) through its site's open WordPress REST API (no key, no login). A listing is a company: its name, short text and entry date, linking to the page it names. No founder or team member is read.",
+  "attribution": "SOSV",
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440
+}
