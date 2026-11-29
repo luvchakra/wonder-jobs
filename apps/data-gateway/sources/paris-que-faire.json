@@ -1,0 +1,57 @@
+{
+  "url": "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=0&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+  "extraUrls": [
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=100&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=200&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=300&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=400&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=500&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=600&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=700&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=800&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=900&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1000&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1100&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1200&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1300&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1400&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1500&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1600&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1700&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1800&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start",
+    "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&offset=1900&where=date_end%20%3E%3D%20now()%20and%20date_start%20%3E%3D%20now(months%3D-1)&order_by=date_start"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "FR"
+  ],
+  "timezone": "Europe/Paris",
+  "itemsPath": "results",
+  "requestDelayMs": 1000,
+  "permissionEvidence": "\"Que faire à Paris ?\" on opendata.paris.fr, the City of Paris's events open data, licensed Open Database License (ODbL) per the dataset's own metadata (read 2026-11-29). Concerts, exhibitions, workshops and family events in Paris, each with its paris.fr page. Its robots.txt disallows /api/ (owner decision opendatasoft-robots). Terms pending: the owner confirms ODbL attribution and share-alike are met by showing the source.",
+  "attribution": "Que faire à Paris (Ville de Paris, ODbL)",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "description": "lead_text",
+    "location": [
+      "address_name",
+      "address_city"
+    ],
+    "applyUrl": "url",
+    "attr.startDate": "date_start",
+    "attr.endDate": "date_end",
+    "attr.city": "address_city"
+  },
+  "retentionHours": 72,
+  "minIntervalMinutes": 1440
+}

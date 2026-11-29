@@ -188,7 +188,9 @@ export function validateSource(source) {
   if (source.extraUrls !== undefined) {
     const jsonOk = source.kind === "json_api" && !source.nextPath;
     const linksOk = source.kind === "crawl" && source.discover === "links";
-    if (!(jsonOk || linksOk) || !Array.isArray(source.extraUrls) || source.extraUrls.length > 60) throw new ApiError(400, "INVALID_REQUEST", "extraUrls: up to 60, for a JSON source that isn't paged or a links crawl");
+    // A structured source may read several listing pages of one site (a city's events page each, WJ-990).
+    const pagesOk = source.kind === "structured";
+    if (!(jsonOk || linksOk || pagesOk) || !Array.isArray(source.extraUrls) || source.extraUrls.length > 60) throw new ApiError(400, "INVALID_REQUEST", "extraUrls: up to 60, for a JSON source that isn't paged, a links crawl or a structured source");
     for (const u of source.extraUrls) {
       let x;
       try { x = new URL(u); } catch { throw new ApiError(400, "INVALID_REQUEST", "extraUrls must be URLs"); }
@@ -310,6 +312,11 @@ export function scrubContacts(text) {
     .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
+/** A remote-only source's events are online (WJ-990: CodeChef's contests), unless a record states otherwise. */
+function onlineOnly(source, attributes) {
+  if (source.allRemote !== true || !source.modules.includes("events") || attributes?.online !== undefined) return attributes;
+  return { ...(attributes ?? {}), online: true };
+}
 export function normalize(source, raw, module, observedAt = iso()) {
   // An unmapped field is absent, never the whole record; and only text, numbers and booleans count as values.
   const one = (path) => {
@@ -362,7 +369,7 @@ export function normalize(source, raw, module, observedAt = iso()) {
   const orgUrl = String(field("organizationUrl") ?? "").trim();
   const domainOf = (u) => { try { const h = new URL(/^https?:\/\//i.test(u) ? u : "https://" + u).hostname.toLowerCase().replace(/^www\./, ""); return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(h) ? h : ""; } catch { return ""; } };
   const organizationDomain = domainOf(orgUrl) || (source.organizationOptional ? domainOf(parsed.toString()) : "");
-  return { id: module + "_" + unique, module, sourceId: source.id, sourceName: source.attribution, sourceMethod: source.kind, title, organization, location: plainText(field("location")).slice(0, 180), description: scrub(richText(field("description"))).slice(0, 12000), canonicalUrl: parsed.toString(), publishedAt, observedAt, expiresAt: new Date(Date.parse(observedAt) + source.retentionHours * 3600000).toISOString(), remote: source.allRemote === true || field("remote") === true || field("remote") === "true", externalRedistributionAllowed: source.externalRedistributionAllowed, attributes: withZone(source, attributesOf(source, value, raw)), ...(organizationDomain ? { organizationDomain } : {}), status: "active" };
+  return { id: module + "_" + unique, module, sourceId: source.id, sourceName: source.attribution, sourceMethod: source.kind, title, organization, location: plainText(field("location")).slice(0, 180), description: scrub(richText(field("description"))).slice(0, 12000), canonicalUrl: parsed.toString(), publishedAt, observedAt, expiresAt: new Date(Date.parse(observedAt) + source.retentionHours * 3600000).toISOString(), remote: source.allRemote === true || field("remote") === true || field("remote") === "true", externalRedistributionAllowed: source.externalRedistributionAllowed, attributes: withZone(source, onlineOnly(source, attributesOf(source, value, raw))), ...(organizationDomain ? { organizationDomain } : {}), status: "active" };
 }
 function signCursor(payload, secret) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");

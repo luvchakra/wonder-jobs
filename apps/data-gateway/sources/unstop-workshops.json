@@ -1,0 +1,38 @@
+{
+  "url": "https://unstop.com/api/public/opportunity/search-result?opportunity=workshops&per_page=30&oppstatus=open",
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "itemsPath": "data.data",
+  "nextPath": "data.next_page_url",
+  "maxPagesPerRun": 10,
+  "requestDelayMs": 1500,
+  "permissionEvidence": "unstop.com/robots.txt (read 2026-11-29) allows /api/public/*. Unstop's public list of open workshops and webinars by Indian colleges and companies. Registration opening is the startDate. Terms pending: the owner confirms Unstop's terms for reuse.",
+  "attribution": "Unstop (unstop.com)",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "organisation.name",
+    "location": "address_with_country_logo.city",
+    "description": "details",
+    "applyUrl": "seo_url",
+    "attr.startDate": "regnRequirements.start_regn_dt",
+    "attr.endDate": "end_date",
+    "attr.registrationEnd": "regnRequirements.end_regn_dt",
+    "attr.region": "region",
+    "attr.city": "address_with_country_logo.city"
+  },
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}

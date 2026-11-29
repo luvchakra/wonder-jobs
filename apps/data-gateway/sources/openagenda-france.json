@@ -1,0 +1,57 @@
+{
+  "url": "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=0&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+  "extraUrls": [
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=100&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=200&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=300&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=400&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=500&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=600&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=700&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=800&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=900&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1000&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1100&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1200&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1300&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1400&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1500&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1600&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1700&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1800&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin",
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/records?limit=100&offset=1900&where=firstdate_begin%20%3E%3D%20now()%20and%20status%20like%20%22Programm%22&order_by=firstdate_begin"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "FR"
+  ],
+  "itemsPath": "results",
+  "requestDelayMs": 1000,
+  "permissionEvidence": "\"Événements publics OpenAgenda\" on public.opendatasoft.com, published by OpenAgenda under the Licence Ouverte / Open License v1.0 per the dataset's metadata (read 2026-11-29): the public agendas of French towns, libraries, museums and associations; only scheduled ones (status \"Programmé\"). Its robots.txt disallows /api/ (owner decision opendatasoft-robots). Terms pending: the owner confirms the Licence Ouverte attribution is met.",
+  "attribution": "OpenAgenda public events (Opendatasoft, Licence Ouverte)",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "uid",
+    "title": "title_fr",
+    "description": "description_fr",
+    "location": [
+      "location_name",
+      "location_city"
+    ],
+    "applyUrl": "canonicalurl",
+    "attr.startDate": "firstdate_begin",
+    "attr.endDate": "lastdate_end",
+    "attr.city": "location_city",
+    "attr.country": "location_countrycode"
+  },
+  "retentionHours": 72,
+  "minIntervalMinutes": 1440
+}

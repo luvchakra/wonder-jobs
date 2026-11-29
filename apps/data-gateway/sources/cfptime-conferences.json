@@ -1,0 +1,36 @@
+{
+  "url": "https://api.cfptime.org/api/upcoming/",
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "global"
+  ],
+  "itemsPath": "",
+  "permissionEvidence": "CFPtime's public API (api.cfptime.org/api/upcoming/, documented on cfptime.org, no key; robots.txt read 2026-11-29 allows it) lists tech and security conferences with an open call for papers, their start date, place and own site. Terms pending: no data licence is stated; the owner confirms reuse.",
+  "attribution": "CFPtime (cfptime.org)",
+  "dropPastAfter": "startDate",
+  "mapping": {
+    "id": "id",
+    "title": "name",
+    "location": [
+      "city",
+      "province",
+      "country"
+    ],
+    "applyUrl": "website",
+    "attr.startDate": "conf_start_date",
+    "attr.cfpUrl": "cfp_details",
+    "attr.cfpEndDate": "cfp_deadline",
+    "attr.country": "country",
+    "attr.city": "city"
+  },
+  "retentionHours": 48,
+  "minIntervalMinutes": 1440
+}
