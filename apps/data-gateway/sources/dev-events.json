@@ -1,0 +1,40 @@
+{
+  "url": "https://dev.events/AS/IN",
+  "extraUrls": [
+    "https://dev.events/AS/IN/Bangalore",
+    "https://dev.events/AS/IN/Mumbai",
+    "https://dev.events/AS/IN/Hyderabad",
+    "https://dev.events/AS/IN/Delhi",
+    "https://dev.events/AS/IN/Pune",
+    "https://dev.events/AS/IN/Chennai",
+    "https://dev.events/ON",
+    "https://dev.events/ON/ai",
+    "https://dev.events/AS",
+    "https://dev.events/EU",
+    "https://dev.events/NA",
+    "https://dev.events/OC",
+    "https://dev.events/SA",
+    "https://dev.events/AF"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "global",
+    "IN",
+    "remote"
+  ],
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "dev.events/robots.txt (read 2026-11-29) allows every path for every agent but two Meta crawlers. Its region pages (India and its cities, online, each continent) list upcoming developer conferences as schema.org Event JSON-LD with dates, city and each one's dev.events page. Not developers.events (a different site, CC BY-NC). Terms pending: no data licence is stated; the owner confirms reuse with dev.events.",
+  "attribution": "dev.events",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 1440
+}

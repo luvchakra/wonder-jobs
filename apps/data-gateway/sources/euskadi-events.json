@@ -1,0 +1,54 @@
+{
+  "url": "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=1",
+  "extraUrls": [
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=2",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=3",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=4",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=5",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=6",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=7",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=8",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=9",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=10",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=11",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=12",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=13",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=14",
+    "https://api.euskadi.eus/culture/events/v1.0/events/upcoming?_elements=100&_page=15"
+  ],
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "ES"
+  ],
+  "timezone": "Europe/Madrid",
+  "itemsPath": "items",
+  "requestDelayMs": 1000,
+  "permissionEvidence": "The Basque Government's open culture-events API (api.euskadi.eus/culture/events, Open Data Euskadi, no key): theatre, concerts, exhibitions and festivals across the Basque Country, each with its venue's own page. Open Data Euskadi states its data are reusable with attribution (CC BY 4.0, read second-hand read 2026-11-29). Terms pending: the owner confirms the licence page.",
+  "attribution": "Open Data Euskadi culture events",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "id",
+    "title": "nameEs",
+    "description": "descriptionEs",
+    "employer": "establishmentEs",
+    "location": [
+      "establishmentEs",
+      "municipalityEs"
+    ],
+    "applyUrl": "sourceUrlEs",
+    "attr.startDate": "startDate",
+    "attr.endDate": "endDate",
+    "attr.city": "municipalityEs",
+    "attr.type": "typeEs"
+  },
+  "retentionHours": 72,
+  "minIntervalMinutes": 1440
+}

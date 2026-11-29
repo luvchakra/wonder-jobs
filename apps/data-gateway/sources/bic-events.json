@@ -1,0 +1,39 @@
+{
+  "url": "https://bangaloreinternationalcentre.org/wp-json/tribe/events/v1/events?per_page=50",
+  "kind": "json_api",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "itemsPath": "events",
+  "nextPath": "next_rest_url",
+  "maxPagesPerRun": 5,
+  "requestDelayMs": 1500,
+  "permissionEvidence": "Bangalore International Centre publishes its programme through its site's public events API (The Events Calendar's /wp-json/tribe/events/v1/events, no key; robots.txt read 2026-11-29 doesn't disallow it): talks, music, theatre, film and festivals in Bengaluru, each with its own page. Terms pending: the owner confirms BIC's terms for reuse.",
+  "attribution": "Bangalore International Centre",
+  "dropPastAfter": "endDate",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "venue.venue",
+    "location": [
+      "venue.venue",
+      "venue.city"
+    ],
+    "description": "description",
+    "applyUrl": "url",
+    "attr.startDate": "start_date",
+    "attr.endDate": "end_date",
+    "attr.city": "venue.city"
+  },
+  "retentionHours": 72,
+  "minIntervalMinutes": 1440
+}
