@@ -444,7 +444,7 @@ Gateway changes made for these (small, generic; `apps/data-gateway/src`): a regi
 | Tried | Result |
 |---|---|
 | Startup India (`api.startupindia.gov.in/sih/api/noauth/search/profiles`, and its search page in a browser) | Refused: 403 "Request blocked" from its CDN; the page timed out. Not worked around. |
-| Kerala Startup Mission (`startups.startupmission.in/startups`, paged list and a page per startup) | Answers, with thousands of recognised startups, but the pages carry only a WebPage block, no company data the crawler reads. Needs the list reader (owner decision `cofounders-accelerator-portfolios`). |
+| Kerala Startup Mission (`startups.startupmission.in`, a sitemap of 5,433 startup pages) | **Built 2026-11-29 (WJ-911), in the catalogue, paused**: `kerala-startup-mission-startups.json`, read by the gateway's page reader (`pageMeta`): each page's name, short description, district, sector, industry, founding year and website. The page's team, registry details and contact button are never read. 50 pages a run, so a full pass takes about four days of hourly runs. A live run of 6 pages returned 6 startups. Terms pending: Kerala Startup Mission confirms reuse with a link back. |
 | StartupTN, MeitY Startup Hub, T-Hub, 100X.VC, Startup Karnataka, iStart Rajasthan, Startup Odisha, 10000 Startups, CIIE.CO | JavaScript shells with no data request seen, 404s, timeouts or no answer from our servers. |
 | Techstars portfolio (Typesense), Venture Catalysts portfolio (Supabase) | Their lists load with a client key written into the page. Not read; owner decision `cofounders-embedded-keys`. |
 | WordPress lists refused or closed: NSRCEL, Entrepreneur First, iCreate (401, REST closed), Villgro, Titan Capital, IvyCap, IIMCIP, Venture Catalysts (403), Bhau Institute (bot protection), EU-Startups, Seedtable, TiE (Cloudflare check) | Not worked around. |
@@ -881,6 +881,10 @@ The gateway is served from the WonderWorks app itself, in the same Vercel projec
 - **Upload:** **Upload list** on the partner's row in Sources. Rows are checked like any source's records; only an upload where ≥90% of rows read well replaces the partner's listings (repeats and past items aside). Otherwise nothing changes and the first five problems are shown. A partner refreshes its list by uploading again.
 - **Serving:** registered paused; **Activate** after a good upload. Its listings flow into its module through the module's WorksLake gateway source like any other gateway listing. The scheduler never fetches an upload source.
 
+
+### 13.7a Pages with no structured data: the page reader (2026-11-29, WJ-911)
+
+A crawl source may set `pageMeta` for a site whose listing pages carry neither a schema.org listing nor Next.js data (a directory's profile pages, a scholarship site's pages). Each page gives one listing, read from what the page itself publishes: its title (`og:title`, else `<title>`, with `titleStrip` taking the site's suffix off), its description (`og:description`, else the meta description), its address (the canonical link), and only the labelled values and links the source names (`labels`: a field → the label printed on the page, the value being the text after it; `links`: an `attr.<name>` → a link's own words, the value being where it goes, https only). Nothing else on the page is taken, so a source never names a label for a person or a contact detail. The pages still come from a sitemap or an index page's links, under robots.txt and the crawl delay, as for any crawl. First source: Kerala Startup Mission's startup directory (Co-founders). Candidates the Scholarships session found for it: WeMakeScholars and internationalscholarships.com (sitemaps of thousands of scholarship pages).
 
 ### 13.8 Adding a reviewed source from the catalogue (2026-11-01)
 
