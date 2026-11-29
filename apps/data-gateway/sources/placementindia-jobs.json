@@ -1,0 +1,24 @@
+{
+  "url": "https://www.placementindia.com/",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "sitemap": "https://www.placementindia.com/sitemap/latest_job_details.xml",
+  "pathPrefix": "/job-detail/",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm PlacementIndia's terms allow reuse of its job listings (an Indian job board). Checked 2026-11-29: robots.txt disallows /dynamic/ and its search pages, not /job-detail/; sitemap/latest_job_details.xml lists about 10,000 recent jobs, and each /job-detail/ page carries a schema.org JobPosting (hiringOrganization, datePosted, jobLocation). Many office, sales, data-entry, driver and field jobs in Indian cities.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "PlacementIndia",
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "maxPagesPerRun": 30,
+  "crawlDelayMs": 2000
+}

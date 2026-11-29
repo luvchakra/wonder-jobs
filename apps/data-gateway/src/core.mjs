@@ -315,6 +315,8 @@ export function normalize(source, raw, module, observedAt = iso()) {
   const one = (path) => {
     // A template ("https://www.openstreetmap.org/{type}/{id}") is filled from the record's paths; any missing one leaves
     // the field unset, so no half-made link is ever stored.
+    // A literal ("=Amazon"): the same text for every record, for a source that is one company's own board.
+    if (typeof path === "string" && path.startsWith("=")) return path.slice(1).trim() || undefined;
     if (typeof path === "string" && path.includes("{")) {
       let missing = false;
       const filled = path.replace(/\{([\w.]{1,80})\}/g, (_, p) => {

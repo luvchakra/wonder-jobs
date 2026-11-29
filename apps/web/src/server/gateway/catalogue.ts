@@ -9,6 +9,22 @@ import edjoin from "../../../../data-gateway/sources/edjoin-california-schools.j
 import jobsAcUk from "../../../../data-gateway/sources/jobs-ac-uk.json";
 import cutshortJobs from "../../../../data-gateway/sources/cutshort-jobs.json";
 import apnaJobs from "../../../../data-gateway/sources/apna-jobs.json";
+import amazonJobsIndiaSrc from "../../../../data-gateway/sources/amazon-jobs-india.json";
+import amazonJobsUaeSrc from "../../../../data-gateway/sources/amazon-jobs-uae.json";
+import amazonJobsSaudiArabiaSrc from "../../../../data-gateway/sources/amazon-jobs-saudi-arabia.json";
+import amazonJobsUkSrc from "../../../../data-gateway/sources/amazon-jobs-uk.json";
+import amazonJobsUsSrc from "../../../../data-gateway/sources/amazon-jobs-us.json";
+import jpmorganchaseCareersSrc from "../../../../data-gateway/sources/jpmorganchase-careers.json";
+import oracleCareersSrc from "../../../../data-gateway/sources/oracle-careers.json";
+import primarkUkSrc from "../../../../data-gateway/sources/primark-uk.json";
+import dominosUsSrc from "../../../../data-gateway/sources/dominos-us.json";
+import abbvieCareersSrc from "../../../../data-gateway/sources/abbvie-careers.json";
+import sutherlandIndiaSrc from "../../../../data-gateway/sources/sutherland-india.json";
+import boschIndiaSrc from "../../../../data-gateway/sources/bosch-india.json";
+import deliverooCareersSrc from "../../../../data-gateway/sources/deliveroo-careers.json";
+import tamaraCareersSrc from "../../../../data-gateway/sources/tamara-careers.json";
+import agodaCareersSrc from "../../../../data-gateway/sources/agoda-careers.json";
+import placementindiaJobsSrc from "../../../../data-gateway/sources/placementindia-jobs.json";
 import wedmegood1 from "../../../../data-gateway/sources/wedmegood-vendors-1.json";
 import wedmegood2 from "../../../../data-gateway/sources/wedmegood-vendors-2.json";
 import wedmegood3 from "../../../../data-gateway/sources/wedmegood-vendors-3.json";
@@ -77,6 +93,22 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "jobs-ac-uk.json": jobsAcUk as Record<string, unknown>,
   "cutshort-jobs.json": cutshortJobs as Record<string, unknown>,
   "apna-jobs.json": apnaJobs as Record<string, unknown>,
+  "amazon-jobs-india.json": amazonJobsIndiaSrc as Record<string, unknown>,
+  "amazon-jobs-uae.json": amazonJobsUaeSrc as Record<string, unknown>,
+  "amazon-jobs-saudi-arabia.json": amazonJobsSaudiArabiaSrc as Record<string, unknown>,
+  "amazon-jobs-uk.json": amazonJobsUkSrc as Record<string, unknown>,
+  "amazon-jobs-us.json": amazonJobsUsSrc as Record<string, unknown>,
+  "jpmorganchase-careers.json": jpmorganchaseCareersSrc as Record<string, unknown>,
+  "oracle-careers.json": oracleCareersSrc as Record<string, unknown>,
+  "primark-uk.json": primarkUkSrc as Record<string, unknown>,
+  "dominos-us.json": dominosUsSrc as Record<string, unknown>,
+  "abbvie-careers.json": abbvieCareersSrc as Record<string, unknown>,
+  "sutherland-india.json": sutherlandIndiaSrc as Record<string, unknown>,
+  "bosch-india.json": boschIndiaSrc as Record<string, unknown>,
+  "deliveroo-careers.json": deliverooCareersSrc as Record<string, unknown>,
+  "tamara-careers.json": tamaraCareersSrc as Record<string, unknown>,
+  "agoda-careers.json": agodaCareersSrc as Record<string, unknown>,
+  "placementindia-jobs.json": placementindiaJobsSrc as Record<string, unknown>,
   "wedmegood-vendors-1.json": wedmegood1 as Record<string, unknown>,
   "wedmegood-vendors-2.json": wedmegood2 as Record<string, unknown>,
   "wedmegood-vendors-3.json": wedmegood3 as Record<string, unknown>,
