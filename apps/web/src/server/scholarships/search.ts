@@ -12,7 +12,7 @@ import { search } from "@/server/jobslake/core";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { asksForFee, isDate, isProjectText, levelsFromText, LEVELS, officialLink, SCHOLARSHIPS, stillOpen, type Level, type ScholarshipListing, type ScholarshipTerms } from "@/modules/scholarships/domain";
 import { openScholarships } from "./applications";
-import { NO_PROVIDER, WONDERSTAR_SCHOLARSHIPS } from "./sources";
+import { NO_PROVIDER, statedDeadline, WONDERSTAR_SCHOLARSHIPS } from "./sources";
 
 export type SourceState = "ok" | "empty" | "needs_setup" | "unavailable" | "skipped";
 
@@ -45,7 +45,9 @@ export function termsFromAttributes(o: Pick<CanonicalOpportunity, "title" | "des
   const kind = a.kind === "project" || a.kind === "scholarship" ? a.kind : isProjectText(o.title) ? "project" : "scholarship";
   const statedLevels = words(a.levels).map((l) => l.toLowerCase()).flatMap((l): Level[] => ((LEVELS as readonly string[]).includes(l) ? [l as Level] : levelsFromText(l)));
   const levels = [...new Set(statedLevels.length ? statedLevels : levelsFromText(text))];
-  const deadline = str(a.deadline ?? a.closeDate ?? a.applyBy, 10);
+  // A deadline is an ISO day, or a day as a page prints it ("18 Jan, 2027", "March 21, 2027": WeMakeScholars, Scholarships360).
+  const stated = str(a.deadline ?? a.closeDate ?? a.applyBy, 40);
+  const deadline = isDate(stated.slice(0, 10)) ? stated.slice(0, 10) : statedDeadline(`Deadline: ${stated}`) ?? "";
   const officialUrl = officialLink(a.officialUrl) ?? officialLink(o.canonicalApplyUrl);
   const award = num(a.award ?? a.awardAmount ?? a.amount);
   const stipend = num(a.stipend);

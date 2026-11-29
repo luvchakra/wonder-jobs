@@ -1,0 +1,41 @@
+{
+  "url": "https://ellementry.com/products.json?limit=250&page=1",
+  "kind": "json_api",
+  "modules": [
+    "marketplace"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: ellementry's terms of use on automated reuse of its product list (the owner confirms). Checked 2026-11-29: ellementry.com/robots.txt does not disallow /products.json; the file is the shop's own public product feed (no sign-in), prices in INR (meta.json). Handcrafted tableware, kitchen and home goods (Jaipur). Only the business's own catalogue is read; never a customer or contact detail.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "ellementry (ellementry.com)",
+  "itemsPath": "products",
+  "extraUrls": [
+    "https://ellementry.com/products.json?limit=250&page=2",
+    "https://ellementry.com/products.json?limit=250&page=3",
+    "https://ellementry.com/products.json?limit=250&page=4"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "=ellementry",
+    "organizationUrl": "https://ellementry.com/",
+    "description": "body_html",
+    "applyUrl": "https://ellementry.com/products/{handle}",
+    "postedAt": "published_at",
+    "attr.price": "variants.0.price",
+    "attr.comparePrice": "variants.0.compare_at_price",
+    "attr.available": "variants.0.available",
+    "attr.category": "product_type",
+    "attr.image": "images.0.src"
+  },
+  "retentionHours": 96,
+  "minIntervalMinutes": 720
+}

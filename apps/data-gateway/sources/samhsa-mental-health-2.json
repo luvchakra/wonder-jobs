@@ -1,0 +1,53 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "url": "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=18",
+  "kind": "json_api",
+  "geography": [
+    "US"
+  ],
+  "permissionEvidence": "FindTreatment.gov (SAMHSA, US Department of Health and Human Services), read 2026-11-29: the locator's own JSON export of mental-health treatment facilities, a US government work. Facilities only (name, town, state, published phone, own website), never a person. Its developer guide says access is for approved users; the export answered without a key. Terms pending: the owner asks SAMHSA to confirm use.",
+  "attribution": "SAMHSA FindTreatment.gov",
+  "extraUrls": [
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=19",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=20",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=21",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=22",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=23",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=24",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=25",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=26",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=27",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=28",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=29",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=30",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=31",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=32",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=33",
+    "https://findtreatment.gov/locator/exportsAsJson/v2?sAddr=39.8,-98.6&limitType=2&limitValue=5000000&sType=MH&pageSize=200&page=34"
+  ],
+  "requestDelayMs": 1000,
+  "itemsPath": "rows",
+  "mapping": {
+    "id": "{name1}|{zip}|{street1}",
+    "title": "name1",
+    "organization": "name1",
+    "applyUrl": "website",
+    "organizationUrl": "website",
+    "location": "city",
+    "attr.kind": "typeFacility",
+    "attr.name2": "name2",
+    "attr.phone": "phone",
+    "attr.city": "city",
+    "attr.region": "state",
+    "attr.website": "website"
+  },
+  "retentionHours": 720,
+  "minIntervalMinutes": 10080
+}

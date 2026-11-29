@@ -199,8 +199,9 @@ export async function checkRobots(source) {
   return parseRobots(txt);
 }
 export function decodeEntities(s) {
-  return String(s || "").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_m, entity) => {
-    const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  return String(s || "").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|[lr]squo|[lr]dquo|ndash|mdash|hellip);/gi, (_m, entity) => {
+    // The typographic ones too: sites write quotes and dashes as named entities (Hub71's "&rsquo;", WJ-914).
+    const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", lsquo: "\u2018", rsquo: "\u2019", ldquo: "\u201c", rdquo: "\u201d", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026" };
     if (entity.startsWith("#")) {
       const n = entity[1]?.toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
       return Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
@@ -298,7 +299,82 @@ export function parseNextData(html, path, mapping = {}) {
   });
 }
 
+/** A page-reader field: one of the listing's own fields, or an extra `attr.<name>`. */
+export const PAGE_META_FIELD = /^(organization|location|description|publishedAt|attr\.\w{1,40})$/;
+
+/**
+ * A page that states its listing only as a web page: no schema.org listing block, no Next.js data (a directory's
+ * profile page, a scholarship's page). Read from what the page itself publishes for people and for sharing:
+ *   - title: `og:title`, else `<title>`; `titleStrip` (a pattern) takes the site's own suffix off;
+ *   - description: `og:description`, else the meta description;
+ *   - its address: the canonical link, else `og:url`;
+ *   - `labels`: a field → the label the page prints for it ("Sector", "Location"); the value is the text that follows
+ *     the label on the page;
+ *   - `links`: an `attr.<name>` → a link's own words ("Visit website"); the value is where that link goes (https only).
+ * Only the fields a source names are read: a page's other content (people's names, contact details) is never taken.
+ * One record a page, or none when it has no title. Nothing is guessed: a label the page doesn't print gives no value.
+ */
+export function parsePageMeta(html, cfg = {}) {
+  const head = html.slice(0, 400_000);
+  const meta = (name) => {
+    const tag = head.match(new RegExp(`<meta\\b[^>]*\\b(?:property|name)=["']${name}["'][^>]*>`, "i"))?.[0];
+    const v = tag?.match(/\bcontent=(?:"([^"]*)"|'([^']*)')/i);
+    // Decoded twice: some sites escape the content attribute's text a second time ("&amp;rsquo;", WJ-914).
+    return v ? decodeEntities(decodeEntities(v[1] ?? v[2] ?? "")).replace(/\s+/g, " ").trim() : "";
+  };
+  // A page that names its listing only in a heading (no share title, a generic <title>): `titleFrom: "h1"` reads the
+  // first such heading's text first (WJ-914; i-Hub Gujarat's startup pages).
+  const heading = cfg.titleFrom ? decodeEntities(html.match(new RegExp(`<${cfg.titleFrom}\\b[^>]*>([\\s\\S]*?)<\\/${cfg.titleFrom}>`, "i"))?.[1]?.replace(/<[^>]+>/g, " ") ?? "").replace(/\s+/g, " ").trim() : "";
+  let title = heading || meta("og:title") || decodeEntities(head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").replace(/\s+/g, " ").trim();
+  if (cfg.titleStrip) { try { title = title.replace(new RegExp(cfg.titleStrip, "i"), "").trim(); } catch { /* an unusable pattern strips nothing */ } }
+  if (!title) return [];
+  const rec = { title: title.slice(0, 300) };
+  const description = meta("og:description") || meta("description");
+  if (description) rec.description = description;
+  const canonical = head.match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/i)?.[0]?.match(/\bhref=["']([^"']+)["']/i)?.[1] || meta("og:url");
+  if (canonical && /^https:\/\//i.test(canonical)) rec.canonicalUrl = decodeEntities(canonical);
+  const attributes = {};
+  const put = (field, value) => {
+    if (!value || !PAGE_META_FIELD.test(field)) return;
+    if (field.startsWith("attr.")) attributes[field.slice(5)] = value;
+    else rec[field] = value;
+  };
+  const labels = Object.entries(cfg.labels ?? {});
+  if (labels.length) {
+    // The page's text in reading order, one piece for each run between tags; scripts, styles and comments aren't text.
+    const pieces = html
+      .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .split(/<[^>]+>/)
+      .map((t) => decodeEntities(t).replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    const known = new Set(labels.map(([, label]) => String(label).toLowerCase()));
+    const norm = (t) => t.replace(/\s*:$/, "").toLowerCase();
+    for (const [field, label] of labels) {
+      const at = pieces.findIndex((t) => norm(t) === String(label).toLowerCase());
+      const next = at >= 0 ? pieces[at + 1] : undefined;
+      // The text after a label is its value, unless it is the next label or reads as one (ends in a colon, like
+      // "You must be from one of the following countries:"): then the page left this one empty (WJ-914).
+      if (next && !known.has(norm(next)) && !/:\s*$/.test(next)) put(field, next.slice(0, 300));
+    }
+  }
+  for (const [field, words] of Object.entries(cfg.links ?? {})) {
+    if (!field.startsWith("attr.")) continue;
+    for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+      if (decodeEntities(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().toLowerCase() !== String(words).toLowerCase()) continue;
+      const href = decodeEntities(m[1].match(/\bhref=["']([^"']+)["']/i)?.[1] ?? "");
+      if (/^https:\/\/[^\s]+$/i.test(href)) put(field, href.slice(0, 300));
+      break;
+    }
+  }
+  if (Object.keys(attributes).length) rec.attributes = attributes;
+  return [rec];
+}
+
 /** Whether a schema.org type is a scholarship, grant or programme (Scholarships & Projects). */
+// A clinic, centre or hospital as its own page states it (schema.org MedicalBusiness and its kinds): read as a business,
+// like LocalBusiness. Never Physician or Person: a practice, not a practitioner (Therapists, WJ-980).
+const MEDICAL_BUSINESS = /^(MedicalBusiness|MedicalClinic|Hospital|Psychiatric)$/;
 const PROGRAM = /ScholarshipProgram|EducationalOccupationalProgram|MonetaryGrant|^Grant$/i;
 
 export function parseStructured(html) {
@@ -326,14 +402,14 @@ export function parseStructured(html) {
         }
         return;
       }
-      if (!kinds.some((k) => PROGRAM.test(String(k)) || /JobPosting|Event|Product|Service|LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber/i.test(String(k)))) return;
+      if (!kinds.some((k) => PROGRAM.test(String(k)) || /JobPosting|Event|Product|Service|LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber/i.test(String(k)) || MEDICAL_BUSINESS.test(String(k)))) return;
       const first = (v) => (Array.isArray(v) ? v[0] : v);
       const org = first(o.hiringOrganization || o.organizer || o.seller || o.provider || o.brand || o.publisher);
       // An event's place may be a list (a venue and its stream): the first one with an address, else the first.
       const places = [o.jobLocation || o.location || o.availableAtOrFrom].flat().filter(Boolean);
       const place = places.find((x) => typeof x === "string" || x?.address) ?? places[0];
       const event = kinds.some((k) => /Event/i.test(String(k)) && !/JobPosting/i.test(String(k)));
-      const business = !event && kinds.some((k) => /LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber|ProfessionalService/i.test(String(k)));
+      const business = !event && kinds.some((k) => /LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber|ProfessionalService/i.test(String(k)) || MEDICAL_BUSINESS.test(String(k)));
       if (business) { const rec = businessRecord(o); businesses.add(rec); out.push(rec); return; }
       if (kinds.some((k) => PROGRAM.test(String(k)))) {
         // A scholarship, grant or programme: who offers it, and its deadline and amount as stated.
@@ -386,7 +462,7 @@ async function getVia(u, opts, get, seed, deadline, now) {
 export async function fetchRecords(source, deps = {}) {
   if (!source.termsReviewed || !source.redistributionAllowed || !["terms_permit", "granted_in_writing"].includes(source.permission)) throw new ApiError(403, "SOURCE_NOT_PERMITTED", "Permission missing");
   if (source.kind === "crawl") return crawlRecords(source, deps);
-  if (source.kind === "json_api" && source.nextPath) return pagedRecords(source, deps);
+  if (source.kind === "json_api" && (source.nextPath || source.pageParam)) return pagedRecords(source, deps);
   const policy = source.kind === "structured" ? await (deps.robots ?? checkRobots)(source) : null;
   const get = deps.get ?? safeGet;
   const sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
@@ -443,6 +519,8 @@ const dig = (obj, path) => String(path || "").split(".").filter(Boolean).reduce(
  * `maxPagesPerRun` pages, a second apart, starting where the last run stopped (`crawlCursor`), and only follows next
  * links on the source's own host. When the last page is reached the next run starts again from the first. What a run
  * finds is added to earlier runs' finds, so the whole feed is covered over several runs.
+ * A feed paged by a number in its address instead (`pageParam`, e.g. a shop's /products.json?page=N, WJ-913) goes on to
+ * the next number while a page has items; an empty page is the end.
  */
 export async function pagedRecords(source, deps = {}) {
   const get = deps.get ?? safeGet;
@@ -473,9 +551,20 @@ export async function pagedRecords(source, deps = {}) {
       if (read === 1 && url.toString() !== source.url && !restarted) { restarted = true; read = 0; next = source.url; continue; }
       if (read === 1) throw new ApiError(502, "INVALID_SOURCE", "Configured itemsPath is not an array"); break;
     }
+    // Past the end of a numbered feed on the run's first read: back to the first page at once, not a run with nothing.
+    if (source.pageParam && !page.length && read === 1 && url.toString() !== source.url && !restarted) { restarted = true; read = 0; next = source.url; continue; }
     items.push(...page.slice(0, 500));
-    const n = dig(parsed, source.nextPath);
-    next = typeof n === "string" && n ? new URL(n, url).toString() : null;
+    if (source.pageParam) {
+      // The next number while this page had items; an empty page is past the end, so the next run starts again.
+      const at = Number(url.searchParams.get(source.pageParam));
+      if (page.length && Number.isInteger(at)) {
+        url.searchParams.set(source.pageParam, String(at + 1));
+        next = url.toString();
+      } else next = null;
+    } else {
+      const n = dig(parsed, source.nextPath);
+      next = typeof n === "string" && n ? new URL(n, url).toString() : null;
+    }
   }
   const observedAt = new Date(now()).toISOString();
   const n = normalizeAll(source, items, observedAt, now());

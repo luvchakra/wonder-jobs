@@ -17,10 +17,16 @@ import { POST_MAX_AGE_DAYS, type CofounderListing, type CofounderTerms, type Lis
 export const COF_OUTSIDE = "cof_outside";
 
 /** The gateway sources' names (their attribution) that are posts, and that are startup directories. */
-export const POST_SOURCES = new Set(["Hacker News", "Reddit", "Hacker News jobs", "Himalayas", "Remote OK", "Berlin Startup Jobs"]);
-export const STARTUP_SOURCES = new Set(["Y Combinator", "Product Hunt", "SOSV", "Social Alpha", "Hyderabad Angels", "Kae Capital", "Sauce.vc", "Eximius Ventures", "BEENEXT", "Deshpande Startups", "BetaList", "Launching Next", "Hacker News launches"]);
-/** How many gateway pages of 100 a read covers: what the sources above hold together (about 4,300 on 2026-11-29), with room. */
-const PAGES = 50;
+export const POST_SOURCES = new Set(["Hacker News", "Reddit", "Hacker News jobs", "Himalayas", "Remote OK", "Berlin Startup Jobs", "Y Combinator jobs", "Accel portfolio jobs", "General Catalyst portfolio jobs", "Techstars portfolio jobs", "Khosla Ventures portfolio jobs"]);
+export const STARTUP_SOURCES = new Set(["Y Combinator", "Product Hunt", "SOSV", "Social Alpha", "Hyderabad Angels", "Kae Capital", "Sauce.vc", "Eximius Ventures", "BEENEXT", "Deshpande Startups", "BetaList", "Launching Next", "Hacker News launches", "Kerala Startup Mission", "Creative Destruction Lab", "Hub71", "The Chennai Angels"]);
+/**
+ * How many gateway pages of 100 a read covers: what the sources above hold together, with room (about 4,300 on
+ * 2026-11-29, plus Kerala Startup Mission's directory of about 5,400 and Creative Destruction Lab's of about 1,900 as
+ * their crawls fill in, and about 400 more from WJ-961).
+ */
+const PAGES = 150;
+/** Pages asked for at a time: a full read is one every five minutes a server, so it is a few rounds, not 100 waits in a row. */
+const AT_ONCE = 6;
 
 const MS_DAY = 86_400_000;
 const EXCERPT = 400;
@@ -79,18 +85,29 @@ async function readGateway(now: number, pages: number): Promise<{ configured: bo
   const out: CofounderListing[] = [];
   const seen = new Set<string>();
   let configured = true;
-  for (let page = 0; page < pages; page++) {
-    const g = await gatewayListings("cofounders", { query: "", limit: 100, offset: page * 100 });
-    configured = g.configured;
-    if (!g.configured) break;
-    for (const l of g.results) {
-      const c = fromGateway(l, now);
-      if (c && !seen.has(c.id)) {
-        seen.add(c.id);
-        out.push(c);
+  // The first page says whether the gateway is set up here; the rest are read a few at a time, in order.
+  for (let page = 0, done = false; page < pages && !done; page += page === 0 ? 1 : AT_ONCE) {
+    const wanted = page === 0 ? [0] : Array.from({ length: Math.min(AT_ONCE, pages - page) }, (_, i) => page + i);
+    const got = await Promise.all(wanted.map((p) => gatewayListings("cofounders", { query: "", limit: 100, offset: p * 100 })));
+    for (const g of got) {
+      configured = g.configured;
+      if (!g.configured) {
+        done = true;
+        break;
+      }
+      for (const l of g.results) {
+        const c = fromGateway(l, now);
+        if (c && !seen.has(c.id)) {
+          seen.add(c.id);
+          out.push(c);
+        }
+      }
+      // A short page is the last one: what the batch read after it is empty.
+      if (g.results.length < 100) {
+        done = true;
+        break;
       }
     }
-    if (g.results.length < 100) break;
   }
   return { configured, listings: out };
 }

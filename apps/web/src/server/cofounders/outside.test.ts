@@ -80,11 +80,13 @@ describe("reading the gateway", () => {
     const a = await gatewayOutside(NOW);
     expect(a.configured).toBe(true);
     expect(a.listings).toHaveLength(101);
-    expect(calls.list.map((c) => c.offset)).toEqual([0, 100]);
+    // The first page alone, then the rest a few at a time; the short page ends it.
+    expect(calls.list.map((c) => c.offset).slice(0, 2)).toEqual([0, 100]);
+    const reads = calls.list.length;
     await gatewayOutside(NOW + 60_000);
-    expect(calls.list).toHaveLength(2);
+    expect(calls.list).toHaveLength(reads);
     await gatewayOutside(NOW + 6 * 60_000);
-    expect(calls.list.length).toBeGreaterThan(2);
+    expect(calls.list.length).toBeGreaterThan(reads);
   });
 
   it("says it isn't configured, rather than empty, where the gateway isn't set up", async () => {

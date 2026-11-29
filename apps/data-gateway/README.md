@@ -37,6 +37,22 @@ Every API key has module-specific read permissions and can be revoked or rotated
 
 For a site that publishes listings as pages with schema.org data (JobPosting, Event, Product, Service) **and permits reuse**. Pages are found from a sitemap (`discover: "sitemap"`, nested sitemaps followed on the same host) or an index page's links (`discover: "links"`), only under `pathPrefix`. It never leaves the source's host, never fetches a path robots.txt disallows, waits between pages (robots' Crawl-delay or `crawlDelayMs`, whichever is longer, at least 1 s), reads at most `maxPagesPerRun` (≤ 50) pages per run and stops before 45 s. A big site is covered over several runs: each carries on from the last (`crawlCursor`), and its listings are added to, not replaced. Needs `robotsReviewed: true` and the same documented permission as any source; it starts paused.
 
+**Long page sitemaps.** One listed oldest first (Buddy4Study's) sets `newestPages: N` to read only its last N pages, newest first; one listed newest first (WeMakeScholars', whose later pages have closed) sets `firstPages: N` to read only its first N, in the order listed. Up to 5,000; not both.
+
+### Pages with no structured data (`pageMeta`)
+
+A crawl source may add `pageMeta` for pages that carry neither schema.org listings nor Next.js data. One listing a page, from the page's own share tags and the labels the source names:
+
+```json
+"pageMeta": {
+  "titleStrip": "\\s*\\|\\s*Site name.*$",
+  "labels": { "location": "Location", "attr.sector": "Sector" },
+  "links": { "attr.website": "Visit website" }
+}
+```
+
+Title: `og:title`, else `<title>` (less `titleStrip`). Description: `og:description`, else the meta description. Address: the canonical link, else `og:url`, else the page read. `labels` maps a field (`organization`, `location`, `description`, `publishedAt`, `attr.<name>`) to the label printed on the page; its value is the text that follows the label. `links` maps an `attr.<name>` to a link's own words; its value is where the link goes (https only). Up to 12 of each. Only what is named is read, so never name a label for a person or a contact detail. `titleFrom: "h1"` (or `"h2"`) reads the listing's name from the page's first such heading, for pages with no share title. A label followed by text that ends in a colon (a sentence introducing a list) gives no value. Share text escaped twice and typographic entities (`&rsquo;`, `&ndash;`) are decoded (WJ-914). Not together with `nextDataPath`. See `sources/kerala-startup-mission-startups.json` and `test/page-meta.test.mjs`.
+
 ## Reviewed sources
 
 `sources/*.json` hold source definitions that have been checked (permission evidence included). Register one with `GATEWAY_ADMIN_TOKEN=… node src/register.mjs sources/we-work-remotely-design.json`; it starts paused, and still needs `/test` and `/activate`. A `structured` source may list `extraUrls` (≤ 60, same host): several listing pages of one site (a city's events page each), read a `requestDelayMs` apart, each allowed by robots.txt (WJ-990). Three per-source options read a feed's own format: `titleCompanyPrefix` (company named as "Company: Title"), `organizationFrom` (the organisation is in another field: `{ "field": "creator" }` for Dublin Core's creator, or `title`/`description` with a `match` pattern whose first group is the name) and `allRemote` (a remote-only board). Source text is stored as plain text; markup, even escaped, is removed.
@@ -47,6 +63,8 @@ For a site that publishes listings as pages with schema.org data (JobPosting, Ev
 - **Writes:** a search does not rewrite the data file. Usage counts are kept in memory and written within five seconds, or when the service is stopped (SIGTERM/SIGINT). Key, source and collection changes are written at once.
 - **Robots:** `*` and a trailing `$` in robots.txt rules are honoured; the most specific rule wins and Allow wins a tie. The query string counts.
 - **API description:** `GET /v1/openapi.json` lists every route, its parameters, bodies, errors and security scheme; a test checks the keyed routes it names are served.
+- **Numbered pages:** a JSON source whose own URL carries a page number (a shop's `/products.json?limit=250&page=1`) may set `pageParam: "page"` instead of listing `extraUrls`. A run reads `maxPagesPerRun` pages (up to 50) from where the last run stopped, goes on while a page has items, and starts again from the first after an empty page; each run adds to what earlier runs found (WJ-913). Set `retentionHours` long enough that every page is read again before its items expire.
+- **Location lists:** a mapping may list several paths for `location` (`["city", "state", "country"]`). Only the last path is read as a country (a two-letter code there becomes its name); a code earlier in the list, such as a US state, stays as given. List the country last (WJ-912).
 - **Mapping:** a field a source does not map, or whose value is not text, a number or true/false, is left out. It is never filled with the record.
 
 ## Production limitations

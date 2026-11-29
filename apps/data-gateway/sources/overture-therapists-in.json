@@ -1,0 +1,49 @@
+{
+  "url": "https://overturemaps-us-west-2.s3.amazonaws.com/release/?country=IN&group=mental_health",
+  "kind": "json_api",
+  "modules": [
+    "therapists"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "Overture Maps Foundation Places, from the same collection as overture-places-in.json (scripts/overture-collect.py delivers the mental_health group here as well) (CDLA Permissive 2.0, Foursquare rows Apache 2.0, AllThePlaces CC0; attribution asked). Terms pending: the owner confirms the attribution wording. Therapists takes only its mental-health group (behavioural and mental-health clinics: counselling, psychology, psychiatry, psychotherapy, addiction treatment), businesses only: places named after an individual (Dr., Mr. and the like) are left out by the collector, so no person's profile is kept.",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Overture Maps Foundation (CDLA Permissive 2.0)",
+  "itemsPath": "items",
+  "mapping": {
+    "id": "id",
+    "title": "name",
+    "organization": "name",
+    "applyUrl": "url",
+    "organizationUrl": "website",
+    "location": [
+      "city",
+      "region"
+    ],
+    "attr.category": "categories",
+    "attr.breadcrumb": "words",
+    "attr.website": "website",
+    "attr.phone": "phone",
+    "attr.city": "city",
+    "attr.region": "region",
+    "attr.postcode": "postcode",
+    "attr.address": "address",
+    "attr.lat": "lat",
+    "attr.lon": "lon",
+    "attr.confidence": "confidence",
+    "attr.providers": "providers"
+  },
+  "moduleFilter": {
+    "therapists": {
+      "field": "attr.category",
+      "match": "(^|;)mental_health(;|$)"
+    }
+  },
+  "retentionHours": 720,
+  "minIntervalMinutes": 10080
+}
