@@ -298,6 +298,73 @@ export function parseNextData(html, path, mapping = {}) {
   });
 }
 
+/** A page-reader field: one of the listing's own fields, or an extra `attr.<name>`. */
+export const PAGE_META_FIELD = /^(organization|location|description|publishedAt|attr\.\w{1,40})$/;
+
+/**
+ * A page that states its listing only as a web page: no schema.org listing block, no Next.js data (a directory's
+ * profile page, a scholarship's page). Read from what the page itself publishes for people and for sharing:
+ *   - title: `og:title`, else `<title>`; `titleStrip` (a pattern) takes the site's own suffix off;
+ *   - description: `og:description`, else the meta description;
+ *   - its address: the canonical link, else `og:url`;
+ *   - `labels`: a field → the label the page prints for it ("Sector", "Location"); the value is the text that follows
+ *     the label on the page;
+ *   - `links`: an `attr.<name>` → a link's own words ("Visit website"); the value is where that link goes (https only).
+ * Only the fields a source names are read: a page's other content (people's names, contact details) is never taken.
+ * One record a page, or none when it has no title. Nothing is guessed: a label the page doesn't print gives no value.
+ */
+export function parsePageMeta(html, cfg = {}) {
+  const head = html.slice(0, 400_000);
+  const meta = (name) => {
+    const tag = head.match(new RegExp(`<meta\\b[^>]*\\b(?:property|name)=["']${name}["'][^>]*>`, "i"))?.[0];
+    const v = tag?.match(/\bcontent=(?:"([^"]*)"|'([^']*)')/i);
+    return v ? decodeEntities(v[1] ?? v[2] ?? "").replace(/\s+/g, " ").trim() : "";
+  };
+  let title = meta("og:title") || decodeEntities(head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").replace(/\s+/g, " ").trim();
+  if (cfg.titleStrip) { try { title = title.replace(new RegExp(cfg.titleStrip, "i"), "").trim(); } catch { /* an unusable pattern strips nothing */ } }
+  if (!title) return [];
+  const rec = { title: title.slice(0, 300) };
+  const description = meta("og:description") || meta("description");
+  if (description) rec.description = description;
+  const canonical = head.match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/i)?.[0]?.match(/\bhref=["']([^"']+)["']/i)?.[1] || meta("og:url");
+  if (canonical && /^https:\/\//i.test(canonical)) rec.canonicalUrl = decodeEntities(canonical);
+  const attributes = {};
+  const put = (field, value) => {
+    if (!value || !PAGE_META_FIELD.test(field)) return;
+    if (field.startsWith("attr.")) attributes[field.slice(5)] = value;
+    else rec[field] = value;
+  };
+  const labels = Object.entries(cfg.labels ?? {});
+  if (labels.length) {
+    // The page's text in reading order, one piece for each run between tags; scripts, styles and comments aren't text.
+    const pieces = html
+      .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .split(/<[^>]+>/)
+      .map((t) => decodeEntities(t).replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    const known = new Set(labels.map(([, label]) => String(label).toLowerCase()));
+    const norm = (t) => t.replace(/\s*:$/, "").toLowerCase();
+    for (const [field, label] of labels) {
+      const at = pieces.findIndex((t) => norm(t) === String(label).toLowerCase());
+      const next = at >= 0 ? pieces[at + 1] : undefined;
+      // The text after a label is its value, unless it is the next label (the page left this one empty).
+      if (next && !known.has(norm(next))) put(field, next.slice(0, 300));
+    }
+  }
+  for (const [field, words] of Object.entries(cfg.links ?? {})) {
+    if (!field.startsWith("attr.")) continue;
+    for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+      if (decodeEntities(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().toLowerCase() !== String(words).toLowerCase()) continue;
+      const href = decodeEntities(m[1].match(/\bhref=["']([^"']+)["']/i)?.[1] ?? "");
+      if (/^https:\/\/[^\s]+$/i.test(href)) put(field, href.slice(0, 300));
+      break;
+    }
+  }
+  if (Object.keys(attributes).length) rec.attributes = attributes;
+  return [rec];
+}
+
 /** Whether a schema.org type is a scholarship, grant or programme (Scholarships & Projects). */
 const PROGRAM = /ScholarshipProgram|EducationalOccupationalProgram|MonetaryGrant|^Grant$/i;
 

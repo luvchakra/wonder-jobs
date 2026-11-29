@@ -60,6 +60,7 @@ import ycStartups from "../../../../data-gateway/sources/yc-startups.json";
 // Co-founders (WJ-960): more startup lists and founding-team roles.
 import cofSosvStartups from "../../../../data-gateway/sources/sosv-startups.json";
 import cofSocialAlphaStartups from "../../../../data-gateway/sources/social-alpha-startups.json";
+import cofKeralaStartupMission from "../../../../data-gateway/sources/kerala-startup-mission-startups.json";
 import cofHyderabadAngelsStartups from "../../../../data-gateway/sources/hyderabad-angels-startups.json";
 import cofKaeCapitalStartups from "../../../../data-gateway/sources/kae-capital-startups.json";
 import cofSauceVcStartups from "../../../../data-gateway/sources/sauce-vc-startups.json";
@@ -146,6 +147,7 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "yc-startups.json": ycStartups as Record<string, unknown>,
   "sosv-startups.json": cofSosvStartups as Record<string, unknown>,
   "social-alpha-startups.json": cofSocialAlphaStartups as Record<string, unknown>,
+  "kerala-startup-mission-startups.json": cofKeralaStartupMission as Record<string, unknown>,
   "hyderabad-angels-startups.json": cofHyderabadAngelsStartups as Record<string, unknown>,
   "kae-capital-startups.json": cofKaeCapitalStartups as Record<string, unknown>,
   "sauce-vc-startups.json": cofSauceVcStartups as Record<string, unknown>,
