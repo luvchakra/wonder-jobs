@@ -26,10 +26,10 @@ those two guarded `.click()` calls, which
    values only for fields the helper may fill: safe fields matched with high
    confidence to the candidate's own profile, the selected résumé, and answers
    the candidate approved. Sensitive and legal questions are never filled.
-4. The helper fills when the candidate clicks **Fill N fields** (or on
-   detection, where their "Fill application forms" policy is Automatic and they
-   chose "Work more independently"), highlights what needs them, and reports
-   results. An unexpected domain pauses; Stop stops.
+4. The helper fills on detection where the candidate's "Fill forms" setting
+   resolves to run (Automatic, the default since 0.4.0, at any level but
+   "Help me"), else when they click **Fill N fields**; it highlights what needs
+   them and reports results. An unexpected domain pauses; Stop stops.
 5. When the candidate presses the employer's submit button and a confirmation
    page appears, the helper reports it as evidence. Only the candidate's "Yes,
    application submitted" in WonderWorks marks it submitted.
@@ -39,7 +39,32 @@ Only the service worker holds tokens, and it only calls
 
 ## Without a session
 
-The original "Fill with WonderWorks" button remains on supported boards.
+On a form with no application behind it, the helper asks the service worker for
+the candidate's "Fill forms" setting (`fillMode`, from `/api/extension/profile`,
+kept five minutes) before anything about the page is sent:
+
+- **run** (Automatic, the default): it fills at once, and again when the form
+  shows a new step (at most six times a page). The request is marked
+  `?auto=1`, and WonderWorks answers it only if `resolveCapability` still says
+  run (`server/jobsApply/quickFill.ts`).
+- **ask**: the "Fill with WonderWorks" button, as before.
+- **skip** (Off): the button stays on the built-in boards (pressing it says
+  where to turn filling on); other sites show nothing.
+
+In this mode the helper presses nothing: no Next, no Submit.
+
+## Forms on every site
+
+Off until the candidate presses **Allow on every site** in the side panel,
+which requests the optional `https://*/*` permission (Chrome's own prompt;
+**Turn off for every site** gives it back). While granted, the service worker
+registers `content/autofill.js` for every https page (top frame only, never
+WonderWorks' own pages). There the script stays out of the way unless the page
+has a form asking for a person's own details: at least three typed fields, two
+of them asking for something like a name, email, phone, address or résumé;
+never a search box, and never a sign-in or sign-up page. That is decided on the
+page from the fields' own words. Only then are the form's labels sent, and it
+is filled by the same setting as above.
 
 ## What it fills, and what it deliberately doesn't
 
@@ -63,8 +88,8 @@ profile is filled and the panel says why.
 Runs automatically on **Greenhouse**, **Lever**, **Ashby** and **Workday**
 (`*.myworkdayjobs.com`). On an employer's own careers site that's part of an
 Apply with Wonder session, the popup offers **Allow on this site**, which
-requests that one origin from the optional `https://*/*` permission — never
-all sites at once.
+requests that one origin from the optional `https://*/*` permission. Every
+site at once is only ever the candidate's own choice (above).
 
 ## How it connects (no password, no key to paste)
 

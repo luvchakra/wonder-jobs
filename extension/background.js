@@ -182,6 +182,35 @@ async function jobsApplyCall({ sessionId, path, method = "GET", body }) {
   return { data };
 }
 
+/* ------------------------------------------------------------ Every site */
+
+/**
+ * Forms on any site (owner, 2026-11-28: "automatically fill applications forms and other forms"). The helper is
+ * built into four application systems; everywhere else it works only once the candidate allows every site in the
+ * side panel (Chrome's own permission prompt, theirs to take back there or in Chrome). While that stands, the form
+ * script is registered for every https page: it stays quiet unless the page has a form asking for a person's own
+ * details, and fills only by the candidate's "Fill forms" setting. Top frame only; WonderWorks' own pages never.
+ */
+const EVERY_SITE = "https://*/*";
+const EVERYWHERE_ID = "wj-every-site";
+const FILL_MODE_KEY = "wj.fillmode";
+
+async function syncEverywhere() {
+  const granted = await chrome.permissions.contains({ origins: [EVERY_SITE] }).catch(() => false);
+  const registered = await chrome.scripting.getRegisteredContentScripts({ ids: [EVERYWHERE_ID] }).catch(() => []);
+  if (granted && !registered.length) {
+    const builtIn = chrome.runtime.getManifest().content_scripts?.flatMap((c) => c.matches ?? []).filter((m) => m.startsWith("https://")) ?? [];
+    await chrome.scripting
+      .registerContentScripts([{ id: EVERYWHERE_ID, matches: [EVERY_SITE], excludeMatches: builtIn, js: ["content/autofill.js"], runAt: "document_idle", allFrames: false, persistAcrossSessions: true }])
+      .catch(() => undefined);
+  }
+  if (!granted && registered.length) await chrome.scripting.unregisterContentScripts({ ids: [EVERYWHERE_ID] }).catch(() => undefined);
+}
+chrome.permissions.onAdded.addListener(() => void syncEverywhere());
+chrome.permissions.onRemoved.addListener(() => void syncEverywhere());
+chrome.runtime.onStartup.addListener(() => void syncEverywhere());
+chrome.runtime.onInstalled.addListener(() => void syncEverywhere());
+
 /* ------------------------------------------------------------ Side panel */
 
 /**
@@ -224,9 +253,31 @@ const handlers = {
   async application({ url }) {
     return api(`/api/extension/application?url=${encodeURIComponent(url)}`);
   },
-  /** A page with no Apply with Wonder application: the form's structure in, what the candidate's own data fills out. */
-  async quickPlan({ form }) {
-    return api("/api/extension/quick-plan", form);
+  /**
+   * A page with no Apply with Wonder application: the form's structure in, what the candidate's own data fills out.
+   * `auto` marks a fill the helper started itself on finding a form; WonderWorks answers it only when the
+   * candidate's "Fill forms" setting says to fill without asking.
+   */
+  async quickPlan({ form, auto }) {
+    return api(`/api/extension/quick-plan${auto ? "?auto=1" : ""}`, form);
+  },
+  /**
+   * The candidate's "Fill forms" setting: "run" (fill a form on finding it), "ask" (wait for their press) or "skip"
+   * (off). Asked before any page's form is sent anywhere, and kept for five minutes so a page costs no request of
+   * its own. Not connected, or no answer: "ask" — never a fill nobody pressed.
+   */
+  async fillMode() {
+    const kept = (await chrome.storage.session.get(FILL_MODE_KEY).catch(() => ({})))[FILL_MODE_KEY];
+    if (kept && Date.now() - kept.at < 5 * 60_000) return { mode: kept.mode };
+    const profile = await api("/api/extension/profile");
+    if (profile.error) return { mode: "ask", connected: profile.error !== "not_connected" };
+    const mode = ["run", "ask", "skip"].includes(profile.data?.fill) ? profile.data.fill : "ask";
+    await chrome.storage.session.set({ [FILL_MODE_KEY]: { mode, at: Date.now() } }).catch(() => undefined);
+    return { mode };
+  },
+  /** For the side panel: whether the helper may work on every site, and the setting it fills by. */
+  async everywhereStatus() {
+    return { granted: await chrome.permissions.contains({ origins: [EVERY_SITE] }).catch(() => false), mode: (await handlers.fillMode()).mode };
   },
   /** Only on the candidate's Save: answers they typed on the form, kept for the next form. */
   async remember({ items }) {
