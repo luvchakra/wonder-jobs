@@ -84,3 +84,18 @@ test("the Kerala Startup Mission file is a valid source", () => {
   // People are never among what it reads.
   assert.ok(!/team|founder|contact|email|phone/i.test(JSON.stringify(s.pageMeta)));
 });
+
+test("WJ-914: a heading as the title, double-escaped share text, and a label left blank", () => {
+  const html = `<html><head><title>Startup Profile | Example Hub</title><meta property="og:description" content="We&amp;rsquo;re building &amp;ldquo;clean&amp;rdquo; cold storage &amp;ndash; for farmers"></head>
+<body><h1> Krishi <b>Cold</b> Chain </h1><dl><dt>Deadline</dt><dd></dd><dd>You must be from one of the following countries:</dd><dd>India</dd><dt>Sector</dt><dd>Agritech</dd></dl></body></html>`;
+  const [rec] = parsePageMeta(html, { titleFrom: "h1", labels: { "attr.deadline": "Deadline", "attr.sector": "Sector" } });
+  assert.equal(rec.title, "Krishi Cold Chain");
+  assert.equal(rec.description, "We\u2019re building \u201cclean\u201d cold storage \u2013 for farmers");
+  // "Deadline" is printed with nothing after it but a sentence that ends in a colon: no deadline, not that sentence.
+  assert.equal(rec.attributes.deadline, undefined);
+  assert.equal(rec.attributes.sector, "Agritech");
+  // Without titleFrom the page's own <title> is used as before.
+  assert.equal(parsePageMeta(html, {})[0].title, "Startup Profile | Example Hub");
+  assert.throws(() => validateSource({ ...base, pageMeta: { titleFrom: "div" } }), /titleFrom/);
+  assert.equal(validateSource({ ...base, pageMeta: { titleFrom: "h1" } }).pageMeta.titleFrom, "h1");
+});
