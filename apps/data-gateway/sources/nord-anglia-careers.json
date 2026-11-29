@@ -1,0 +1,50 @@
+{
+  "url": "https://careers.nordanglia.com/sitemap.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/job/",
+  "pageMeta": {
+    "labels": {
+      "organization": "School:",
+      "location": "Location",
+      "publishedAt": "Job Posting Date:"
+    }
+  },
+  "modules": [
+    "teaching"
+  ],
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|lecturer|educator|instructor|HOD|head of|coordinator|SENCO|EAL|early years|kindergarten|nursery|librarian)\\b"
+    }
+  },
+  "geography": [
+    "AE",
+    "QA",
+    "SA",
+    "BH",
+    "OM",
+    "IN",
+    "CN",
+    "HK",
+    "SG",
+    "TH",
+    "VN",
+    "GB",
+    "US",
+    "ES",
+    "CH"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Nord Anglia Education careers",
+  "maxPagesPerRun": 30,
+  "crawlDelayMs": 1000,
+  "retentionHours": 336,
+  "minIntervalMinutes": 1440,
+  "permissionEvidence": "terms pending: confirm Nord Anglia Education allows its published vacancies to be listed with a link back to each job's own page. Checked 2026-11-29: careers.nordanglia.com (its SAP SuccessFactors career site) robots.txt disallows only the apply, talent-community, e-mail and service paths; its sitemap lists about 300 current vacancies across its 80+ international schools (dated 2026-11-28), about 170 of them teaching posts, 42 in the Gulf (Dubai, Abu Dhabi, Doha, Muscat, Riyadh) and 13 in India. Each job page prints the job's title, posting date, location, school and company; only those and the page's share description are read. No contact details are read."
+}

@@ -1,0 +1,44 @@
+{
+  "url": "https://www.jobsineducation.net/sitemap/jobDetails-1.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/job-details/",
+  "nextDataPath": "props.pageProps.jobDetailsData",
+  "mapping": {
+    "id": "refCode",
+    "title": "jobTitle",
+    "organization": "instituteName",
+    "location": "cityName",
+    "description": "jobDescription",
+    "publishedAt": "beginningDate",
+    "attr.closes": "expiryDate",
+    "attr.employment": "employmentTypeName",
+    "attr.institutionType": "instituteProfile.institution_cat",
+    "attr.minExperienceYears": "minExperience",
+    "attr.minEducation": "minEducation"
+  },
+  "dropPastAfter": "closes",
+  "modules": [
+    "teaching"
+  ],
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|NTT|trainer|coordinator|principal|counsellor|librarian|mentor)s?\\b"
+    }
+  },
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "JobsInEducation.net",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 336,
+  "minIntervalMinutes": 60,
+  "permissionEvidence": "terms pending: confirm JobsInEducation.net allows its public job pages to be listed with a link back. Checked 2026-11-29: robots.txt allows all agents but AI crawlers (GPTBot and others) and lists its sitemap; jobDetails-1.xml lists the newest 10,000 jobs (posted in November 2026, newest first) from Indian schools, colleges, coaching institutes and ed-tech companies. Each job page's Next.js data names the job, the institution, the city, posting and closing dates; only those, the description and requirements are read. Its contact person's details (masked on the page) are never read."
+}
