@@ -1,7 +1,7 @@
 {
-  "url": "https://internshala.com/internships/",
+  "url": "https://internshala.com/sitemap-internships.xml",
   "kind": "crawl",
-  "discover": "links",
+  "discover": "sitemap",
   "pathPrefix": "/internship/detail/",
   "modules": [
     "internships"
@@ -18,14 +18,7 @@
   ],
   "maxPagesPerRun": 40,
   "attribution": "Internshala",
-  "extraUrls": [
-    "https://internshala.com/internships/page-2/",
-    "https://internshala.com/internships/page-3/",
-    "https://internshala.com/internships/work-from-home-internships/",
-    "https://internshala.com/internships/internship-in-bangalore/",
-    "https://internshala.com/internships/internship-in-delhi/",
-    "https://internshala.com/internships/internship-in-mumbai/"
-  ],
-  "permissionEvidence": "terms pending: confirm Internshala's terms allow reuse of its internship listings (owner decision internshala-partnership). Checked 2026-11-29: robots.txt disallows /internship/details/, /internship/search/, /api/ and query strings, not /internships/ or /internship/detail/; its internship pages link /internship/detail/<slug> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation, stipend). India's largest internship board.",
-  "robotsReviewed": true
+  "permissionEvidence": "terms pending: confirm Internshala's terms allow reuse of its internship listings (owner decision internshala-partnership). Checked 2026-11-29: robots.txt disallows /internship/details/, /internship/search/, /api/ and query strings, not /internships/ or /internship/detail/; its internship sitemap (/sitemap-internships.xml, about 7,300 pages) lists /internship/detail/<slug> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation, stipend). India's largest internship board.",
+  "robotsReviewed": true,
+  "sitemapOrder": "newest"
 }

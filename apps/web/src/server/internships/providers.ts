@@ -111,6 +111,11 @@ export const INTERN_BOARDS: { platform: "greenhouse" | "lever" | "ashby"; slug: 
   { platform: "greenhouse", slug: "robinhood", company: "Robinhood", domain: "robinhood.com" },
   { platform: "ashby", slug: "snowflake", company: "Snowflake", domain: "snowflake.com" },
   { platform: "ashby", slug: "perplexity", company: "Perplexity", domain: "perplexity.ai" },
+  { platform: "greenhouse", slug: "celonis", company: "Celonis", domain: "celonis.com" },
+  { platform: "greenhouse", slug: "doordashusa", company: "DoorDash", domain: "doordash.com" },
+  { platform: "greenhouse", slug: "isaraerospace", company: "Isar Aerospace", domain: "isaraerospace.com" },
+  { platform: "greenhouse", slug: "hellofresh", company: "HelloFresh", domain: "hellofresh.com" },
+  { platform: "greenhouse", slug: "tanium", company: "Tanium", domain: "tanium.com" },
 ];
 
 /* ---------- Unstop internships (India) ---------- */
