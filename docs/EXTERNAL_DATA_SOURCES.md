@@ -458,6 +458,38 @@ Gateway changes made for these (small, generic; `apps/data-gateway/src`): a regi
 | Uneed, DevHunt, Microlaunch, Fazier, TinyLaunch, Hashnode tag feed | No feed (404 or a page). SideProjectors' feed is projects for sale, not startups. |
 | Devpost, MLH, Startup Weekend, Devfolio team-finding | Not checked in this pass: they list events (Scholarships & Projects reads Devfolio), and no public "team looking for members" list was found. |
 
+**Second pass (2026-11-29, WJ-961)**
+
+The page reader (13.7a) and open portfolio job boards were the new ground. Every file below was dry-run against its live source with the gateway's own code and User-Agent; all are Co-founders only, start paused, need no key and are **terms pending** (what to confirm is in each file's `permissionEvidence`). Crawl counts are the pages the source lists; a run reads 20 to 30 of them, a delay apart, so the whole list fills in over a few days.
+
+| Source file | Kind | Place | Live test 2026-11-29 |
+|---|---|---|---|
+| `cdl-startups.json`, `cdl-startups-2.json` (Creative Destruction Lab's company pages, page reader: name, description, stream, cohort, CDL site) | startups | Global (Toronto, Vancouver, Seattle, Paris, Berlin and other sites) | 1,001 + 930 pages listed; 6 of 6 read gave a startup |
+| `hub71-startups.json` (Hub71, Abu Dhabi, page reader: name, description, sector, country founded in, stage, programme, website) | startups | UAE | 106 pages; 3 of 3 read gave a startup |
+| `chennai-angels-startups.json` (open WordPress list) | startups | India | 83 (newest added 2026-10-30) |
+| `yc-founding-roles.json` (ycombinator.com/jobs and its 27 role pages, job pages whose address says "founding"; schema.org JobPosting) | posts | Global, mostly US | 25 roles found; 6 of 6 read |
+| `accel-founding-roles.json` (jobs.accel.com, Getro, the page's own data) | posts | Global | 27 roles in its five newest sitemaps (59 in all ten); 4 of 4 read |
+| `general-catalyst-founding-roles.json` (jobs.generalcatalyst.com) | posts | Global | 61 in its five newest sitemaps (88 in all); 2 of 2 read |
+| `techstars-founding-roles.json` (jobs.techstars.com) | posts | Global | 28; 2 of 2 read |
+| `khosla-founding-roles.json` (jobs.khoslaventures.com) | posts | Global | 48; 2 of 2 read |
+
+A founding role is listed for 60 days from its posting date, as for the first pass's roles, so only the recent part of each count shows at a time. Co-founders now reads up to 150 gateway pages of 100 (was 120).
+
+**Tried and not added (second pass)**
+
+| Tried | Result |
+|---|---|
+| i-Hub Gujarat (ihubgujarat.in, 262 supported-startup pages in its sitemap) | Pages carry no share tags or schema.org data; the name is only in a heading, so the page reader returns nothing. Needs a small reader change (owner decision `cofounders-accelerator-portfolios`). |
+| State startup portals: Startup Gujarat, MP, Uttarakhand, AP Innovation Society (timeouts); Startup Bihar (503), Startup Haryana, PRIME Meghalaya (404); Startup Bengal (500); KSUM, Startup Goa (redirect to another host); Startup Assam, Punjab, Jharkhand, Himachal (no such host); MSINS, Startup UP, WE Hub Telangana (no startup list) | Nothing to read. |
+| Indian incubators: IIIT-H CIE, KIIT TBI, IIT Roorkee TIDES, IITM Incubation Cell, C-CAMP, PSG STEP, Villgro, Startup Village, Maker Village, IIT Guwahati, Startup Oasis and about 50 more incubators, angel networks and funds (WordPress REST and sitemaps) | No open company list (only posts, events or a few entries; Zone Startups 8, GUSEC 2), or 403/404/503. |
+| Startup Lithuania | Open WordPress lists, but they hold accelerator programmes last updated in 2023, and 2 startups. |
+| StartupBlink | 200 well-known companies (Groupon, DuckDuckGo), not new startups. |
+| Failory, Station F, Startup Luxembourg, Startup SG, Seedstars, Startup Estonia, Startup Chile, Katapult, DMZ | Sitemaps hold articles, events or lists, not a page per startup (Startup Chile's list has 1 entry). |
+| Rockstart (247 portfolio pages) | Pages answer 202, a bot check; not worked around. |
+| MaRS, Village Capital, Harvard i-lab, MassChallenge, Startupranking | 403 or 202 (refused). |
+| Getro job boards of Blume, 3one4 Capital (India), Insight Partners | 0, 1 and 15 founding roles: not worth a source. Sequoia, BVP, Kleiner Perkins, GV, Felicis, Index, Nexus, Stellaris and others: no board at the usual address, or 403/404/503. |
+| a16z's job board (Consider) | Its sitemap lists companies, not jobs. |
+
 **Open issues**
 1. **By design, people are listed only by their own choice**, and contact is shared only when both sides are interested. No outside source fits that.
 2. **Verification** of claims (past companies, roles) is not available from any open source.

@@ -111,6 +111,15 @@ import cofHnFoundingJobs from "../../../../data-gateway/sources/hn-founding-jobs
 import cofHimalayasFoundingRoles from "../../../../data-gateway/sources/himalayas-founding-roles.json";
 import cofRemoteokFoundingRoles from "../../../../data-gateway/sources/remoteok-founding-roles.json";
 import cofBerlinStartupJobsFoundingRoles from "../../../../data-gateway/sources/berlin-startup-jobs-founding-roles.json";
+import cofCdlStartups from "../../../../data-gateway/sources/cdl-startups.json";
+import cofCdlStartups2 from "../../../../data-gateway/sources/cdl-startups-2.json";
+import cofHub71Startups from "../../../../data-gateway/sources/hub71-startups.json";
+import cofChennaiAngelsStartups from "../../../../data-gateway/sources/chennai-angels-startups.json";
+import cofYcFoundingRoles from "../../../../data-gateway/sources/yc-founding-roles.json";
+import cofAccelFoundingRoles from "../../../../data-gateway/sources/accel-founding-roles.json";
+import cofGeneralCatalystFoundingRoles from "../../../../data-gateway/sources/general-catalyst-founding-roles.json";
+import cofTechstarsFoundingRoles from "../../../../data-gateway/sources/techstars-founding-roles.json";
+import cofKhoslaFoundingRoles from "../../../../data-gateway/sources/khosla-founding-roles.json";
 import overturePlacesIn from "../../../../data-gateway/sources/overture-places-in.json";
 import stackExchangeSites from "../../../../data-gateway/sources/stack-exchange-sites.json";
 
@@ -250,6 +259,15 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "himalayas-founding-roles.json": cofHimalayasFoundingRoles as Record<string, unknown>,
   "remoteok-founding-roles.json": cofRemoteokFoundingRoles as Record<string, unknown>,
   "berlin-startup-jobs-founding-roles.json": cofBerlinStartupJobsFoundingRoles as Record<string, unknown>,
+  "cdl-startups.json": cofCdlStartups as Record<string, unknown>,
+  "cdl-startups-2.json": cofCdlStartups2 as Record<string, unknown>,
+  "hub71-startups.json": cofHub71Startups as Record<string, unknown>,
+  "chennai-angels-startups.json": cofChennaiAngelsStartups as Record<string, unknown>,
+  "yc-founding-roles.json": cofYcFoundingRoles as Record<string, unknown>,
+  "accel-founding-roles.json": cofAccelFoundingRoles as Record<string, unknown>,
+  "general-catalyst-founding-roles.json": cofGeneralCatalystFoundingRoles as Record<string, unknown>,
+  "techstars-founding-roles.json": cofTechstarsFoundingRoles as Record<string, unknown>,
+  "khosla-founding-roles.json": cofKhoslaFoundingRoles as Record<string, unknown>,
   // Prospect data only (WJ-817): no module reads it; it is added and activated from the Prospect data card.
   "overture-places-in.json": overturePlacesIn as Record<string, unknown>,
   // Channels for WonderArk (WJ-823): the Stack Exchange network's sites, as forums.
