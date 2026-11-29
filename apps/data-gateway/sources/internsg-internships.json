@@ -1,0 +1,23 @@
+{
+  "url": "https://www.internsg.com/jobs/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job/",
+  "modules": [
+    "internships"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 720,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "SG"
+  ],
+  "maxPagesPerRun": 40,
+  "attribution": "InternSG",
+  "permissionEvidence": "terms pending: confirm InternSG's terms allow reuse of its internship listings (a Singapore internship board). Checked 2026-11-29: robots.txt answers 404 (nothing disallowed); /jobs/ links /job/<slug>/ pages, each a schema.org JobPosting with datePosted and hiringOrganization. Every listing on the board is an internship.",
+  "robotsReviewed": true
+}

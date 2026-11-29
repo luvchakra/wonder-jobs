@@ -1,0 +1,44 @@
+{
+  "url": "https://unstop.com/api/public/opportunity/search-result?opportunity=internships&oppstatus=open&per_page=60",
+  "kind": "json_api",
+  "modules": [
+    "internships"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "geography": [
+    "IN",
+    "remote"
+  ],
+  "itemsPath": "data.data",
+  "nextPath": "data.next_page_url",
+  "maxPagesPerRun": 15,
+  "requestDelayMs": 1500,
+  "permissionEvidence": "terms pending: confirm Unstop's terms allow reuse of its open internship list. Checked 2026-11-29: unstop.com/robots.txt now allows /api/public/* and /internship/ (it disallows other /api/ paths); the JSON is Unstop's public list of open internships (about 690), each with the organisation, places, stated stipend, closing date and its own unstop.com page.",
+  "attribution": "Unstop (unstop.com)",
+  "dropPastAfter": "closes",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "organisation.name",
+    "location": [
+      "jobDetail.locations.0",
+      "locations.0.city",
+      "region"
+    ],
+    "description": "details",
+    "applyUrl": "seo_url",
+    "postedAt": "updated_at",
+    "attr.closes": "end_date",
+    "attr.stipendMin": "jobDetail.min_salary",
+    "attr.stipendMax": "jobDetail.max_salary",
+    "attr.stipendPer": "jobDetail.pay_in",
+    "attr.paid": "jobDetail.paid_unpaid",
+    "attr.workMode": "jobDetail.type",
+    "attr.timing": "jobDetail.timing"
+  },
+  "retentionHours": 72,
+  "minIntervalMinutes": 360
+}

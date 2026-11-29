@@ -392,7 +392,7 @@ export function parseStructured(html) {
   // block alone doesn't: it is kept on that page's business records as `breadcrumb`, without the "Home" crumb.
   const crumbs = [];
   const businesses = new Set();
-  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld(?:\+|&#x0*2b;|&#0*43;)json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let parsed;
     // Some career sites print raw line breaks and tabs inside the block's strings, or escape an apostrophe (\'), which
     // JSON doesn't allow; a block that fails as written is read again with those control characters as spaces (they are

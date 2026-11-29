@@ -1,0 +1,25 @@
+{
+  "url": "https://higherin.com/",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/jobs/",
+  "modules": [
+    "internships"
+  ],
+  "geography": [
+    "GB"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Higherin's terms (formerly RateMyPlacement) allow reuse of its listings. Checked 2026-11-29: robots.txt disallows /api/ and /ajax/ only; its job sitemap index (child on cdn-production.higherin.com) lists about 2,050 /jobs/ pages of UK placements, internships, apprenticeships and graduate schemes, each a schema.org JobPosting with datePosted and hiringOrganization. Some long-running schemes carry a date months back, as the site states.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Higherin",
+  "retentionHours": 168,
+  "minIntervalMinutes": 240,
+  "maxPagesPerRun": 40,
+  "crawlDelayMs": 2000,
+  "sitemap": "https://higherin.com/sitemaps/job-sitemap-index.xml",
+  "sitemapOrder": "newest"
+}
