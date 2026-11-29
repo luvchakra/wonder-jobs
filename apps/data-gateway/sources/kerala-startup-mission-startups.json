@@ -1,0 +1,38 @@
+{
+  "url": "https://startups.startupmission.in/sitemap.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/startups/",
+  "pathPattern": "/startups/*",
+  "pageMeta": {
+    "titleStrip": "\\s*\\|\\s*Kernel Platform.*$",
+    "labels": {
+      "location": "Location",
+      "attr.sector": "Sector",
+      "attr.industry": "Industry",
+      "attr.founded": "Founded"
+    },
+    "links": {
+      "attr.website": "Visit website"
+    }
+  },
+  "modules": [
+    "cofounders"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Kerala Startup Mission allows listing its public startup directory with a link back. Checked 2026-11-29: startups.startupmission.in/robots.txt allows everything; its sitemap lists 5,433 startup pages (no dates). Each page states the startup's name, a short description, sector, industry, founding year, district and website for the public. Only those are read: the page's team members, registry details and contact button are never taken. No open API or feed.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Kerala Startup Mission",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 60
+}

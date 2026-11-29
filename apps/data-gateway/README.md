@@ -37,6 +37,20 @@ Every API key has module-specific read permissions and can be revoked or rotated
 
 For a site that publishes listings as pages with schema.org data (JobPosting, Event, Product, Service) **and permits reuse**. Pages are found from a sitemap (`discover: "sitemap"`, nested sitemaps followed on the same host) or an index page's links (`discover: "links"`), only under `pathPrefix`. It never leaves the source's host, never fetches a path robots.txt disallows, waits between pages (robots' Crawl-delay or `crawlDelayMs`, whichever is longer, at least 1 s), reads at most `maxPagesPerRun` (≤ 50) pages per run and stops before 45 s. A big site is covered over several runs: each carries on from the last (`crawlCursor`), and its listings are added to, not replaced. Needs `robotsReviewed: true` and the same documented permission as any source; it starts paused.
 
+### Pages with no structured data (`pageMeta`)
+
+A crawl source may add `pageMeta` for pages that carry neither schema.org listings nor Next.js data. One listing a page, from the page's own share tags and the labels the source names:
+
+```json
+"pageMeta": {
+  "titleStrip": "\\s*\\|\\s*Site name.*$",
+  "labels": { "location": "Location", "attr.sector": "Sector" },
+  "links": { "attr.website": "Visit website" }
+}
+```
+
+Title: `og:title`, else `<title>` (less `titleStrip`). Description: `og:description`, else the meta description. Address: the canonical link, else `og:url`, else the page read. `labels` maps a field (`organization`, `location`, `description`, `publishedAt`, `attr.<name>`) to the label printed on the page; its value is the text that follows the label. `links` maps an `attr.<name>` to a link's own words; its value is where the link goes (https only). Up to 12 of each. Only what is named is read, so never name a label for a person or a contact detail. Not together with `nextDataPath`. See `sources/kerala-startup-mission-startups.json` and `test/page-meta.test.mjs`.
+
 ## Reviewed sources
 
 `sources/*.json` hold source definitions that have been checked (permission evidence included). Register one with `GATEWAY_ADMIN_TOKEN=… node src/register.mjs sources/we-work-remotely-design.json`; it starts paused, and still needs `/test` and `/activate`. A `structured` source may list `extraUrls` (≤ 60, same host): several listing pages of one site (a city's events page each), read a `requestDelayMs` apart, each allowed by robots.txt (WJ-990). Three per-source options read a feed's own format: `titleCompanyPrefix` (company named as "Company: Title"), `organizationFrom` (the organisation is in another field: `{ "field": "creator" }` for Dublin Core's creator, or `title`/`description` with a `match` pattern whose first group is the name) and `allRemote` (a remote-only board). Source text is stored as plain text; markup, even escaped, is removed.
