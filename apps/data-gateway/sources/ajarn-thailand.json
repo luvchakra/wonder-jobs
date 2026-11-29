@@ -1,0 +1,23 @@
+{
+  "url": "https://www.ajarn.com/recruitment/jobs",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/recruitment/jobs/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "TH"
+  ],
+  "maxPagesPerRun": 30,
+  "attribution": "Ajarn.com (teaching jobs in Thailand)",
+  "permissionEvidence": "terms pending: confirm Ajarn.com's terms allow reuse of its job listings. Checked 2026-11-29: its jobs page links /recruitment/jobs/<id>/<slug> pages, each with a schema.org JobPosting (the school or employer as hiringOrganization, datePosted). English-teaching and school posts in Thailand.",
+  "robotsReviewed": true
+}

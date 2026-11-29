@@ -137,6 +137,21 @@ test("a feed that names the company only as 'Company: Title' is read when the so
   assert.equal(got.title, "Backend Engineer");
   assert.equal(got.remote, true);
 });
+test("a feed that names the organisation in another field is read from it when the source says so", () => {
+  const base = { url: "https://example.org/feed.rss", kind: "rss", modules: ["teaching"], permission: "terms_permit", permissionEvidence: "Feed page invites reuse with attribution", termsReviewed: true, redistributionAllowed: true };
+  const [raw] = parseFeed("<item><title>Postdoc in Physics</title><link>https://example.org/j/1</link><dc:creator>CNRS, LAPTh</dc:creator><dc:date>2026-11-28T07:14:09-05:00</dc:date><description>University of Arkansas (Fayetteville, AR)</description><author>rss@example.org (Board)</author></item>");
+  assert.equal(raw.creator, "CNRS, LAPTh");
+  const got = normalize(validateSource({ ...base, organizationFrom: { field: "creator" } }), raw, "teaching");
+  assert.equal(got.organization, "CNRS, LAPTh");
+  assert.equal(got.publishedAt, "2026-11-28T12:14:09.000Z", "Dublin Core's date is the posting date");
+  assert.equal(normalize(validateSource({ ...base, organizationFrom: { field: "description", match: "^(.+?) \\(" } }), raw, "teaching").organization, "University of Arkansas");
+  assert.equal(normalize(validateSource({ ...base, organizationFrom: { field: "title", match: " at (.+)$" } }), raw, "teaching"), null, "no match, no organisation, so no listing");
+  assert.equal(normalize(validateSource(base), raw, "teaching").organization, "rss@example.org (Board)", "without the option the feed's author is read as before");
+  assert.throws(() => validateSource({ ...base, organizationFrom: { field: "link" } }), /organizationFrom/);
+  assert.throws(() => validateSource({ ...base, organizationFrom: { field: "title", match: "(" } }), /pattern/);
+  assert.throws(() => validateSource({ ...base, kind: "json_api", itemsPath: "x", mapping: { title: "t" }, organizationFrom: { field: "title" } }), /organizationFrom/);
+});
+import { parseFeed } from "../src/collect.mjs";
 import { matchesWords, queryWords } from "../src/core.mjs";
 test("a query's words each match on their own, in any order", () => {
   assert.deepEqual(queryWords("Tech  Conference, India!"), ["tech", "conference", "india"]);

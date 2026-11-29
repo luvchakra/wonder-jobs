@@ -1,0 +1,24 @@
+{
+  "url": "https://www.facultyplus.com/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/",
+  "pathPattern": "/*-at-*",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "IN"
+  ],
+  "maxPagesPerRun": 30,
+  "attribution": "FacultyPlus",
+  "permissionEvidence": "terms pending: confirm FacultyPlus's terms allow reuse of its faculty-recruitment posts. Checked 2026-11-29: robots.txt disallows only /wp-admin/; its home page links its newest posts, and a current post's page carries a schema.org JobPosting (the college or university as hiringOrganization, its place, datePosted); older posts carry none, so none is kept from them. Faculty openings at Indian colleges, universities and schools.",
+  "robotsReviewed": true
+}

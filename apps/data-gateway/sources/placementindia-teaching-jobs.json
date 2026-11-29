@@ -1,0 +1,32 @@
+{
+  "url": "https://www.placementindia.com/job-search/teacher-jobs.htm",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job-detail/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "IN"
+  ],
+  "maxPagesPerRun": 30,
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  },
+  "attribution": "PlacementIndia · Teaching",
+  "extraUrls": [
+    "https://www.placementindia.com/job-search/lecturer-jobs.htm"
+  ],
+  "permissionEvidence": "terms pending: confirm PlacementIndia's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows only /dynamic/ and two search scripts; its teacher and lecturer job pages link /job-detail/<slug>.htm pages, each with a schema.org JobPosting (hiringOrganization, datePosted). Only teaching titles are kept.",
+  "robotsReviewed": true
+}
