@@ -65,6 +65,8 @@ Title: `og:title`, else `<title>` (less `titleStrip`). Description: `og:descript
 - **API description:** `GET /v1/openapi.json` lists every route, its parameters, bodies, errors and security scheme; a test checks the keyed routes it names are served.
 - **Numbered pages:** a JSON source whose own URL carries a page number (a shop's `/products.json?limit=250&page=1`) may set `pageParam: "page"` instead of listing `extraUrls`. A run reads `maxPagesPerRun` pages (up to 50) from where the last run stopped, goes on while a page has items, and starts again from the first after an empty page; each run adds to what earlier runs found (WJ-913). Set `retentionHours` long enough that every page is read again before its items expire.
 - **Location lists:** a mapping may list several paths for `location` (`["city", "state", "country"]`). Only the last path is read as a country (a two-letter code there becomes its name); a code earlier in the list, such as a US state, stays as given. List the country last (WJ-912).
+- **Picking from a list:** a mapping path part `addresses[address_purpose=LOCATION]` takes the first element of that array whose field has that value (`"addresses[address_purpose=LOCATION].city"`); no match leaves the field unset (WJ-915).
+- **Leaving pages out of a crawl:** `pathExclude` (same pattern rules as `pathPattern`) skips the paths that match it whole, such as a board's category pages beside its listings (WJ-915).
 - **Mapping:** a field a source does not map, or whose value is not text, a number or true/false, is left out. It is never filled with the record.
 
 ## Production limitations
