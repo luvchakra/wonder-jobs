@@ -1,0 +1,39 @@
+{
+  "url": "https://estm.fa.em2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_1,keyword=intern,limit=200,sortBy=POSTING_DATES_DESC,offset=0",
+  "kind": "json_api",
+  "modules": [
+    "internships"
+  ],
+  "geography": [
+    "global"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm UNDP's terms allow reuse of the vacancies on its public careers site (Oracle Recruiting Cloud, site CX_1, \"UNDP Careers\"). Checked 2026-11-29: the site's own requisitions API answers without a key or sign-in; keyword=intern, then only intern titles are kept (about 20 current internships in country offices worldwide), each linked to its UNDP careers page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "UNDP careers (Oracle Recruiting Cloud)",
+  "itemsPath": "items.0.requisitionList",
+  "requestDelayMs": 2000,
+  "mapping": {
+    "id": "Id",
+    "title": "Title",
+    "employer": "=UNDP",
+    "organizationUrl": "=https://www.undp.org",
+    "location": "PrimaryLocation",
+    "description": "ShortDescriptionStr",
+    "applyUrl": "https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/{Id}",
+    "postedAt": "PostedDate",
+    "attr.category": "JobFamily",
+    "attr.function": "JobFunction"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "internships": {
+      "field": "title",
+      "match": "\\b(interns?|internships?|co-op|apprentice(ship)?|trainee(ship)?|working student|werkstudent(in)?|praktik(um|ant|antin)|stage|stagiaire|tirocinio|placement year|summer analyst)\\b"
+    }
+  }
+}

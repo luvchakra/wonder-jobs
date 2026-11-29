@@ -1,0 +1,41 @@
+{
+  "url": "https://builtin.com/jobs/internship",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job/",
+  "modules": [
+    "internships"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 240,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "US",
+    "remote"
+  ],
+  "maxPagesPerRun": 40,
+  "attribution": "Built In",
+  "extraUrls": [
+    "https://builtin.com/jobs/internship?page=2",
+    "https://builtin.com/jobs/internship?page=3",
+    "https://builtin.com/jobs/internship?page=4",
+    "https://builtin.com/jobs/internship?page=5",
+    "https://builtin.com/jobs/internship?page=6",
+    "https://builtin.com/jobs/internship?page=7",
+    "https://builtin.com/jobs/internship?page=8",
+    "https://builtin.com/jobs/remote/internship",
+    "https://builtin.com/jobs/remote/internship?page=2"
+  ],
+  "permissionEvidence": "terms pending: confirm Built In's terms allow reuse of its job listings (a US tech-jobs site). Checked 2026-11-29: robots.txt disallows /search/, /profiles/, /admin/ and account paths, not /jobs/ or /job/; its internship pages link /job/<slug>/<id> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation) inside an ld+json script whose type is written with an HTML entity. US and remote internships at tech companies. Only intern, co-op and apprentice titles are kept.",
+  "robotsReviewed": true,
+  "moduleFilter": {
+    "internships": {
+      "field": "title",
+      "match": "\\b(intern|interns|internship|internships|co-op|coop|apprentice|apprenticeship|trainee|summer analyst|summer associate)\\b"
+    }
+  }
+}

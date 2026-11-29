@@ -307,7 +307,7 @@ export function parseStructured(html) {
   // block alone doesn't: it is kept on that page's business records as `breadcrumb`, without the "Home" crumb.
   const crumbs = [];
   const businesses = new Set();
-  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld(?:\+|&#x0*2b;|&#0*43;)json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let parsed;
     try { parsed = JSON.parse(match[1].trim()); } catch { continue; }
     const walk = (o) => {

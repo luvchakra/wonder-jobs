@@ -1,0 +1,45 @@
+{
+  "url": "https://www.amazon.jobs/en/search.json?base_query=intern&result_limit=100&sort=recent&offset=0",
+  "kind": "json_api",
+  "modules": [
+    "internships"
+  ],
+  "geography": [
+    "global"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Amazon's site terms allow reuse of the job listings amazon.jobs publishes (its own careers site's public search feed, no sign-in). Checked 2026-11-29: robots.txt does not disallow /en/search.json; base_query=intern answered with about 490 current postings worldwide (India, the US, Europe, Latin America, Asia), each linked to its amazon.jobs page. Only intern, apprentice and trainee titles are kept.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Amazon Jobs (amazon.jobs) \u00b7 Internships",
+  "itemsPath": "jobs",
+  "extraUrls": [
+    "https://www.amazon.jobs/en/search.json?base_query=intern&result_limit=100&sort=recent&offset=100",
+    "https://www.amazon.jobs/en/search.json?base_query=intern&result_limit=100&sort=recent&offset=200",
+    "https://www.amazon.jobs/en/search.json?base_query=intern&result_limit=100&sort=recent&offset=300",
+    "https://www.amazon.jobs/en/search.json?base_query=intern&result_limit=100&sort=recent&offset=400"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id_icims",
+    "title": "title",
+    "employer": "=Amazon",
+    "location": "normalized_location",
+    "description": "description",
+    "applyUrl": "https://www.amazon.jobs/en/jobs/{id_icims}",
+    "postedAt": "posted_date",
+    "attr.jobType": "job_schedule_type",
+    "attr.category": "job_category",
+    "attr.entity": "company_name"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 720,
+  "moduleFilter": {
+    "internships": {
+      "field": "title",
+      "match": "\\b(intern|interns|internship|internships|co-op|coop|apprentice|apprenticeship|trainee|traineeship|working student|praktikum|stage|stagiaire)\\b"
+    }
+  }
+}

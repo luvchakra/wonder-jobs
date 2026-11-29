@@ -1,6 +1,22 @@
 import apnaInternships from "../../../../data-gateway/sources/apna-internships.json";
 import idealistInternships from "../../../../data-gateway/sources/idealist-internships.json";
 import wayupInternships from "../../../../data-gateway/sources/wayup-internships.json";
+import intern_internshalaInternships from "../../../../data-gateway/sources/internshala-internships.json";
+import intern_internshalaInternshipsFields from "../../../../data-gateway/sources/internshala-internships-fields.json";
+import intern_internshalaInternshipsCities from "../../../../data-gateway/sources/internshala-internships-cities.json";
+import intern_unstopInternships from "../../../../data-gateway/sources/unstop-internships.json";
+import intern_amazonJobsInternships from "../../../../data-gateway/sources/amazon-jobs-internships.json";
+import intern_mycareersfutureInternships from "../../../../data-gateway/sources/mycareersfuture-internships.json";
+import intern_builtinInternships from "../../../../data-gateway/sources/builtin-internships.json";
+import intern_myjobmagNigeriaInternships from "../../../../data-gateway/sources/myjobmag-nigeria-internships.json";
+import intern_myjobmagKenyaInternships from "../../../../data-gateway/sources/myjobmag-kenya-internships.json";
+import intern_myjobmagSouthAfricaInternships from "../../../../data-gateway/sources/myjobmag-south-africa-internships.json";
+import intern_boschInternships from "../../../../data-gateway/sources/bosch-internships.json";
+import intern_servicenowInternships from "../../../../data-gateway/sources/servicenow-internships.json";
+import intern_continentalInternships from "../../../../data-gateway/sources/continental-internships.json";
+import intern_deliveryheroInternships from "../../../../data-gateway/sources/deliveryhero-internships.json";
+import intern_ubisoftInternships from "../../../../data-gateway/sources/ubisoft-internships.json";
+import intern_undpInternships from "../../../../data-gateway/sources/undp-internships.json";
 import confsTech from "../../../../data-gateway/sources/confs-tech.json";
 import devfolioHackathons from "../../../../data-gateway/sources/devfolio-hackathons.json";
 import buddy4studyScholarships from "../../../../data-gateway/sources/buddy4study-scholarships.json";
@@ -139,6 +155,22 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "apna-internships.json": apnaInternships as Record<string, unknown>,
   "idealist-internships.json": idealistInternships as Record<string, unknown>,
   "wayup-internships.json": wayupInternships as Record<string, unknown>,
+  "internshala-internships.json": intern_internshalaInternships as Record<string, unknown>,
+  "internshala-internships-fields.json": intern_internshalaInternshipsFields as Record<string, unknown>,
+  "internshala-internships-cities.json": intern_internshalaInternshipsCities as Record<string, unknown>,
+  "unstop-internships.json": intern_unstopInternships as Record<string, unknown>,
+  "amazon-jobs-internships.json": intern_amazonJobsInternships as Record<string, unknown>,
+  "mycareersfuture-internships.json": intern_mycareersfutureInternships as Record<string, unknown>,
+  "builtin-internships.json": intern_builtinInternships as Record<string, unknown>,
+  "myjobmag-nigeria-internships.json": intern_myjobmagNigeriaInternships as Record<string, unknown>,
+  "myjobmag-kenya-internships.json": intern_myjobmagKenyaInternships as Record<string, unknown>,
+  "myjobmag-south-africa-internships.json": intern_myjobmagSouthAfricaInternships as Record<string, unknown>,
+  "bosch-internships.json": intern_boschInternships as Record<string, unknown>,
+  "servicenow-internships.json": intern_servicenowInternships as Record<string, unknown>,
+  "continental-internships.json": intern_continentalInternships as Record<string, unknown>,
+  "deliveryhero-internships.json": intern_deliveryheroInternships as Record<string, unknown>,
+  "ubisoft-internships.json": intern_ubisoftInternships as Record<string, unknown>,
+  "undp-internships.json": intern_undpInternships as Record<string, unknown>,
   "confs-tech.json": confsTech as Record<string, unknown>,
   "devfolio-hackathons.json": devfolioHackathons as Record<string, unknown>,
   "buddy4study-scholarships.json": buddy4studyScholarships as Record<string, unknown>,

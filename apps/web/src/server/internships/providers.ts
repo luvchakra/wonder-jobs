@@ -92,6 +92,25 @@ export const INTERN_BOARDS: { platform: "greenhouse" | "lever" | "ashby"; slug: 
   { platform: "greenhouse", slug: "scaleai", company: "Scale AI", domain: "scale.com" },
   { platform: "greenhouse", slug: "akunacapital", company: "Akuna Capital", domain: "akunacapital.com" },
   { platform: "greenhouse", slug: "roblox", company: "Roblox", domain: "roblox.com" },
+  // Checked live on 2026-11-29 (WJ-940), each with open intern, co-op or apprentice roles.
+  { platform: "greenhouse", slug: "towerresearchcapital", company: "Tower Research Capital", domain: "tower-research.com" },
+  { platform: "lever", slug: "palantir", company: "Palantir", domain: "palantir.com" },
+  { platform: "greenhouse", slug: "astranis", company: "Astranis", domain: "astranis.com" },
+  { platform: "greenhouse", slug: "formlabs", company: "Formlabs", domain: "formlabs.com" },
+  { platform: "greenhouse", slug: "lucidmotors", company: "Lucid Motors", domain: "lucidmotors.com" },
+  { platform: "greenhouse", slug: "spacex", company: "SpaceX", domain: "spacex.com" },
+  { platform: "greenhouse", slug: "optiverus", company: "Optiver", domain: "optiver.com" },
+  { platform: "greenhouse", slug: "virtu", company: "Virtu Financial", domain: "virtu.com" },
+  { platform: "greenhouse", slug: "schonfeld", company: "Schonfeld", domain: "schonfeld.com" },
+  { platform: "greenhouse", slug: "epicgames", company: "Epic Games", domain: "epicgames.com" },
+  { platform: "greenhouse", slug: "riotgames", company: "Riot Games", domain: "riotgames.com" },
+  { platform: "greenhouse", slug: "drweng", company: "DRW", domain: "drw.com" },
+  { platform: "greenhouse", slug: "squarepointcapital", company: "Squarepoint Capital", domain: "squarepoint-capital.com" },
+  { platform: "greenhouse", slug: "flowtraders", company: "Flow Traders", domain: "flowtraders.com" },
+  { platform: "greenhouse", slug: "pdtpartners", company: "PDT Partners", domain: "pdtpartners.com" },
+  { platform: "greenhouse", slug: "robinhood", company: "Robinhood", domain: "robinhood.com" },
+  { platform: "ashby", slug: "snowflake", company: "Snowflake", domain: "snowflake.com" },
+  { platform: "ashby", slug: "perplexity", company: "Perplexity", domain: "perplexity.ai" },
 ];
 
 /* ---------- Unstop internships (India) ---------- */
