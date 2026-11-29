@@ -70,6 +70,28 @@ describe("a directory's practice as a listing", () => {
   });
 });
 
+describe("Overture's places and Athena's centres (WJ-981)", () => {
+  it("lists an Overture mental-health place by name, town and region, and leaves out crisis services and a person's name", () => {
+    // As the Overture collector delivers a row of its mental_health group (WJ-912).
+    const row = (title: string, category: string) => listing("overture", title, title, { location: "Mumbai, Maharashtra", canonicalUrl: "https://www.mindcare.example/", attributes: { category, city: "Mumbai", region: "Maharashtra", phone: "+91 22 1234 5678", website: "https://www.mindcare.example/", address: "12 Hill Road", postcode: "400050" } });
+    const raw = rawFromDirectory(row("MindCare Counselling Centre", "behavioral_or_mental_health_clinic;mental_health"), dir("overture"))!;
+    expect(raw).toMatchObject({ title: "MindCare Counselling Centre", location: "Mumbai, Maharashtra, India", city: "Mumbai" });
+    expect(raw.description).toBe("Mental-health practice in Mumbai, Maharashtra, India. Listed on Overture Maps.");
+    expect(readDirectoryTags(raw.tags!)).toEqual({ dir: "overture", kind: "Mental-health practice", web: "https://www.mindcare.example/", phone: "+91 22 1234 5678" });
+    expect(JSON.stringify(raw)).not.toMatch(/Hill Road|400050/);
+    expect(rawFromDirectory(row("City Crisis Line", "crisis_intervention_service;mental_health"), dir("overture"))).toBeNull();
+    expect(rawFromDirectory(row("Dr. Anita Sharma", "behavioral_or_mental_health_clinic;mental_health"), dir("overture"))).toBeNull();
+  });
+
+  it("reads Athena's centre page as a centre", () => {
+    const page = `<script type="application/ld+json">${JSON.stringify({ "@type": ["MedicalClinic", "Hospital"], "@id": "https://www.athenabhs.com/luxus#hospital", name: "Athena Luxus, Delhi", url: "https://www.athenabhs.com/luxus", address: { addressLocality: "New Delhi", addressRegion: "Delhi" } })}</script>`;
+    const [found] = parseStructured(page);
+    const raw = rawFromDirectory(listing("athena", "a1", found.title, { sourceMethod: "crawl", location: found.location, canonicalUrl: found.canonicalUrl }), dir("athena"))!;
+    expect(raw).toMatchObject({ title: "Athena Luxus, Delhi", location: "New Delhi, Delhi", applyUrl: "https://www.athenabhs.com/luxus" });
+    expect(raw.description).toBe("Mental-health centre in New Delhi, Delhi. Listed on Athena Behavioral Health.");
+  });
+});
+
 describe("reading a directory from the gateway", () => {
   it("reads only its own source's listings, by place under its everyday names, and each practice once", async () => {
     gateway.rows = [PRACTO, { ...PRACTO, id: "t_4b" }, SAMHSA];
@@ -126,11 +148,11 @@ describe("a directory's practice in Find", () => {
 
 describe("the Therapists directory source files", () => {
   const folder = join(process.cwd(), "..", "data-gateway", "sources");
-  const mine = readdirSync(folder).filter((f) => /^(practo-clinics|recovery|mindtalk|headspace|samhsa-mental-health|ny-omh|finess-cmp|cmha)/.test(f));
+  const mine = readdirSync(folder).filter((f) => /^(practo-clinics|recovery|mindtalk|headspace|samhsa-mental-health|ny-omh|finess-cmp|cmha|athena|overture-therapists)/.test(f));
   const defs = mine.map((f) => [f, JSON.parse(readFileSync(join(folder, f), "utf8")) as Record<string, unknown>] as const);
 
   it("are valid, Therapists only, practices only, start paused, and each belongs to a directory the module shows", () => {
-    expect(defs).toHaveLength(15);
+    expect(defs).toHaveLength(17);
     for (const [f, def] of defs) {
       const s = validateSource(def);
       expect(s.modules, f).toEqual(["therapists"]);

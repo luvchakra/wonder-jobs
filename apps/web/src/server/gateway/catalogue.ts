@@ -158,6 +158,7 @@ import thpSamhsaMentalHealth1 from "../../../../data-gateway/sources/samhsa-ment
 import thpSamhsaMentalHealth2 from "../../../../data-gateway/sources/samhsa-mental-health-2.json";
 import thpSamhsaMentalHealth3 from "../../../../data-gateway/sources/samhsa-mental-health-3.json";
 import thpSamhsaMentalHealth4 from "../../../../data-gateway/sources/samhsa-mental-health-4.json";
+import thpAthenaCentres from "../../../../data-gateway/sources/athena-centres.json";
 import teachaway from "../../../../data-gateway/sources/teachaway-international.json";
 import ukTeachingVacancies from "../../../../data-gateway/sources/uk-teaching-vacancies.json";
 import teachAcademicJobsOnline from "../../../../data-gateway/sources/academic-jobs-online.json";
@@ -408,6 +409,7 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "samhsa-mental-health-2.json": thpSamhsaMentalHealth2 as Record<string, unknown>,
   "samhsa-mental-health-3.json": thpSamhsaMentalHealth3 as Record<string, unknown>,
   "samhsa-mental-health-4.json": thpSamhsaMentalHealth4 as Record<string, unknown>,
+  "athena-centres.json": thpAthenaCentres as Record<string, unknown>,
   "teachaway-international.json": teachaway as Record<string, unknown>,
   "uk-teaching-vacancies.json": ukTeachingVacancies as Record<string, unknown>,
   // Teaching: more sources (WJ-950), each tested live 2026-11-29; terms pending in each one's permission evidence.

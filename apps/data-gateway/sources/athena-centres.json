@@ -1,0 +1,26 @@
+{
+  "url": "https://www.athenabhs.com/gurgaon",
+  "kind": "crawl",
+  "modules": [
+    "therapists"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "Athena Behavioral Health's own centre pages (athenabhs.com), read 2026-11-29: each centre's page carries schema.org MedicalClinic/Hospital data and its sitemap-centers.xml lists them; robots.txt allows them. A hospital group's own centres, never a doctor's profile. Terms pending: the owner confirms Athena's website terms for reuse.",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "robotsReviewed": true,
+  "minIntervalMinutes": 10080,
+  "discover": "sitemap",
+  "sitemap": "https://www.athenabhs.com/sitemap-centers.xml",
+  "pathPrefix": "/",
+  "pathPattern": "/*",
+  "maxPagesPerRun": 10,
+  "crawlDelayMs": 2000,
+  "attribution": "Athena Behavioral Health (athenabhs.com)",
+  "retentionHours": 720
+}

@@ -384,6 +384,26 @@ All are `modules: ["therapists"]`, `publicBusinesses`, paused until Admin → So
 
 Two small generic changes to shared code went with it (said in the PR): the gateway's page reader (`collect.mjs::parseStructured`) reads schema.org MedicalBusiness, MedicalClinic, Hospital and Psychiatric as businesses (never Physician or Person), and `server/gateway/listings.ts::gatewayListings` takes `sourceNames`, so a module reads one source's listings at a time. Without that, OpenStreetMap's practices (read from the module's first 1,000 gateway rows) would have been crowded out by the registers.
 
+**Overture places and Athena's centres (2026-11-29, WJ-981)**
+
+| Source (files) | Where | Kind | Records in one run | Per-record URL, date | Terms pending (owner confirms) |
+|---|---|---|---|---|---|
+| Overture Maps, mental-health group (`overture-therapists-in.json`, from WJ-912) | India | Delivered by the shared layer's Overture collector (`scripts/overture-collect.py`, the 2nd and 16th of each month), not fetched by the gateway | **Not verified here**: the collector reads Overture's Parquet release with DuckDB; WJ-912 counted about 360 such places in the Mumbai area alone | The place's own row URL as the collector delivers it; no date | The Overture attribution wording. Shown with "Source: Overture Maps Foundation (CDLA Permissive 2.0)". Its crisis-intervention services are left out by the module (`excludeCategory`): crisis resources wait on legal review |
+| Athena Behavioral Health (`athena-centres.json`) | Delhi NCR, Guwahati | Crawl of `sitemap-centers.xml`: 5 centre pages, schema.org MedicalClinic/Hospital (read since WJ-980's page-reader change) | 3 / 5 in one run (two pages reset by the build network's proxy; Gurgaon read on its own) | The centre's own page | Athena's website terms |
+
+The module reads both as their own sources (`modules/therapists/directories.ts`: `thp_overture`, `thp_athena`). Not added in this pass, with the reason:
+
+| Candidate | What happened |
+|---|---|
+| NPI Registry, second look | Confirmed WJ-980's finding on 600 records (CA, TX, NY): the first address is the mailing address in about 75% of records and names a different town in about 22%, and a gateway mapping can't choose an address by its purpose. A practice-name filter cut "220 FRONT STREET LLC"-style entities, but the towns would still be wrong. Not added. |
+| Sunshine by LISSUN (29 child-development centres in India) | Centre pages have no schema.org business block, and every page shares one generic title and canonical link, so the page reader (`pageMeta`) would read them all as one listing. Not added. |
+| Amaha centres | Its city pages carry MedicalClinic blocks, but every centre's `url` is the home page, so all centres read as one listing. Not added. |
+| Practo "psychiatry clinics" pages | Checked again: the Bengaluru page lists general multi-speciality clinics (Apollo Clinic branches); WJ-980's files are unchanged. |
+| Samaritans branches (205 pages, UK and Ireland) | A listening and crisis line: crisis resources wait on legal review. Not built. |
+| Recovery.com, Practo, SAMHSA, New York, FINESS, CMHA, headspace, Mindtalk | Already added by WJ-980; this pass re-fetched SAMHSA (5,880 and 6,122 valid in two 13-page runs of 500), New York (6,337 programmes), FINESS (2,439 with CMPP centres), CMHA (83) and headspace (12 a run of 177 pages) and found them working. |
+| US Socrata catalogue (mental-health clinics, counselling and behavioural-health facilities, updated since 2025-06) | Nothing new beyond New York's register: survey statistics, King County (http-only websites, no page per provider) and Medicaid provider lists that include individuals. |
+| Overpass, India-wide | Still unreachable from the build network (timeouts and resets on all three servers). |
+
 **Tried and not added (2026-11-29)**
 
 | Candidate | What happened |

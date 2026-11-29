@@ -187,6 +187,7 @@ export function rawFromDirectory(l: GatewayListing, d: Directory): (RawPosting &
   const a = l.attributes;
   const name = str(l.title);
   if (!name || (PERSON_TITLE.test(name) && !isPracticeName(name))) return null;
+  if (d.excludeCategory?.test(str(a.category))) return null;
   const city = str(a.city) || undefined;
   // A register gives the town and region as fields; a crawled page's place is already "town, region, country".
   const place = city ? [city, str(a.region), d.country].filter(Boolean).join(", ") : str(l.location) || d.country || "";
