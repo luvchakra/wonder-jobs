@@ -1,0 +1,30 @@
+{
+  "url": "https://careers.taaleem.ae/en/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/en/",
+  "pathPattern": "/en/*/jobs/*",
+  "modules": [
+    "teaching"
+  ],
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|lecturer|educator|instructor|head of|coordinator|SENCO|EAL|early years|kindergarten|nursery|librarian|counsellor|principal)s?\\b"
+    }
+  },
+  "geography": [
+    "AE"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Taaleem careers",
+  "maxPagesPerRun": 20,
+  "crawlDelayMs": 2000,
+  "retentionHours": 504,
+  "minIntervalMinutes": 1440,
+  "permissionEvidence": "terms pending: confirm Taaleem allows its published vacancies to be listed with a link back to each job's own page. Checked 2026-11-29: careers.taaleem.ae robots.txt (the same career platform as GEMS's) disallows the application, search-results, home, login and CV paths but not job pages (/en/<country>/jobs/<title>-<id>/). Its /en/ page links its newest vacancies at its Dubai and Abu Dhabi schools; each job page carries a schema.org JobPosting. Search results load by script, so a run reads the newest posts and runs add up."
+}

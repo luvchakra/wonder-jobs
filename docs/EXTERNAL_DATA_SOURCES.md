@@ -278,6 +278,32 @@ A crawl reads up to 30 pages a run and adds to earlier runs, so the India source
 | Ed-tech and school boards with no teaching posts on the day | Khan Academy, Coursera, Udemy, GoStudent, Outschool, Cambly, Relay, Minerva, Guild, BASIS, Unacademy, Newton School (boards answer; none had a teaching-titled post). No public board found for Cuemath, Vedantu, BYJU'S, PhysicsWallah, upGrad, LEAD, Orchids, VIBGYOR or Teach For India on the six platforms. |
 | KVS, NVS, state boards, Indian university recruitment pages | Not re-tried: the 2026-11-01 result stands (no feed or JobPosting data; KVS and NVS don't answer from our servers). |
 
+**Second pass, 2026-11-29 (WJ-951): India, the Gulf, school groups**
+
+Each was fetched on 2026-11-29 through the gateway's own validate-and-crawl code against the live site (one short run each; a crawl carries on from where the last run stopped, so the counts grow over runs). All are gateway sources in the catalogue, paused until Test and Activate, and all are **terms pending** (what to confirm is in each one's permission evidence).
+
+| Source | File | Kind | Place | Tested |
+|---|---|---|---|---|
+| JobsInEducation.net | `jobsineducation-india.json` | Crawl of its newest-jobs sitemap, read from each page's Next.js data (school, city, posting and closing dates) | **India**: schools, colleges, coaching, ed-tech | 10 of 10 pages; its sitemap lists 10,000 jobs posted in November 2026 (5,000 read per cycle, 50 pages an hour). Some posts name the employer only as the site shows it ("Renowned College"). Contact details (masked on the page) are never read. |
+| Nord Anglia Education careers | `nord-anglia-careers.json` | Crawl of its SuccessFactors sitemap, through the page reader (`pageMeta`: School, Location, Job Posting Date) | Gulf, India, Asia, Europe, Americas | 7 teaching posts of 12 pages; sitemap lists 300 vacancies (about 170 teaching, 42 in the Gulf, 13 in India) |
+| GEMS Education careers | `gems-education-careers.json` | Crawl of the newest jobs its `/en/` page links (JobPosting) | **UAE** | 10 of 10 pages |
+| Taaleem careers | `taaleem-careers.json` | Same platform as GEMS | **UAE** | 9 of 10 pages |
+| Bayt.com teacher jobs | `bayt-teaching-gulf.json` | Crawl of the UAE, Saudi, Qatar and Kuwait teacher-jobs pages (30 posts each) | **Gulf** | 10 teaching posts of 19 pages read in one run (121 found) |
+
+Two small generic gateway changes came with them: the page reader matches a label written with its colon ("School:") only to the page's own "School:" line, so a search filter of the same name earlier on the page is passed over; and a JSON-LD block that fails to parse because of raw line breaks or an escaped apostrophe in its strings (GEMS's and Taaleem's) is read again with those fixed (`collect.mjs::lenientJson`).
+
+**Tried 2026-11-29 (second pass), not added**
+
+| Source | Result |
+|---|---|
+| foundit.in (Monster India), Quikr Jobs, GulfTalent | Refused the fetch (403); skipped. |
+| Naukrigulf, Laimoon, jobhai | Did not answer from our servers. |
+| Naukri, TimesJobs, Talentmate | Listing and job pages are drawn by script, with no JobPosting or page data a crawl can read. |
+| 21K School (on Keka) | Its Keka board's pages are drawn by script and its job links sit on another host; no feed found. |
+| ISP (Jobvite), Cognita | No public job listing found at the addresses tried (Jobvite sends to a "job not found" page). |
+| Indian and global tutoring and ed-tech boards on Greenhouse, Lever, Ashby, Workable and SmartRecruiters | PlanetSpark, Bhanzu, BrightChamps, Codeyoung, JetLearn, Cuemath, Vedantu, Toppr, Extramarks, Eruditus, Great Learning, Simplilearn, Scaler, Masai, Coding Ninjas, Leverage Edu, Teachmint, LEAD, Suraasa, Varsity Tutors, Chegg, Lingoda, italki, Wyzant, Kaplan, Kumon, Mathnasium, Teach For America, City Year, IDEA, BASIS, Amplify, Newsela and others: no board on those platforms, or no teaching-titled post on the day. Indian ed-techs mostly hire through Keka, Darwinbox or Zoho Recruit, whose boards have no documented public feed. |
+| TeacherOn and similar tutor-request sites | Not built: posts are private individuals' requests for tutors. |
+
 **Open issues**
 1. **No official Indian school-vacancy feed.** Coverage comes from six Indian job sites' teaching pages (above, once activated), Adzuna/Jooble keys, and schools posting on WonderWorks.
 2. **Private schools and tutors** mostly hire through channels with no API.
@@ -545,6 +571,7 @@ The page reader (13.7a) and open portfolio job boards were the new ground. Every
 | `general-catalyst-founding-roles.json` (jobs.generalcatalyst.com) | posts | Global | 61 in its five newest sitemaps (88 in all); 2 of 2 read |
 | `techstars-founding-roles.json` (jobs.techstars.com) | posts | Global | 28; 2 of 2 read |
 | `khosla-founding-roles.json` (jobs.khoslaventures.com) | posts | Global | 48; 2 of 2 read |
+| `ihub-gujarat-startups.json` (i-Hub Gujarat's supported-startup pages, page reader with `titleFrom: "h2"`, WJ-962: the name only; the pages carry no share tags or labelled fields) | startups | India (Gujarat) | 261 pages; 11 of 12 read gave a startup (one page has no name) |
 
 A founding role is listed for 60 days from its posting date, as for the first pass's roles, so only the recent part of each count shows at a time. Co-founders now reads up to 150 gateway pages of 100 (was 120).
 
@@ -552,7 +579,6 @@ A founding role is listed for 60 days from its posting date, as for the first pa
 
 | Tried | Result |
 |---|---|
-| i-Hub Gujarat (ihubgujarat.in, 262 supported-startup pages in its sitemap) | Pages carry no share tags or schema.org data; the name is only in a heading, so the page reader returns nothing. Needs a small reader change (owner decision `cofounders-accelerator-portfolios`). |
 | State startup portals: Startup Gujarat, MP, Uttarakhand, AP Innovation Society (timeouts); Startup Bihar (503), Startup Haryana, PRIME Meghalaya (404); Startup Bengal (500); KSUM, Startup Goa (redirect to another host); Startup Assam, Punjab, Jharkhand, Himachal (no such host); MSINS, Startup UP, WE Hub Telangana (no startup list) | Nothing to read. |
 | Indian incubators: IIIT-H CIE, KIIT TBI, IIT Roorkee TIDES, IITM Incubation Cell, C-CAMP, PSG STEP, Villgro, Startup Village, Maker Village, IIT Guwahati, Startup Oasis and about 50 more incubators, angel networks and funds (WordPress REST and sitemaps) | No open company list (only posts, events or a few entries; Zone Startups 8, GUSEC 2), or 403/404/503. |
 | Startup Lithuania | Open WordPress lists, but they hold accelerator programmes last updated in 2023, and 2 startups. |

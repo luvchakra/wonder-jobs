@@ -348,10 +348,13 @@ export function parsePageMeta(html, cfg = {}) {
       .split(/<[^>]+>/)
       .map((t) => decodeEntities(t).replace(/\s+/g, " ").trim())
       .filter(Boolean);
-    const known = new Set(labels.map(([, label]) => String(label).toLowerCase()));
     const norm = (t) => t.replace(/\s*:$/, "").toLowerCase();
+    const known = new Set(labels.map(([, label]) => norm(String(label))));
+    // A label written with its colon ("School:") matches only the page's text with the colon, so a search filter of
+    // the same name earlier on the page ("School", then "All") is passed over.
+    const same = (t, label) => (/:$/.test(label) ? t.replace(/\s+:$/, ":").toLowerCase() === label.toLowerCase() : norm(t) === label.toLowerCase());
     for (const [field, label] of labels) {
-      const at = pieces.findIndex((t) => norm(t) === String(label).toLowerCase());
+      const at = pieces.findIndex((t) => same(t, String(label)));
       const next = at >= 0 ? pieces[at + 1] : undefined;
       // The text after a label is its value, unless it is the next label or reads as one (ends in a colon, like
       // "You must be from one of the following countries:"): then the page left this one empty (WJ-914).
@@ -377,6 +380,12 @@ export function parsePageMeta(html, cfg = {}) {
 const MEDICAL_BUSINESS = /^(MedicalBusiness|MedicalClinic|Hospital|Psychiatric)$/;
 const PROGRAM = /ScholarshipProgram|EducationalOccupationalProgram|MonetaryGrant|^Grant$/i;
 
+/** A JSON-LD block as some sites print it, made valid: raw control characters become spaces, and a backslash before a
+ * character JSON can't escape (\' or \-) is dropped. Used only after the block failed to parse as written. */
+export function lenientJson(text) {
+  return text.replace(/[\u0000-\u001f]+/g, " ").replace(/\\(\\|["\/bfnrtu])|\\/g, (m, ok) => (ok ? m : ""));
+}
+
 export function parseStructured(html) {
   const out = [];
   // A page's breadcrumb trail (schema.org BreadcrumbList) names the category a business sits in, which a LocalBusiness
@@ -385,7 +394,10 @@ export function parseStructured(html) {
   const businesses = new Set();
   for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld(?:\+|&#x0*2b;|&#0*43;)json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let parsed;
-    try { parsed = JSON.parse(match[1].trim()); } catch { continue; }
+    // Some career sites print raw line breaks and tabs inside the block's strings, or escape an apostrophe (\'), which
+    // JSON doesn't allow; a block that fails as written is read again with those control characters as spaces (they are
+    // whitespace between tokens) and the stray backslash dropped.
+    try { parsed = JSON.parse(match[1].trim()); } catch { try { parsed = JSON.parse(lenientJson(match[1].trim())); } catch { continue; } }
     const walk = (o) => {
       if (Array.isArray(o)) { o.forEach(walk); return; }
       if (!o || typeof o !== "object") return;

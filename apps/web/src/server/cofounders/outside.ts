@@ -18,7 +18,7 @@ export const COF_OUTSIDE = "cof_outside";
 
 /** The gateway sources' names (their attribution) that are posts, and that are startup directories. */
 export const POST_SOURCES = new Set(["Hacker News", "Reddit", "Hacker News jobs", "Himalayas", "Remote OK", "Berlin Startup Jobs", "Y Combinator jobs", "Accel portfolio jobs", "General Catalyst portfolio jobs", "Techstars portfolio jobs", "Khosla Ventures portfolio jobs"]);
-export const STARTUP_SOURCES = new Set(["Y Combinator", "Product Hunt", "SOSV", "Social Alpha", "Hyderabad Angels", "Kae Capital", "Sauce.vc", "Eximius Ventures", "BEENEXT", "Deshpande Startups", "BetaList", "Launching Next", "Hacker News launches", "Kerala Startup Mission", "Creative Destruction Lab", "Hub71", "The Chennai Angels"]);
+export const STARTUP_SOURCES = new Set(["Y Combinator", "Product Hunt", "SOSV", "Social Alpha", "Hyderabad Angels", "Kae Capital", "Sauce.vc", "Eximius Ventures", "BEENEXT", "Deshpande Startups", "BetaList", "Launching Next", "Hacker News launches", "Kerala Startup Mission", "Creative Destruction Lab", "Hub71", "The Chennai Angels", "i-Hub Gujarat"]);
 /**
  * How many gateway pages of 100 a read covers: what the sources above hold together, with room (about 4,300 on
  * 2026-11-29, plus Kerala Startup Mission's directory of about 5,400 and Creative Destruction Lab's of about 1,900 as
