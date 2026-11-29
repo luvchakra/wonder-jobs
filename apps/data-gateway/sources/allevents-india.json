@@ -1,0 +1,45 @@
+{
+  "url": "https://allevents.in/bangalore/all",
+  "extraUrls": [
+    "https://allevents.in/bangalore/all?page=2",
+    "https://allevents.in/new-delhi/all",
+    "https://allevents.in/new-delhi/all?page=2",
+    "https://allevents.in/mumbai/all",
+    "https://allevents.in/mumbai/all?page=2",
+    "https://allevents.in/hyderabad/all",
+    "https://allevents.in/hyderabad/all?page=2",
+    "https://allevents.in/chennai/all",
+    "https://allevents.in/chennai/all?page=2",
+    "https://allevents.in/pune/all",
+    "https://allevents.in/pune/all?page=2",
+    "https://allevents.in/kolkata/all",
+    "https://allevents.in/kolkata/all?page=2",
+    "https://allevents.in/ahmedabad/all",
+    "https://allevents.in/jaipur/all",
+    "https://allevents.in/goa/all",
+    "https://allevents.in/gurgaon/all",
+    "https://allevents.in/noida/all",
+    "https://allevents.in/chandigarh/all",
+    "https://allevents.in/lucknow/all"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "allevents.in/robots.txt (read 2026-11-29) allows the city pages (/<city>/all, ?page=2) for every agent; it disallows only old dated archives, /manage/, some ?ref= links and a few API scripts. Each city page lists its events as schema.org Event JSON-LD (name, dates, venue, own page). India's metros. Terms pending: the owner confirms AllEvents' terms for reuse of its listings.",
+  "attribution": "AllEvents (allevents.in)",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}

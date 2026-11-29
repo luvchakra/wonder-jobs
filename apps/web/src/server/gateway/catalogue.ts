@@ -60,6 +60,23 @@ import ycStartups from "../../../../data-gateway/sources/yc-startups.json";
 import overturePlacesIn from "../../../../data-gateway/sources/overture-places-in.json";
 import stackExchangeSites from "../../../../data-gateway/sources/stack-exchange-sites.json";
 
+// Events & Social (WJ-990)
+import evtAlleventsIndia from "../../../../data-gateway/sources/allevents-india.json";
+import evtAlleventsIndiaCities from "../../../../data-gateway/sources/allevents-india-cities.json";
+import evtAlleventsWorld from "../../../../data-gateway/sources/allevents-world.json";
+import evtDevEvents from "../../../../data-gateway/sources/dev-events.json";
+import evtUnstopHackathons from "../../../../data-gateway/sources/unstop-hackathons.json";
+import evtUnstopWorkshops from "../../../../data-gateway/sources/unstop-workshops.json";
+import evtUnstopConferences from "../../../../data-gateway/sources/unstop-conferences.json";
+import evtCodechefContests from "../../../../data-gateway/sources/codechef-contests.json";
+import evtBicEvents from "../../../../data-gateway/sources/bic-events.json";
+import evtCtftimeEvents from "../../../../data-gateway/sources/ctftime-events.json";
+import evtCfptimeConferences from "../../../../data-gateway/sources/cfptime-conferences.json";
+import evtHackclubHackathons from "../../../../data-gateway/sources/hackclub-hackathons.json";
+import evtParisQueFaire from "../../../../data-gateway/sources/paris-que-faire.json";
+import evtOpenagendaFrance from "../../../../data-gateway/sources/openagenda-france.json";
+import evtBrisbaneEvents from "../../../../data-gateway/sources/brisbane-events.json";
+import evtEuskadiEvents from "../../../../data-gateway/sources/euskadi-events.json";
 /**
  * The reviewed source definitions that ship with the gateway (`apps/data-gateway/sources/*.json`), so an admin can add
  * one from the Gateway page with a tap instead of running `register.mjs` with the admin token. Adding a file there means
@@ -129,6 +146,22 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "overture-places-in.json": overturePlacesIn as Record<string, unknown>,
   // Channels for WonderArk (WJ-823): the Stack Exchange network's sites, as forums.
   "stack-exchange-sites.json": stackExchangeSites as Record<string, unknown>,
+  "allevents-india.json": evtAlleventsIndia as Record<string, unknown>,
+  "allevents-india-cities.json": evtAlleventsIndiaCities as Record<string, unknown>,
+  "allevents-world.json": evtAlleventsWorld as Record<string, unknown>,
+  "dev-events.json": evtDevEvents as Record<string, unknown>,
+  "unstop-hackathons.json": evtUnstopHackathons as Record<string, unknown>,
+  "unstop-workshops.json": evtUnstopWorkshops as Record<string, unknown>,
+  "unstop-conferences.json": evtUnstopConferences as Record<string, unknown>,
+  "codechef-contests.json": evtCodechefContests as Record<string, unknown>,
+  "bic-events.json": evtBicEvents as Record<string, unknown>,
+  "ctftime-events.json": evtCtftimeEvents as Record<string, unknown>,
+  "cfptime-conferences.json": evtCfptimeConferences as Record<string, unknown>,
+  "hackclub-hackathons.json": evtHackclubHackathons as Record<string, unknown>,
+  "paris-que-faire.json": evtParisQueFaire as Record<string, unknown>,
+  "openagenda-france.json": evtOpenagendaFrance as Record<string, unknown>,
+  "brisbane-events.json": evtBrisbaneEvents as Record<string, unknown>,
+  "euskadi-events.json": evtEuskadiEvents as Record<string, unknown>,
 };
 
 export interface CatalogueEntry {

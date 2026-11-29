@@ -385,7 +385,7 @@ export async function fetchRecords(source, deps = {}) {
   if (!source.termsReviewed || !source.redistributionAllowed || !["terms_permit", "granted_in_writing"].includes(source.permission)) throw new ApiError(403, "SOURCE_NOT_PERMITTED", "Permission missing");
   if (source.kind === "crawl") return crawlRecords(source, deps);
   if (source.kind === "json_api" && source.nextPath) return pagedRecords(source, deps);
-  if (source.kind === "structured") await checkRobots(source);
+  const policy = source.kind === "structured" ? await (deps.robots ?? checkRobots)(source) : null;
   const get = deps.get ?? safeGet;
   const sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const now = deps.now ?? (() => Date.now());
@@ -406,6 +406,25 @@ export async function fetchRecords(source, deps = {}) {
       const list = source.itemsPath.split(".").filter(Boolean).reduce((v, k) => v?.[k], parsed);
       if (!Array.isArray(list)) { if (i === 0) throw new ApiError(502, "INVALID_SOURCE", "Configured itemsPath is not an array"); failed++; continue; }
       items.push(...list.slice(0, 500));
+    }
+  } else if (source.kind === "structured" && source.extraUrls?.length) {
+    // Several listing pages of one site (WJ-990: a city's events page each), a delay apart, each allowed by robots.txt
+    // and fetched from the source's own host; a page that fails or is disallowed is skipped, the first must load.
+    const host = new URL(source.url).hostname;
+    const started = now();
+    items = [];
+    for (const [i, u] of [source.url, ...source.extraUrls].entries()) {
+      const at = new URL(u);
+      if (i > 0) {
+        if (now() - started > 40000) break;
+        if (!allowedBy(policy?.rules ?? [], at.pathname + at.search)) { failed++; continue; }
+        await sleep(Math.max(source.requestDelayMs ?? 1000, (policy?.crawlDelay ?? 0) * 1000));
+      }
+      read++;
+      let found;
+      try { found = parseStructured(await get(u, { origin: host, accept: PAGE_ACCEPT })); }
+      catch (e) { if (i === 0) throw e; failed++; continue; }
+      for (const item of found) items.push({ ...item, canonicalUrl: item.canonicalUrl || u });
     }
   } else {
     const body = await get(source.url, source.kind === "rss" ? { partial: true } : undefined);

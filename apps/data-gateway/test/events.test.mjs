@@ -54,3 +54,30 @@ test("a source's stated time zone is kept on each record, and only a real IANA z
   const r = normalize(src, { id: "e1", name: { en: "Jazz night" }, info_url: { en: "https://example.fi/e1" }, start_time: "2026-11-20T17:00:00Z" }, "events");
   assert.deepEqual(r.attributes, { startDate: "2026-11-20T17:00:00Z", timezone: "Europe/Helsinki" });
 });
+
+test("a structured source reads several listing pages of its own site, skipping pages robots.txt disallows (WJ-990)", async () => {
+  const { fetchRecords } = await import("../src/collect.mjs");
+  const def = { url: "https://events.example.in/bangalore/all", extraUrls: ["https://events.example.in/pune/all", "https://events.example.in/manage/all", "https://events.example.in/goa/all"], kind: "structured", modules: ["events"], permission: "terms_permit", permissionEvidence: "robots allows the city pages; terms pending", termsReviewed: true, redistributionAllowed: true, robotsReviewed: true, organizationOptional: true, dropPastAfter: "endDate", requestDelayMs: 1000 };
+  assert.throws(() => validateSource({ ...def, extraUrls: ["https://other.example.com/x"] }), /own host/);
+  const page = (name, day) => `<script type="application/ld+json">${JSON.stringify({ "@type": "ItemList", itemListElement: [{ "@type": "Event", name, url: `https://events.example.in/e/${name}`, startDate: day, endDate: day, location: { "@type": "Place", name: "Hall", address: { addressLocality: "Pune" } } }] })}</script>`;
+  const pages = { "https://events.example.in/bangalore/all": page("Alpha", "2026-12-01"), "https://events.example.in/pune/all": page("Beta", "2026-12-02") };
+  const calls = [];
+  const r = await fetchRecords(validateSource(def), {
+    robots: async () => ({ rules: [{ type: "disallow", path: "/manage/" }], crawlDelay: null, sitemaps: [] }),
+    get: async (u) => { calls.push(u); if (u.endsWith("/robots.txt")) return "User-agent: *\nDisallow: /manage/"; if (!pages[u]) throw Object.assign(new Error("Source responded 404"), { code: "SOURCE_UNAVAILABLE" }); return pages[u]; },
+    sleep: async (ms) => calls.push("sleep:" + ms),
+    now: () => Date.parse("2026-11-29T08:00:00Z"),
+  });
+  assert.deepEqual(r.results.map((x) => x.title).sort(), ["Alpha", "Beta"]);
+  assert.ok(!calls.includes("https://events.example.in/manage/all"), "a disallowed page is never fetched");
+  assert.equal(r.crawl.failed, 2);
+});
+
+test("a remote-only events source marks its events online unless a record says otherwise (WJ-990)", () => {
+  const src = validateSource({ ...base, allRemote: true, extraUrls: undefined });
+  assert.equal(normalize(src, conf("Starters", "2026-12-02"), "events").attributes.online, false, "a record's own value wins");
+  const { "attr.online": _drop, ...mapping } = base.mapping;
+  const noFlag = validateSource({ ...base, allRemote: true, extraUrls: undefined, mapping });
+  assert.equal(normalize(noFlag, conf("Starters", "2026-12-02"), "events").attributes.online, true);
+  assert.equal(normalize(validateSource({ ...base, extraUrls: undefined, mapping }), conf("X", "2026-12-02"), "events").attributes.online, undefined);
+});
