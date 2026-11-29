@@ -12,7 +12,7 @@ import { __MemoryStore, __setJobsLakeStore } from "@/server/jobslake/store";
 import * as H from "@/server/hiring";
 import { applyToScholarship, decideScholarship, myScholarshipApplication, myScholarshipApplications, orgScholarshipApplications, saveScholarship, setScholarshipStatus, withdrawScholarship } from "./applications";
 import { outside, searchScholarships, termsFromAttributes } from "./search";
-import { NO_PROVIDER, rawFromHackerEarth, rawFromDevfolio, providerFromTitle, rawFromFeedItem, statedDeadline, devpostEnd, GRANTS_GOV_NOTICE, rawFromDevpost, rawFromGrants, fetchKaggle, rawFromClist, rawFromKaggle, rawFromSedia, rawFromSimplerGrant, rawFromUnstop, SCHOLARSHIP_SOURCES, scholarshipSourceAvailable, unstopLevels, usDate, WONDERSTAR_SCHOLARSHIPS } from "./sources";
+import { NO_PROVIDER, rawFromHackerEarth, rawFromDevfolio, providerFromTitle, rawFromFeedItem, statedDeadline, devpostEnd, GRANTS_GOV_NOTICE, rawFromDevpost, rawFromGrants, fetchKaggle, rawFromClist, rawFromKaggle, rawFromSedia, rawFromSimplerGrant, rawFromUnstop, rawFromCodeChef, rawFromCodeforces, rawFromLeetCode, rawFromCtftime, rawFromEvalAi, rawFromZindi, rawFromHackClub, rawFromHackerRank, keepFeedItem, SCHOLARSHIP_SOURCES, scholarshipSourceAvailable, unstopLevels, usDate, WONDERSTAR_SCHOLARSHIPS } from "./sources";
 
 const owner: Session = { userId: "u-org", tenantId: "u-org", email: "team@foundation.test" };
 const student: Session = { userId: "u-stu", tenantId: "u-stu", email: "asha@student.test" };
@@ -54,11 +54,11 @@ afterEach(() => __setJobsLakeStore(undefined));
 describe("its own WorksLake dataset", () => {
   it("every built-in source is the Scholarships module's, never Jobs'", () => {
     expect(new Set(SCHOLARSHIP_SOURCES.map((s) => s.module))).toEqual(new Set(["scholarships"]));
-    expect(SCHOLARSHIP_SOURCES.map((s) => s.id)).toEqual([WONDERSTAR_SCHOLARSHIPS, "schol_grants_gov", "schol_devpost", "schol_unstop", "schol_eu_msca", "schol_opportunity_desk", "schol_scholars4dev", "schol_devfolio", "schol_opportunities_for_africans", "schol_mladiinfo", "schol_hackerearth", "schol_kaggle", "schol_simpler_grants", "schol_clist"]);
+    expect(SCHOLARSHIP_SOURCES.map((s) => s.id)).toEqual([WONDERSTAR_SCHOLARSHIPS, "schol_grants_gov", "schol_devpost", "schol_unstop", "schol_eu_msca", "schol_opportunity_desk", "schol_scholars4dev", "schol_devfolio", "schol_opportunities_for_africans", "schol_mladiinfo", "schol_hackerearth", "schol_kaggle", "schol_simpler_grants", "schol_clist", "schol_scholarships_corner", "schol_scholarship_union", "schol_scholarship_region", "schol_oya", "schol_opportunities_corners", "schol_youth_opportunities_hub", "schol_scholarships_in_india", "schol_codechef", "schol_codeforces", "schol_leetcode", "schol_ctftime", "schol_evalai", "schol_zindi", "schol_hack_club", "schol_hackerrank"]);
   });
 
   it("sources whose terms aren't confirmed say what's pending; Kaggle needs its key", () => {
-    for (const id of ["schol_devpost", "schol_unstop", "schol_eu_msca", "schol_opportunity_desk", "schol_scholars4dev", "schol_opportunities_for_africans", "schol_mladiinfo", "schol_hackerearth", "schol_devfolio"]) expect(SCHOLARSHIP_SOURCES.find((s) => s.id === id)?.statusReason).toMatch(/^terms pending: /);
+    for (const id of ["schol_devpost", "schol_unstop", "schol_eu_msca", "schol_opportunity_desk", "schol_scholars4dev", "schol_opportunities_for_africans", "schol_mladiinfo", "schol_hackerearth", "schol_devfolio", "schol_scholarships_corner", "schol_scholarship_union", "schol_scholarship_region", "schol_oya", "schol_opportunities_corners", "schol_youth_opportunities_hub", "schol_scholarships_in_india", "schol_codechef", "schol_codeforces", "schol_leetcode", "schol_ctftime", "schol_evalai", "schol_zindi", "schol_hack_club", "schol_hackerrank"]) expect(SCHOLARSHIP_SOURCES.find((s) => s.id === id)?.statusReason).toMatch(/^terms pending: /);
     expect(scholarshipSourceAvailable(SCHOLARSHIP_SOURCES.find((s) => s.id === "schol_kaggle")!)).toBe(false);
   });
 
@@ -131,6 +131,44 @@ describe("Devpost, Unstop, EU fellowships and Kaggle map only what they state", 
     const item = (title: string) => `<item><title>${title}</title><link>https://opportunitydesk.org/2026/10/30/x/</link><pubDate>Thu, 30 Oct 2026 10:00:00 +0000</pubDate><description><![CDATA[Deadline: December 14, 2026 Applications are open.]]></description></item>`;
     expect(rawFromFeedItem(item("Mastercard Foundation Scholars Program at Sciences Po 2027 (Fully-funded)"))).toMatchObject({ company: "Sciences Po", applyUrl: "https://opportunitydesk.org/2026/10/30/x/", attributes: { kind: "scholarship", deadline: "2026-12-14" } });
     for (const t of ["10+ Scholarships in Canada for International Students", "Top 20 Excellence Scholarships", "Fully Funded Scholarships for International Students"]) expect(rawFromFeedItem(item(t)), t).toBeNull();
+  });
+
+  it("feeds' wider deadline wording, and each feed's own filters (2026-11-29)", () => {
+    expect(statedDeadline("The deadline is December 2, 2026 for all applicants")).toBe("2026-12-02");
+    expect(statedDeadline("Deadline: The last date to apply is January 8, 2027, at 12:00 PM")).toBe("2027-01-08");
+    expect(statedDeadline("Closing date: 1st December 2026 What you will do")).toBe("2026-12-01");
+    expect(statedDeadline("deadline of 15 February of the subsequent year")).toBeUndefined();
+    const item = (cat: string, title: string, days: number, body = "Applications are open.") => `<item><title>${title}</title><link>https://example.org/${days}/</link><pubDate>${new Date(Date.now() - days * 86_400_000).toUTCString()}</pubDate><category><![CDATA[${cat}]]></category><description><![CDATA[${body}]]></description></item>`;
+    const feed = { keep: /scholarship|fellowship/i, skipTitle: /\binternships?\b/i, maxAgeDays: 45 };
+    const check = (it: string) => keepFeedItem(feed, it, rawFromFeedItem(it)!);
+    expect(check(item("Masters Scholarships", "QECS Scholarship 2027", 3))).toBe(true);
+    expect(check(item("Internships", "NIPCO Graduate Trainee Program", 3))).toBe(false);
+    expect(check(item("Scholarships in USA", "IPAM RIPS Internship 2027", 3))).toBe(false);
+    expect(check(item("PhD Scholarships", "Old undated PhD Scholarship", 90))).toBe(false);
+    expect(check(item("PhD Scholarships", "Old PhD Scholarship with a deadline", 90, `Deadline: ${new Date(Date.now() + 20 * 86_400_000).toUTCString().slice(5, 16)}`))).toBe(true);
+  });
+
+  it("contests and challenges: each closes on its stated day, links to its own page, and a past or restricted one is left out", () => {
+    const today = "2026-11-29";
+    expect(rawFromCodeChef({ contest_code: "START267", contest_name: "Starters 267", contest_start_date_iso: "2026-12-02T20:00:00+05:30", contest_end_date_iso: "2026-12-02T22:00:00+05:30", contest_duration: "120" }, false, today)).toMatchObject({ company: "CodeChef", applyUrl: "https://www.codechef.com/START267", attributes: { kind: "project", deadline: "2026-12-02", region: "India" } });
+    expect(rawFromCodeChef({ contest_code: "START200", contest_name: "Starters 200", contest_start_date_iso: "2026-01-02T20:00:00+05:30" }, false, today)).toBeNull();
+    expect(rawFromCodeforces({ id: 2293, name: "Educational Round 197", phase: "BEFORE", startTimeSeconds: Date.parse("2026-12-14T14:35:00Z") / 1000, durationSeconds: 7200 }, today)).toMatchObject({ applyUrl: "https://codeforces.com/contests/2293", attributes: { deadline: "2026-12-14" } });
+    expect(rawFromCodeforces({ id: 1, name: "Done", phase: "FINISHED", startTimeSeconds: 1 }, today)).toBeNull();
+    expect(rawFromLeetCode({ title: "Weekly Contest 530", titleSlug: "weekly-contest-530", startTime: Date.parse("2026-11-29T02:30:00Z") / 1000 }, today)).toMatchObject({ applyUrl: "https://leetcode.com/contest/weekly-contest-530/" });
+    const ctf = { id: 3518, title: "TUCTF 2026", start: "2026-12-04T23:00:00+00:00", ctftime_url: "https://ctftime.org/event/3518/", restrictions: "Open", format: "Jeopardy", organizers: [{ name: "ascii overflow" }] };
+    expect(rawFromCtftime(ctf, today)).toMatchObject({ company: "ascii overflow", applyUrl: "https://ctftime.org/event/3518/", attributes: { deadline: "2026-12-04", fields: "Cybersecurity" } });
+    expect(rawFromCtftime({ ...ctf, restrictions: "Prequalified" }, today)).toBeNull();
+    expect(rawFromCtftime({ ...ctf, restrictions: "Academic" }, today)!.attributes).toMatchObject({ levels: "ug;pg" });
+    expect(rawFromEvalAi({ id: 2742, title: "G2F Challenge", end_date: "2027-01-16T04:59:59Z", creator: { team_name: "G2F_GxE" } }, today)).toMatchObject({ company: "G2F_GxE", applyUrl: "https://eval.ai/web/challenges/challenge-page/2742/overview", attributes: { deadline: "2027-01-16" } });
+    const z = { id: "ai-agents-for-ran-challenge", title: "AI Agents for RAN Challenge", end_time: "2027-02-05T00:00:00.000Z", open: true, reward: "€30 000 EUR", organization: "ITU" };
+    expect(rawFromZindi(z, today)).toMatchObject({ company: "ITU", applyUrl: "https://zindi.africa/competitions/ai-agents-for-ran-challenge" });
+    expect(rawFromZindi({ ...z, secret_code_required: true }, today)).toBeNull();
+    expect(rawFromZindi({ ...z, open: false }, today)).toBeNull();
+    const hc = { id: "pmyIlv", name: "Earth Hacks 2027", website: "https://earthhacks.dev", start: "2027-01-23T17:00:00.000Z", city: "San Francisco", state: "California", country: "United States", virtual: false };
+    expect(rawFromHackClub(hc, today)).toMatchObject({ company: NO_PROVIDER, location: "San Francisco, California, United States", remote: false, applyUrl: "https://earthhacks.dev/", attributes: { deadline: "2027-01-23", levels: "school;ug" } });
+    expect(rawFromHackClub({ ...hc, website: "http://earthhacks.dev" }, today)).toBeNull();
+    expect(rawFromHackerRank({ slug: "rl-gym-dec-26", name: "RL Gym Hackathon", epoch_starttime: 1796445000, epoch_endtime: 1797597000, description: "Please provide a short description of your contest" }, today)).toMatchObject({ company: "HackerRank", attributes: { deadline: "2026-12-18" } });
+    expect(rawFromHackerRank({ slug: "hack-the-interview-vi", name: "Old", epoch_endtime: 1596427200 }, today)).toBeNull();
   });
 
   it("Devfolio: an open Indian hackathon is a project, closing when registration ends; a private one is left out", () => {
