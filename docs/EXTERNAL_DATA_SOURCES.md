@@ -288,7 +288,7 @@ Each was fetched on 2026-11-29 through the gateway's own validate-and-crawl code
 | Nord Anglia Education careers | `nord-anglia-careers.json` | Crawl of its SuccessFactors sitemap, through the page reader (`pageMeta`: School, Location, Job Posting Date) | Gulf, India, Asia, Europe, Americas | 7 teaching posts of 12 pages; sitemap lists 300 vacancies (about 170 teaching, 42 in the Gulf, 13 in India) |
 | GEMS Education careers | `gems-education-careers.json` | Crawl of the newest jobs its `/en/` page links (JobPosting) | **UAE** | 10 of 10 pages |
 | Taaleem careers | `taaleem-careers.json` | Same platform as GEMS | **UAE** | 9 of 10 pages |
-| Bayt.com teacher jobs | `bayt-teaching-gulf.json` | Crawl of the UAE, Saudi, Qatar and Kuwait teacher-jobs pages (30 posts each) | **Gulf** | 10 teaching posts of 19 pages read in one run (121 found) |
+| Bayt.com teacher jobs | `bayt-teaching-gulf.json` | Crawl of the UAE, Saudi, Qatar and Kuwait teacher-jobs pages (30 posts each) | **Gulf** | 16 teaching posts of 20 pages read in one run (85 found), once its category pages are left out (`pathExclude`, WJ-952; before: 10 of 19, 121 found) |
 
 Two small generic gateway changes came with them: the page reader matches a label written with its colon ("School:") only to the page's own "School:" line, so a search filter of the same name earlier on the page is passed over; and a JSON-LD block that fails to parse because of raw line breaks or an escaped apostrophe in its strings (GEMS's and Taaleem's) is read again with those fixed (`collect.mjs::lenientJson`).
 
