@@ -9,7 +9,7 @@ import { aiMatchFields } from "./aiMatch";
 import crypto from "node:crypto";
 import type { z } from "zod";
 import type { Application } from "@/domain/applications/types";
-import type { AutomationLevel, AutomationPolicy } from "@/domain/automation/policy";
+import { migratePolicy, POLICY_VERSION, type AutomationLevel, type AutomationPolicy } from "@/domain/automation/policy";
 import { checkDomain, destinationFor, hostOf, isFollowableBoard } from "@/domain/jobs-apply/destination";
 import { progressOf } from "@/domain/jobs-apply/mapper";
 import { effectiveFill, fillDecision, fillGate, handoffDecision, submitDecision, submitReady, type FillDecision } from "@/domain/jobs-apply/policy";
@@ -18,7 +18,7 @@ import * as S from "@/domain/jobs-apply/session";
 import { TERMINAL, TransitionError } from "@/domain/jobs-apply/states";
 import type { ApplicationForm, JobsApplySession } from "@/domain/jobs-apply/types";
 import { buildDocxBytes } from "@/lib/docx";
-import { readClientState } from "@/server/clientState";
+import { readClientState, readClientStateVersioned } from "@/server/clientState";
 import type { ConfirmSchema, CreateSchema, EventsSchema, FillPlanSchema, InterventionSchema } from "./schemas";
 import { resolveListing } from "./listing";
 import { getSession, insertSession, listSessions, mutateSession } from "./store";
@@ -34,11 +34,15 @@ const err = (status: number, code: string, message: string, extra: Record<string
 
 const nowIso = () => new Date().toISOString();
 
-/** The automation policy as the candidate saved it. Absent (never saved) → the gates fail closed to "ask". */
+/**
+ * The automation policy as the candidate saved it, brought up to date (a policy saved under older defaults moves with
+ * them, as their browser's copy does: `migratePolicy`). Never saved → the default policy at the default level, which
+ * is what their Automation page shows. A read that fails → nothing, and the gates fail closed to "ask".
+ */
 export async function automationOf(tenantId: string): Promise<{ policy?: AutomationPolicy; level?: AutomationLevel }> {
   try {
-    const st = await readClientState<{ policy?: AutomationPolicy; defaultLevel?: AutomationLevel }>(tenantId, "wj.automation");
-    return { policy: st?.policy, level: st?.defaultLevel };
+    const st = await readClientStateVersioned<{ policy?: AutomationPolicy; defaultLevel?: AutomationLevel }>(tenantId, "wj.automation");
+    return { policy: migratePolicy(st?.state.policy, st?.version ?? POLICY_VERSION), level: st?.state.defaultLevel ?? "guided" };
   } catch {
     return {};
   }

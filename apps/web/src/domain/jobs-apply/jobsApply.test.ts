@@ -328,9 +328,11 @@ describe("destination (APPLY-008/010, SEC-010/011)", () => {
 
 describe("governance: fill_application through resolveCapability (CLAUDE.md)", () => {
   const withFill = (mode: "automatic" | "ask" | "off"): AutomationPolicy => ({ ...defaultPolicy(), fill_application: mode });
-  it("is a medium-risk, non-external capability that defaults to ask", () => {
-    expect(defaultPolicy().fill_application).toBe("ask");
-    expect(resolveCapability("fill_application", defaultPolicy(), "autonomous")).toBe("ask");
+  it("is a medium-risk, non-external capability that defaults to automatic (owner, 2026-11-28), and still asks at 'Help me'", () => {
+    expect(defaultPolicy().fill_application).toBe("automatic");
+    expect(resolveCapability("fill_application", defaultPolicy(), "guided")).toBe("run");
+    expect(resolveCapability("fill_application", defaultPolicy(), "autonomous")).toBe("run");
+    expect(resolveCapability("fill_application", defaultPolicy(), "assist")).toBe("ask");
   });
   it("policy off → skip at every level (guided mode only)", () => {
     for (const level of ["assist", "guided", "autonomous", "continuous"] as const) expect(fillDecision(withFill("off"), level)).toBe("skip");

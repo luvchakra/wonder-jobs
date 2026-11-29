@@ -13,6 +13,12 @@
  * - EU Funding & Tenders: the portal's search API (public key SEDIA), open fellowship calls only (MSCA, ERA).
  * - Opportunity Desk, Scholars4Dev, Opportunities for Africans and Mladiinfo: their public WordPress RSS feeds (one post, one opportunity, its stated deadline).
  * - HackerEarth: its public challenge list (ongoing and upcoming hackathons).
+ * - Scholarships Corner, Scholarship Union, Scholarship Region, OYA Opportunities, Opportunities Corners, Youth
+ *   Opportunities Hub and Scholarships in India (2026-11-29): more WordPress RSS feeds, each with its own category and
+ *   title filters (internships, jobs and conferences belong to other modules) and, where posts state no deadline, a
+ *   maximum age (`Feed`).
+ * - Contests and challenges with public lists (2026-11-29): CodeChef, Codeforces, LeetCode, CTFtime, EvalAI, Zindi,
+ *   Hack Club and HackerRank, each closing on its stated day (start, or end for a running one) and linked to its own page.
  * - Devfolio: hackathons open for applications in India (the public search its site uses).
  * - Kaggle: its API's open competitions — needs KAGGLE_API_TOKEN, or the older KAGGLE_USERNAME + KAGGLE_KEY ("Needs setup" without).
  * - Simpler.Grants.gov: the newer Grants.gov search API (needs SIMPLER_GRANTS_API_KEY), opportunities open to individuals
@@ -55,13 +61,42 @@ export const MLADIINFO = "schol_mladiinfo";
 export const HACKEREARTH = "schol_hackerearth";
 export const SIMPLER_GRANTS = "schol_simpler_grants";
 export const CLIST = "schol_clist";
+export const SCHOLARSHIPS_CORNER = "schol_scholarships_corner";
+export const SCHOLARSHIP_UNION = "schol_scholarship_union";
+export const SCHOLARSHIP_REGION = "schol_scholarship_region";
+export const OYA_OPPORTUNITIES = "schol_oya";
+export const OPPORTUNITIES_CORNERS = "schol_opportunities_corners";
+export const YOUTH_OPPORTUNITIES_HUB = "schol_youth_opportunities_hub";
+export const SCHOLARSHIPS_IN_INDIA = "schol_scholarships_in_india";
+export const CODECHEF = "schol_codechef";
+export const CODEFORCES = "schol_codeforces";
+export const LEETCODE = "schol_leetcode";
+export const CTFTIME = "schol_ctftime";
+export const EVALAI = "schol_evalai";
+export const ZINDI = "schol_zindi";
+export const HACK_CLUB = "schol_hack_club";
+export const HACKERRANK = "schol_hackerrank";
 
 /** Scholarship blogs' public WordPress RSS feeds: each post names one opportunity and states its deadline. */
-const FEEDS: Record<string, { url: string; name: string }> = {
+/**
+ * A feed's own filters (2026-11-29): `keep` / `skip` test the post's first (main) category, `skipTitle` its title —
+ * internships, jobs and conferences belong to other modules. `maxAgeDays` drops a post that states no deadline once it
+ * is that old, so an undated opportunity that has probably closed isn't kept.
+ */
+interface Feed { url: string; name: string; keep?: RegExp; skip?: RegExp; skipTitle?: RegExp; maxAgeDays?: number }
+const OFF_TOPIC = /\b(internships?|jobs?|vacanc(y|ies)|recruitment|graduate (trainee|programme|program)|learnerships?|conferences?|summits?|forums?|online courses?)\b/i;
+const FEEDS: Record<string, Feed> = {
   [OPPORTUNITY_DESK]: { url: "https://opportunitydesk.org/category/fellowships-and-scholarships/feed/", name: "Opportunity Desk" },
   [SCHOLARS4DEV]: { url: "https://www.scholars4dev.com/feed/", name: "Scholars4Dev" },
   [OPPORTUNITIES_FOR_AFRICANS]: { url: "https://www.opportunitiesforafricans.com/feed/", name: "Opportunities for Africans" },
   [MLADIINFO]: { url: "https://mladiinfo.eu/feed/", name: "Mladiinfo" },
+  [SCHOLARSHIPS_CORNER]: { url: "https://scholarshipscorner.website/feed/", name: "Scholarships Corner", skip: /blog|guideline|conference|internship/i, skipTitle: OFF_TOPIC, maxAgeDays: 60 },
+  [SCHOLARSHIP_UNION]: { url: "https://scholarshipunion.com/feed/", name: "Scholarship Union", skip: /online course/i, skipTitle: OFF_TOPIC, maxAgeDays: 60 },
+  [SCHOLARSHIP_REGION]: { url: "https://www.scholarshipregion.com/feed/", name: "Scholarship Region", keep: /scholarship|fellowship/i, skipTitle: OFF_TOPIC, maxAgeDays: 45 },
+  [OYA_OPPORTUNITIES]: { url: "https://oyaop.com/feed/", name: "OYA Opportunities", keep: /scholarship|fellowship|competition|award|exchange/i, skipTitle: OFF_TOPIC, maxAgeDays: 45 },
+  [OPPORTUNITIES_CORNERS]: { url: "https://opportunitiescorners.com/feed/", name: "Opportunities Corners", skip: /conference|internship|training|job/i, skipTitle: OFF_TOPIC, maxAgeDays: 45 },
+  [YOUTH_OPPORTUNITIES_HUB]: { url: "https://www.youthopportunitieshub.com/feed/", name: "Youth Opportunities Hub", keep: /scholarship|fellowship|bursar|competition|award|grant/i, skipTitle: OFF_TOPIC, maxAgeDays: 45 },
+  [SCHOLARSHIPS_IN_INDIA]: { url: "https://www.scholarshipsinindia.com/feed/", name: "Scholarships in India", skipTitle: OFF_TOPIC, maxAgeDays: 60 },
 };
 
 /** Kaggle's token (or the older username + key), from the deployment or Admin → Keys (`kaggleAuthorization`). */
@@ -89,6 +124,21 @@ export const SCHOLARSHIP_SOURCES: SourceRecord[] = [
   source({ id: KAGGLE, name: "Kaggle competitions", provider: "Kaggle", category: "aggregator", geography: ["global", "remote"], secretRef: "env:KAGGLE", description: "Open Kaggle competitions (data-science projects with prizes) from Kaggle's public API. Needs KAGGLE_API_TOKEN (free: kaggle.com → Settings → API → Generate New Token), or the older KAGGLE_USERNAME + KAGGLE_KEY, set in Admin → Keys." }),
   source({ id: SIMPLER_GRANTS, name: "Simpler.Grants.gov (open to individuals)", provider: "Simpler.Grants.gov", category: "portal", geography: ["global"], secretRef: "env:SIMPLER_GRANTS_API_KEY", description: `US federal funding opportunities open to individuals, with their summaries, from the Simpler.Grants.gov API. Needs ${SIMPLER_GRANTS_SETUP}.` }),
   source({ id: CLIST, name: "clist.by programming contests", provider: "clist.by", category: "aggregator", geography: ["global", "remote", "IN"], secretRef: "env:CLIST", statusReason: "terms pending: clist.by's API terms of service (clist.by/api/v4/terms/) for showing its contest list; confirm with clist.by", description: `Upcoming programming contests on about 200 platforms (Codeforces, CodeChef, LeetCode, AtCoder and more) from the clist.by API. Needs ${CLIST_SETUP}.` }),
+  source({ id: SCHOLARSHIPS_CORNER, name: "Scholarships Corner", provider: "Scholarships Corner", category: "aggregator", geography: ["global"], statusReason: "terms pending: Scholarships Corner's public RSS feed; reuse of post summaries not stated, confirm with the site", description: "International scholarships and fellowships from Scholarships Corner's public RSS feed, each with the deadline its post states." }),
+  source({ id: SCHOLARSHIP_UNION, name: "Scholarship Union", provider: "Scholarship Union", category: "aggregator", geography: ["global"], statusReason: "terms pending: Scholarship Union's public RSS feed; reuse of post summaries not stated, confirm with the site", description: "Fully funded scholarships and fellowships worldwide from Scholarship Union's public RSS feed, each with the deadline its post states." }),
+  source({ id: SCHOLARSHIP_REGION, name: "Scholarship Region", provider: "Scholarship Region", category: "aggregator", geography: ["global"], statusReason: "terms pending: Scholarship Region's public RSS feed; reuse of post summaries not stated, confirm with the site", description: "Master's and PhD scholarships and fellowships from Scholarship Region's public RSS feed." }),
+  source({ id: OYA_OPPORTUNITIES, name: "OYA Opportunities", provider: "OYA Opportunities", category: "aggregator", geography: ["global"], statusReason: "terms pending: OYA Opportunities' public RSS feed; reuse of post summaries not stated, confirm with the site", description: "Scholarships, fellowships, competitions and exchange programmes from OYA Opportunities' public RSS feed." }),
+  source({ id: OPPORTUNITIES_CORNERS, name: "Opportunities Corners", provider: "Opportunities Corners", category: "aggregator", geography: ["global"], statusReason: "terms pending: Opportunities Corners' public RSS feed; reuse of post summaries not stated, confirm with the site", description: "Fully funded scholarships, exchange programmes and summer schools from Opportunities Corners' public RSS feed." }),
+  source({ id: YOUTH_OPPORTUNITIES_HUB, name: "Youth Opportunities Hub", provider: "Youth Opportunities Hub", category: "aggregator", geography: ["global", "ZA"], statusReason: "terms pending: Youth Opportunities Hub's public RSS feed; reuse of post summaries not stated, confirm with the site", description: "Bursaries, scholarships and fellowships (many in South Africa) from Youth Opportunities Hub's public RSS feed, each with the closing date its post states." }),
+  source({ id: SCHOLARSHIPS_IN_INDIA, name: "Scholarships in India", provider: "ScholarshipsInIndia.com", category: "aggregator", geography: ["IN"], statusReason: "terms pending: ScholarshipsInIndia.com's public RSS feed; reuse of post summaries not stated, confirm with the site", description: "Scholarships for students in India (state, CSR and foundation schemes) from ScholarshipsInIndia.com's public RSS feed." }),
+  source({ id: CODECHEF, name: "CodeChef contests", provider: "CodeChef", category: "aggregator", geography: ["IN", "global", "remote"], statusReason: "terms pending: CodeChef's public contest list (the one its site reads) has no published reuse terms; confirm with CodeChef", description: "Running and upcoming CodeChef programming contests, each closing when it starts or ends." }),
+  source({ id: CODEFORCES, name: "Codeforces contests", provider: "Codeforces", category: "aggregator", geography: ["global", "remote"], statusReason: "terms pending: Codeforces' public API (codeforces.com/apiHelp) is open without a key; reuse of its contest list to confirm with Codeforces", description: "Upcoming Codeforces programming contests from its public API, each closing when it starts." }),
+  source({ id: LEETCODE, name: "LeetCode contests", provider: "LeetCode", category: "aggregator", geography: ["global", "remote"], statusReason: "terms pending: LeetCode's public contest list (the one its site reads) has no published reuse terms; confirm with LeetCode", description: "LeetCode's upcoming weekly and biweekly contests, each closing when it starts." }),
+  source({ id: CTFTIME, name: "CTFtime security competitions", provider: "CTFtime", category: "aggregator", geography: ["global", "remote"], statusReason: "terms pending: CTFtime's public API (ctftime.org/api) is open without a key; reuse of its event list to confirm with CTFtime", description: "Upcoming capture-the-flag cybersecurity competitions open to everyone, students or schools, from CTFtime's public API." }),
+  source({ id: EVALAI, name: "EvalAI challenges", provider: "EvalAI", category: "aggregator", geography: ["global", "remote"], statusReason: "terms pending: EvalAI's public challenge list is open without a key; reuse to confirm with EvalAI (CloudCV)", description: "Running AI and machine-learning research challenges on EvalAI, each closing when submissions end." }),
+  source({ id: ZINDI, name: "Zindi data science challenges", provider: "Zindi", category: "aggregator", geography: ["global", "remote"], statusReason: "terms pending: Zindi's public competition list (the one its site reads) has no published reuse terms; confirm with Zindi", description: "Open Zindi data-science and AI challenges with prizes, each closing when it ends; restricted and invite-only ones are left out." }),
+  source({ id: HACK_CLUB, name: "Hack Club hackathons", provider: "Hack Club", category: "aggregator", geography: ["global"], statusReason: "terms pending: Hack Club's public hackathon list (hackathons.hackclub.com/api) is open; reuse to confirm with Hack Club", description: "Upcoming hackathons for high-school and college students listed by Hack Club, each closing when it starts." }),
+  source({ id: HACKERRANK, name: "HackerRank hackathons", provider: "HackerRank", category: "aggregator", geography: ["global", "remote"], statusReason: "terms pending: HackerRank's public contest list (the one its site reads) has no published reuse terms; confirm with HackerRank", description: "Upcoming and running HackerRank hackathons and contests, each closing when it ends." }),
 ];
 
 export function scholarshipSourceAvailable(s: SourceRecord): boolean {
@@ -321,11 +371,16 @@ const MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec";
 const entity = (x: string) => x.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const tag = (item: string, name: string) => entity(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`).exec(item)?.[1] ?? "").trim();
 
-/** "Deadline: December 14, 2026" / "Deadline: 15 Jan 2027 (annual)" → "2026-12-14"; "Unspecified" or none → undefined. */
+/**
+ * The deadline a post states: "Deadline: December 14, 2026" / "Deadline: 15 Jan 2027 (annual)", and (2026-11-29) "the
+ * deadline is December 2, 2026", "last date to apply is January 8, 2027", "Closing date: 1st December 2026" → ISO day.
+ * "Unspecified", a date without a year, or none → undefined.
+ */
 export function statedDeadline(text: string): string | undefined {
-  const m = new RegExp(`deadline[^:\\n]{0,30}:\\s*((?:\\d{1,2}\\s+(?:${MONTHS})[a-z]*\\.?,?\\s+\\d{4})|(?:(?:${MONTHS})[a-z]*\\.?\\s+\\d{1,2},?\\s+\\d{4}))`, "i").exec(text);
+  const date = `((?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})[a-z]*\\.?,?\\s+\\d{4})|(?:(?:${MONTHS})[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}))`;
+  const m = new RegExp(`(?:deadline|closing date|last date)[^.\\n]{0,50}?\\b${date}`, "i").exec(text);
   if (!m) return undefined;
-  const t = Date.parse(`${m[1].replace(/,/g, "")} 00:00:00 UTC`);
+  const t = Date.parse(`${m[1].replace(/,/g, "").replace(/(\d)(st|nd|rd|th)\b/i, "$1")} 00:00:00 UTC`);
   return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : undefined;
 }
 
@@ -363,6 +418,20 @@ export function rawFromFeedItem(item: string): RawPosting | null {
 }
 const isProjectLike = (t: string) => /\b(hackathon|challenge|competition|project)\b/i.test(t);
 
+/** A feed's own filters (`Feed`): its main category, its title, and how old an undated post may be. */
+export function keepFeedItem(feed: Pick<Feed, "keep" | "skip" | "skipTitle" | "maxAgeDays">, item: string, raw: RawPosting, now = Date.now()): boolean {
+  const first = tag(item, "category");
+  if (feed.keep && !feed.keep.test(first)) return false;
+  if (feed.skip?.test(first)) return false;
+  if (feed.skipTitle?.test(raw.title)) return false;
+  const deadline = (raw.attributes as Record<string, unknown> | undefined)?.deadline;
+  if (feed.maxAgeDays && !deadline) {
+    const posted = Date.parse(String(raw.postedAt ?? ""));
+    if (!Number.isFinite(posted) || now - posted > feed.maxAgeDays * 86_400_000) return false;
+  }
+  return true;
+}
+
 export async function fetchFeed(id: string, c: SearchCriteria): Promise<Job[]> {
   const feed = FEEDS[id];
   const pages = await Promise.all([1, 2, 3].map(async (p, i) => {
@@ -379,7 +448,7 @@ export async function fetchFeed(id: string, c: SearchCriteria): Promise<Job[]> {
   const seen = new Set<string>();
   return finish(id, items.flatMap((it) => {
     const raw = rawFromFeedItem(it);
-    if (!raw || seen.has(raw.externalId)) return [];
+    if (!raw || seen.has(raw.externalId) || !keepFeedItem(feed, it, raw)) return [];
     seen.add(raw.externalId);
     return [raw];
   }), c);
@@ -617,6 +686,158 @@ export async function fetchClist(c: SearchCriteria): Promise<Job[]> {
   return finish(CLIST, (list.objects ?? []).flatMap((k) => rawFromClist(k) ?? []), c);
 }
 
+// ---- Programming contests and challenges with public lists (2026-11-29) -----------------------------------------
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+const fromEpoch = (sec: number | undefined) => (typeof sec === "number" && Number.isFinite(sec) ? new Date(sec * 1000).toISOString() : undefined);
+const plainText = (x: string | undefined, max = 1200) => (x ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+const httpsUrl = (u: string | undefined | null) => { try { const x = new URL(u ?? ""); return x.protocol === "https:" ? x.toString() : undefined; } catch { return undefined; } };
+
+/** An online contest as a project: its platform, the day it closes, its own page. Null once that day has passed. */
+function contest(p: { id: string; title: string; host: string; url: string; closes?: string; starts?: string; hours?: number; field: string; extra?: string; region?: string; today?: string }): RawPosting | null {
+  const deadline = day(p.closes);
+  if (!p.title || !deadline || deadline < (p.today ?? todayIso())) return null;
+  return {
+    externalId: p.id,
+    title: p.title.replace(/\s+/g, " ").trim(),
+    company: p.host,
+    location: "Online",
+    remote: true,
+    description: [`${p.field} contest on ${p.host}.`, p.starts ? `Starts ${p.starts.replace("T", " ").slice(0, 16)} UTC${p.hours ? `, runs ${p.hours} h` : ""}.` : "", p.extra ?? ""].filter(Boolean).join(" "),
+    tags: [p.field],
+    applyUrl: p.url,
+    employerSite: true,
+    attributes: { kind: "project", deadline, officialUrl: p.url, fields: p.field, ...(p.region ? { region: p.region } : {}) },
+  };
+}
+
+interface CodeChefContest { contest_code: string; contest_name: string; contest_start_date_iso?: string; contest_end_date_iso?: string; contest_duration?: string }
+
+/** A CodeChef contest: an upcoming one closes when it starts, a running one when it ends. */
+export function rawFromCodeChef(k: CodeChefContest, running: boolean, today?: string): RawPosting | null {
+  if (!/^[A-Za-z0-9_-]{2,40}$/.test(k.contest_code ?? "")) return null;
+  const start = k.contest_start_date_iso ? new Date(k.contest_start_date_iso).toISOString() : undefined;
+  const end = k.contest_end_date_iso ? new Date(k.contest_end_date_iso).toISOString() : undefined;
+  const minutes = Number(k.contest_duration);
+  return contest({ id: k.contest_code, title: k.contest_name, host: "CodeChef", url: `https://www.codechef.com/${k.contest_code}`, closes: running ? end : start, starts: start, hours: minutes > 0 ? Math.round(minutes / 6) / 10 : undefined, field: "Competitive programming", region: "India", today });
+}
+
+export async function fetchCodeChef(c: SearchCriteria): Promise<Job[]> {
+  const body = await getJson<{ present_contests?: CodeChefContest[]; future_contests?: CodeChefContest[] }>("https://www.codechef.com/api/list/contests/all");
+  const raws = [...(body.present_contests ?? []).map((k) => rawFromCodeChef(k, true)), ...(body.future_contests ?? []).map((k) => rawFromCodeChef(k, false))];
+  return finish(CODECHEF, raws.flatMap((r) => r ?? []), c);
+}
+
+interface CodeforcesContest { id: number; name: string; phase: string; startTimeSeconds?: number; durationSeconds?: number }
+
+/** A Codeforces contest that hasn't started yet; it closes when it starts. */
+export function rawFromCodeforces(k: CodeforcesContest, today?: string): RawPosting | null {
+  if (k.phase !== "BEFORE" || !Number.isInteger(k.id)) return null;
+  const start = fromEpoch(k.startTimeSeconds);
+  return contest({ id: String(k.id), title: k.name, host: "Codeforces", url: `https://codeforces.com/contests/${k.id}`, closes: start, starts: start, hours: k.durationSeconds ? Math.round(k.durationSeconds / 360) / 10 : undefined, field: "Competitive programming", today });
+}
+
+export async function fetchCodeforces(c: SearchCriteria): Promise<Job[]> {
+  const body = await getJson<{ status: string; result?: CodeforcesContest[] }>("https://codeforces.com/api/contest.list?gym=false");
+  if (body.status !== "OK") throw new Error("codeforces.com answered " + body.status);
+  return finish(CODEFORCES, (body.result ?? []).flatMap((k) => rawFromCodeforces(k) ?? []), c);
+}
+
+interface LeetCodeContest { title: string; titleSlug: string; startTime?: number; duration?: number }
+
+/** A LeetCode weekly or biweekly contest; it closes when it starts. */
+export function rawFromLeetCode(k: LeetCodeContest, today?: string): RawPosting | null {
+  if (!/^[a-z0-9-]{3,80}$/.test(k.titleSlug ?? "")) return null;
+  const start = fromEpoch(k.startTime);
+  return contest({ id: k.titleSlug, title: k.title, host: "LeetCode", url: `https://leetcode.com/contest/${k.titleSlug}/`, closes: start, starts: start, hours: k.duration ? Math.round(k.duration / 360) / 10 : undefined, field: "Competitive programming", today });
+}
+
+export async function fetchLeetCode(c: SearchCriteria): Promise<Job[]> {
+  const body = await getJson<{ data?: { upcomingContests?: LeetCodeContest[] } }>("https://leetcode.com/graphql?query=%7BupcomingContests%7Btitle%20titleSlug%20startTime%20duration%7D%7D");
+  return finish(LEETCODE, (body.data?.upcomingContests ?? []).flatMap((k) => rawFromLeetCode(k) ?? []), c);
+}
+
+interface CtfEvent { id: number; title: string; start?: string; finish?: string; ctftime_url?: string; url?: string; restrictions?: string; onsite?: boolean; location?: string; format?: string; description?: string; organizers?: { name?: string }[] }
+
+/** An upcoming CTF open to everyone, students or schools (prequalified and invite-only finals are left out); closes when it starts. */
+export function rawFromCtftime(e: CtfEvent, today?: string): RawPosting | null {
+  const page = httpsUrl(e.ctftime_url);
+  if (!page || !/^(Open|Academic|High-school)$/i.test(e.restrictions ?? "Open")) return null;
+  const host = e.organizers?.[0]?.name?.trim() || NO_PROVIDER;
+  const raw = contest({ id: String(e.id), title: e.title, host, url: page, closes: e.start, starts: e.start, field: "Cybersecurity", extra: [e.format ? `${e.format} format.` : "", /academic/i.test(e.restrictions ?? "") ? "For students." : /high-school/i.test(e.restrictions ?? "") ? "For school students." : "", plainText(e.description, 600), "Listed by CTFtime."].filter(Boolean).join(" "), today });
+  if (!raw) return null;
+  const levels = /academic/i.test(e.restrictions ?? "") ? "ug;pg" : /high-school/i.test(e.restrictions ?? "") ? "school" : undefined;
+  return { ...raw, description: raw.description.replace(`Cybersecurity contest on ${host}.`, `Cybersecurity (capture-the-flag) competition${host === NO_PROVIDER ? "" : ` run by ${host}`}.`), ...(e.onsite && e.location ? { location: e.location, remote: false } : {}), attributes: { ...raw.attributes, ...(levels ? { levels } : {}) } };
+}
+
+export async function fetchCtftime(c: SearchCriteria): Promise<Job[]> {
+  const now = Math.floor(Date.now() / 1000);
+  const list = await getJson<CtfEvent[]>(`https://ctftime.org/api/v1/events/?limit=100&start=${now}&finish=${now + 60 * 86_400}`);
+  return finish(CTFTIME, (Array.isArray(list) ? list : []).flatMap((e) => rawFromCtftime(e) ?? []), c);
+}
+
+interface EvalAiChallenge { id: number; title: string; short_description?: string; end_date?: string; start_date?: string; published?: boolean; approved_by_admin?: boolean; has_prize?: boolean; domain_name?: string | null; creator?: { team_name?: string } | null }
+
+/** A running EvalAI challenge: closes when submissions end. */
+export function rawFromEvalAi(k: EvalAiChallenge, today?: string): RawPosting | null {
+  if (!Number.isInteger(k.id) || k.published === false) return null;
+  const url = `https://eval.ai/web/challenges/challenge-page/${k.id}/overview`;
+  const raw = contest({ id: String(k.id), title: k.title, host: k.creator?.team_name?.trim() || NO_PROVIDER, url, closes: k.end_date, field: k.domain_name ? `AI research (${k.domain_name})` : "AI research", extra: [plainText(k.short_description, 400), k.has_prize ? "Has prizes." : "", "Hosted on EvalAI."].filter(Boolean).join(" "), today });
+  return raw && { ...raw, description: raw.description.replace(/^AI research(?: \([^)]*\))? contest on [^.]*\. /, "") };
+}
+
+export async function fetchEvalAi(c: SearchCriteria): Promise<Job[]> {
+  const body = await getJson<{ results?: EvalAiChallenge[] }>("https://eval.ai/api/challenges/challenge/present/approved/public");
+  return finish(EVALAI, (body.results ?? []).flatMap((k) => rawFromEvalAi(k) ?? []), c);
+}
+
+interface ZindiCompetition { id: string; title: string; end_time?: string; open?: boolean; sealed?: boolean; secret_code_required?: boolean; is_access_restricted?: boolean; reward?: string; organization?: string | null; kind?: string }
+
+/** An open Zindi challenge anyone can join (restricted and invite-only ones are left out); closes when it ends. */
+export function rawFromZindi(k: ZindiCompetition, today?: string): RawPosting | null {
+  if (!k.open || k.secret_code_required || k.is_access_restricted || !/^[A-Za-z0-9_-]{3,140}$/.test(k.id ?? "")) return null;
+  const raw = contest({ id: k.id, title: k.title, host: k.organization?.trim() || NO_PROVIDER, url: `https://zindi.africa/competitions/${k.id}`, closes: k.end_time, field: "Data science", extra: [k.reward ? `Prize: ${k.reward}.` : "", "Hosted on Zindi."].filter(Boolean).join(" "), today });
+  return raw && { ...raw, description: raw.description.replace(/^Data science contest on [^.]*\. /, "Data science challenge. ") };
+}
+
+export async function fetchZindi(c: SearchCriteria): Promise<Job[]> {
+  const body = await getJson<{ data?: ZindiCompetition[] }>("https://api.zindi.africa/v1/competitions?status=active&per_page=50");
+  return finish(ZINDI, (body.data ?? []).flatMap((k) => rawFromZindi(k) ?? []), c);
+}
+
+interface HackClubEvent { id: string; name: string; website?: string; start?: string; end?: string; city?: string; state?: string; country?: string; virtual?: boolean; hybrid?: boolean }
+
+/** An upcoming student hackathon from Hack Club's list, linked to its own site; closes when it starts. */
+export function rawFromHackClub(e: HackClubEvent, today?: string): RawPosting | null {
+  const url = httpsUrl(e.website);
+  if (!url) return null;
+  const place = [e.city, e.state, e.country].map((x) => x?.trim()).filter(Boolean).join(", ");
+  const raw = contest({ id: e.id || url, title: e.name, host: NO_PROVIDER, url, closes: e.start, starts: e.start, field: "Hackathon", today });
+  if (!raw) return null;
+  const where = e.virtual ? "Online" : place || "In person";
+  return { ...raw, location: e.virtual ? "Online" : place, remote: !!e.virtual, description: `Student hackathon${e.virtual ? " (online)" : e.hybrid ? ` in ${where} (also online)` : place ? ` in ${where}` : ""}. Starts ${(e.start ?? "").slice(0, 10)}. Listed by Hack Club.`, attributes: { ...raw.attributes, levels: "school;ug", ...(place ? { region: place } : {}) } };
+}
+
+export async function fetchHackClub(c: SearchCriteria): Promise<Job[]> {
+  const list = await getJson<HackClubEvent[]>("https://hackathons.hackclub.com/api/events/upcoming");
+  return finish(HACK_CLUB, (Array.isArray(list) ? list : []).flatMap((e) => rawFromHackClub(e) ?? []), c);
+}
+
+interface HackerRankContest { slug: string; name: string; epoch_starttime?: number; epoch_endtime?: number; description?: string }
+
+/** A HackerRank hackathon or contest that hasn't ended; it closes when it ends. */
+export function rawFromHackerRank(k: HackerRankContest, today?: string): RawPosting | null {
+  if (!/^[a-z0-9-]{3,100}$/.test(k.slug ?? "")) return null;
+  const start = fromEpoch(k.epoch_starttime);
+  const desc = plainText(k.description, 400);
+  return contest({ id: k.slug, title: k.name, host: "HackerRank", url: `https://www.hackerrank.com/contests/${k.slug}`, closes: fromEpoch(k.epoch_endtime), starts: start, field: "Programming", extra: /please provide a short description/i.test(desc) ? "" : desc, today });
+}
+
+export async function fetchHackerRank(c: SearchCriteria): Promise<Job[]> {
+  const body = await getJson<{ models?: HackerRankContest[] }>("https://www.hackerrank.com/rest/contests/upcoming?offset=0&limit=50");
+  return finish(HACKERRANK, (body.models ?? []).flatMap((k) => rawFromHackerRank(k) ?? []), c);
+}
+
 /** Fetch one Scholarships source. Under the E2E fixture only the WonderWorks source is real; outside sources answer nothing. */
 export async function runScholarshipSource(s: SourceRecord, c: SearchCriteria, needsSetup: (m: string) => Error = (m) => new Error(m)): Promise<{ jobs: Job[]; warnings: string[] }> {
   if (fixtureJobsOn() && s.id !== WONDERSTAR_SCHOLARSHIPS) return { jobs: [], warnings: [] };
@@ -651,7 +872,30 @@ export async function runScholarshipSource(s: SourceRecord, c: SearchCriteria, n
     case SCHOLARS4DEV:
     case OPPORTUNITIES_FOR_AFRICANS:
     case MLADIINFO:
+    case SCHOLARSHIPS_CORNER:
+    case SCHOLARSHIP_UNION:
+    case SCHOLARSHIP_REGION:
+    case OYA_OPPORTUNITIES:
+    case OPPORTUNITIES_CORNERS:
+    case YOUTH_OPPORTUNITIES_HUB:
+    case SCHOLARSHIPS_IN_INDIA:
       return { jobs: await fetchFeed(s.id, c), warnings: [] };
+    case CODECHEF:
+      return { jobs: await fetchCodeChef(c), warnings: [] };
+    case CODEFORCES:
+      return { jobs: await fetchCodeforces(c), warnings: [] };
+    case LEETCODE:
+      return { jobs: await fetchLeetCode(c), warnings: [] };
+    case CTFTIME:
+      return { jobs: await fetchCtftime(c), warnings: [] };
+    case EVALAI:
+      return { jobs: await fetchEvalAi(c), warnings: [] };
+    case ZINDI:
+      return { jobs: await fetchZindi(c), warnings: [] };
+    case HACK_CLUB:
+      return { jobs: await fetchHackClub(c), warnings: [] };
+    case HACKERRANK:
+      return { jobs: await fetchHackerRank(c), warnings: [] };
     case HACKEREARTH:
       return { jobs: await fetchHackerEarth(c), warnings: [] };
     case DEVFOLIO:
