@@ -40,6 +40,31 @@ async function refresh() {
   connectedNow = !!reply?.connected;
   if (reply?.origin) appOrigin = reply.origin;
   showJob();
+  if (connectedNow) void showEverywhere();
+}
+
+const EVERY_SITE = "https://*/*";
+const MODE_WORDS = { run: "It fills them by itself", ask: "It offers a Fill button on them", skip: "Filling is turned off in WonderWorks" };
+
+/**
+ * Forms on every site: off until the candidate allows it here (Chrome's own prompt), theirs to turn off here again.
+ * While it's on, the helper notices a form that asks for their details on any site and fills it by their "Fill forms"
+ * setting. Without it, the helper works on the application systems it is built into, and on a tab they press Fill on.
+ */
+async function showEverywhere() {
+  const s = await chrome.runtime.sendMessage({ type: "everywhereStatus" }).catch(() => null);
+  const on = !!s?.granted;
+  const how = MODE_WORDS[s?.mode] ?? MODE_WORDS.ask;
+  $("everywhere-text").textContent = on
+    ? `On. The helper notices forms that ask for your details on any site. ${how}; change that under Fill forms in WonderWorks → Automation.`
+    : "Off. The helper works on Greenhouse, Lever, Ashby and Workday, and on a tab where you press Fill. Allow every site and it also handles forms that ask for your details anywhere: sign-ups, registrations, applications.";
+  $("everywhere-btn").textContent = on ? "Turn off for every site" : "Allow on every site";
+  $("everywhere-btn").onclick = async () => {
+    // Chrome asks the candidate itself; the helper only gets what they agree to, and they can take it back here.
+    if (on) await chrome.permissions.remove({ origins: [EVERY_SITE] }).catch(() => false);
+    else await chrome.permissions.request({ origins: [EVERY_SITE] }).catch(() => false);
+    void showEverywhere();
+  };
 }
 
 /**

@@ -19,7 +19,8 @@ async function accountEmail(tenantId: string): Promise<string | undefined> {
  *
  * The helper's Fill on a page with no WonderJobs application: it sends the form's *structure* (the same
  * strict schema as a JobsApply session — no values, cookies or tokens) and gets back what the
- * candidate's own data fills, and what's left for them.
+ * candidate's own data fills, and what's left for them. `?auto=1` marks a fill the helper started itself on finding
+ * a form: it is answered only when the candidate's "Fill forms" setting resolves to run (quickFill.ts).
  */
 export async function POST(req: Request) {
   const tenantId = tenantFromAuthHeader(req.headers.get("authorization"));
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
   if (!rl.ok) return NextResponse.json({ error: "Too many requests." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
   const parsed = FormSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "That doesn't look like a form." }, { status: 400 });
-  const plan = await quickPlan(tenantId, parsed.data, { accountEmail: await accountEmail(tenantId) });
+  const auto = new URL(req.url).searchParams.get("auto") === "1";
+  const plan = await quickPlan(tenantId, parsed.data, { accountEmail: await accountEmail(tenantId) }, { auto });
   return NextResponse.json(plan, { headers: { "cache-control": "no-store" } });
 }

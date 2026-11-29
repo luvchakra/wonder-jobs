@@ -160,6 +160,23 @@ describe("JobsApply server", () => {
     expect(schemas.HelperEventSchema.safeParse({ type: "FIELD_RESULTS", results: [{ fieldId: "otp", ok: true, value: "123456" }] }).success).toBe(false);
   });
 
+  it("the account's fill setting: never saved is the default (automatic), an old saved default moves with it, a choice stands", async () => {
+    const fresh = tenant();
+    expect((await svc.decisionsFor(fresh)).fill).toBe("run");
+    // Saved before filling became automatic by default (version 1): "ask" was the default then, not a choice.
+    const old = tenant();
+    await setAutomation(old, "ask");
+    expect((await svc.decisionsFor(old)).fill).toBe("run");
+    // Off stays off, and "Help me" still asks; the final Submit never moves with it.
+    const off = tenant();
+    await setAutomation(off, "off");
+    expect(await svc.decisionsFor(off)).toMatchObject({ fill: "skip", submit: "skip" });
+    const assist = tenant();
+    await setAutomation(assist, "automatic", "assist");
+    expect((await svc.decisionsFor(assist)).fill).toBe("ask");
+    expect((await svc.decisionsFor(fresh)).submit).toBe("skip");
+  });
+
   it("fill policy: default 'ask' returns no plan until the candidate clicks Fill; the plan never includes human-only fields", async () => {
     const t = tenant();
     const { token: tok } = await started(t);

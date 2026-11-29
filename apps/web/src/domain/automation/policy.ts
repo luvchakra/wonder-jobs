@@ -76,9 +76,11 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   send_recruiter_message: { key: "send_recruiter_message", label: "Draft a recruiter message", description: "Draft a message for you to send a recruiter yourself.", risk: "high", external: true, default: "ask" },
   submit_application: { key: "submit_application", label: "Hand off application", description: "Open a prepared application on the employer's own site, ready for you to submit.", risk: "high", external: true, default: "ask" },
   // Filling puts the candidate's own facts into an employer's form in the candidate's own browser. It never
-  // submits (no code path clicks Submit); "Ask" means the helper waits for "Fill N fields", "Off" means guided
-  // copy-and-paste only. Medium risk: values are the candidate's own, and nothing leaves until they submit.
-  fill_application: { key: "fill_application", label: "Fill application forms", description: "Put your own profile details, résumé and approved answers into an employer's form in your browser. You review and submit.", risk: "medium", external: false, default: "ask" },
+  // submits (no code path clicks Submit); "Automatic" (the default since version 4) fills a form when the helper
+  // finds one, "Ask" means the helper waits for "Fill N fields", "Off" means guided copy-and-paste only. It covers
+  // any form that asks for the candidate's details, not only an employer's (the helper reaches other sites only
+  // where the candidate allowed it). Medium risk: values are the candidate's own, and nothing leaves until they submit.
+  fill_application: { key: "fill_application", label: "Fill forms", description: "Put your own profile details, résumé and approved answers into an application or any other form that asks for them, in your browser. You review and submit.", risk: "medium", external: false, default: "automatic" },
   // The helper presses the employer's final Submit (owner decision WJ-249): only in the candidate's browser,
   // only once every required field holds their own confirmed answer, once per job, audited. Off by default;
   // a per-job / per-application choice (submitDecision in domain/jobs-apply/policy.ts) can turn it on or off.
@@ -150,7 +152,7 @@ export function defaultPolicy(): AutomationPolicy {
 }
 
 /** The saved policy's schema version. 2 (2026-10-09): save_jobs defaults to off. 3: résumé and cover-letter drafts default to "ask". */
-export const POLICY_VERSION = 3;
+export const POLICY_VERSION = 4;
 
 /**
  * A saved policy brought up to date: capabilities added since take their default, and a version-1 policy
@@ -162,6 +164,10 @@ export function migratePolicy(saved: Partial<AutomationPolicy> | undefined, vers
   if (version < 2 && out.save_jobs === "automatic") out.save_jobs = "off";
   // Version 3: drafts became "ask" by default; a policy still holding the old default moves with it.
   if (version < 3) for (const c of ["generate_resume", "generate_cover_letter"] as const) if (out[c] === "automatic") out[c] = "ask";
+  // Version 4 (owner, 2026-11-28: "update the chrome extension to automatically fill applications forms and other
+  // forms"): filling forms became "automatic" by default; a policy still holding the old default moves with it. One
+  // the candidate turned off stays off.
+  if (version < 4 && out.fill_application === "ask") out.fill_application = "automatic";
   return out;
 }
 
