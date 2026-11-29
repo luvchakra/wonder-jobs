@@ -166,7 +166,7 @@ test("a business keeps its page's breadcrumb trail (without Home), not the site'
   const recs = parseStructured(page);
   assert.equal(recs.length, 1, "the site's Organization is not a record");
   assert.equal(recs[0].title, "The Makeovers");
-  assert.equal(recs[0].attributes.breadcrumb, "Vendors > Bridal Makeup Artists > Bridal Makeup Artists Mumbai");
+  assert.equal(recs[0].attributes.breadcrumb, "Vendors › Bridal Makeup Artists › Bridal Makeup Artists Mumbai");
   const all = JSON.stringify(recs);
   for (const leak of ["info@site.in", "+91-1", "1 Road"]) assert.ok(!all.includes(leak), leak);
   assert.equal(parseStructured(page.replace(/BreadcrumbList/, "Thing"))[0].attributes.breadcrumb, undefined, "no trail, no attribute");

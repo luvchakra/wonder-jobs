@@ -239,6 +239,11 @@ export function eventAttributes(o) {
   return out;
 }
 /**
+ * schema.org's LocalBusiness and the trade types under it that a services directory uses (a law firm's LegalService, a
+ * salon's BeautySalon, a mover's MovingCompany...): a page block of one of these is read as a business (businessRecord).
+ */
+export const BUSINESS_TYPES = /LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber|Locksmith|RoofingContractor|ProfessionalService|LegalService|Attorney|Notary|AccountingService|FinancialService|InsuranceAgency|BeautySalon|HairSalon|NailSalon|DaySpa|HealthAndBeautyBusiness|TattooParlor|ExerciseGym|HealthClub|SportsActivityLocation|MovingCompany|AutoRepair|AutomotiveBusiness|EmploymentAgency|TravelAgency|ChildCare|DryCleaningOrLaundry|EntertainmentBusiness|RealEstateAgent|Florist/i;
+/**
  * A business as its own page describes it (schema.org LocalBusiness and its trades): its name, page, description, town
  * and region, and what it says about itself — coordinates, rating, area served, services, its own website. Never its
  * telephone, email, street address, postcode, images, awards or credentials (businesses only, no contact copied).
@@ -326,14 +331,14 @@ export function parseStructured(html) {
         }
         return;
       }
-      if (!kinds.some((k) => PROGRAM.test(String(k)) || /JobPosting|Event|Product|Service|LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber/i.test(String(k)))) return;
+      if (!kinds.some((k) => PROGRAM.test(String(k)) || /JobPosting|Event|Product|Service/i.test(String(k)) || BUSINESS_TYPES.test(String(k)))) return;
       const first = (v) => (Array.isArray(v) ? v[0] : v);
       const org = first(o.hiringOrganization || o.organizer || o.seller || o.provider || o.brand || o.publisher);
       // An event's place may be a list (a venue and its stream): the first one with an address, else the first.
       const places = [o.jobLocation || o.location || o.availableAtOrFrom].flat().filter(Boolean);
       const place = places.find((x) => typeof x === "string" || x?.address) ?? places[0];
       const event = kinds.some((k) => /Event/i.test(String(k)) && !/JobPosting/i.test(String(k)));
-      const business = !event && kinds.some((k) => /LocalBusiness|HomeAndConstructionBusiness|Contractor|Electrician|HVACBusiness|HousePainter|Plumber|ProfessionalService/i.test(String(k)));
+      const business = !event && kinds.some((k) => BUSINESS_TYPES.test(String(k)));
       if (business) { const rec = businessRecord(o); businesses.add(rec); out.push(rec); return; }
       if (kinds.some((k) => PROGRAM.test(String(k)))) {
         // A scholarship, grant or programme: who offers it, and its deadline and amount as stated.
@@ -354,7 +359,7 @@ export function parseStructured(html) {
     walk(parsed);
     if (out.length >= 500) break;
   }
-  const trail = crumbs.filter((c) => !/^home$/i.test(c)).slice(0, 6).join(" > ");
+  const trail = crumbs.filter((c) => !/^home$/i.test(c)).slice(0, 6).join(" › "); // "›", not ">": stored text drops "<" and ">" (core.mjs plainText)
   if (trail) for (const rec of businesses) rec.attributes.breadcrumb = trail;
   return out.slice(0, 500);
 }

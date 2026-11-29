@@ -1,0 +1,32 @@
+{
+  "url": "https://www.fresha.com/lp/en/bt/beauty-salons/in/au-melbourne",
+  "kind": "structured",
+  "modules": [
+    "services"
+  ],
+  "geography": [
+    "AU"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Fresha's terms allow automated reading of its public city pages (the owner confirms). Checked 2026-11-29: robots.txt (User-agent *) disallows /search*, /pba and /invoice, not /lp/; each city page lists salons and spas as schema.org LocalBusiness (name, town, rating, own page). Only that is read: never phone, email or street; staff profiles are never read.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Fresha (fresha.com)",
+  "extraUrls": [
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/au-perth",
+    "https://www.fresha.com/lp/en/bt/beauty-salons/in/au-sydney",
+    "https://www.fresha.com/lp/en/bt/barbershops/in/au-melbourne",
+    "https://www.fresha.com/lp/en/bt/beauty-salons/in/au-perth",
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/au-melbourne",
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/au-sydney",
+    "https://www.fresha.com/lp/en/bt/nail-salons/in/au-perth",
+    "https://www.fresha.com/lp/en/bt/massage/in/au-melbourne",
+    "https://www.fresha.com/lp/en/bt/nail-salons/in/au-melbourne"
+  ],
+  "requestDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440
+}

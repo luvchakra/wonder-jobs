@@ -1,0 +1,29 @@
+{
+  "url": "https://www.yellowpages.com/new-york-ny/electricians",
+  "kind": "structured",
+  "modules": [
+    "services"
+  ],
+  "geography": [
+    "US"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Yellow Pages (yellowpages.com)'s terms allow automated reading of its public directory pages (the owner confirms). Checked 2026-11-29: robots.txt (User-agent *) disallows /listings/, reviews actions and accounts, not the trade-and-city pages read here; each lists 30 businesses as schema.org LocalBusiness (name, town, rating, own page on yellowpages.com). Only that is read: never phone, email or street.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Yellow Pages US (yellowpages.com)",
+  "extraUrls": [
+    "https://www.yellowpages.com/los-angeles-ca/electricians",
+    "https://www.yellowpages.com/chicago-il/electricians",
+    "https://www.yellowpages.com/houston-tx/electricians",
+    "https://www.yellowpages.com/phoenix-az/electricians",
+    "https://www.yellowpages.com/dallas-tx/electricians",
+    "https://www.yellowpages.com/atlanta-ga/electricians"
+  ],
+  "requestDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440
+}

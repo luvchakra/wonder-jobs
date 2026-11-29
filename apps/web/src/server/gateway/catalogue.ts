@@ -29,6 +29,79 @@ import wedmegood1 from "../../../../data-gateway/sources/wedmegood-vendors-1.jso
 import wedmegood2 from "../../../../data-gateway/sources/wedmegood-vendors-2.json";
 import wedmegood3 from "../../../../data-gateway/sources/wedmegood-vendors-3.json";
 import wedmegood4 from "../../../../data-gateway/sources/wedmegood-vendors-4.json";
+import svcThreebestratedInAirConditioningServices from "../../../../data-gateway/sources/threebestrated-in-air-conditioning-services.json";
+import svcThreebestratedInBeautyParlours from "../../../../data-gateway/sources/threebestrated-in-beauty-parlours.json";
+import svcThreebestratedInCarpentryServices from "../../../../data-gateway/sources/threebestrated-in-carpentry-services.json";
+import svcThreebestratedInCateringServices from "../../../../data-gateway/sources/threebestrated-in-catering-services.json";
+import svcThreebestratedInCleaningServices from "../../../../data-gateway/sources/threebestrated-in-cleaning-services.json";
+import svcThreebestratedInConstructionCompanies from "../../../../data-gateway/sources/threebestrated-in-construction-companies.json";
+import svcThreebestratedInElectricians from "../../../../data-gateway/sources/threebestrated-in-electricians.json";
+import svcThreebestratedInEventManagementCompanies from "../../../../data-gateway/sources/threebestrated-in-event-management-companies.json";
+import svcThreebestratedInGym from "../../../../data-gateway/sources/threebestrated-in-gym.json";
+import svcThreebestratedInInteriorDesigners from "../../../../data-gateway/sources/threebestrated-in-interior-designers.json";
+import svcThreebestratedInPackersAndMovers from "../../../../data-gateway/sources/threebestrated-in-packers-and-movers.json";
+import svcThreebestratedInPaintingServices from "../../../../data-gateway/sources/threebestrated-in-painting-services.json";
+import svcThreebestratedInPestControlServices from "../../../../data-gateway/sources/threebestrated-in-pest-control-services.json";
+import svcThreebestratedInPlumbingServices from "../../../../data-gateway/sources/threebestrated-in-plumbing-services.json";
+import svcThreebestratedInWeddingPhotographers from "../../../../data-gateway/sources/threebestrated-in-wedding-photographers.json";
+import svcThreebestratedInWeddingPlanners from "../../../../data-gateway/sources/threebestrated-in-wedding-planners.json";
+import svcWeddingbazaarBridalMakeupArtists from "../../../../data-gateway/sources/weddingbazaar-bridal-makeup-artists.json";
+import svcWeddingbazaarCatering from "../../../../data-gateway/sources/weddingbazaar-catering.json";
+import svcWeddingbazaarChoreographers from "../../../../data-gateway/sources/weddingbazaar-choreographers.json";
+import svcWeddingbazaarDj from "../../../../data-gateway/sources/weddingbazaar-dj.json";
+import svcWeddingbazaarMehndiArtists from "../../../../data-gateway/sources/weddingbazaar-mehndi-artists.json";
+import svcWeddingbazaarWeddingDecorators from "../../../../data-gateway/sources/weddingbazaar-wedding-decorators.json";
+import svcWeddingbazaarWeddingEntertainment from "../../../../data-gateway/sources/weddingbazaar-wedding-entertainment.json";
+import svcWeddingbazaarWeddingPandits from "../../../../data-gateway/sources/weddingbazaar-wedding-pandits.json";
+import svcWeddingbazaarWeddingPhotographers from "../../../../data-gateway/sources/weddingbazaar-wedding-photographers.json";
+import svcWeddingbazaarWeddingPlanners from "../../../../data-gateway/sources/weddingbazaar-wedding-planners.json";
+import svcFreshaAe1 from "../../../../data-gateway/sources/fresha-ae-1.json";
+import svcFreshaAe2 from "../../../../data-gateway/sources/fresha-ae-2.json";
+import svcFreshaAu1 from "../../../../data-gateway/sources/fresha-au-1.json";
+import svcFreshaAu2 from "../../../../data-gateway/sources/fresha-au-2.json";
+import svcFreshaAu3 from "../../../../data-gateway/sources/fresha-au-3.json";
+import svcFreshaGb1 from "../../../../data-gateway/sources/fresha-gb-1.json";
+import svcFreshaGb2 from "../../../../data-gateway/sources/fresha-gb-2.json";
+import svcFreshaGb3 from "../../../../data-gateway/sources/fresha-gb-3.json";
+import svcFreshaGb4 from "../../../../data-gateway/sources/fresha-gb-4.json";
+import svcFreshaIn1 from "../../../../data-gateway/sources/fresha-in-1.json";
+import svcFreshaIn2 from "../../../../data-gateway/sources/fresha-in-2.json";
+import svcFreshaIn3 from "../../../../data-gateway/sources/fresha-in-3.json";
+import svcFreshaIn4 from "../../../../data-gateway/sources/fresha-in-4.json";
+import svcFreshaIn5 from "../../../../data-gateway/sources/fresha-in-5.json";
+import svcFreshaIn6 from "../../../../data-gateway/sources/fresha-in-6.json";
+import svcFreshaIn7 from "../../../../data-gateway/sources/fresha-in-7.json";
+import svcFreshaUs1 from "../../../../data-gateway/sources/fresha-us-1.json";
+import svcFreshaUs2 from "../../../../data-gateway/sources/fresha-us-2.json";
+import svcFreshaUs3 from "../../../../data-gateway/sources/fresha-us-3.json";
+import svcHotfrogInAirConditioning from "../../../../data-gateway/sources/hotfrog-in-air-conditioning.json";
+import svcHotfrogInCarpenters from "../../../../data-gateway/sources/hotfrog-in-carpenters.json";
+import svcHotfrogInCaterers from "../../../../data-gateway/sources/hotfrog-in-caterers.json";
+import svcHotfrogInCleaningServices from "../../../../data-gateway/sources/hotfrog-in-cleaning-services.json";
+import svcHotfrogInElectricians from "../../../../data-gateway/sources/hotfrog-in-electricians.json";
+import svcHotfrogInInteriorDesigners from "../../../../data-gateway/sources/hotfrog-in-interior-designers.json";
+import svcHotfrogInPackersAndMovers from "../../../../data-gateway/sources/hotfrog-in-packers-and-movers.json";
+import svcHotfrogInPainters from "../../../../data-gateway/sources/hotfrog-in-painters.json";
+import svcHotfrogInPestControl from "../../../../data-gateway/sources/hotfrog-in-pest-control.json";
+import svcHotfrogInPhotographers from "../../../../data-gateway/sources/hotfrog-in-photographers.json";
+import svcHotfrogInPlumbers from "../../../../data-gateway/sources/hotfrog-in-plumbers.json";
+import svcHotfrogInWeddingPlanners from "../../../../data-gateway/sources/hotfrog-in-wedding-planners.json";
+import svcYellowpagesAu1 from "../../../../data-gateway/sources/yellowpages-au-1.json";
+import svcYellowpagesAu2 from "../../../../data-gateway/sources/yellowpages-au-2.json";
+import svcYellowpagesAu3 from "../../../../data-gateway/sources/yellowpages-au-3.json";
+import svcYellowpagesCaElectricians from "../../../../data-gateway/sources/yellowpages-ca-electricians.json";
+import svcYellowpagesCaHouse from "../../../../data-gateway/sources/yellowpages-ca-house.json";
+import svcYellowpagesCaMovers from "../../../../data-gateway/sources/yellowpages-ca-movers.json";
+import svcYellowpagesCaPainters from "../../../../data-gateway/sources/yellowpages-ca-painters.json";
+import svcYellowpagesCaPest from "../../../../data-gateway/sources/yellowpages-ca-pest.json";
+import svcYellowpagesCaPlumbers from "../../../../data-gateway/sources/yellowpages-ca-plumbers.json";
+import svcYellowpagesUsElectricians from "../../../../data-gateway/sources/yellowpages-us-electricians.json";
+import svcYellowpagesUsHouse from "../../../../data-gateway/sources/yellowpages-us-house.json";
+import svcYellowpagesUsLandscape from "../../../../data-gateway/sources/yellowpages-us-landscape.json";
+import svcYellowpagesUsMovers from "../../../../data-gateway/sources/yellowpages-us-movers.json";
+import svcYellowpagesUsPainters from "../../../../data-gateway/sources/yellowpages-us-painters.json";
+import svcYellowpagesUsPlumbers from "../../../../data-gateway/sources/yellowpages-us-plumbers.json";
+import svcYellowpagesUsRoofing from "../../../../data-gateway/sources/yellowpages-us-roofing.json";
 import chumbakProducts from "../../../../data-gateway/sources/chumbak-products.json";
 import okhaiProducts from "../../../../data-gateway/sources/okhai-products.json";
 import tjoriProducts from "../../../../data-gateway/sources/tjori-products.json";
@@ -268,6 +341,79 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "openagenda-france.json": evtOpenagendaFrance as Record<string, unknown>,
   "brisbane-events.json": evtBrisbaneEvents as Record<string, unknown>,
   "euskadi-events.json": evtEuskadiEvents as Record<string, unknown>,
+  "fresha-ae-1.json": svcFreshaAe1 as Record<string, unknown>,
+  "fresha-ae-2.json": svcFreshaAe2 as Record<string, unknown>,
+  "fresha-au-1.json": svcFreshaAu1 as Record<string, unknown>,
+  "fresha-au-2.json": svcFreshaAu2 as Record<string, unknown>,
+  "fresha-au-3.json": svcFreshaAu3 as Record<string, unknown>,
+  "fresha-gb-1.json": svcFreshaGb1 as Record<string, unknown>,
+  "fresha-gb-2.json": svcFreshaGb2 as Record<string, unknown>,
+  "fresha-gb-3.json": svcFreshaGb3 as Record<string, unknown>,
+  "fresha-gb-4.json": svcFreshaGb4 as Record<string, unknown>,
+  "fresha-in-1.json": svcFreshaIn1 as Record<string, unknown>,
+  "fresha-in-2.json": svcFreshaIn2 as Record<string, unknown>,
+  "fresha-in-3.json": svcFreshaIn3 as Record<string, unknown>,
+  "fresha-in-4.json": svcFreshaIn4 as Record<string, unknown>,
+  "fresha-in-5.json": svcFreshaIn5 as Record<string, unknown>,
+  "fresha-in-6.json": svcFreshaIn6 as Record<string, unknown>,
+  "fresha-in-7.json": svcFreshaIn7 as Record<string, unknown>,
+  "fresha-us-1.json": svcFreshaUs1 as Record<string, unknown>,
+  "fresha-us-2.json": svcFreshaUs2 as Record<string, unknown>,
+  "fresha-us-3.json": svcFreshaUs3 as Record<string, unknown>,
+  "hotfrog-in-air-conditioning.json": svcHotfrogInAirConditioning as Record<string, unknown>,
+  "hotfrog-in-carpenters.json": svcHotfrogInCarpenters as Record<string, unknown>,
+  "hotfrog-in-caterers.json": svcHotfrogInCaterers as Record<string, unknown>,
+  "hotfrog-in-cleaning-services.json": svcHotfrogInCleaningServices as Record<string, unknown>,
+  "hotfrog-in-electricians.json": svcHotfrogInElectricians as Record<string, unknown>,
+  "hotfrog-in-interior-designers.json": svcHotfrogInInteriorDesigners as Record<string, unknown>,
+  "hotfrog-in-packers-and-movers.json": svcHotfrogInPackersAndMovers as Record<string, unknown>,
+  "hotfrog-in-painters.json": svcHotfrogInPainters as Record<string, unknown>,
+  "hotfrog-in-pest-control.json": svcHotfrogInPestControl as Record<string, unknown>,
+  "hotfrog-in-photographers.json": svcHotfrogInPhotographers as Record<string, unknown>,
+  "hotfrog-in-plumbers.json": svcHotfrogInPlumbers as Record<string, unknown>,
+  "hotfrog-in-wedding-planners.json": svcHotfrogInWeddingPlanners as Record<string, unknown>,
+  "yellowpages-au-1.json": svcYellowpagesAu1 as Record<string, unknown>,
+  "yellowpages-au-2.json": svcYellowpagesAu2 as Record<string, unknown>,
+  "yellowpages-au-3.json": svcYellowpagesAu3 as Record<string, unknown>,
+  "yellowpages-ca-electricians.json": svcYellowpagesCaElectricians as Record<string, unknown>,
+  "yellowpages-ca-house.json": svcYellowpagesCaHouse as Record<string, unknown>,
+  "yellowpages-ca-movers.json": svcYellowpagesCaMovers as Record<string, unknown>,
+  "yellowpages-ca-painters.json": svcYellowpagesCaPainters as Record<string, unknown>,
+  "yellowpages-ca-pest.json": svcYellowpagesCaPest as Record<string, unknown>,
+  "yellowpages-ca-plumbers.json": svcYellowpagesCaPlumbers as Record<string, unknown>,
+  "yellowpages-us-electricians.json": svcYellowpagesUsElectricians as Record<string, unknown>,
+  "yellowpages-us-house.json": svcYellowpagesUsHouse as Record<string, unknown>,
+  "yellowpages-us-landscape.json": svcYellowpagesUsLandscape as Record<string, unknown>,
+  "yellowpages-us-movers.json": svcYellowpagesUsMovers as Record<string, unknown>,
+  "yellowpages-us-painters.json": svcYellowpagesUsPainters as Record<string, unknown>,
+  "yellowpages-us-plumbers.json": svcYellowpagesUsPlumbers as Record<string, unknown>,
+  "yellowpages-us-roofing.json": svcYellowpagesUsRoofing as Record<string, unknown>,
+  "threebestrated-in-air-conditioning-services.json": svcThreebestratedInAirConditioningServices as Record<string, unknown>,
+  "threebestrated-in-beauty-parlours.json": svcThreebestratedInBeautyParlours as Record<string, unknown>,
+  "threebestrated-in-carpentry-services.json": svcThreebestratedInCarpentryServices as Record<string, unknown>,
+  "threebestrated-in-catering-services.json": svcThreebestratedInCateringServices as Record<string, unknown>,
+  "threebestrated-in-cleaning-services.json": svcThreebestratedInCleaningServices as Record<string, unknown>,
+  "threebestrated-in-construction-companies.json": svcThreebestratedInConstructionCompanies as Record<string, unknown>,
+  "threebestrated-in-electricians.json": svcThreebestratedInElectricians as Record<string, unknown>,
+  "threebestrated-in-event-management-companies.json": svcThreebestratedInEventManagementCompanies as Record<string, unknown>,
+  "threebestrated-in-gym.json": svcThreebestratedInGym as Record<string, unknown>,
+  "threebestrated-in-interior-designers.json": svcThreebestratedInInteriorDesigners as Record<string, unknown>,
+  "threebestrated-in-packers-and-movers.json": svcThreebestratedInPackersAndMovers as Record<string, unknown>,
+  "threebestrated-in-painting-services.json": svcThreebestratedInPaintingServices as Record<string, unknown>,
+  "threebestrated-in-pest-control-services.json": svcThreebestratedInPestControlServices as Record<string, unknown>,
+  "threebestrated-in-plumbing-services.json": svcThreebestratedInPlumbingServices as Record<string, unknown>,
+  "threebestrated-in-wedding-photographers.json": svcThreebestratedInWeddingPhotographers as Record<string, unknown>,
+  "threebestrated-in-wedding-planners.json": svcThreebestratedInWeddingPlanners as Record<string, unknown>,
+  "weddingbazaar-bridal-makeup-artists.json": svcWeddingbazaarBridalMakeupArtists as Record<string, unknown>,
+  "weddingbazaar-catering.json": svcWeddingbazaarCatering as Record<string, unknown>,
+  "weddingbazaar-choreographers.json": svcWeddingbazaarChoreographers as Record<string, unknown>,
+  "weddingbazaar-dj.json": svcWeddingbazaarDj as Record<string, unknown>,
+  "weddingbazaar-mehndi-artists.json": svcWeddingbazaarMehndiArtists as Record<string, unknown>,
+  "weddingbazaar-wedding-decorators.json": svcWeddingbazaarWeddingDecorators as Record<string, unknown>,
+  "weddingbazaar-wedding-entertainment.json": svcWeddingbazaarWeddingEntertainment as Record<string, unknown>,
+  "weddingbazaar-wedding-pandits.json": svcWeddingbazaarWeddingPandits as Record<string, unknown>,
+  "weddingbazaar-wedding-photographers.json": svcWeddingbazaarWeddingPhotographers as Record<string, unknown>,
+  "weddingbazaar-wedding-planners.json": svcWeddingbazaarWeddingPlanners as Record<string, unknown>,
 };
 
 export interface CatalogueEntry {

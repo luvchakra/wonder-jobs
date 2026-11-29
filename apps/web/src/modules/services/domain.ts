@@ -20,7 +20,7 @@ export type Lane = "local" | "remote";
 export const LANE_LABEL: Record<Lane, string> = { local: "At your place", remote: "Remote project" };
 
 /** The home-service trades people book by visit. */
-export const LOCAL_TRADES = ["AC service & repair", "Plumbing", "Electrician", "Home cleaning", "Carpentry", "Painting", "Appliance repair", "Pest control", "Design, build & renovation", "Wedding & events"] as const;
+export const LOCAL_TRADES = ["AC service & repair", "Plumbing", "Electrician", "Home cleaning", "Carpentry", "Painting", "Appliance repair", "Pest control", "Design, build & renovation", "Wedding & events", "Beauty & wellness", "Moving & packing"] as const;
 /** The kinds of remote project work. */
 export const REMOTE_FIELDS = ["Design", "Development", "Writing", "Marketing", "Video", "Data", "Translation", "Accounting & tax"] as const;
 export const CATEGORIES = [...LOCAL_TRADES, ...REMOTE_FIELDS] as const;
@@ -127,11 +127,33 @@ export function houzzCategoryOf(url: string): Category | undefined {
  * shoots); shops for wear, jewellery, cards, favours and accessories, venues and cakes are left out.
  */
 export function wedmegoodVendorOf(trail: string): { trade: string; city?: string } | undefined {
-  const [root, trade, where] = trail.split(">").map((x) => x.replace(/\s+/g, " ").trim());
+  const [root, trade, where] = trail.split(/[>›]/).map((x) => x.replace(/\s+/g, " ").trim());
   if (root?.toLowerCase() !== "vendors" || !trade) return undefined;
   if (!/photograph|videograph|make-?up|decorat|cater|mehen?di|choreograph|planner|\bdjs?\b|pandit|priest|bartend|entertain|pre[- ]?wedding shoot|florist|anchor/i.test(trade)) return undefined;
   const city = where?.toLowerCase().startsWith(trade.toLowerCase()) ? where.slice(trade.length).trim() : "";
   return { trade, ...(city ? { city } : {}) };
+}
+
+/** A directory's trade name (its breadcrumb or page address, in its own language) as this module's trade: the first match. */
+const DIRECTORY_TRADES: [RegExp, Category][] = [
+  [/plumb/i, "Plumbing"],
+  [/electric/i, "Electrician"],
+  [/air.?condition|hvac|heating/i, "AC service & repair"],
+  [/clean|maid/i, "Home cleaning"],
+  [/carpent|cabinet/i, "Carpentry"],
+  [/paint/i, "Painting"],
+  [/pest|extermin/i, "Pest control"],
+  [/appliance/i, "Appliance repair"],
+  [/roof|landscap|builder|contractor|renovat|handyman|interior|architect/i, "Design, build & renovation"],
+  [/\bmov(ers?|ing)\b|removal|packers/i, "Moving & packing"],
+  [/salon|spa\b|spas\b|massage|barber|nail|beauty|wax|brow|lash|hair|aesthetic|parlou?r|fitness|\bgym|wellness/i, "Beauty & wellness"],
+  [/wedding|bridal|event|photo|video|make-?up|mehn?di|decorat|cater|\bdjs?\b|music|entertain|choreograph|pandit|florist|tent.?house|fotograf|trucco|fiori|animazione|musica/i, "Wedding & events"],
+];
+
+/** The module trade a directory listing's own trade name falls under, or nothing (a trade this module doesn't offer). */
+export function directoryTradeOf(name: string): Category | undefined {
+  for (const [re, c] of DIRECTORY_TRADES) if (re.test(name)) return c;
+  return undefined;
 }
 
 /** The trades OpenStreetMap's `craft` tag names that this module offers, as this module's own services. */

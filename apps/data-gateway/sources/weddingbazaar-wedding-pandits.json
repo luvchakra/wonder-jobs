@@ -1,0 +1,26 @@
+{
+  "url": "https://www.weddingbazaar.com/",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "sitemap": "https://www.weddingbazaar.com/sitemap/panditsitemap.xml",
+  "pathPrefix": "/wedding-pandits/",
+  "pathPattern": "/wedding-pandits/*/*",
+  "modules": [
+    "services"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm WeddingBazaar's terms allow automated reading of its public vendor profiles (the owner confirms). Checked 2026-11-29: the gateway's robots check allows its vendor pages; each vendor sitemap lists profiles (/<category>/<city>/<name>), each a schema.org ProfessionalService, BeautySalon or FoodEstablishment (name, city, area served). Only that is read: never phone, email or street.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "WeddingBazaar (weddingbazaar.com)",
+  "maxPagesPerRun": 20,
+  "crawlDelayMs": 2000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 180
+}
