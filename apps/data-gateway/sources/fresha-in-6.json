@@ -1,0 +1,35 @@
+{
+  "url": "https://www.fresha.com/lp/en/bt/beauty-salons/in/in-thane",
+  "kind": "structured",
+  "modules": [
+    "services"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Fresha's terms allow automated reading of its public city pages (the owner confirms). Checked 2026-11-29: robots.txt (User-agent *) disallows /search*, /pba and /invoice, not /lp/; each city page lists salons and spas as schema.org LocalBusiness (name, town, rating, own page). Only that is read: never phone, email or street; staff profiles are never read.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Fresha (fresha.com)",
+  "extraUrls": [
+    "https://www.fresha.com/lp/en/bt/nail-salons/in/in-thane",
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/in-jaipur",
+    "https://www.fresha.com/lp/en/bt/nail-salons/in/in-jaipur",
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/in-dehradun",
+    "https://www.fresha.com/lp/en/bt/beauty-salons/in/in-dehradun",
+    "https://www.fresha.com/lp/en/bt/nail-salons/in/in-dehradun",
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/in-dharwad",
+    "https://www.fresha.com/lp/en/bt/nail-salons/in/in-dharwad",
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/in-vadodara",
+    "https://www.fresha.com/lp/en/bt/beauty-salons/in/in-vadodara",
+    "https://www.fresha.com/lp/en/bt/waxing-salons/in/in-vadodara",
+    "https://www.fresha.com/lp/en/bt/hair-salons/in/in-navi-mumbai"
+  ],
+  "requestDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440
+}

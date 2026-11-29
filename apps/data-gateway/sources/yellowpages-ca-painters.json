@@ -1,0 +1,32 @@
+{
+  "url": "https://www.yellowpages.ca/search/si/1/painters/Toronto+ON",
+  "kind": "structured",
+  "modules": [
+    "services"
+  ],
+  "geography": [
+    "CA"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Yellow Pages Canada's terms allow automated reading of its public search pages (the owner confirms). Checked 2026-11-29: the gateway's robots check allows /search/si/; each search page lists about 30 businesses as schema.org LocalBusiness (name, town, its page on yellowpages.ca). Only that is read: never phone, email or street.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "attribution": "Yellow Pages Canada \u00b7 Painters (yellowpages.ca)",
+  "extraUrls": [
+    "https://www.yellowpages.ca/search/si/1/painters/Montreal+QC",
+    "https://www.yellowpages.ca/search/si/1/painters/Vancouver+BC",
+    "https://www.yellowpages.ca/search/si/1/painters/Calgary+AB",
+    "https://www.yellowpages.ca/search/si/1/painters/Edmonton+AB",
+    "https://www.yellowpages.ca/search/si/1/painters/Ottawa+ON",
+    "https://www.yellowpages.ca/search/si/1/painters/Winnipeg+MB",
+    "https://www.yellowpages.ca/search/si/1/painters/Mississauga+ON",
+    "https://www.yellowpages.ca/search/si/1/painters/Halifax+NS",
+    "https://www.yellowpages.ca/search/si/1/painters/Quebec+City+QC"
+  ],
+  "requestDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 1440
+}

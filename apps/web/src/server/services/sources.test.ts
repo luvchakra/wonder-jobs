@@ -7,7 +7,7 @@ import { INTERNSHIP_SOURCES } from "@/server/internships/sources";
 import { TEACHING_SOURCES } from "@/server/teaching/sources";
 import { resetTablesForTests, table } from "@/server/db/table";
 import { readProTags, termsFromPro } from "@/modules/services/domain";
-import { FREELANCER_EXPERTS, fetchFreelancerExperts, rawFromFreelancerUser, runServicesSource, SERVICES_SOURCES, servicesSourceAvailable, WONDERSTAR_SERVICES, type FreelancerUser } from "./sources";
+import { DIRECTORIES, FREELANCER_EXPERTS, fetchFreelancerExperts, rawFromFreelancerUser, runServicesSource, SERVICES_SOURCES, servicesSourceAvailable, WONDERSTAR_SERVICES, type FreelancerUser } from "./sources";
 import { openServicePosts } from "./listings";
 
 afterEach(() => {
@@ -46,9 +46,9 @@ describe("Talent & Services' sources are its own dataset", () => {
     for (const s of [...BUILTIN_SOURCES, ...PARTNERSHIP_SOURCES, ...INTERNSHIP_SOURCES, ...TEACHING_SOURCES]) expect(mine).not.toContain(s.id);
   });
 
-  it("needs no credential (OpenStreetMap, Houzz and WedMeGood need the data gateway), uses only official APIs, and never scrapes", () => {
+  it("needs no credential (OpenStreetMap, Houzz, WedMeGood and the directories need the data gateway), uses only official APIs, and never scrapes", () => {
     for (const s of SERVICES_SOURCES) {
-      expect(servicesSourceAvailable(s), s.id).toBe(!["svc_osm", "svc_houzz", "svc_wedmegood"].includes(s.id));
+      expect(servicesSourceAvailable(s), s.id).toBe(!["svc_osm", "svc_houzz", "svc_wedmegood", ...DIRECTORIES.map((d) => d.id)].includes(s.id));
       expect(s.accessStrategy).toBe("official_api");
     }
   });

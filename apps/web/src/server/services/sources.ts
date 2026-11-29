@@ -19,7 +19,7 @@ import { matchesLocations, normalizePosting, type RawPosting } from "@/services/
 import { fixtureJobsOn } from "@/server/jobslake/e2eFixture";
 import { DEFAULT_LIMITS, type SourceRecord } from "@/server/jobslake/types";
 import { siteUrl } from "@/lib/siteUrl";
-import { CRAFT_CATEGORY, craftsFor, houzzCategoryOf, proTags, wedmegoodVendorOf } from "@/modules/services/domain";
+import { CRAFT_CATEGORY, craftsFor, directoryTradeOf, houzzCategoryOf, proTags, wedmegoodVendorOf, type Category } from "@/modules/services/domain";
 import { nearestCity } from "@/wonderworks/find/cities";
 import { OSM_GATEWAY_NAME } from "@/wonderworks/find/osm";
 import { gatewayListings } from "@/server/gateway/listings";
@@ -42,6 +42,44 @@ export const WEDMEGOOD = "svc_wedmegood";
 /** The name the gateway's WedMeGood sources carry (their `attribution`). */
 export const WEDMEGOOD_GATEWAY_NAME = "WedMeGood (wedmegood.com)";
 export { OSM_GATEWAY_NAME };
+
+/**
+ * Directories whose public pages state each business as schema.org data (name, town, rating, its page there), collected
+ * by the data gateway from listing pages (`structured` sources), politely and daily, never per search (WJ-970). Each is
+ * recognised by its gateway `attribution`. Where the trade comes from: the page's breadcrumb (`crumb`), the first part
+ * of the business's own address on the directory (`path`, "/wedding-photographers/<name>"), or the definition's own
+ * name for a directory read one trade at a time (`attribution`, "Hotfrog India · Plumbers (hotfrog.in)"). Where the city is in the
+ * stated place: its first part ("Mumbai, Maharashtra") or its last ("Borivali - Kandivali, Mumbai"). No phone, email or
+ * street is ever collected.
+ */
+export interface DirectorySource {
+  id: string;
+  gatewayName: string;
+  name: string;
+  provider: string;
+  geography: string[];
+  description: string;
+  trade: "crumb" | "path" | "attribution";
+  /** A family of definitions, one per trade, each named "<gatewayName> · <Trade> (<host>)". */
+  family?: boolean;
+  city: "first" | "last";
+  /** The trade a listing of this directory falls under when its own words name none (Fresha lists salons and spas only). */
+  fallback?: Category;
+  /** Whether the trade's own words are shown (a breadcrumb like "Hair Salon The United Arab Emirates Sharjah" is not). */
+  label: boolean;
+}
+
+const DIR_NOTE = "Collected by the data gateway from its public listing pages, politely and daily, never per search. No phone, email or street address. Terms pending: the directory's terms on automated reading.";
+export const DIRECTORIES: DirectorySource[] = [
+  { id: "svc_fresha", gatewayName: "Fresha (fresha.com)", name: "Fresha salons & spas", provider: "Fresha", geography: ["IN", "GB", "US", "AU", "AE"], trade: "crumb", city: "first", fallback: "Beauty & wellness", label: false, description: `Hair and beauty salons, barbers, nail salons, spas and massage studios listed on Fresha, as its city pages state them: name, town, rating. ${DIR_NOTE}` },
+  { id: "svc_hotfrog_in", gatewayName: "Hotfrog India", family: true, name: "Hotfrog India", provider: "Hotfrog", geography: ["IN"], trade: "attribution", city: "first", label: true, description: `Plumbers, electricians, carpenters, painters, pest control, packers and movers, cleaners, interior designers, AC service, wedding photographers, planners and caterers in India's large cities, as each business listed itself on Hotfrog: name and town. ${DIR_NOTE}` },
+  { id: "svc_threebestrated_in", gatewayName: "ThreeBestRated (threebestrated.in)", name: "ThreeBestRated India", provider: "ThreeBestRated", geography: ["IN"], trade: "crumb", city: "first", label: true, description: `The three businesses ThreeBestRated rates best for a trade in each of about 80 Indian cities: electricians, plumbers, carpenters, painters, pest control, AC service, cleaners, packers and movers, interior designers, builders, wedding planners, photographers, caterers, event managers, beauty parlours and gyms; name and town. ${DIR_NOTE}` },
+  { id: "svc_weddingbazaar", gatewayName: "WeddingBazaar (weddingbazaar.com)", name: "WeddingBazaar vendors", provider: "WeddingBazaar", geography: ["IN"], trade: "path", city: "first", label: true, description: `Wedding photographers, makeup and mehndi artists, planners, decorators, choreographers, DJs, entertainers and pandits in Indian cities, as their WeddingBazaar profiles state them: name and city. ${DIR_NOTE}` },
+  { id: "svc_yellowpages_ca", gatewayName: "Yellow Pages Canada", family: true, name: "Yellow Pages Canada", provider: "Yellow Pages Canada", geography: ["CA"], trade: "attribution", city: "first", label: true, description: `Plumbers, electricians, movers, house cleaners, painters and pest control in Canada's large cities, as Yellow Pages Canada lists them: name and town. ${DIR_NOTE}` },
+  { id: "svc_yellowpages_us", gatewayName: "Yellow Pages US (yellowpages.com)", name: "Yellow Pages US", provider: "Yellow Pages", geography: ["US"], trade: "crumb", city: "first", label: true, description: `Plumbers, electricians, cleaners, movers, painters, roofers, landscapers and other local trades in large US cities, as Yellow Pages lists them: name, town, rating. ${DIR_NOTE}` },
+  { id: "svc_yellowpages_au", gatewayName: "Yellow Pages Australia (yellowpages.com.au)", name: "Yellow Pages Australia", provider: "Yellow Pages Australia", geography: ["AU"], trade: "crumb", city: "first", label: true, description: `Plumbers, electricians, cleaners, removalists and painters in Australia's large cities, as Yellow Pages Australia lists them: name, town, rating. ${DIR_NOTE}` },
+];
+const DIRECTORY_IDS = new Set(DIRECTORIES.map((d) => d.id));
 
 export const SERVICES_SOURCES: SourceRecord[] = [
   source({ id: WONDERSTAR_SERVICES, name: "WonderWorks pros", provider: "WonderWorks", category: "portal", geography: ["global"], description: "Services pros post on WonderWorks: local, visit-based work and remote projects." }),
@@ -75,10 +113,13 @@ export const SERVICES_SOURCES: SourceRecord[] = [
     capabilities: [...FEED_CAPS, "Rating"],
     description: "Wedding and event vendors listed on WedMeGood (photographers, makeup artists, decorators, caterers, mehendi artists, planners, DJs and more), as their public profiles state them: name, city, rating and review count. Collected by the data gateway from the public profile pages, politely and on a schedule, never per search. No phone, email or street address.",
   }),
+  ...DIRECTORIES.map((d) =>
+    source({ id: d.id, liveRead: true, name: d.name, provider: d.provider, category: "aggregator", geography: d.geography, capabilities: [...FEED_CAPS, "Rating"], description: d.description }),
+  ),
 ];
 
 /** Whether this deployment can ask the source now. The first two need no credential; OpenStreetMap needs the data gateway. */
-export const servicesSourceAvailable = (s: SourceRecord) => fixtureJobsOn() || (s.id === OPENSTREETMAP || s.id === HOUZZ || s.id === WEDMEGOOD ? gatewayConfigured() : SERVICES_SOURCES.some((x) => x.id === s.id));
+export const servicesSourceAvailable = (s: SourceRecord) => fixtureJobsOn() || (s.id === OPENSTREETMAP || s.id === HOUZZ || s.id === WEDMEGOOD || DIRECTORY_IDS.has(s.id) ? gatewayConfigured() : SERVICES_SOURCES.some((x) => x.id === s.id));
 
 /** One user of Freelancer.com's directory, only the fields asked for. */
 export interface FreelancerUser {
@@ -197,7 +238,7 @@ export function rawFromOsm(l: GatewayListing): (RawPosting & { city?: string }) 
  * answers a hundred at a time, so a few pages cover a search; a business shows once; the client's places are answered by
  * each business's own city. Nothing here fetches from the outside: collection is the gateway's, weekly or hourly, bounded.
  */
-async function readGateway(sourceId: string, gatewayName: string, name: string, queries: string[], places: string[], map: (l: GatewayListing) => (RawPosting & { city?: string }) | null, needsSetup: (m: string) => Error): Promise<Job[]> {
+async function readGateway(sourceId: string, gatewayName: string | ((sourceName: string) => boolean), name: string, queries: string[], places: string[], map: (l: GatewayListing) => (RawPosting & { city?: string }) | null, needsSetup: (m: string) => Error): Promise<Job[]> {
   const out: Job[] = [];
   const seen = new Set<string>();
   for (const query of queries) {
@@ -205,7 +246,7 @@ async function readGateway(sourceId: string, gatewayName: string, name: string, 
       const g = await gatewayListings("services", { query, limit: 100, offset });
       if (!g.configured) throw needsSetup(`${name} listings come from the data gateway, which isn't set up on this deployment.`);
       for (const l of g.results) {
-        if (l.sourceName !== gatewayName) continue;
+        if (typeof gatewayName === "string" ? l.sourceName !== gatewayName : !gatewayName(l.sourceName)) continue;
         const raw = map(l);
         if (!raw || seen.has(raw.externalId)) continue;
         if (places.length && !(raw.city && places.some((p) => raw.city!.toLowerCase().includes(p) || p.includes(raw.city!.toLowerCase())))) continue;
@@ -298,6 +339,60 @@ export function fetchHouzzProfessionals(c: SearchCriteria, needsSetup: (m: strin
   return readGateway(HOUZZ, HOUZZ_GATEWAY_NAME, "Houzz professionals", [c.query], placesOf(c), rawFromHouzz, needsSetup);
 }
 
+const humanize = (slug: string) => {
+  const t = decodeURIComponent(slug).replace(/[-_]+/g, " ").trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : "";
+};
+
+/**
+ * A business a directory lists (DIRECTORIES), as a posting: what its listing states — name, the city of its stated place,
+ * the rating and review count shown — and the trade its page names, as this module's trade. `null` for a listing with no
+ * name or a trade this module doesn't offer (a cake shop on a wedding site, say). Its own website is never taken from a
+ * directory (some state a map link there); the listing's page on the directory opens.
+ */
+export function rawFromDirectory(d: DirectorySource, l: GatewayListing): (RawPosting & { city?: string }) | null {
+  const a = l.attributes;
+  const name = str(l.title);
+  if (!name) return null;
+  let words = "";
+  if (d.trade === "crumb") {
+    const crumbs = str(a.breadcrumb).split(/[>›]/).map((x) => x.trim()).filter(Boolean);
+    words = [...crumbs].reverse().find((c) => directoryTradeOf(c)) ?? "";
+  } else if (d.trade === "attribution") {
+    words = /·\s*([^()]+?)\s*(\(|$)/.exec(l.sourceName)?.[1] ?? "";
+  } else {
+    try { words = humanize(new URL(l.canonicalUrl).pathname.split("/").filter(Boolean)[0] ?? ""); } catch { words = ""; }
+  }
+  const cat = (words && directoryTradeOf(words)) || d.fallback;
+  if (!cat) return null;
+  const parts = str(l.location).split(",").map((x) => x.trim()).filter((x) => x && !/^\d+$/.test(x));
+  const city = (d.city === "first" ? parts[0] : parts[parts.length - 1]) || undefined;
+  const rating = num(a.rating);
+  const reviews = num(a.reviews);
+  const label = d.label && words ? words : cat;
+  return {
+    externalId: l.id,
+    title: name,
+    company: name,
+    location: city ?? d.geography[0],
+    city,
+    description: str(l.description) || `${label}${city ? ` in ${city}` : ""}. Listed on ${d.provider}.`,
+    tags: proTags({ cat, ...(d.label && words ? { skills: [words] } : {}), ...(city ? { city } : {}), ...(rating !== undefined && rating > 0 && rating <= 5 ? { rating } : {}), ...(reviews !== undefined && reviews > 0 ? { reviews: Math.round(reviews) } : {}) }),
+    postedAt: null,
+    // The business's page on the directory.
+    applyUrl: l.canonicalUrl,
+    employerSite: false,
+  };
+}
+
+/** Whether a gateway listing's source is one of this directory's definitions. */
+export const directoryOf = (d: DirectorySource) => (sourceName: string) => (d.family ? sourceName.startsWith(`${d.gatewayName} · `) : sourceName === d.gatewayName);
+
+/** One directory's businesses for a client's words and places. */
+export function fetchDirectory(d: DirectorySource, c: SearchCriteria, needsSetup: (m: string) => Error): Promise<Job[]> {
+  return readGateway(d.id, directoryOf(d), d.name, [c.query], placesOf(c), (l) => rawFromDirectory(d, l), needsSetup);
+}
+
 /**
  * Fetch one Talent & Services source. Under the E2E fixture only the WonderWorks pros source is real (the test's own
  * listings); outside sources answer nothing.
@@ -332,7 +427,10 @@ export async function runServicesSource(s: SourceRecord, c: SearchCriteria, need
       return { jobs: await fetchHouzzProfessionals(c, needsSetup), warnings: [] };
     case WEDMEGOOD:
       return { jobs: await fetchWedMeGoodVendors(c, needsSetup), warnings: [] };
-    default:
+    default: {
+      const d = DIRECTORIES.find((x) => x.id === s.id);
+      if (d) return { jobs: await fetchDirectory(d, c, needsSetup), warnings: [] };
       throw new Error("No connector");
+    }
   }
 }
