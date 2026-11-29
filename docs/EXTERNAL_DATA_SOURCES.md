@@ -531,6 +531,7 @@ The page reader (13.7a) and open portfolio job boards were the new ground. Every
 | `general-catalyst-founding-roles.json` (jobs.generalcatalyst.com) | posts | Global | 61 in its five newest sitemaps (88 in all); 2 of 2 read |
 | `techstars-founding-roles.json` (jobs.techstars.com) | posts | Global | 28; 2 of 2 read |
 | `khosla-founding-roles.json` (jobs.khoslaventures.com) | posts | Global | 48; 2 of 2 read |
+| `ihub-gujarat-startups.json` (i-Hub Gujarat's supported-startup pages, page reader with `titleFrom: "h2"`, WJ-962: the name only; the pages carry no share tags or labelled fields) | startups | India (Gujarat) | 261 pages; 11 of 12 read gave a startup (one page has no name) |
 
 A founding role is listed for 60 days from its posting date, as for the first pass's roles, so only the recent part of each count shows at a time. Co-founders now reads up to 150 gateway pages of 100 (was 120).
 
@@ -538,7 +539,6 @@ A founding role is listed for 60 days from its posting date, as for the first pa
 
 | Tried | Result |
 |---|---|
-| i-Hub Gujarat (ihubgujarat.in, 262 supported-startup pages in its sitemap) | Pages carry no share tags or schema.org data; the name is only in a heading, so the page reader returns nothing. Needs a small reader change (owner decision `cofounders-accelerator-portfolios`). |
 | State startup portals: Startup Gujarat, MP, Uttarakhand, AP Innovation Society (timeouts); Startup Bihar (503), Startup Haryana, PRIME Meghalaya (404); Startup Bengal (500); KSUM, Startup Goa (redirect to another host); Startup Assam, Punjab, Jharkhand, Himachal (no such host); MSINS, Startup UP, WE Hub Telangana (no startup list) | Nothing to read. |
 | Indian incubators: IIIT-H CIE, KIIT TBI, IIT Roorkee TIDES, IITM Incubation Cell, C-CAMP, PSG STEP, Villgro, Startup Village, Maker Village, IIT Guwahati, Startup Oasis and about 50 more incubators, angel networks and funds (WordPress REST and sitemaps) | No open company list (only posts, events or a few entries; Zone Startups 8, GUSEC 2), or 403/404/503. |
 | Startup Lithuania | Open WordPress lists, but they hold accelerator programmes last updated in 2023, and 2 startups. |
