@@ -1,0 +1,24 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "robotsReviewed": true,
+  "url": "https://recovery.com/",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "sitemap": "https://recovery.com/centers-sitemap.xml",
+  "geography": [
+    "global"
+  ],
+  "permissionEvidence": "recovery.com/robots.txt (read 2026-11-29) allows / and lists sitemap.xml, whose centers-sitemap.xml names about 27,000 treatment-centre pages worldwide (rehab, outpatient and therapy practices), each stating itself as schema.org MedicalBusiness. Centres and practices only; no phone, email or street address is kept. Covered over many runs. Terms pending: the owner confirms Recovery.com's terms of use.",
+  "attribution": "Recovery.com",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 360
+}
