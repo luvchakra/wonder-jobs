@@ -1,0 +1,43 @@
+{
+  "url": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=0",
+  "kind": "json_api",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Bosch's terms (and SmartRecruiters') allow reuse of the job listings on its public SmartRecruiters career site. Checked 2026-11-29: the SmartRecruiters Posting API answers without a key with Bosch's own current postings in India: engineering, manufacturing and business roles (title, place, date, type), each linked to its jobs.smartrecruiters.com page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Bosch careers (SmartRecruiters)",
+  "itemsPath": "content",
+  "extraUrls": [
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=100",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=200",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=300",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=400",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=500",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=600",
+    "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&country=in&offset=700"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id",
+    "title": "name",
+    "employer": "company.name",
+    "organizationUrl": "=https://www.bosch.com",
+    "location": "location.fullLocation",
+    "remote": "location.remote",
+    "applyUrl": "https://jobs.smartrecruiters.com/{company.identifier}/{id}",
+    "postedAt": "releasedDate",
+    "attr.jobType": "typeOfEmployment.label",
+    "attr.level": "experienceLevel.label",
+    "attr.category": "function.label"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440
+}

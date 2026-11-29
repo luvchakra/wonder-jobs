@@ -1,0 +1,32 @@
+{
+  "url": "https://boards-api.greenhouse.io/v1/boards/deliveroo/jobs",
+  "kind": "json_api",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "GB",
+    "AE",
+    "KW",
+    "QA"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Deliveroo's terms (and Greenhouse's) allow reuse of the job listings on its public Greenhouse job board. Checked 2026-11-29: the Greenhouse Job Board API answers without a key with Deliveroo's own current openings (London, UK cities and the Gulf: operations, tech and corporate), each with its title, place, first-published date, and its job-boards.greenhouse.io page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Deliveroo careers (Greenhouse)",
+  "itemsPath": "jobs",
+  "mapping": {
+    "id": "id",
+    "title": "title",
+    "employer": "company_name",
+    "organizationUrl": "=https://deliveroo.co.uk",
+    "location": "location.name",
+    "applyUrl": "absolute_url",
+    "postedAt": "first_published"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440
+}

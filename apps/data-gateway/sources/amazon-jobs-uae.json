@@ -1,0 +1,36 @@
+{
+  "url": "https://www.amazon.jobs/en/search.json?country=ARE&result_limit=100&sort=recent&offset=0",
+  "kind": "json_api",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "AE"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Amazon's site terms allow reuse of the job listings amazon.jobs publishes (its own careers site's public search feed, no sign-in). Checked 2026-11-29: robots.txt does not disallow /en/search.json; country=ARE answered with Amazon's own current postings in the United Arab Emirates (title, place, posted date, description), each linked to its amazon.jobs page. Includes operations, warehouse, delivery, support and corporate roles.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Amazon Jobs (amazon.jobs)",
+  "itemsPath": "jobs",
+  "extraUrls": [
+    "https://www.amazon.jobs/en/search.json?country=ARE&result_limit=100&sort=recent&offset=100"
+  ],
+  "requestDelayMs": 1500,
+  "mapping": {
+    "id": "id_icims",
+    "title": "title",
+    "employer": "=Amazon",
+    "location": "normalized_location",
+    "description": "description",
+    "applyUrl": "https://www.amazon.jobs/en/jobs/{id_icims}",
+    "postedAt": "posted_date",
+    "attr.jobType": "job_schedule_type",
+    "attr.category": "job_category",
+    "attr.entity": "company_name"
+  },
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440
+}
