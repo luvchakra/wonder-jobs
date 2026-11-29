@@ -61,6 +61,7 @@ Title: `og:title`, else `<title>` (less `titleStrip`). Description: `og:descript
 - **Writes:** a search does not rewrite the data file. Usage counts are kept in memory and written within five seconds, or when the service is stopped (SIGTERM/SIGINT). Key, source and collection changes are written at once.
 - **Robots:** `*` and a trailing `$` in robots.txt rules are honoured; the most specific rule wins and Allow wins a tie. The query string counts.
 - **API description:** `GET /v1/openapi.json` lists every route, its parameters, bodies, errors and security scheme; a test checks the keyed routes it names are served.
+- **Numbered pages:** a JSON source whose own URL carries a page number (a shop's `/products.json?limit=250&page=1`) may set `pageParam: "page"` instead of listing `extraUrls`. A run reads `maxPagesPerRun` pages (up to 50) from where the last run stopped, goes on while a page has items, and starts again from the first after an empty page; each run adds to what earlier runs found (WJ-913). Set `retentionHours` long enough that every page is read again before its items expire.
 - **Location lists:** a mapping may list several paths for `location` (`["city", "state", "country"]`). Only the last path is read as a country (a two-letter code there becomes its name); a code earlier in the list, such as a US state, stays as given. List the country last (WJ-912).
 - **Mapping:** a field a source does not map, or whose value is not text, a number or true/false, is left out. It is never filled with the record.
 
