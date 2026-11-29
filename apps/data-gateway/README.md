@@ -37,6 +37,8 @@ Every API key has module-specific read permissions and can be revoked or rotated
 
 For a site that publishes listings as pages with schema.org data (JobPosting, Event, Product, Service) **and permits reuse**. Pages are found from a sitemap (`discover: "sitemap"`, nested sitemaps followed on the same host) or an index page's links (`discover: "links"`), only under `pathPrefix`. It never leaves the source's host, never fetches a path robots.txt disallows, waits between pages (robots' Crawl-delay or `crawlDelayMs`, whichever is longer, at least 1 s), reads at most `maxPagesPerRun` (≤ 50) pages per run and stops before 45 s. A big site is covered over several runs: each carries on from the last (`crawlCursor`), and its listings are added to, not replaced. Needs `robotsReviewed: true` and the same documented permission as any source; it starts paused.
 
+**Long page sitemaps.** One listed oldest first (Buddy4Study's) sets `newestPages: N` to read only its last N pages, newest first; one listed newest first (WeMakeScholars', whose later pages have closed) sets `firstPages: N` to read only its first N, in the order listed. Up to 5,000; not both.
+
 ### Pages with no structured data (`pageMeta`)
 
 A crawl source may add `pageMeta` for pages that carry neither schema.org listings nor Next.js data. One listing a page, from the page's own share tags and the labels the source names:
