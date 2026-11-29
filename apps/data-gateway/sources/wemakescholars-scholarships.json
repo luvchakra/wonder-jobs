@@ -1,0 +1,30 @@
+{
+  "url": "https://www.wemakescholars.com/sitemaps/sitemap_scholarship.xml.gz",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/scholarship/",
+  "pathPattern": "/scholarship/*",
+  "firstPages": 5000,
+  "pageMeta": {
+    "titleStrip": "\\s*[|-]\\s*WeMakeScholars.*$",
+    "labels": {
+      "organization": "Source",
+      "attr.deadline": "Deadline",
+      "attr.funding": "Scholarship amount"
+    }
+  },
+  "organizationOptional": true,
+  "dropPastAfter": "deadline",
+  "modules": ["scholarships"],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm WeMakeScholars allows listing its scholarship pages with a link back (owner decision 'wemakescholars-crawl'). Checked 2026-11-29: robots.txt allows /scholarship/<name> pages (it disallows search, query strings, events, internships and study-abroad) and lists the sitemap; sitemap_scholarship.xml.gz holds 24,079 pages, newest first, so only the first 5,000 are read. Each page prints its provider (Source), deadline and funding; only those, its title and description are read. No open API or feed.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "WeMakeScholars",
+  "retentionHours": 168,
+  "minIntervalMinutes": 60,
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 2000
+}
