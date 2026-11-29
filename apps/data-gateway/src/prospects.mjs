@@ -38,6 +38,8 @@ const KIND_DATASET = Object.freeze({ business: "businesses", channel: "channels"
 export const CATEGORY_GROUPS = Object.freeze({
   trades: ["trades"], itservices: ["itservices"], distribution: ["distribution"], retail: ["retail"], manufacturing: ["manufacturing"], automotive: ["automotive"],
   professional: ["professional"], clinics: ["clinics"], education: ["education"], fitnesscommunity: ["fitnesscommunity"],
+  // Mental-health practices (WJ-912): collected for Therapists, and searchable as a group like the rest.
+  mentalhealth: ["mentalhealth"],
   // Wider names for several groups at once. `retailwholesale` also matches rows collected before the two were split (WJ-820).
   retailwholesale: ["retail", "distribution", "retailwholesale"], gatheringplaces: ["education", "fitnesscommunity"],
   // The businesses with jobs in the field: trades, IT and equipment service, vehicle workshops.

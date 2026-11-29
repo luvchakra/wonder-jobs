@@ -11,6 +11,7 @@ import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { OSM_ATTRIBUTION } from "@/wonderworks/find/osm";
 import { openTherapistPosts } from "./listings";
 import { OPENSTREETMAP_THERAPISTS, WONDERWORKS_THERAPISTS } from "./sources";
+import { directoryByKey, directoryBySource, readDirectoryTags } from "@/modules/therapists/directories";
 
 export type SourceState = "ok" | "empty" | "needs_setup" | "unavailable" | "skipped";
 
@@ -42,6 +43,28 @@ export function wonderworksTherapist({ posting, org }: Awaited<ReturnType<typeof
  */
 export function outside(o: CanonicalOpportunity): TherapistListing {
   const rec = o.sourceRecords.find((r) => r.canonical) ?? o.sourceRecords[0];
+  // A practice a directory or register lists (WJ-980): only what that source states, under its name and credit.
+  const listed = readDirectoryTags(o.enrichment.tags);
+  if (listed) {
+    const d = directoryByKey(listed.dir);
+    return {
+      id: o.id,
+      origin: "outside",
+      title: o.title,
+      company: o.employer.name,
+      location: o.locations[0] ?? "",
+      terms: termsFromOsm(),
+      description: o.description.slice(0, 1200),
+      applyUrl: listed.web ?? o.canonicalApplyUrl,
+      mapUrl: o.canonicalApplyUrl,
+      practiceKind: listed.kind ?? d?.kind,
+      ...(listed.phone ? { phone: listed.phone } : {}),
+      listedOn: d?.name ?? rec?.sourceName ?? "",
+      ...(d?.credit ? { attribution: d.credit } : {}),
+      sourceId: rec?.sourceId ?? "",
+      sourceName: rec?.sourceName ?? "",
+    };
+  }
   const facts = readOsmTags(o.enrichment.tags);
   return {
     id: o.id,
@@ -75,8 +98,8 @@ export async function searchTherapists(input: { query: string; places: string[];
   for (const o of response.results) {
     const ws = o.sourceRecords.find((r) => r.sourceId === WONDERWORKS_THERAPISTS);
     if (!ws) {
-      // A practice OpenStreetMap maps; any other source's record isn't ours to show.
-      if (o.sourceRecords.some((r) => r.sourceId === OPENSTREETMAP_THERAPISTS)) results.push(outside(o));
+      // A practice OpenStreetMap maps or a directory lists; any other source's record isn't ours to show.
+      if (o.sourceRecords.some((r) => r.sourceId === OPENSTREETMAP_THERAPISTS || !!directoryBySource(r.sourceId))) results.push(outside(o));
       continue;
     }
     // Only a listing that is still open is shown, with the terms the practitioner gave.

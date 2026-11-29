@@ -8,12 +8,17 @@ import { hostedGateway } from "./index";
  * only active sources that cover the module, unexpired, matching the words and places given, newest first. Read in
  * process with WorksLake's own rights (no key needed); the module decides how to show each one, and shows its source.
  */
-export async function gatewayListings(module: string, input: { query?: string; places?: string[]; limit?: number; /** Rows to skip, to read the next page of a search. */ offset?: number } = {}): Promise<{ configured: boolean; results: GatewayListing[]; sources: { id: string; name: string; count: number }[] }> {
+export async function gatewayListings(module: string, input: { query?: string; places?: string[]; limit?: number; /** Rows to skip, to read the next page of a search. */ offset?: number; /** Only these sources' listings, each named as its listings name it (`sourceName`, a source's `attribution`): a module that shows each source on its own reads each on its own, so a large source never crowds a small one out of the page. */ sourceNames?: string[] } = {}): Promise<{ configured: boolean; results: GatewayListing[]; sources: { id: string; name: string; count: number }[] }> {
   const hosted = hostedGateway();
   const secret = gatewayCursorSecret();
   if (!hosted || !secret || !MODULES.includes(module)) return { configured: !!hosted, results: [], sources: [] };
   const internal = { id: "in-app", consumerId: "workslake", scopes: [`read:${module}`] };
-  const plan = await hosted.store.read((s) => searchPlan(s, internal, { module, query: input.query ?? "", locations: input.places ?? [], limit: Math.min(100, input.limit ?? 50) }, secret));
+  const plan = await hosted.store.read((s) => {
+    const p = searchPlan(s, internal, { module, query: input.query ?? "", locations: input.places ?? [], limit: Math.min(100, input.limit ?? 50) }, secret);
+    if (!input.sourceNames?.length) return p;
+    const named = new Set(s.sources.filter((x) => input.sourceNames!.includes(String(x.attribution ?? ""))).map((x) => x.id));
+    return { ...p, sourceIds: p.sourceIds.filter((id) => named.has(id)) };
+  });
   const offset = Number.isInteger(input.offset) && input.offset! > 0 ? Math.min(input.offset!, 100_000) : plan.offset;
   const rows = (await hosted.store.listings.search({ ...plan, offset })).rows;
   // Each place with its source's country, as the WorksLake API gives it (owner, 2026-11-02: country on every card).
