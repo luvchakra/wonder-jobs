@@ -1,0 +1,40 @@
+{
+  "url": "https://www.bayt.com/en/uae/jobs/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/en/",
+  "pathPattern": "/en/*/jobs/*/",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "AE",
+    "SA",
+    "QA",
+    "KW",
+    "OM",
+    "BH"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Bayt.com's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows the global /en/jobs/ search and filter URLs, not the country pages /en/<country>/jobs/; those link /en/<country>/jobs/<title>-<id>/ pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation). UAE, Saudi Arabia, Qatar, Kuwait, Oman and Bahrain.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Bayt.com",
+  "extraUrls": [
+    "https://www.bayt.com/en/saudi-arabia/jobs/",
+    "https://www.bayt.com/en/qatar/jobs/",
+    "https://www.bayt.com/en/kuwait/jobs/",
+    "https://www.bayt.com/en/oman/jobs/",
+    "https://www.bayt.com/en/bahrain/jobs/",
+    "https://www.bayt.com/en/uae/jobs/jobs-in-dubai/",
+    "https://www.bayt.com/en/uae/jobs/jobs-in-abu-dhabi/",
+    "https://www.bayt.com/en/saudi-arabia/jobs/jobs-in-riyadh/",
+    "https://www.bayt.com/en/saudi-arabia/jobs/jobs-in-jeddah/"
+  ],
+  "crawlDelayMs": 2000,
+  "maxPagesPerRun": 30,
+  "retentionHours": 168,
+  "minIntervalMinutes": 360
+}

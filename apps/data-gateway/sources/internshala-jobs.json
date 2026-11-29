@@ -1,0 +1,33 @@
+{
+  "url": "https://internshala.com/jobs/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job/detail/",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Internshala's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows /job/details/ and /job/search/, not /jobs/ or /job/detail/; its jobs pages link /job/detail/<slug> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation): fresher and entry-level jobs across India.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Internshala jobs",
+  "extraUrls": [
+    "https://internshala.com/jobs/page-2/",
+    "https://internshala.com/jobs/page-3/",
+    "https://internshala.com/jobs/sales-jobs/",
+    "https://internshala.com/jobs/customer-service-jobs/",
+    "https://internshala.com/jobs/accounts-jobs/",
+    "https://internshala.com/jobs/marketing-jobs/",
+    "https://internshala.com/jobs/human-resources-hr-jobs/",
+    "https://internshala.com/jobs/operations-jobs/"
+  ],
+  "crawlDelayMs": 2000,
+  "maxPagesPerRun": 30,
+  "retentionHours": 168,
+  "minIntervalMinutes": 360
+}

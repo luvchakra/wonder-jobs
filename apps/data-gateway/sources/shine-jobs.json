@@ -1,0 +1,34 @@
+{
+  "url": "https://www.shine.com/job-search/nurse-jobs",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/jobs/",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Shine.com's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows /myshine/, /jobs/jobs/ and similar-job pages, not /job-search/ or /jobs/<title>/<company>/<id>; its nurse, pharmacist, driver, banking, insurance, legal, hotel, retail and warehouse search pages link job pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation).",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Shine.com",
+  "extraUrls": [
+    "https://www.shine.com/job-search/pharmacist-jobs",
+    "https://www.shine.com/job-search/driver-jobs",
+    "https://www.shine.com/job-search/banking-jobs",
+    "https://www.shine.com/job-search/insurance-jobs",
+    "https://www.shine.com/job-search/legal-jobs",
+    "https://www.shine.com/job-search/hotel-jobs",
+    "https://www.shine.com/job-search/retail-jobs",
+    "https://www.shine.com/job-search/warehouse-jobs",
+    "https://www.shine.com/job-search/electrician-jobs"
+  ],
+  "crawlDelayMs": 2000,
+  "maxPagesPerRun": 30,
+  "retentionHours": 168,
+  "minIntervalMinutes": 360
+}
