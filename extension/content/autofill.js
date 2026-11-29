@@ -27,8 +27,11 @@
  * password, code, payment, ID, demographic, legal or right-to-work question), so the answer can be
  * remembered for the next form.
  *
- * Without a session, the original "Fill with WonderWorks" button remains: name, email, phone,
- * LinkedIn, résumé and cover letter from the prepared materials, and nothing else.
+ * Without a session it fills from the candidate's Career Profile, CV, saved answers and latest résumé: by itself on
+ * finding a form when their "Fill forms" setting says so (the default), else on their press of "Fill with
+ * WonderWorks". Outside the application systems it is built into, it runs only on sites the candidate allowed, and
+ * there only on a form that asks for a person's own details (never a sign-in, search or payment form). In this mode
+ * it presses nothing at all.
  */
 (() => {
   if (window.__wonderjobsHelper) return;
@@ -995,9 +998,9 @@
    * Profile, CV history, saved answers and latest résumé fill. Filled by the same routine as a session:
    * values set on fields, nothing pressed, nothing submitted.
    */
-  async function legacyFill() {
+  async function legacyFill(auto = false) {
     const form = readForm();
-    const [planReply, applicationReply] = await Promise.all([ask("quickPlan", { form }), ask("application", { url: location.href })]);
+    const [planReply, applicationReply] = await Promise.all([ask("quickPlan", { form, auto }), ask("application", { url: location.href })]);
     if (planReply?.error === "not_connected") return { error: "not_connected" };
     const plan = planReply?.data;
     if (!plan) return { error: "request_failed" };
@@ -1077,7 +1080,18 @@
 
   function legacyButton() {
     slot().innerHTML = `<button class="pill" id="fill">Fill with WonderWorks</button>`;
-    shadow().getElementById("fill").addEventListener("click", legacyRun);
+    shadow().getElementById("fill").addEventListener("click", () => void legacyRun());
+  }
+  /** What a fill did, on the page: what was filled, what is left for the candidate, and the offer to keep what they type. */
+  function showResult(r, auto = false) {
+    const s = slot();
+    if (r.error) {
+      s.innerHTML = `<div class="card"><div class="row" style="margin:0"><h2>${r.error === "not_connected" ? "Not connected" : "Couldn't fill this page"}</h2><button class="close" id="x">&times;</button></div><p class="muted">${r.error === "not_connected" ? "Open WonderWorks and sign in — the extension picks it up from there automatically." : "WonderWorks didn't answer. Check you're signed in, then try again."}</p></div>`;
+    } else {
+      s.innerHTML = `<div class="card"><div class="row" style="margin:0"><h2>${r.filled.length ? `Filled ${r.filled.length} field${r.filled.length === 1 ? "" : "s"}` : "Nothing to fill"}</h2><button class="close" id="x">&times;</button></div><p class="muted">${r.blocked ? esc(r.blocked) : r.application ? `Using your prepared materials for <strong>${esc(r.application.jobTitle || "this role")}</strong>.` : "From your Career Profile, CV and saved answers."}</p>${r.filled.length ? `<ul class="ok">${r.filled.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}${r.missing.length ? `<p class="muted">Left for you: ${r.missing.slice(0, 6).map(esc).join(", ")}${r.missing.length > 6 ? ` and ${r.missing.length - 6} more` : ""}.</p>` : ""}<div id="learn"></div><p class="muted">${auto ? "Filled by itself; check it before you send. To be asked first, change Fill forms in WonderWorks → Automation. " : ""}Nothing is submitted for you.${BUILT_IN ? " For step-by-step help, use Apply with Wonder from the job in WonderWorks." : ""}</p></div>`;
+      offerToRemember(r.learnable);
+    }
+    shadow().getElementById("x")?.addEventListener("click", legacyButton);
   }
   async function legacyRun() {
     const b = shadow().getElementById("fill");
@@ -1091,14 +1105,95 @@
     } catch (e) {
       r = { error: String(e?.message ?? e) };
     }
-    const s = slot();
-    if (r.error) {
-      s.innerHTML = `<div class="card"><div class="row" style="margin:0"><h2>${r.error === "not_connected" ? "Not connected" : "Couldn't fill this page"}</h2><button class="close" id="x">&times;</button></div><p class="muted">${r.error === "not_connected" ? "Open WonderWorks and sign in — the extension picks it up from there automatically." : "WonderWorks didn't answer. Check you're signed in, then try again."}</p></div>`;
-    } else {
-      s.innerHTML = `<div class="card"><div class="row" style="margin:0"><h2>${r.filled.length ? `Filled ${r.filled.length} field${r.filled.length === 1 ? "" : "s"}` : "Nothing to fill"}</h2><button class="close" id="x">&times;</button></div><p class="muted">${r.blocked ? esc(r.blocked) : r.application ? `Using your prepared materials for <strong>${esc(r.application.jobTitle || "this role")}</strong>.` : "From your Career Profile, CV and saved answers."}</p>${r.filled.length ? `<ul class="ok">${r.filled.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}${r.missing.length ? `<p class="muted">Left for you: ${r.missing.slice(0, 6).map(esc).join(", ")}${r.missing.length > 6 ? ` and ${r.missing.length - 6} more` : ""}.</p>` : ""}<div id="learn"></div><p class="muted">Nothing is submitted for you. For step-by-step help, use Apply with Wonder from the job in WonderWorks.</p></div>`;
-      offerToRemember(r.learnable);
+    showResult(r);
+  }
+
+  /* ------------------------------------------------ filling by itself */
+
+  /** The application systems the helper is built into. Anywhere else it is on a site the candidate allowed. */
+  const BUILT_IN = /(^|\.)greenhouse\.io$|^jobs\.lever\.co$|^jobs\.ashbyhq\.com$|\.myworkdayjobs\.com$/.test(location.hostname);
+
+  /** What a field asks for, in its own words (label, name, id, autocomplete, placeholder). Its value is never looked at. */
+  const PERSONAL = /\b(first|last|full|given|family|middle|sur) ?name\b|\bname\b|e ?mail|\bphone\b|\bmobile\b|\btel(ephone)?\b|\baddress\b|\bcity\b|\bpost(al)? ?code\b|\bzip\b|\bpin ?code\b|linkedin|\br[ée]sum[ée]\b|\bcv\b|date of birth|\bdob\b|qualification|\buniversity\b|\bcollege\b|\borgani[sz]ation\b|\bcompany\b|\bdesignation\b/i;
+
+  /**
+   * On a site outside the built-in list: is this a form that asks for a person's own details? At least three fields a
+   * person types into, two of them asking for something like a name, email, phone, address or résumé; never a search
+   * box, and never a sign-in or sign-up page (a password with only a few fields around it). Decided on the page, from
+   * the fields' own words, before anything is sent anywhere.
+   */
+  function worthFilling() {
+    const els = readFormEls()
+      .filter((el) => el.type !== "search" && !el.closest("[role=search]"))
+      .slice(0, 60);
+    if (els.length < 3) return false;
+    if (document.querySelector("input[type=password]") && els.length < 5) return false;
+    let personal = 0;
+    for (const el of els) {
+      const words = `${el.name || ""} ${el.id || ""} ${el.getAttribute("autocomplete") || ""} ${el.getAttribute("placeholder") || ""} ${el.getAttribute("aria-label") || ""} ${labelOf(el)}`;
+      // "firstName", "first_name" and "first-name" read as "first name".
+      if (PERSONAL.test(words.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ")) && ++personal >= 2) return true;
     }
-    shadow().getElementById("x")?.addEventListener("click", legacyButton);
+    return false;
+  }
+
+  /** Which fields are on the page now (never their values): a new step or a new form changes it. */
+  const fieldSignature = () =>
+    readFormEls()
+      .map((el) => el.name || el.id || el.type)
+      .join("|");
+
+  const MAX_AUTO_RUNS = 6;
+  let autoRuns = 0;
+  let lastAutoSig = "";
+  let watcher = null;
+
+  /**
+   * The candidate's "Fill forms" setting says fill without asking: fill this form now, once for each set of fields
+   * (a form's next step is a new set), at most six times on a page. WonderWorks checks the setting again before it
+   * answers. Where nothing could be filled by itself, an application system keeps the button for the candidate's own
+   * press; any other site is left alone.
+   */
+  async function autoRun() {
+    const sig = fieldSignature();
+    if (!sig || sig === lastAutoSig || autoRuns >= MAX_AUTO_RUNS) return;
+    lastAutoSig = sig;
+    autoRuns++;
+    let r;
+    try {
+      r = await legacyFill(true);
+    } catch {
+      r = { error: "request_failed" };
+    }
+    if (!r.error && !r.blocked && r.filled.length) showResult(r, true);
+    else if ((BUILT_IN || r.blocked) && !slot().innerHTML) legacyButton();
+    watchForMore();
+  }
+
+  /** After a fill by itself: when the page shows different fields (the next step), fill those too. Stops at the cap. */
+  function watchForMore() {
+    if (watcher || autoRuns >= MAX_AUTO_RUNS) return;
+    let timer = null;
+    watcher = new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (autoRuns >= MAX_AUTO_RUNS) {
+          watcher?.disconnect();
+          return;
+        }
+        if (fieldSignature() !== lastAutoSig && (BUILT_IN ? readFormEls().length >= 2 : worthFilling())) void autoRun();
+      }, 1500);
+    });
+    watcher.observe(document.body, { childList: true, subtree: true });
+  }
+
+  /** A form with no application behind it: fill it now, offer the button, or stay out of the way, by the candidate's setting. */
+  async function offerOrFill() {
+    const mode = (await ask("fillMode"))?.mode ?? "ask";
+    if (mode === "run") return autoRun();
+    // Off: an application system keeps its button (pressing it says where to turn filling on); other sites show nothing.
+    if (mode === "skip" && !BUILT_IN) return;
+    legacyButton();
   }
 
   /* ------------------------------------------------------------------ start */
@@ -1112,16 +1207,17 @@
       state.offDestination = !!s.offDestination;
       return startSession(s.sessionId);
     }
-    const hasForm = () => readFormEls().length >= 2;
+    // On an application system any form counts; on a site the candidate allowed, only one asking for their details.
+    const hasForm = () => (BUILT_IN ? readFormEls().length >= 2 : worthFilling());
     if (window.top !== window && !hasForm()) return;
-    if (hasForm()) return legacyButton();
+    if (hasForm()) return offerOrFill();
     let tries = 0;
     const poll = setInterval(() => {
       tries++;
       if (document.getElementById(PANEL_ID) || tries > 10) return clearInterval(poll);
       if (hasForm()) {
         clearInterval(poll);
-        legacyButton();
+        void offerOrFill();
       }
     }, 700);
   }

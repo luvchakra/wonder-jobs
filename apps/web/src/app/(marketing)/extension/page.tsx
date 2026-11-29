@@ -59,9 +59,14 @@ export default function ExtensionPage() {
                 verification challenges, an unexpected site, and on the page whose button submits — where you press Submit, unless you turned on Submit applications, when it presses Submit once every required answer is yours, and logs it.
               </p>
               <p>
-                <strong>Any other application page</strong>: open the helper and choose Fill. It fills what it can match from your Career Profile and résumé on the form you&apos;re looking at.
+                <strong>Any other form</strong>: open the helper and choose Fill. It fills what it can match from your Career Profile and résumé on the form you&apos;re looking at.
               </p>
-              <p>Greenhouse, Lever, Ashby and Workday forms run the helper automatically. On an employer&apos;s own careers site it asks you to allow that one site first — it never asks for access to every website.</p>
+              <p>
+                On Greenhouse, Lever, Ashby and Workday the helper fills a form by itself when it finds one. To be asked first, or to turn filling off, change <strong>Fill forms</strong> in WonderWorks under Automation.
+              </p>
+              <p>
+                <strong>Forms on every site</strong>: off until you choose <em>Allow on every site</em> in the helper&apos;s panel (Chrome asks you to confirm, and you can turn it off there again). While it&apos;s on, the helper notices a form that asks for your details on any site, such as a registration or an application, and fills it the same way. It leaves sign-in, search and payment forms alone.
+              </p>
             </>
           ),
         },
@@ -128,7 +133,8 @@ export default function ExtensionPage() {
               <li>It reads your prepared materials from WonderWorks with a short-lived token that is refreshed while you have WonderWorks open. There is no password or key to paste anywhere.</li>
               <li>The token never reaches the employer&apos;s page — only the helper&apos;s own background worker holds it.</li>
               <li>It reads a form&apos;s labels and choices to know what to fill. It never reads password, one-time-code or payment fields.</li>
-              <li>It sends the address of the application page you&apos;re on to WonderWorks, to find what you prepared for it. Nothing else about your browsing leaves your machine.</li>
+              <li>It sends the address of the application page you&apos;re on to WonderWorks, to find what you prepared for it, and the labels of the form it is about to fill. Nothing else about your browsing leaves your machine.</li>
+              <li>With every site allowed, it looks at a page&apos;s form fields on your machine to decide whether the form asks for your details. Only then are that form&apos;s labels sent, never what you typed.</li>
               <li>
                 It submits a form only when you turned on Submit applications. Read more in <Link href="/security">Security</Link>.
               </li>
