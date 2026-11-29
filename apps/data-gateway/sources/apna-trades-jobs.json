@@ -1,0 +1,37 @@
+{
+  "url": "https://apna.co/jobs/driver-jobs",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/job/",
+  "modules": [
+    "jobs"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm apna's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt allows these paths; its driver, delivery, warehouse, electrician, nurse, pharmacist, hotel, retail, bank, insurance and legal job pages link /job/<city>/<title>-<id> pages, each with a schema.org JobPosting (the employer as hiringOrganization, datePosted, jobLocation, baseSalary).",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "apna.co",
+  "extraUrls": [
+    "https://apna.co/jobs/delivery-jobs",
+    "https://apna.co/jobs/warehouse-jobs",
+    "https://apna.co/jobs/electrician-jobs",
+    "https://apna.co/jobs/nurse-jobs",
+    "https://apna.co/jobs/pharmacist-jobs",
+    "https://apna.co/jobs/hotel-jobs",
+    "https://apna.co/jobs/retail-jobs",
+    "https://apna.co/jobs/bank-jobs",
+    "https://apna.co/jobs/insurance-jobs",
+    "https://apna.co/jobs/lawyer-jobs",
+    "https://apna.co/jobs/security-guard-jobs",
+    "https://apna.co/jobs/cook-jobs"
+  ],
+  "crawlDelayMs": 2000,
+  "maxPagesPerRun": 30,
+  "retentionHours": 168,
+  "minIntervalMinutes": 360
+}

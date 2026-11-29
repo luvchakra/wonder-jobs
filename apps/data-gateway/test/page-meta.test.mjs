@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parsePageMeta, parseRobots } from "../src/collect.mjs";
+import { lenientJson, parsePageMeta, parseRobots, parseStructured } from "../src/collect.mjs";
 import { crawlRecords } from "../src/crawl.mjs";
 import { validateSource } from "../src/core.mjs";
 
@@ -83,4 +83,54 @@ test("the Kerala Startup Mission file is a valid source", () => {
   assert.deepEqual(Object.keys(s.pageMeta.labels).sort(), ["attr.founded", "attr.industry", "attr.sector", "location"]);
   // People are never among what it reads.
   assert.ok(!/team|founder|contact|email|phone/i.test(JSON.stringify(s.pageMeta)));
+});
+
+test("a label written with its colon passes over a search filter of the same name", () => {
+  // A career site's job page: its search box offers a "School" filter ("All") before the job's own "School:" line.
+  const html = `<html><head><meta property="og:title" content="Biology Teacher"></head><body>
+<label>School</label><select><option>All</option></select>
+<span>Job Posting Date:</span><span>25 Nov 2026</span><span>Location:</span><span>Abu Dhabi, AE</span><span>School :</span><span>The British School Al Khubairat</span>
+</body></html>`;
+  const [rec] = parsePageMeta(html, { labels: { organization: "School:", location: "Location", publishedAt: "Job Posting Date:" } });
+  assert.equal(rec.organization, "The British School Al Khubairat");
+  assert.equal(rec.location, "Abu Dhabi, AE");
+  assert.equal(rec.publishedAt, "25 Nov 2026");
+  const [plain] = parsePageMeta(html, { labels: { organization: "School" } });
+  assert.equal(plain.organization, "All", "without the colon the first match wins, as before");
+});
+
+test("a JSON-LD block with raw line breaks or an escaped apostrophe in its strings is still read", () => {
+  // As GEMS's and Taaleem's career pages print them.
+  const html = `<script type="application/ld+json">{"@context":"https://schema.org/","@type":"JobPosting","title":"Primary Teacher",
+"description":"<p>One of the UAE\\'s leading schools.\n\tApply now</p>","datePosted":"2026-11-27","hiringOrganization":{"name":"GEMS Wesgreen"}}</script>`;
+  assert.throws(() => JSON.parse(html.match(/>([\s\S]*)<\//)[1]));
+  const [rec] = parseStructured(html);
+  assert.equal(rec.title, "Primary Teacher");
+  assert.equal(rec.organization, "GEMS Wesgreen");
+  assert.match(rec.description, /UAE's leading schools\. +Apply now/);
+  assert.equal(lenientJson('{"a":"x\\\\y \\"q\\" \\u0041"}'), '{"a":"x\\\\y \\"q\\" \\u0041"}', "valid escapes are kept");
+});
+
+test("the Teaching career-site files are valid sources that read no people", () => {
+  for (const f of ["nord-anglia-careers.json", "gems-education-careers.json", "taaleem-careers.json", "bayt-teaching-gulf.json", "jobsineducation-india.json"]) {
+    const s = validateSource(JSON.parse(readFileSync(new URL("../sources/" + f, import.meta.url), "utf8")));
+    assert.equal(s.enabled, false, f + " starts paused");
+    assert.deepEqual(s.modules, ["teaching"]);
+    assert.ok(!/team|founder|contact|email|phone|recruiter|cp[A-Z]/i.test(JSON.stringify({ ...s.pageMeta, ...s.mapping })), f);
+  }
+});
+
+test("WJ-914: a heading as the title, double-escaped share text, and a label left blank", () => {
+  const html = `<html><head><title>Startup Profile | Example Hub</title><meta property="og:description" content="We&amp;rsquo;re building &amp;ldquo;clean&amp;rdquo; cold storage &amp;ndash; for farmers"></head>
+<body><h1> Krishi <b>Cold</b> Chain </h1><dl><dt>Deadline</dt><dd></dd><dd>You must be from one of the following countries:</dd><dd>India</dd><dt>Sector</dt><dd>Agritech</dd></dl></body></html>`;
+  const [rec] = parsePageMeta(html, { titleFrom: "h1", labels: { "attr.deadline": "Deadline", "attr.sector": "Sector" } });
+  assert.equal(rec.title, "Krishi Cold Chain");
+  assert.equal(rec.description, "We\u2019re building \u201cclean\u201d cold storage \u2013 for farmers");
+  // "Deadline" is printed with nothing after it but a sentence that ends in a colon: no deadline, not that sentence.
+  assert.equal(rec.attributes.deadline, undefined);
+  assert.equal(rec.attributes.sector, "Agritech");
+  // Without titleFrom the page's own <title> is used as before.
+  assert.equal(parsePageMeta(html, {})[0].title, "Startup Profile | Example Hub");
+  assert.throws(() => validateSource({ ...base, pageMeta: { titleFrom: "div" } }), /titleFrom/);
+  assert.equal(validateSource({ ...base, pageMeta: { titleFrom: "h1" } }).pageMeta.titleFrom, "h1");
 });

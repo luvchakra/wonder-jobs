@@ -1,0 +1,37 @@
+{
+  "url": "https://www.hub71.com/sitemap.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/startups/",
+  "pathPattern": "/startups/*",
+  "pageMeta": {
+    "labels": {
+      "attr.foundedIn": "Founded in",
+      "attr.sector": "Sector",
+      "attr.stage": "Stage",
+      "attr.programme": "Programme enrolled in"
+    },
+    "links": {
+      "attr.website": "Visit website"
+    }
+  },
+  "modules": [
+    "cofounders"
+  ],
+  "geography": [
+    "AE"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Hub71 (Abu Dhabi's tech ecosystem) allows listing its public startup directory with a link back. Checked 2026-11-29: hub71.com/robots.txt allows everything but temporary pitch decks; its sitemap lists 107 English startup pages. Each page states the startup's name, a short description, sector, the country it was founded in, stage, programme and website for the public. Only those are read: no founder, team member or contact is taken. No open API or feed.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Hub71",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 60
+}

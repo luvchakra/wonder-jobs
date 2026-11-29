@@ -63,6 +63,8 @@ export interface TherapistListing {
   mapUrl?: string;
   practiceKind?: string;
   phone?: string;
+  /** An outside practice a directory or register lists (not the map): that source's name, as "Listed on <name>". */
+  listedOn?: string;
   /** Open data needs its credit shown on every listing it gave (OpenStreetMap: "© OpenStreetMap contributors", ODbL). */
   attribution?: string;
 }

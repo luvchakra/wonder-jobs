@@ -232,6 +232,23 @@ test("newestPages reads only a page sitemap's last N pages, newest first, and ca
   assert.deepEqual(crawlTargets(["https://jobs.example.org/jobs/b", "https://jobs.example.org/jobs/a"], base, [], { keepOrder: true }), ["https://jobs.example.org/jobs/b", "https://jobs.example.org/jobs/a"]);
 });
 
+test("firstPages reads only a page sitemap's first N pages, in the order listed, and carries on from its cursor", async () => {
+  // Listed newest first, as WeMakeScholars' sitemap is: z, y, x are current; the rest have closed.
+  const pages = ["z", "y", "x", "w", "c", "b", "a"].map((p) => "/jobs/" + p);
+  assert.throws(() => validateSource({ ...base, firstPages: 0 }), /firstPages/);
+  assert.throws(() => validateSource({ ...base, discover: "links", url: "https://jobs.example.org/", firstPages: 3 }), /firstPages/);
+  assert.throws(() => validateSource({ ...base, firstPages: 3, newestPages: 3 }), /firstPages/);
+  const src = validateSource({ ...base, firstPages: 3, maxPagesPerRun: 2 });
+  assert.equal(src.firstPages, 3);
+  const { calls, deps } = site(pages);
+  const first = await crawlRecords(src, deps);
+  assert.deepEqual(calls.filter((c) => c.includes("/jobs/")), ["https://jobs.example.org/jobs/z", "https://jobs.example.org/jobs/y"]);
+  assert.equal(first.crawl.pages, 3);
+  const again = site(pages);
+  await crawlRecords({ ...src, crawlCursor: first.crawl.cursor }, again.deps);
+  assert.deepEqual(again.calls.filter((c) => c.includes("/jobs/")), ["https://jobs.example.org/jobs/x", "https://jobs.example.org/jobs/z"]);
+});
+
 test("a crawl source may read a Next.js listing from its page data: a dot path, and a mapping that names its title", () => {
   const nd = { ...base, nextDataPath: "props.pageProps.scholarship.scholarship", mapping: { title: "scholarshipMultilinguals.0.title" } };
   assert.equal(validateSource(nd).nextDataPath, "props.pageProps.scholarship.scholarship");
