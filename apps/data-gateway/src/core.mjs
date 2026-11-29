@@ -294,10 +294,7 @@ function attributesOf(source, value, raw) {
   if (!source.mapping) return out;
   for (const [key, path] of Object.entries(source.mapping)) {
     if (!key.startsWith("attr.")) continue;
-    // "=USD": a fact about the whole source that its records don't repeat (a shop's currency, a pre-owned shop's
-    // condition), written in the reviewed definition. Only an extra field or the organisation can be one; a title or
-    // link never is.
-    const v = typeof path === "string" && path.startsWith("=") ? path.slice(1).trim() || undefined : value(path);
+    const v = value(path);
     if (v === undefined) continue;
     out[key.slice(5)] = typeof v === "string" ? plainText(v).slice(0, 300) : v;
   }
@@ -363,10 +360,7 @@ export function normalize(source, raw, module, observedAt = iso()) {
   const scrub = (t) => (source.scrubContacts === true ? scrubContacts(t) : t);
   let title = scrub(plainText(field("title"))).slice(0, 240);
   // A feed of companies (publicCompanies) names who posted each entry as its <author>: a person, never kept as the organisation.
-  // A shop's own catalogue names the shop once, in its reviewed definition ("=Khadi India"): its feed's vendor field is a
-  // brand, a maker or a stock code, not who sells the item. Only the organisation and extra fields take a "=" value.
-  const stated = source.kind === "json_api" ? [source.mapping.organization, source.mapping.employer].find((p) => typeof p === "string" && p.startsWith("=") && p.slice(1).trim()) : undefined;
-  let organization = source.kind === "rss" && source.publicCompanies === true ? "" : scrub(plainText(stated ? stated.slice(1).trim() : field("organization") ?? field("employer"))).slice(0, 200);
+  let organization = source.kind === "rss" && source.publicCompanies === true ? "" : scrub(plainText(field("organization") ?? field("employer"))).slice(0, 200);
   // A feed whose organisation is in another field says which (and, with a pattern, which part: its first group).
   if (source.organizationFrom && source.kind === "rss") {
     const text = plainText(raw?.[source.organizationFrom.field]);

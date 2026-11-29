@@ -619,7 +619,7 @@ Looked at, not added: **Nicobar** (rate-limits our servers, 429), **India Circus
 - **A shop that prices in dollars or pounds says so** (`"attr.currency": "=USD"`), and Find shows its price as stated.
 - **A shop that sells only pre-owned goods marks every item Used** (`"attr.condition": "=Used"`; Open box for mobex.in). Where a shop also sells new goods, a filter keeps only the items whose title or type says pre-owned, refurbished or open box.
 
-Gateway change (generic, in `core.mjs`): a mapping value that starts with `=` is a fact stated in the reviewed file, allowed for the organisation and for extra fields only; a title or a link is always read from the record.
+These use the gateway's literal mapping value (`=text`, added by the Jobs session in WJ-897); no gateway code changes here. No shop file states a title, a link, a price or availability: those are always the record's own (a test checks).
 
 *Indian craft, handloom and home shops (66; rupees).*
 

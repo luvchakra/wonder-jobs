@@ -57,7 +57,7 @@ for (const name of names) {
   });
 }
 
-test("a mapping's \"=\" value is the source's own stated fact: an extra field or the organisation, never a title or link", async () => {
+test("a shop file's \"=\" values (the gateway's literal, WJ-897) state the shop, its currency and its condition", async () => {
   const { validateSource, normalize } = await import("../src/core.mjs");
   const base = read("okhai-products");
   const ok = normalize(validateSource({ ...base, mapping: { ...base.mapping, "attr.currency": "=USD", "attr.condition": "= ", employer: "=Okhai" } }), shop, "marketplace");
@@ -65,6 +65,6 @@ test("a mapping's \"=\" value is the source's own stated fact: an extra field or
   assert.equal(ok.attributes.currency, "USD");
   assert.equal(ok.attributes.condition, undefined, "an empty one is nothing");
   assert.equal(normalize(validateSource({ ...base, mapping: { ...base.mapping, employer: "=" } }), shop, "marketplace"), null, "an empty name is no business");
-  assert.equal(normalize(validateSource({ ...base, mapping: { ...base.mapping, title: "=Made up" } }), shop, "marketplace"), null, "a title is only ever read from the record");
-  assert.equal(normalize(validateSource({ ...base, mapping: { ...base.mapping, applyUrl: "=https://okhai.org/" } }), shop, "marketplace"), null, "and so is its link");
+  // No shop file states a title or a link: those are always the record's own.
+  for (const name of names) for (const key of ["id", "title", "applyUrl", "attr.price", "attr.available"]) assert.ok(!String(read(name).mapping[key]).startsWith("="), `${name} ${key}`);
 });
