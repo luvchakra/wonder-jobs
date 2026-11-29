@@ -10,7 +10,8 @@ import { allowedBy, checkRobots, decodeEntities, PAGE_ACCEPT, parseNextData, par
  *
  * Pages are found from the source URL, which is either a sitemap (`discover: "sitemap"`, nested sitemaps followed on the
  * same host) or an index page whose links are followed (`discover: "links"`). Only paths under `pathPrefix` count, and,
- * when the source sets `pathPattern`, only paths that match it whole (an event site's event pages, not its subpages).
+ * when the source sets `pathPattern`, only paths that match it whole (an event site's event pages, not its subpages),
+ * and none that match `pathExclude`.
  *
  * A site may keep its sitemap on another host (KonfHub's on files.konfhub.com): the source names it as `sitemap`, and it
  * is read only when the site's own robots.txt lists it (or it is on the site's host). Pages still come only from the site.
@@ -102,6 +103,8 @@ export function crawlTargets(urls, source, rules, { keepOrder = false } = {}) {
   const host = new URL(source.url).hostname;
   const prefix = source.pathPrefix || "/";
   const pattern = source.pathPattern ? pathMatcher(source.pathPattern) : null;
+  // Paths that match `pathExclude` are left out (a board's category pages beside its listings; WJ-915).
+  const exclude = source.pathExclude ? pathMatcher(source.pathExclude) : null;
   const seen = new Set();
   const out = [];
   for (const raw of urls) {
@@ -110,7 +113,7 @@ export function crawlTargets(urls, source, rules, { keepOrder = false } = {}) {
     u.hash = "";
     const key = u.toString();
     if (u.protocol !== "https:" || u.hostname !== host || u.username || u.password || u.port) continue;
-    if (!u.pathname.startsWith(prefix) || (pattern && !pattern.test(u.pathname)) || seen.has(key)) continue;
+    if (!u.pathname.startsWith(prefix) || (pattern && !pattern.test(u.pathname)) || (exclude && exclude.test(u.pathname)) || seen.has(key)) continue;
     if (!allowedBy(rules, u.pathname + u.search)) continue;
     seen.add(key);
     out.push(key);
