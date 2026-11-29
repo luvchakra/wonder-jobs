@@ -270,6 +270,15 @@ import evtParisQueFaire from "../../../../data-gateway/sources/paris-que-faire.j
 import evtOpenagendaFrance from "../../../../data-gateway/sources/openagenda-france.json";
 import evtBrisbaneEvents from "../../../../data-gateway/sources/brisbane-events.json";
 import evtEuskadiEvents from "../../../../data-gateway/sources/euskadi-events.json";
+// Events & Social, second pass (WJ-991)
+import evtIndiaRunning from "../../../../data-gateway/sources/indiarunning-events.json";
+import evtTradeindiaIndia from "../../../../data-gateway/sources/tradeindia-tradeshows-india.json";
+import evtTradeindiaCities from "../../../../data-gateway/sources/tradeindia-tradeshows-cities.json";
+import evtDevEventsMeetupsIndia from "../../../../data-gateway/sources/dev-events-meetups-india.json";
+import evtAlleventsCategoriesA from "../../../../data-gateway/sources/allevents-india-categories-a.json";
+import evtAlleventsCategoriesB from "../../../../data-gateway/sources/allevents-india-categories-b.json";
+import evtAlleventsCategoriesC from "../../../../data-gateway/sources/allevents-india-categories-c.json";
+import evtAlleventsCategoriesD from "../../../../data-gateway/sources/allevents-india-categories-d.json";
 /**
  * The reviewed source definitions that ship with the gateway (`apps/data-gateway/sources/*.json`), so an admin can add
  * one from the Gateway page with a tap instead of running `register.mjs` with the admin token. Adding a file there means
@@ -549,6 +558,14 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "openagenda-france.json": evtOpenagendaFrance as Record<string, unknown>,
   "brisbane-events.json": evtBrisbaneEvents as Record<string, unknown>,
   "euskadi-events.json": evtEuskadiEvents as Record<string, unknown>,
+  "indiarunning-events.json": evtIndiaRunning as Record<string, unknown>,
+  "tradeindia-tradeshows-india.json": evtTradeindiaIndia as Record<string, unknown>,
+  "tradeindia-tradeshows-cities.json": evtTradeindiaCities as Record<string, unknown>,
+  "dev-events-meetups-india.json": evtDevEventsMeetupsIndia as Record<string, unknown>,
+  "allevents-india-categories-a.json": evtAlleventsCategoriesA as Record<string, unknown>,
+  "allevents-india-categories-b.json": evtAlleventsCategoriesB as Record<string, unknown>,
+  "allevents-india-categories-c.json": evtAlleventsCategoriesC as Record<string, unknown>,
+  "allevents-india-categories-d.json": evtAlleventsCategoriesD as Record<string, unknown>,
 };
 
 export interface CatalogueEntry {

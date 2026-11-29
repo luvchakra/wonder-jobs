@@ -39,6 +39,13 @@ test("targets stay on the source's host, under its path, allowed by robots, once
   assert.deepEqual(got, ["https://jobs.example.org/jobs/1"]);
 });
 
+test("a page named on the bare host or on www. is the same site, read on the source's own host", () => {
+  const www = { url: "https://www.races.example.org/sitemap.xml", pathPrefix: "/events/" };
+  assert.deepEqual(crawlTargets(["https://races.example.org/events/a", "https://www.races.example.org/events/a", "https://other.races.example.org/events/b"], www, []), ["https://www.races.example.org/events/a"]);
+  const bare = { url: "https://races.example.org/sitemap.xml", pathPrefix: "/events/" };
+  assert.deepEqual(crawlTargets(["https://www.races.example.org/events/c", "https://wwww.races.example.org/events/d"], bare, []), ["https://races.example.org/events/c"]);
+});
+
 test("a run reads its share politely and the next run carries on", async () => {
   const s = site(["/jobs/1", "/jobs/2", "/jobs/3", "/jobs/4", "/jobs/5", "/jobs/private/9"]);
   const src = validateSource(base);

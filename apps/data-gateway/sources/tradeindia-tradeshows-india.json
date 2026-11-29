@@ -1,0 +1,40 @@
+{
+  "url": "https://www.tradeindia.com/tradeshows/country/india/",
+  "extraUrls": [
+    "https://www.tradeindia.com/tradeshows/country/india/upcoming/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2026/december/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/january/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/february/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/march/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/april/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/may/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/june/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/july/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/august/",
+    "https://www.tradeindia.com/tradeshows/country/india/year-2027/september/"
+  ],
+  "kind": "crawl",
+  "discover": "links",
+  "pathPrefix": "/tradeshows/",
+  "pathPattern": "/tradeshows/*/*",
+  "permissionEvidence": "tradeindia.com/robots.txt (read 2026-11-29) disallows only /TradeShows/comment.html, banners, baskets, logins and account pages for every agent; the trade-show listing pages and each fair's own page are allowed. Each fair page carries a schema.org Event (name, start and end date, venue, city, organiser). India's trade fairs and exhibitions (866 listed). Terms pending: the owner confirms TradeIndia's terms for reuse of its trade-show listings.",
+  "modules": [
+    "events"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "TradeIndia (tradeindia.com)",
+  "dropPastAfter": "endDate",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 720
+}

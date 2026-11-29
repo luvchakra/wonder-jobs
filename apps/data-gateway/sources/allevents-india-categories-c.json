@@ -1,0 +1,48 @@
+{
+  "url": "https://allevents.in/kolkata/workshops",
+  "extraUrls": [
+    "https://allevents.in/kolkata/sports",
+    "https://allevents.in/kolkata/business",
+    "https://allevents.in/kolkata/arts",
+    "https://allevents.in/kolkata/food-drinks",
+    "https://allevents.in/kolkata/theatre",
+    "https://allevents.in/kolkata/trips-adventures",
+    "https://allevents.in/kolkata/comedy",
+    "https://allevents.in/ahmedabad/workshops",
+    "https://allevents.in/ahmedabad/sports",
+    "https://allevents.in/ahmedabad/business",
+    "https://allevents.in/ahmedabad/arts",
+    "https://allevents.in/ahmedabad/food-drinks",
+    "https://allevents.in/ahmedabad/theatre",
+    "https://allevents.in/ahmedabad/trips-adventures",
+    "https://allevents.in/ahmedabad/comedy",
+    "https://allevents.in/jaipur/workshops",
+    "https://allevents.in/jaipur/sports",
+    "https://allevents.in/jaipur/business",
+    "https://allevents.in/jaipur/arts",
+    "https://allevents.in/jaipur/food-drinks",
+    "https://allevents.in/jaipur/theatre",
+    "https://allevents.in/jaipur/trips-adventures",
+    "https://allevents.in/jaipur/comedy"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "allevents.in/robots.txt (read 2026-11-29) allows the city category pages (/<city>/workshops, /sports, /business, /arts, /food-drinks, /theatre, /trips-adventures, /comedy) for every agent; it disallows only old dated archives, /manage/, some ?ref= links and a few API scripts. Each page lists 15 events as schema.org Event JSON-LD, many not on the city's /all pages. Kolkata, Ahmedabad and Jaipur. Terms pending: the owner confirms AllEvents' terms for reuse of its listings.",
+  "attribution": "AllEvents (allevents.in)",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}

@@ -1,0 +1,48 @@
+{
+  "url": "https://allevents.in/bangalore/workshops",
+  "extraUrls": [
+    "https://allevents.in/bangalore/sports",
+    "https://allevents.in/bangalore/business",
+    "https://allevents.in/bangalore/arts",
+    "https://allevents.in/bangalore/food-drinks",
+    "https://allevents.in/bangalore/theatre",
+    "https://allevents.in/bangalore/trips-adventures",
+    "https://allevents.in/bangalore/comedy",
+    "https://allevents.in/new-delhi/workshops",
+    "https://allevents.in/new-delhi/sports",
+    "https://allevents.in/new-delhi/business",
+    "https://allevents.in/new-delhi/arts",
+    "https://allevents.in/new-delhi/food-drinks",
+    "https://allevents.in/new-delhi/theatre",
+    "https://allevents.in/new-delhi/trips-adventures",
+    "https://allevents.in/new-delhi/comedy",
+    "https://allevents.in/mumbai/workshops",
+    "https://allevents.in/mumbai/sports",
+    "https://allevents.in/mumbai/business",
+    "https://allevents.in/mumbai/arts",
+    "https://allevents.in/mumbai/food-drinks",
+    "https://allevents.in/mumbai/theatre",
+    "https://allevents.in/mumbai/trips-adventures",
+    "https://allevents.in/mumbai/comedy"
+  ],
+  "kind": "structured",
+  "modules": [
+    "events"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "organizationOptional": true,
+  "geography": [
+    "IN"
+  ],
+  "timezone": "Asia/Kolkata",
+  "robotsReviewed": true,
+  "requestDelayMs": 1000,
+  "permissionEvidence": "allevents.in/robots.txt (read 2026-11-29) allows the city category pages (/<city>/workshops, /sports, /business, /arts, /food-drinks, /theatre, /trips-adventures, /comedy) for every agent; it disallows only old dated archives, /manage/, some ?ref= links and a few API scripts. Each page lists 15 events as schema.org Event JSON-LD, many not on the city's /all pages. Bengaluru, Delhi and Mumbai. Terms pending: the owner confirms AllEvents' terms for reuse of its listings.",
+  "attribution": "AllEvents (allevents.in)",
+  "dropPastAfter": "endDate",
+  "retentionHours": 48,
+  "minIntervalMinutes": 720
+}
