@@ -24,7 +24,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Matr Boomie",
     "organizationUrl": "https://www.matrboomie.com/",
     "description": "body_html",
     "applyUrl": "https://www.matrboomie.com/products/{handle}",

@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Fair Trade Winds",
     "organizationUrl": "https://www.fairtradewinds.net/",
     "description": "body_html",
     "applyUrl": "https://www.fairtradewinds.net/products/{handle}",

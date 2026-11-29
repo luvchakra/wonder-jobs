@@ -23,7 +23,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Global Goods Partners",
     "organizationUrl": "https://globalgoodspartners.org/",
     "description": "body_html",
     "applyUrl": "https://globalgoodspartners.org/products/{handle}",

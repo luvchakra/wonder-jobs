@@ -31,7 +31,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Brown Living",
     "organizationUrl": "https://brownliving.in/",
     "description": "body_html",
     "applyUrl": "https://brownliving.in/products/{handle}",

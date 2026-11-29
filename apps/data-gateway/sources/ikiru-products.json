@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=IKIRU",
     "organizationUrl": "https://ikiru.in/",
     "description": "body_html",
     "applyUrl": "https://ikiru.in/products/{handle}",

@@ -24,7 +24,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Dharavi Market",
     "organizationUrl": "https://dharavimarket.com/",
     "description": "body_html",
     "applyUrl": "https://dharavimarket.com/products/{handle}",

@@ -20,7 +20,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Peoli",
     "organizationUrl": "https://peoli.in/",
     "description": "body_html",
     "applyUrl": "https://peoli.in/products/{handle}",

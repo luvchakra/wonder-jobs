@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Home Artisan",
     "organizationUrl": "https://homeartisan.in/",
     "description": "body_html",
     "applyUrl": "https://homeartisan.in/products/{handle}",

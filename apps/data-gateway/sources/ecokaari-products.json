@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=EcoKaari",
     "organizationUrl": "https://ecokaari.org/",
     "description": "body_html",
     "applyUrl": "https://ecokaari.org/products/{handle}",

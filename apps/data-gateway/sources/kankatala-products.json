@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Kankatala",
     "organizationUrl": "https://kankatala.com/",
     "description": "body_html",
     "applyUrl": "https://kankatala.com/products/{handle}",

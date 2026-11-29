@@ -20,7 +20,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=IKKIS",
     "organizationUrl": "https://ikkis.in/",
     "description": "body_html",
     "applyUrl": "https://ikkis.in/products/{handle}",

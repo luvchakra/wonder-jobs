@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=VarEesha",
     "organizationUrl": "https://vareesha.com/",
     "description": "body_html",
     "applyUrl": "https://vareesha.com/products/{handle}",

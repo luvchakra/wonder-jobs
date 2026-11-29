@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Parisera",
     "organizationUrl": "https://parisera.com/",
     "description": "body_html",
     "applyUrl": "https://parisera.com/products/{handle}",

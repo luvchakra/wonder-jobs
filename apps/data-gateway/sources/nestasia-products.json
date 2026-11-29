@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Nestasia",
     "organizationUrl": "https://nestasia.in/",
     "description": "body_html",
     "applyUrl": "https://nestasia.in/products/{handle}",

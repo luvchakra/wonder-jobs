@@ -24,7 +24,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Ten Thousand Villages",
     "organizationUrl": "https://www.tenthousandvillages.com/",
     "description": "body_html",
     "applyUrl": "https://www.tenthousandvillages.com/products/{handle}",

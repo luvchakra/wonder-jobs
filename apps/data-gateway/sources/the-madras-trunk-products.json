@@ -31,7 +31,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=The Madras Trunk",
     "organizationUrl": "https://www.themadrastrunk.com/",
     "description": "body_html",
     "applyUrl": "https://www.themadrastrunk.com/products/{handle}",

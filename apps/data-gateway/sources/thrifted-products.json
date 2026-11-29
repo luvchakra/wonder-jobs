@@ -31,7 +31,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Thrifted.com",
     "organizationUrl": "https://thrifted.com/",
     "description": "body_html",
     "applyUrl": "https://thrifted.com/products/{handle}",

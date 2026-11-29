@@ -29,7 +29,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Grest",
     "organizationUrl": "https://grest.in/",
     "description": "body_html",
     "applyUrl": "https://grest.in/products/{handle}",

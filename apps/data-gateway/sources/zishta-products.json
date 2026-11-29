@@ -26,7 +26,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Zishta",
     "organizationUrl": "https://zishta.com/",
     "description": "body_html",
     "applyUrl": "https://zishta.com/products/{handle}",

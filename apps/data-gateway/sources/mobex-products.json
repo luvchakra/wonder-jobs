@@ -31,7 +31,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=mobex.in",
     "organizationUrl": "https://mobex.in/",
     "description": "body_html",
     "applyUrl": "https://mobex.in/products/{handle}",

@@ -24,7 +24,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Peepul Tree",
     "organizationUrl": "https://peepultree.world/",
     "description": "body_html",
     "applyUrl": "https://peepultree.world/products/{handle}",

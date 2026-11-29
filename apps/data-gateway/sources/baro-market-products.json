@@ -23,7 +23,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Baro Market",
     "organizationUrl": "https://baromarket.in/",
     "description": "body_html",
     "applyUrl": "https://baromarket.in/products/{handle}",

@@ -20,7 +20,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Dwij",
     "organizationUrl": "https://dwijproducts.com/",
     "description": "body_html",
     "applyUrl": "https://dwijproducts.com/products/{handle}",

@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Ekaya Banaras",
     "organizationUrl": "https://www.ekaya.in/",
     "description": "body_html",
     "applyUrl": "https://www.ekaya.in/products/{handle}",

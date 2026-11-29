@@ -23,7 +23,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=EkiBeki",
     "organizationUrl": "https://ekibeki.com/",
     "description": "body_html",
     "applyUrl": "https://ekibeki.com/products/{handle}",

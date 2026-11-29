@@ -20,7 +20,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Iraaya",
     "organizationUrl": "https://iraaya.com/",
     "description": "body_html",
     "applyUrl": "https://iraaya.com/products/{handle}",

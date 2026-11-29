@@ -27,7 +27,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Nappa Dori",
     "organizationUrl": "https://nappadori.com/",
     "description": "body_html",
     "applyUrl": "https://nappadori.com/products/{handle}",

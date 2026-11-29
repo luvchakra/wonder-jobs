@@ -24,7 +24,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Artisans Crest",
     "organizationUrl": "https://artisanscrest.com/",
     "description": "body_html",
     "applyUrl": "https://artisanscrest.com/products/{handle}",

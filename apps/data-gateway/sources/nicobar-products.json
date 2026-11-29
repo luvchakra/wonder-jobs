@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Nicobar",
     "organizationUrl": "https://www.nicobar.com/",
     "description": "body_html",
     "applyUrl": "https://www.nicobar.com/products/{handle}",

@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Zwende",
     "organizationUrl": "https://zwende.com/",
     "description": "body_html",
     "applyUrl": "https://zwende.com/products/{handle}",

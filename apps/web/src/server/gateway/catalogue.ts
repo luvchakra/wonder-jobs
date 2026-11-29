@@ -78,7 +78,6 @@ import phoolProducts from "../../../../data-gateway/sources/phool-products.json"
 import pinklayProducts from "../../../../data-gateway/sources/pinklay-products.json";
 import ptalProducts from "../../../../data-gateway/sources/ptal-products.json";
 import rangsutraProducts from "../../../../data-gateway/sources/rangsutra-products.json";
-import refitGlobalProducts from "../../../../data-gateway/sources/refit-global-products.json";
 import rokitProducts from "../../../../data-gateway/sources/rokit-products.json";
 import shilpsutraProducts from "../../../../data-gateway/sources/shilpsutra-products.json";
 import sirohiProducts from "../../../../data-gateway/sources/sirohi-products.json";
@@ -92,7 +91,6 @@ import theBombayStoreProducts from "../../../../data-gateway/sources/the-bombay-
 import theDecorKartProducts from "../../../../data-gateway/sources/the-decor-kart-products.json";
 import theIndianEthnicCoProducts from "../../../../data-gateway/sources/the-indian-ethnic-co-products.json";
 import theMadrasTrunkProducts from "../../../../data-gateway/sources/the-madras-trunk-products.json";
-import theSummerHouseProducts from "../../../../data-gateway/sources/the-summer-house-products.json";
 import thriftedProducts from "../../../../data-gateway/sources/thrifted-products.json";
 import upasanaProducts from "../../../../data-gateway/sources/upasana-products.json";
 import upcycleluxeProducts from "../../../../data-gateway/sources/upcycleluxe-products.json";
@@ -250,7 +248,6 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "pinklay-products.json": pinklayProducts as Record<string, unknown>,
   "ptal-products.json": ptalProducts as Record<string, unknown>,
   "rangsutra-products.json": rangsutraProducts as Record<string, unknown>,
-  "refit-global-products.json": refitGlobalProducts as Record<string, unknown>,
   "rokit-products.json": rokitProducts as Record<string, unknown>,
   "shilpsutra-products.json": shilpsutraProducts as Record<string, unknown>,
   "sirohi-products.json": sirohiProducts as Record<string, unknown>,
@@ -264,7 +261,6 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "the-decor-kart-products.json": theDecorKartProducts as Record<string, unknown>,
   "the-indian-ethnic-co-products.json": theIndianEthnicCoProducts as Record<string, unknown>,
   "the-madras-trunk-products.json": theMadrasTrunkProducts as Record<string, unknown>,
-  "the-summer-house-products.json": theSummerHouseProducts as Record<string, unknown>,
   "thrifted-products.json": thriftedProducts as Record<string, unknown>,
   "upasana-products.json": upasanaProducts as Record<string, unknown>,
   "upcycleluxe-products.json": upcycleluxeProducts as Record<string, unknown>,

@@ -20,7 +20,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=SOKO",
     "organizationUrl": "https://shopsoko.com/",
     "description": "body_html",
     "applyUrl": "https://shopsoko.com/products/{handle}",

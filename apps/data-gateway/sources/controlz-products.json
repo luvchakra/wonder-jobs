@@ -26,7 +26,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=Control Z",
     "organizationUrl": "https://controlz.world/",
     "description": "body_html",
     "applyUrl": "https://controlz.world/products/{handle}",

@@ -25,7 +25,7 @@
   "mapping": {
     "id": "id",
     "title": "title",
-    "employer": "vendor",
+    "employer": "=The Bombay Store",
     "organizationUrl": "https://thebombaystore.com/",
     "description": "body_html",
     "applyUrl": "https://thebombaystore.com/products/{handle}",

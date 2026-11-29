@@ -39,7 +39,9 @@ for (const name of names) {
     assert.equal(all.results.length, 1, "a product makes a listing; one the filter doesn't name is left out");
     assert.equal(all.filtered, f ? 1 : 0);
     const r = all.results[0];
-    assert.equal(r.organization, "Rangsutra");
+    // The seller is the shop, as its reviewed file names it; the three first shops' feeds name the maker instead.
+    if (def.mapping.employer.startsWith("=")) { assert.equal(r.organization, def.mapping.employer.slice(1)); assert.ok(def.attribution.startsWith(r.organization + " (")); }
+    else assert.equal(r.organization, "Rangsutra");
     assert.equal(new URL(r.canonicalUrl).hostname, host);
     assert.match(r.canonicalUrl, /\/products\/hand-block-printed-cushion-cover$/);
     assert.equal(r.attributes.price, "650.00");
@@ -55,12 +57,14 @@ for (const name of names) {
   });
 }
 
-test("a mapping's \"=\" value is the source's own stated fact, for extra fields only", async () => {
+test("a mapping's \"=\" value is the source's own stated fact: an extra field or the organisation, never a title or link", async () => {
   const { validateSource, normalize } = await import("../src/core.mjs");
-  const def = { ...read("okhai-products"), mapping: { ...read("okhai-products").mapping, "attr.currency": "=USD", "attr.condition": "= ", employer: "=Someone" } };
-  const r = normalize(validateSource(def), shop, "marketplace");
-  assert.equal(r, null, "a business name is never made up: \"=\" is a path like any other outside attr.*");
-  const ok = normalize(validateSource({ ...def, mapping: { ...def.mapping, employer: "vendor" } }), shop, "marketplace");
+  const base = read("okhai-products");
+  const ok = normalize(validateSource({ ...base, mapping: { ...base.mapping, "attr.currency": "=USD", "attr.condition": "= ", employer: "=Okhai" } }), shop, "marketplace");
+  assert.equal(ok.organization, "Okhai");
   assert.equal(ok.attributes.currency, "USD");
   assert.equal(ok.attributes.condition, undefined, "an empty one is nothing");
+  assert.equal(normalize(validateSource({ ...base, mapping: { ...base.mapping, employer: "=" } }), shop, "marketplace"), null, "an empty name is no business");
+  assert.equal(normalize(validateSource({ ...base, mapping: { ...base.mapping, title: "=Made up" } }), shop, "marketplace"), null, "a title is only ever read from the record");
+  assert.equal(normalize(validateSource({ ...base, mapping: { ...base.mapping, applyUrl: "=https://okhai.org/" } }), shop, "marketplace"), null, "and so is its link");
 });
