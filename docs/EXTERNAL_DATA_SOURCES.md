@@ -209,8 +209,50 @@ India pass (2026-11-01): FreeJobAlert RSS, SarkariResult, Jagran Josh | Feeds an
 | India | No open source | Best route is gateway partner uploads from schools and recruiters (shared-layer session). |
 | Careers360-style vacancy estimates (~3.57 lakh vacant posts, 2025) | News analysis | Not a feed. |
 
+**More sources, 2026-11-29 (WJ-950; owner, 2026-11-28: "go deeper, look for more sources")**
+
+Each was fetched on 2026-11-29 with the gateway's own validate-and-fetch code against the live site; the count is what one run (or the few pages tried) returned. Gateway sources are in the catalogue, paused until Test and Activate. Every one is **terms pending** (what to confirm is in its permission evidence); none is stated as cleared.
+
+| Source | File / id | Kind | Place | Tested |
+|---|---|---|---|---|
+| School networks' own job boards | `teach_school_boards` (`server/teaching/boards.ts::TEACHING_ATS_BOARDS`) | Public ATS boards, no key: SmartRecruiters (KIPP, Uncommon Schools), Greenhouse (Achievement First, Edmentum, Democracy Prep, Saga Education, Harlem Village Academies, IXL Learning), Lever (Rocketship, Mastery Schools, KIPP SoCal), Ashby (Stepful, Primer, Preply) | US, remote | **Live.** 14 boards, about 400 teaching-titled posts between them (KIPP has 562 posts in all; a search reads its first 100). Terms pending: each platform's public job-board terms. |
+| Academic Jobs Online | `academic-jobs-online.json` | RSS | Global | 103 teaching and faculty posts of 278 |
+| MathJobs.Org | `mathjobs.json` | RSS | Global | 140 of 269 |
+| Times Higher Education Unijobs | `the-unijobs.json`, `the-unijobs-professor.json` | RSS (newest 20 per keyword) | Global | 20 + 20 |
+| The Chronicle of Higher Education Jobs | `chronicle-jobs.json` | RSS | US, global | 19 |
+| Inside Higher Ed Careers | `inside-higher-ed-careers.json` | RSS | US | 20 |
+| MLA Job List | `mla-job-list.json` | RSS | US, global | 18 |
+| HigherEdJobs, higher-education faculty | `higheredjobs-education-faculty.json` | RSS (one category; more categories at higheredjobs.com/rss) | US | 13 of 16 |
+| MyCareersFuture, Singapore | `mycareersfuture-teaching.json` | Public JSON API, paged | Singapore | 179 of the first 200 (about 1,800 match "teacher") |
+| FacultyPlus | `facultyplus-india.json` | Crawl of its newest posts | **India** | 4 of 12 pages (only current posts carry JobPosting data) |
+| apna, teaching | `apna-teaching-jobs.json` | Crawl of teacher, tutor, lecturer job pages | **India** | 5 of 6 pages; 51 found |
+| WorkIndia, teaching | `workindia-teaching-jobs.json` | Crawl | **India** | 2 of 6 pages; 69 found |
+| Internshala, teaching jobs | `internshala-teaching-jobs.json` | Crawl | **India** | 4 of 10 pages; 91 found |
+| Shine.com, teaching | `shine-teaching-jobs.json` | Crawl | **India** | 6 of 6 pages; 40 found |
+| PlacementIndia, teaching | `placementindia-teaching-jobs.json` | Crawl | **India** | 6 of 6 pages; 68 found |
+| Tes Jobs | `tes-jobs.json` | Crawl of its jobs sitemap | UK, international schools | 6 of 6 pages; about 7,300 vacancies listed (5,000 read per cycle) |
+| Ajarn.com | `ajarn-thailand.json` | Crawl | Thailand | 6 of 6 pages; 100 found |
+| NZ Education Gazette | `nz-education-gazette.json` | Crawl of its sitemap | New Zealand | 6 of 6 pages; 1,040 found |
+
+A crawl reads up to 30 pages a run and adds to earlier runs, so the India sources fill over several days. A feed whose organisation is in another field now says so (`organizationFrom`, a small generic gateway option: Academic Jobs Online and MathJobs name it in `dc:creator`, HigherEdJobs in the description).
+
+**Tried 2026-11-29, not added**
+
+| Source | Result |
+|---|---|
+| Canada Job Bank search feed | Answered once (89 entries), then reset the connection on every later request; not built. |
+| The Muse, NSTA / ACM / NAIS / ASCD career centres, Jora India, JobsInJapan, AcademicKeys, Schools Week, Azim Premji Foundation, Seriousteachers, GaijinPot | Refused the fetch (Cloudflare challenge, 403 or no answer); recorded and skipped. |
+| EURAXESS | Its jobs feed answers 403. |
+| Guardian Jobs | Closed (redirects to a notice). New Scientist Jobs: closed. |
+| Remotive, Remote OK, Working Nomads, Arbeitnow | Open APIs, but 0–1 teaching posts each on the day. |
+| AcademicTransfer (NL) | Pages carry JobPosting data, but robots.txt sets Crawl-delay 10 (4 pages a run) and none of those read was a teaching post. |
+| Freshersworld, Education Posts (Ireland), TEFL.com, eslbase, Teacher Horizons, GoAbroad, WA and Queensland government jobs | No JobPosting data on listing pages, or no listing pages a crawl can reach. |
+| H-Net, PhilJobs, HERC, Earthworks | No feed at the addresses tried. |
+| Ed-tech and school boards with no teaching posts on the day | Khan Academy, Coursera, Udemy, GoStudent, Outschool, Cambly, Relay, Minerva, Guild, BASIS, Unacademy, Newton School (boards answer; none had a teaching-titled post). No public board found for Cuemath, Vedantu, BYJU'S, PhysicsWallah, upGrad, LEAD, Orchids, VIBGYOR or Teach For India on the six platforms. |
+| KVS, NVS, state boards, Indian university recruitment pages | Not re-tried: the 2026-11-01 result stands (no feed or JobPosting data; KVS and NVS don't answer from our servers). |
+
 **Open issues**
-1. **No live Indian school-vacancy feed.** Coverage depends on Adzuna/Jooble keys and on schools posting on WonderWorks.
+1. **No official Indian school-vacancy feed.** Coverage comes from six Indian job sites' teaching pages (above, once activated), Adzuna/Jooble keys, and schools posting on WonderWorks.
 2. **Private schools and tutors** mostly hire through channels with no API.
 3. **Minors:** the platform doc marks Teaching as a sensitive module (minors). Any outside source must not carry student data.
 

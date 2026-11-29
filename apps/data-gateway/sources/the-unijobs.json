@@ -1,0 +1,25 @@
+{
+  "url": "https://www.timeshighereducation.com/unijobs/jobsrss/?keywords=lecturer",
+  "kind": "rss",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 360,
+  "geography": [
+    "global"
+  ],
+  "titleCompanyPrefix": true,
+  "moduleFilter": {
+    "teaching": {
+      "field": "title",
+      "match": "\\b(teacher|teaching|tutor|tuition|lecturer|professor|faculty|educator|instructor|PRT|TGT|PGT|trainer|coach|mentor)\\b"
+    }
+  },
+  "attribution": "Times Higher Education Unijobs",
+  "permissionEvidence": "terms pending: confirm Times Higher Education's terms allow showing its job listings with a link back (a commercial higher-education job board; written permission may be better). Checked 2026-11-29: its own public RSS feed (the newest 20-25 posts matching the keyword), each item titled \"Institution: Post\" with its date and a link to its own page. Only teaching and faculty titles are kept."
+}

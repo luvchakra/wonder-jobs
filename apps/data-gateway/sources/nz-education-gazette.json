@@ -1,0 +1,24 @@
+{
+  "url": "https://gazette.education.govt.nz/",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "sitemap": "https://gazette.education.govt.nz/sitemap.xml",
+  "pathPrefix": "/vacancies/",
+  "modules": [
+    "teaching"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "retentionHours": 168,
+  "minIntervalMinutes": 1440,
+  "crawlDelayMs": 2000,
+  "geography": [
+    "NZ"
+  ],
+  "maxPagesPerRun": 30,
+  "attribution": "Education Gazette | Tukutuku Kōrero (NZ Ministry of Education)",
+  "permissionEvidence": "terms pending: confirm the Education Gazette's copyright terms (Crown copyright, NZ Ministry of Education) allow reuse of its vacancy notices. Checked 2026-11-29: robots.txt allows / (not /listings, /account, /api) and lists /sitemap.xml; each /vacancies/<id> page carries a schema.org JobPosting (the school or centre as hiringOrganization, datePosted). New Zealand schools, kura and early-learning centres.",
+  "robotsReviewed": true
+}

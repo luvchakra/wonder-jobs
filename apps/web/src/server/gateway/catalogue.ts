@@ -44,6 +44,24 @@ import osmTherapistsSouth from "../../../../data-gateway/sources/osm-therapists-
 import osmTherapistsWest from "../../../../data-gateway/sources/osm-therapists-west.json";
 import teachaway from "../../../../data-gateway/sources/teachaway-international.json";
 import ukTeachingVacancies from "../../../../data-gateway/sources/uk-teaching-vacancies.json";
+import teachAcademicJobsOnline from "../../../../data-gateway/sources/academic-jobs-online.json";
+import teachMathjobs from "../../../../data-gateway/sources/mathjobs.json";
+import teachTheUnijobs from "../../../../data-gateway/sources/the-unijobs.json";
+import teachTheUnijobsProfessor from "../../../../data-gateway/sources/the-unijobs-professor.json";
+import teachChronicleJobs from "../../../../data-gateway/sources/chronicle-jobs.json";
+import teachInsideHigherEdCareers from "../../../../data-gateway/sources/inside-higher-ed-careers.json";
+import teachMlaJobList from "../../../../data-gateway/sources/mla-job-list.json";
+import teachHigheredjobsEducationFaculty from "../../../../data-gateway/sources/higheredjobs-education-faculty.json";
+import teachMycareersfutureTeaching from "../../../../data-gateway/sources/mycareersfuture-teaching.json";
+import teachFacultyplusIndia from "../../../../data-gateway/sources/facultyplus-india.json";
+import teachApnaTeachingJobs from "../../../../data-gateway/sources/apna-teaching-jobs.json";
+import teachWorkindiaTeachingJobs from "../../../../data-gateway/sources/workindia-teaching-jobs.json";
+import teachInternshalaTeachingJobs from "../../../../data-gateway/sources/internshala-teaching-jobs.json";
+import teachShineTeachingJobs from "../../../../data-gateway/sources/shine-teaching-jobs.json";
+import teachPlacementindiaTeachingJobs from "../../../../data-gateway/sources/placementindia-teaching-jobs.json";
+import teachTesJobs from "../../../../data-gateway/sources/tes-jobs.json";
+import teachAjarnThailand from "../../../../data-gateway/sources/ajarn-thailand.json";
+import teachNzEducationGazette from "../../../../data-gateway/sources/nz-education-gazette.json";
 import weWorkRemotelyProgramming from "../../../../data-gateway/sources/we-work-remotely-programming.json";
 import weWorkRemotelyFullStack from "../../../../data-gateway/sources/we-work-remotely-full-stack.json";
 import weWorkRemotelyBackEnd from "../../../../data-gateway/sources/we-work-remotely-back-end.json";
@@ -112,6 +130,25 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "osm-therapists-west.json": osmTherapistsWest as Record<string, unknown>,
   "teachaway-international.json": teachaway as Record<string, unknown>,
   "uk-teaching-vacancies.json": ukTeachingVacancies as Record<string, unknown>,
+  // Teaching: more sources (WJ-950), each tested live 2026-11-29; terms pending in each one's permission evidence.
+  "academic-jobs-online.json": teachAcademicJobsOnline as Record<string, unknown>,
+  "mathjobs.json": teachMathjobs as Record<string, unknown>,
+  "the-unijobs.json": teachTheUnijobs as Record<string, unknown>,
+  "the-unijobs-professor.json": teachTheUnijobsProfessor as Record<string, unknown>,
+  "chronicle-jobs.json": teachChronicleJobs as Record<string, unknown>,
+  "inside-higher-ed-careers.json": teachInsideHigherEdCareers as Record<string, unknown>,
+  "mla-job-list.json": teachMlaJobList as Record<string, unknown>,
+  "higheredjobs-education-faculty.json": teachHigheredjobsEducationFaculty as Record<string, unknown>,
+  "mycareersfuture-teaching.json": teachMycareersfutureTeaching as Record<string, unknown>,
+  "facultyplus-india.json": teachFacultyplusIndia as Record<string, unknown>,
+  "apna-teaching-jobs.json": teachApnaTeachingJobs as Record<string, unknown>,
+  "workindia-teaching-jobs.json": teachWorkindiaTeachingJobs as Record<string, unknown>,
+  "internshala-teaching-jobs.json": teachInternshalaTeachingJobs as Record<string, unknown>,
+  "shine-teaching-jobs.json": teachShineTeachingJobs as Record<string, unknown>,
+  "placementindia-teaching-jobs.json": teachPlacementindiaTeachingJobs as Record<string, unknown>,
+  "tes-jobs.json": teachTesJobs as Record<string, unknown>,
+  "ajarn-thailand.json": teachAjarnThailand as Record<string, unknown>,
+  "nz-education-gazette.json": teachNzEducationGazette as Record<string, unknown>,
   "we-work-remotely-programming.json": weWorkRemotelyProgramming as Record<string, unknown>,
   "we-work-remotely-full-stack.json": weWorkRemotelyFullStack as Record<string, unknown>,
   "we-work-remotely-back-end.json": weWorkRemotelyBackEnd as Record<string, unknown>,
