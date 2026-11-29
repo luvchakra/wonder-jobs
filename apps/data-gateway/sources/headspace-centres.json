@@ -1,0 +1,24 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "robotsReviewed": true,
+  "url": "https://headspace.org.au/headspace-centres/",
+  "kind": "crawl",
+  "discover": "links",
+  "pathPattern": "/headspace-centres/*",
+  "geography": [
+    "AU"
+  ],
+  "permissionEvidence": "headspace.org.au/robots.txt read 2026-11-29. headspace (Australia's National Youth Mental Health Foundation) lists its centres; each centre page states itself as schema.org LocalBusiness (name, town, state). The organisation's own centres; no phone, email or street address is kept. Terms pending: the owner confirms headspace's terms of use.",
+  "attribution": "headspace (headspace.org.au)",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 4320
+}

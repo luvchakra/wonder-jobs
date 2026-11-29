@@ -1,0 +1,25 @@
+{
+  "modules": [
+    "therapists"
+  ],
+  "permission": "terms_permit",
+  "termsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "publicBusinesses": true,
+  "robotsReviewed": true,
+  "url": "https://www.mindtalk.in/",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "sitemap": "https://www.mindtalk.in/sitemap.xml",
+  "pathPrefix": "/centers/",
+  "geography": [
+    "IN"
+  ],
+  "permissionEvidence": "mindtalk.in/robots.txt read 2026-11-29. Mindtalk (by Cadabams) lists its own mental-health centres in Bengaluru; each centre page states itself as schema.org LocalBusiness and MedicalClinic. The organisation's own centres; no phone, email or street address is kept. Terms pending: the owner confirms Mindtalk's terms.",
+  "attribution": "Mindtalk (mindtalk.in)",
+  "maxPagesPerRun": 20,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 10080
+}

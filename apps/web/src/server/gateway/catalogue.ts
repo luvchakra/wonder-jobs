@@ -141,6 +141,21 @@ import osmTherapistsMore from "../../../../data-gateway/sources/osm-therapists-m
 import osmTherapistsNorth from "../../../../data-gateway/sources/osm-therapists-north.json";
 import osmTherapistsSouth from "../../../../data-gateway/sources/osm-therapists-south.json";
 import osmTherapistsWest from "../../../../data-gateway/sources/osm-therapists-west.json";
+import thpCmhaBranches from "../../../../data-gateway/sources/cmha-branches.json";
+import thpFinessCmpFrance from "../../../../data-gateway/sources/finess-cmp-france.json";
+import thpHeadspaceCentres from "../../../../data-gateway/sources/headspace-centres.json";
+import thpMindtalkCentres from "../../../../data-gateway/sources/mindtalk-centres.json";
+import thpNyOmhPrograms from "../../../../data-gateway/sources/ny-omh-programs.json";
+import thpPractoClinicsEast from "../../../../data-gateway/sources/practo-clinics-east.json";
+import thpPractoClinicsNorth from "../../../../data-gateway/sources/practo-clinics-north.json";
+import thpPractoClinicsSouth from "../../../../data-gateway/sources/practo-clinics-south.json";
+import thpPractoClinicsWest from "../../../../data-gateway/sources/practo-clinics-west.json";
+import thpRecoveryCentres from "../../../../data-gateway/sources/recovery-centres.json";
+import thpRecoveryIndia from "../../../../data-gateway/sources/recovery-india.json";
+import thpSamhsaMentalHealth1 from "../../../../data-gateway/sources/samhsa-mental-health-1.json";
+import thpSamhsaMentalHealth2 from "../../../../data-gateway/sources/samhsa-mental-health-2.json";
+import thpSamhsaMentalHealth3 from "../../../../data-gateway/sources/samhsa-mental-health-3.json";
+import thpSamhsaMentalHealth4 from "../../../../data-gateway/sources/samhsa-mental-health-4.json";
 import teachaway from "../../../../data-gateway/sources/teachaway-international.json";
 import ukTeachingVacancies from "../../../../data-gateway/sources/uk-teaching-vacancies.json";
 import teachAcademicJobsOnline from "../../../../data-gateway/sources/academic-jobs-online.json";
@@ -363,6 +378,22 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "osm-therapists-north.json": osmTherapistsNorth as Record<string, unknown>,
   "osm-therapists-south.json": osmTherapistsSouth as Record<string, unknown>,
   "osm-therapists-west.json": osmTherapistsWest as Record<string, unknown>,
+  // Therapists' directories and registers of practices (WJ-980).
+  "cmha-branches.json": thpCmhaBranches as Record<string, unknown>,
+  "finess-cmp-france.json": thpFinessCmpFrance as Record<string, unknown>,
+  "headspace-centres.json": thpHeadspaceCentres as Record<string, unknown>,
+  "mindtalk-centres.json": thpMindtalkCentres as Record<string, unknown>,
+  "ny-omh-programs.json": thpNyOmhPrograms as Record<string, unknown>,
+  "practo-clinics-east.json": thpPractoClinicsEast as Record<string, unknown>,
+  "practo-clinics-north.json": thpPractoClinicsNorth as Record<string, unknown>,
+  "practo-clinics-south.json": thpPractoClinicsSouth as Record<string, unknown>,
+  "practo-clinics-west.json": thpPractoClinicsWest as Record<string, unknown>,
+  "recovery-centres.json": thpRecoveryCentres as Record<string, unknown>,
+  "recovery-india.json": thpRecoveryIndia as Record<string, unknown>,
+  "samhsa-mental-health-1.json": thpSamhsaMentalHealth1 as Record<string, unknown>,
+  "samhsa-mental-health-2.json": thpSamhsaMentalHealth2 as Record<string, unknown>,
+  "samhsa-mental-health-3.json": thpSamhsaMentalHealth3 as Record<string, unknown>,
+  "samhsa-mental-health-4.json": thpSamhsaMentalHealth4 as Record<string, unknown>,
   "teachaway-international.json": teachaway as Record<string, unknown>,
   "uk-teaching-vacancies.json": ukTeachingVacancies as Record<string, unknown>,
   // Teaching: more sources (WJ-950), each tested live 2026-11-29; terms pending in each one's permission evidence.

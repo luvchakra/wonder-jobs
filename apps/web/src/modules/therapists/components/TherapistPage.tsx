@@ -57,8 +57,8 @@ function Page({ l }: { l: TherapistListing }) {
     ? [
         ["Kind of practice", l.practiceKind ?? "Not stated"],
         ["City", l.location || "Not stated"],
-        ["Phone", l.phone ?? "Not on the map"],
-        ["Website", l.applyUrl && l.applyUrl !== l.mapUrl ? l.applyUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "Not on the map"],
+        ["Phone", l.phone ?? (l.listedOn ? "Not listed" : "Not on the map")],
+        ["Website", l.applyUrl && l.applyUrl !== l.mapUrl ? l.applyUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : l.listedOn ? "Not listed" : "Not on the map"],
       ]
     : [
     ["How they meet", modesLabel(t.modes) ?? "Not stated"],
@@ -114,10 +114,10 @@ function Page({ l }: { l: TherapistListing }) {
         )}
         <p className="mt-3 rounded-[12px] bg-surface-2 px-3 py-2 text-[12px] text-ink-3">
           {outside
-            ? `${l.company} is mapped on OpenStreetMap; the practice didn't list itself here. WonderWorks has not checked it, its licence, qualifications or claims, and shows no rating.`
+            ? `${l.company} is ${l.listedOn ? `listed on ${l.listedOn}` : "mapped on OpenStreetMap"}; the practice didn't list itself here. WonderWorks has not checked it, its licence, qualifications or claims, and shows no rating.`
             : `Everything here is what ${l.company} wrote about themselves. WonderWorks has not checked their licence, qualifications or claims, and shows no rating.`}
         </p>
-        <TranslatedText id={l.id} title={l.title} heading={outside ? "From OpenStreetMap" : "In their words"} text={l.description || "The practitioner shares no description."} long={long} expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
+        <TranslatedText id={l.id} title={l.title} heading={outside ? `From ${l.listedOn ?? "OpenStreetMap"}` : "In their words"} text={l.description || "The practitioner shares no description."} long={long} expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
         {(expanded || !long) && (
           <div className="mt-3 flex min-w-0 flex-col gap-3">
             {m.signals.length > 0 && (
@@ -146,13 +146,14 @@ function Page({ l }: { l: TherapistListing }) {
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-[12px] text-ink-4">{outside ? "Only what OpenStreetMap has for this practice." : `As ${l.company} listed them on WonderWorks.`}</p>
+              <p className="mt-3 text-[12px] text-ink-4">{outside ? `Only what ${l.listedOn ?? "OpenStreetMap"} has for this practice.` : `As ${l.company} listed them on WonderWorks.`}</p>
             </Fold>
             <Fold title="Source" hint={`Via ${l.sourceName}`}>
               {outside ? (
                 <>
-                  <p className="text-[13px] text-ink-2">Mapped on {l.sourceName}, not listed by the practice itself and not verified by WonderWorks. Contact them directly; WonderWorks can&apos;t book a session with them.</p>
-                  {l.attribution && (
+                  <p className="text-[13px] text-ink-2">{l.listedOn ? "Listed" : "Mapped"} on {l.sourceName}, not listed by the practice itself and not verified by WonderWorks. Contact them directly; WonderWorks can&apos;t book a session with them.</p>
+                  {l.attribution && l.listedOn && <p className="mt-2 text-[12px] text-ink-4">{l.attribution}. Only what it states: the name, kind of practice, place, and a phone or website if it gives one.</p>}
+                  {l.attribution && !l.listedOn && (
                     <p className="mt-2 text-[12px] text-ink-4">
                       {l.attribution}, under the{" "}
                       <a href={OSM_COPYRIGHT} target="_blank" rel="noopener noreferrer" className="underline">
@@ -186,7 +187,7 @@ function Page({ l }: { l: TherapistListing }) {
             {l.mapUrl && l.applyUrl !== l.mapUrl && (
               <p className="text-center text-[13px]">
                 <a href={l.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center font-medium text-brand-600 hover:underline">
-                  View on OpenStreetMap
+                  View on {l.listedOn ?? "OpenStreetMap"}
                 </a>
               </p>
             )}

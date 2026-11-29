@@ -85,7 +85,7 @@ export const TherapistCard = memo(function TherapistCard({ item: l, onOpen }: { 
       tags={(t.focus ?? []).slice(0, 3)}
       reasons={m.signals.filter((x) => x.tone === "good").map((x) => x.text).slice(0, 2)}
       summary={l.description.slice(0, 240)}
-      summaryTitle={outside ? "From OpenStreetMap" : "In their words"}
+      summaryTitle={outside ? `From ${l.listedOn ?? "OpenStreetMap"}` : "In their words"}
       status={!outside && requested && <Badge tone="brand">Session requested</Badge>}
       footnote={`via ${l.sourceName}${l.attribution ? ` · ${l.attribution}` : ""}${l.postedAt ? ` · ${relativeTime(l.postedAt)}` : ""}`}
       actions={<SaveButton saved={saved} onToggle={() => toggle(l.id, l)} noun="practitioner" />}
