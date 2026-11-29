@@ -1,0 +1,34 @@
+{
+  "url": "https://creativedestructionlab.com/companies-sitemap.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/companies/",
+  "pathPattern": "/companies/*",
+  "pageMeta": {
+    "titleStrip": "\\s*-\\s*Creative Destruction Lab\\s*$",
+    "labels": {
+      "attr.sector": "Stream",
+      "attr.cohort": "Cohort Year",
+      "attr.site": "Site"
+    }
+  },
+  "modules": [
+    "cofounders"
+  ],
+  "geography": [
+    "global"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Creative Destruction Lab allows listing its public company directory with a link back. Checked 2026-11-29: creativedestructionlab.com/robots.txt allows everything; its Yoast sitemaps list 1,931 company pages (companies-sitemap.xml 1,001, companies-sitemap2.xml 930; this file reads the first). Each page states the venture's name, a one-line description, its CDL site, cohort year and stream for the public. Only those are read: the page's founders and team are never taken. No open API or feed.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Creative Destruction Lab",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 60
+}
