@@ -447,6 +447,14 @@ The module reads both as their own sources (`modules/therapists/directories.ts`:
 | US Socrata catalogue (mental-health clinics, counselling and behavioural-health facilities, updated since 2025-06) | Nothing new beyond New York's register: survey statistics, King County (http-only websites, no page per provider) and Medicaid provider lists that include individuals. |
 | Overpass, India-wide | Still unreachable from the build network (timeouts and resets on all three servers). |
 
+**NPI Registry, organisations (2026-11-29, WJ-982)**
+
+| Source (files) | Where | Kind | Records in one run | Per-record URL, date | Terms pending (owner confirms) |
+|---|---|---|---|---|---|
+| NPI Registry, CMS NPPES (`npi-mental-health-organisations-{1..4}.json`) | United States, all states and DC | JSON: the registry's free API, organisations (NPI-2) with taxonomy "Mental Health", 200 a request, the first 200 of every state and the next 200 of the 29 largest (80 requests over four files) | 2,838 / 2,897 / 2,920 / 2,980 valid (11,635) | The organisation's page on npiregistry.cms.hhs.gov; the record's last-updated date | CMS's data-dissemination notice |
+
+The practice location's town, state and phone are read with WJ-915's list pick (`addresses[address_purpose=LOCATION]`), never the mailing address (first in about 75% of records, another town in about 22%), the street, the authorised official or any individual. A `moduleFilter` keeps only names that read as a practice (counselling, clinic, centre, behavioural, therapy and the like), which drops "220 FRONT STREET LLC"-style entities, and leaves out crisis centres (legal review). This supersedes the "Not added" lines for NPI above and below. Read as its own source, `thp_npi`.
+
 **Tried and not added (2026-11-29)**
 
 | Candidate | What happened |
