@@ -70,7 +70,6 @@ import svcThreebestratedInPlumbingServices from "../../../../data-gateway/source
 import svcThreebestratedInWeddingPhotographers from "../../../../data-gateway/sources/threebestrated-in-wedding-photographers.json";
 import svcThreebestratedInWeddingPlanners from "../../../../data-gateway/sources/threebestrated-in-wedding-planners.json";
 import svcWeddingbazaarBridalMakeupArtists from "../../../../data-gateway/sources/weddingbazaar-bridal-makeup-artists.json";
-import svcWeddingbazaarCatering from "../../../../data-gateway/sources/weddingbazaar-catering.json";
 import svcWeddingbazaarChoreographers from "../../../../data-gateway/sources/weddingbazaar-choreographers.json";
 import svcWeddingbazaarDj from "../../../../data-gateway/sources/weddingbazaar-dj.json";
 import svcWeddingbazaarMehndiArtists from "../../../../data-gateway/sources/weddingbazaar-mehndi-artists.json";
@@ -695,7 +694,6 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "threebestrated-in-wedding-photographers.json": svcThreebestratedInWeddingPhotographers as Record<string, unknown>,
   "threebestrated-in-wedding-planners.json": svcThreebestratedInWeddingPlanners as Record<string, unknown>,
   "weddingbazaar-bridal-makeup-artists.json": svcWeddingbazaarBridalMakeupArtists as Record<string, unknown>,
-  "weddingbazaar-catering.json": svcWeddingbazaarCatering as Record<string, unknown>,
   "weddingbazaar-choreographers.json": svcWeddingbazaarChoreographers as Record<string, unknown>,
   "weddingbazaar-dj.json": svcWeddingbazaarDj as Record<string, unknown>,
   "weddingbazaar-mehndi-artists.json": svcWeddingbazaarMehndiArtists as Record<string, unknown>,
