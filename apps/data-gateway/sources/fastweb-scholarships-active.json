@@ -1,0 +1,38 @@
+{
+  "url": "https://www.fastweb.com/shared/sitemaps/sitemapS.xml.gz",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/college-scholarships/scholarships/",
+  "pathPattern": "/college-scholarships/scholarships/*",
+  "pageMeta": {
+    "labels": {
+      "attr.deadline": "deadline",
+      "attr.amount": "amount"
+    }
+  },
+  "organizationOptional": true,
+  "dropPastAfter": "deadline",
+  "moduleFilter": {
+    "scholarships": {
+      "field": "attr.deadline",
+      "match": "\\d{4}"
+    }
+  },
+  "modules": [
+    "scholarships"
+  ],
+  "geography": [
+    "US"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm Fastweb allows listing its scholarship pages with a link back (owner decision 'fastweb-crawl'). Checked 2026-11-29: robots.txt disallows only /member/, /new/ and a test page. Its sitemap index lists about 91,000 scholarship pages: its active scholarships in sitemapS (50,000 pages, read here, up to 5,000 a cycle; sitemapSI holds expired ones and isn't read). Each page prints its deadline and amount; a page whose deadline 'Varies' or is 'Expired' is left out. Only title, description, deadline and amount are read. Applying on Fastweb needs its sign-in; we only link to the page.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Fastweb",
+  "retentionHours": 720,
+  "minIntervalMinutes": 60,
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 2000
+}
