@@ -226,6 +226,7 @@ import cofAccelFoundingRoles from "../../../../data-gateway/sources/accel-foundi
 import cofGeneralCatalystFoundingRoles from "../../../../data-gateway/sources/general-catalyst-founding-roles.json";
 import cofTechstarsFoundingRoles from "../../../../data-gateway/sources/techstars-founding-roles.json";
 import cofKhoslaFoundingRoles from "../../../../data-gateway/sources/khosla-founding-roles.json";
+import cofIhubGujaratStartups from "../../../../data-gateway/sources/ihub-gujarat-startups.json";
 import overturePlacesIn from "../../../../data-gateway/sources/overture-places-in.json";
 import overtureTherapistsIn from "../../../../data-gateway/sources/overture-therapists-in.json";
 import stackExchangeSites from "../../../../data-gateway/sources/stack-exchange-sites.json";
@@ -482,6 +483,7 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "general-catalyst-founding-roles.json": cofGeneralCatalystFoundingRoles as Record<string, unknown>,
   "techstars-founding-roles.json": cofTechstarsFoundingRoles as Record<string, unknown>,
   "khosla-founding-roles.json": cofKhoslaFoundingRoles as Record<string, unknown>,
+  "ihub-gujarat-startups.json": cofIhubGujaratStartups as Record<string, unknown>,
   // Prospect data only (WJ-817): no module reads it; it is added and activated from the Prospect data card.
   "overture-places-in.json": overturePlacesIn as Record<string, unknown>,
   "overture-therapists-in.json": overtureTherapistsIn as Record<string, unknown>,

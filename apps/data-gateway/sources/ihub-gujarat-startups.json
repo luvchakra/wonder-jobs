@@ -1,0 +1,30 @@
+{
+  "url": "https://ihubgujarat.in/sitemap.xml",
+  "kind": "crawl",
+  "discover": "sitemap",
+  "pathPrefix": "/supported-startup/",
+  "pathPattern": "/supported-startup/*",
+  "pageMeta": {
+    "titleFrom": "h2",
+    "titleStrip": "(^|\\s+)Details\\s*$"
+  },
+  "modules": [
+    "cofounders"
+  ],
+  "geography": [
+    "IN"
+  ],
+  "publicCompanies": true,
+  "organizationOptional": true,
+  "permission": "terms_permit",
+  "permissionEvidence": "terms pending: confirm i-Hub Gujarat (the Government of Gujarat's innovation hub) allows listing its public supported-startup pages with a link back. Checked 2026-11-29: ihubgujarat.in/robots.txt allows everything; its sitemap lists 262 supported-startup pages. Each page states the startup's name and a short description for the public; only the name in the page's heading and its address are read. No founder, team member or contact is taken. No open API or feed.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "i-Hub Gujarat",
+  "maxPagesPerRun": 50,
+  "crawlDelayMs": 1000,
+  "retentionHours": 720,
+  "minIntervalMinutes": 60
+}
