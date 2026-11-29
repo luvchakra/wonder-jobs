@@ -28,6 +28,8 @@ export interface Directory {
   termsPending: string;
   /** Open data's credit, shown on every listing it gave. */
   credit?: string;
+  /** Categories the source lists that the module leaves out (crisis services wait on legal review, §7). */
+  excludeCategory?: RegExp;
 }
 
 export const DIRECTORIES: Directory[] = [
@@ -129,6 +131,32 @@ export const DIRECTORIES: Directory[] = [
     kind: "Youth mental-health centre",
     description: "headspace's own youth mental-health centres across Australia, as its centre pages state them: name, town and state. Collected by the data gateway on a schedule.",
     termsPending: "terms pending: headspace's terms of use.",
+  },
+  {
+    key: "athena",
+    sourceId: "thp_athena",
+    gatewayName: "Athena Behavioral Health (athenabhs.com)",
+    name: "Athena Behavioral Health",
+    provider: "Athena Behavioral Health",
+    geography: ["IN"],
+    country: "India",
+    kind: "Mental-health centre",
+    description: "Athena Behavioral Health's own mental-health and rehabilitation centres in Delhi NCR and Guwahati, as its centre pages state them: name, area and city. Collected weekly by the data gateway.",
+    termsPending: "terms pending: Athena's website terms for reuse.",
+  },
+  {
+    key: "overture",
+    sourceId: "thp_overture",
+    gatewayName: "Overture Maps Foundation (CDLA Permissive 2.0)",
+    name: "Overture Maps",
+    provider: "Overture Maps Foundation",
+    geography: ["IN"],
+    country: "India",
+    kind: "Mental-health practice",
+    description: "Counselling, psychology, psychiatry and addiction-treatment practices in India from Overture Maps' open places data (its mental-health group), businesses only: name, town and region, published phone and own website. Delivered by the gateway's Overture collection, never per search.",
+    termsPending: "terms pending: the Overture attribution wording.",
+    credit: "Source: Overture Maps Foundation (CDLA Permissive 2.0)",
+    excludeCategory: /crisis/i,
   },
 ];
 
