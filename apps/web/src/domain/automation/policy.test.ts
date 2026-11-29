@@ -85,3 +85,19 @@ describe("marketplace.share_contact (WJ-626)", () => {
     expect(CAPABILITY_META["marketplace.share_contact"].description).toMatch(/masked until they share theirs/);
   });
 });
+
+describe("migratePolicy — filling forms became automatic by default (version 4)", () => {
+  it("moves the old default with it, once, and leaves a choice alone", async () => {
+    const { migratePolicy } = await import("./policy");
+    expect(migratePolicy({ fill_application: "ask" }, 3).fill_application).toBe("automatic");
+    expect(migratePolicy({ fill_application: "ask" }, 1).fill_application).toBe("automatic");
+    // Turned off before the change: stays off.
+    expect(migratePolicy({ fill_application: "off" }, 3).fill_application).toBe("off");
+    // "Ask me" chosen after the change stands.
+    expect(migratePolicy({ fill_application: "ask" }, 4).fill_application).toBe("ask");
+    // Never saved: the new default.
+    expect(migratePolicy(undefined, 4).fill_application).toBe("automatic");
+    // The sensitive groups and the final Submit don't move with it.
+    expect(migratePolicy({ fill_application: "ask" }, 3)).toMatchObject({ final_submit: "off", fill_demographics: "off", fill_work_authorization: "off" });
+  });
+});

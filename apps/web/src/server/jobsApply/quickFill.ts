@@ -4,8 +4,10 @@
  * candidate's Career Profile, CV history, saved answers and their latest uploaded résumé. Fills only
  * what the session path would fill without review; everything else is listed for the candidate.
  *
- * Gated by `fill_application` through resolveCapability — the candidate pressed Fill, so "ask" is met;
- * "off" refuses. Nothing is pressed, submitted or remembered, and the AI matcher sees fact names only.
+ * Gated by `fill_application` through resolveCapability. A fill the candidate pressed meets "ask"; a fill the
+ * helper starts by itself on finding a form (`auto`) needs "run" (the candidate's setting is Automatic and their
+ * level allows it), and anything else refuses it. "off" refuses both. Nothing is pressed, submitted or remembered,
+ * and the AI matcher sees fact names only.
  */
 import type { CareerDNA } from "@/domain/career/types";
 import { EMPTY_DNA } from "@/domain/career/types";
@@ -34,7 +36,22 @@ export interface QuickDeps {
   now?: number;
 }
 
-export async function quickPlan(tenantId: string, form: { fields: ApplicationField[]; signals: string[] }, deps: QuickDeps = {}): Promise<QuickPlan> {
+/**
+ * What the candidate's own setting says about filling forms: "run" (fill on finding a form), "ask" (wait for their
+ * press) or "skip" (off). The helper asks this before it sends any page's form anywhere. A setting that can't be
+ * read is "ask": fail closed, never a fill nobody pressed.
+ */
+export async function helperFillMode(tenantId: string): Promise<"run" | "ask" | "skip"> {
+  try {
+    const automation = await readClientStateVersioned<{ policy?: Record<string, string>; defaultLevel?: AutomationLevel }>(tenantId, "wj.automation");
+    const policy = migratePolicy(automation?.state.policy as never, automation?.version ?? POLICY_VERSION);
+    return resolveCapability("fill_application", policy, automation?.state.defaultLevel ?? "guided");
+  } catch {
+    return "ask";
+  }
+}
+
+export async function quickPlan(tenantId: string, form: { fields: ApplicationField[]; signals: string[] }, deps: QuickDeps = {}, opts: { /** The helper started this fill itself; nobody pressed Fill. */ auto?: boolean } = {}): Promise<QuickPlan> {
   const now = deps.now ?? Date.now();
   if (form.signals.includes("payment")) return { allowed: false, reason: "This page asks for payment details — Wonder never fills those.", fills: [], needsYou: [] };
 
@@ -42,11 +59,11 @@ export async function quickPlan(tenantId: string, form: { fields: ApplicationFie
     readClientState<{ dna?: CareerDNA; answerMemory?: RememberedAnswer[] }>(tenantId, "wj.career"),
     readClientStateVersioned<{ policy?: Record<string, string>; defaultLevel?: AutomationLevel }>(tenantId, "wj.automation"),
   ]);
-  // An unreadable or missing policy is the default policy: "ask", which the candidate's click satisfies.
+  // A missing policy is the default policy. An automatic fill needs "run"; the candidate's own press also meets "ask".
   const policy = migratePolicy(automation?.state.policy as never, automation?.version ?? POLICY_VERSION);
-  if (resolveCapability("fill_application", policy, automation?.state.defaultLevel ?? "guided") === "skip") {
-    return { allowed: false, reason: "Filling forms is turned off in Automation.", fills: [], needsYou: [] };
-  }
+  const gate = resolveCapability("fill_application", policy, automation?.state.defaultLevel ?? "guided");
+  if (gate === "skip") return { allowed: false, reason: "Filling forms is turned off in Automation.", fills: [], needsYou: [] };
+  if (opts.auto && gate !== "run") return { allowed: false, reason: "Filling forms by itself isn't on in Automation. Press Fill to fill this one.", fills: [], needsYou: [] };
 
   const dna = career?.dna ?? EMPTY_DNA;
   const latest = (await resumeFileStore().list(tenantId).catch(() => [])).sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))[0];
