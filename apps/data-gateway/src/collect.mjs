@@ -199,8 +199,9 @@ export async function checkRobots(source) {
   return parseRobots(txt);
 }
 export function decodeEntities(s) {
-  return String(s || "").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_m, entity) => {
-    const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  return String(s || "").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|[lr]squo|[lr]dquo|ndash|mdash|hellip);/gi, (_m, entity) => {
+    // The typographic ones too: sites write quotes and dashes as named entities (Hub71's "&rsquo;", WJ-914).
+    const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", lsquo: "\u2018", rsquo: "\u2019", ldquo: "\u201c", rdquo: "\u201d", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026" };
     if (entity.startsWith("#")) {
       const n = entity[1]?.toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
       return Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
@@ -318,9 +319,13 @@ export function parsePageMeta(html, cfg = {}) {
   const meta = (name) => {
     const tag = head.match(new RegExp(`<meta\\b[^>]*\\b(?:property|name)=["']${name}["'][^>]*>`, "i"))?.[0];
     const v = tag?.match(/\bcontent=(?:"([^"]*)"|'([^']*)')/i);
-    return v ? decodeEntities(v[1] ?? v[2] ?? "").replace(/\s+/g, " ").trim() : "";
+    // Decoded twice: some sites escape the content attribute's text a second time ("&amp;rsquo;", WJ-914).
+    return v ? decodeEntities(decodeEntities(v[1] ?? v[2] ?? "")).replace(/\s+/g, " ").trim() : "";
   };
-  let title = meta("og:title") || decodeEntities(head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").replace(/\s+/g, " ").trim();
+  // A page that names its listing only in a heading (no share title, a generic <title>): `titleFrom: "h1"` reads the
+  // first such heading's text first (WJ-914; i-Hub Gujarat's startup pages).
+  const heading = cfg.titleFrom ? decodeEntities(html.match(new RegExp(`<${cfg.titleFrom}\\b[^>]*>([\\s\\S]*?)<\\/${cfg.titleFrom}>`, "i"))?.[1]?.replace(/<[^>]+>/g, " ") ?? "").replace(/\s+/g, " ").trim() : "";
+  let title = heading || meta("og:title") || decodeEntities(head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").replace(/\s+/g, " ").trim();
   if (cfg.titleStrip) { try { title = title.replace(new RegExp(cfg.titleStrip, "i"), "").trim(); } catch { /* an unusable pattern strips nothing */ } }
   if (!title) return [];
   const rec = { title: title.slice(0, 300) };
@@ -351,8 +356,9 @@ export function parsePageMeta(html, cfg = {}) {
     for (const [field, label] of labels) {
       const at = pieces.findIndex((t) => same(t, String(label)));
       const next = at >= 0 ? pieces[at + 1] : undefined;
-      // The text after a label is its value, unless it is the next label (the page left this one empty).
-      if (next && !known.has(norm(next))) put(field, next.slice(0, 300));
+      // The text after a label is its value, unless it is the next label or reads as one (ends in a colon, like
+      // "You must be from one of the following countries:"): then the page left this one empty (WJ-914).
+      if (next && !known.has(norm(next)) && !/:\s*$/.test(next)) put(field, next.slice(0, 300));
     }
   }
   for (const [field, words] of Object.entries(cfg.links ?? {})) {
