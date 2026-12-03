@@ -4,12 +4,13 @@ import Link from "next/link";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
 import { toast } from "@/components/feedback/Toast";
-import { MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import { useAuthStore } from "@/store/auth";
 import { signOutEverywhere } from "@/lib/auth/browser";
 
 /**
- * Asks a signed-in candidate to acknowledge the privacy notice in force (and confirm they're an adult)
+ * Asks a signed-in candidate to acknowledge the privacy notice in force (and confirm their age: 18 or older, or 16–17
+ * with a parent or guardian's agreement)
  * whenever there is no record of them accepting this version — new accounts, Google sign-ins and existing
  * accounts after a material notice change alike. The acceptance is written to `consent_records`
  * server-side; nothing is assumed from the browser.
@@ -18,7 +19,7 @@ export function PrivacyNoticeGate() {
   const mode = useAuthStore((s) => s.mode);
   const userId = useAuthStore((s) => s.userId);
   const [needed, setNeeded] = useState(false);
-  const [adult, setAdult] = useState(false);
+  const [age, setAge] = useState<"adult" | "guardian" | null>(null);
   const [read, setRead] = useState(false);
   const [busy, setBusy] = useState(false);
   // Set when the acceptance couldn't be recorded: the candidate has seen and accepted the notice, so a
@@ -42,7 +43,7 @@ export function PrivacyNoticeGate() {
   const accept = async () => {
     setBusy(true);
     try {
-      const res = await fetch("/api/privacy/consent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, adult: true }) });
+      const res = await fetch("/api/privacy/consent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age }) });
       if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error);
       setNeeded(false);
     } catch (e) {
@@ -79,7 +80,7 @@ export function PrivacyNoticeGate() {
               Continue for now
             </Button>
           )}
-          <Button loading={busy} disabled={!adult || !read} onClick={accept}>
+          <Button loading={busy} disabled={!age || !read} onClick={accept}>
             {unrecorded ? "Try again" : "Accept and continue"}
           </Button>
         </>
@@ -96,10 +97,19 @@ export function PrivacyNoticeGate() {
             and agree to WonderWorks processing my data as it describes.
           </span>
         </label>
-        <label className="flex items-start gap-2.5">
-          <input type="checkbox" className="mt-1 size-4 accent-brand-600" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-          <span>I&apos;m {MINIMUM_AGE} or older.</span>
-        </label>
+        <fieldset className="space-y-2">
+          <legend className="sr-only">Your age</legend>
+          <label className="flex items-start gap-2.5">
+            <input type="radio" name="wj-age" className="mt-1 size-4 accent-brand-600" checked={age === "adult"} onChange={() => setAge("adult")} />
+            <span>I&apos;m {ADULT_AGE} or older.</span>
+          </label>
+          <label className="flex items-start gap-2.5">
+            <input type="radio" name="wj-age" className="mt-1 size-4 accent-brand-600" checked={age === "guardian"} onChange={() => setAge("guardian")} />
+            <span>
+              I&apos;m {MINIMUM_AGE} or {ADULT_AGE - 1}, and my parent or guardian agrees to me using WonderWorks.
+            </span>
+          </label>
+        </fieldset>
         {unrecorded && <p className="text-[12.5px] text-warning-600">We couldn&apos;t record your acceptance just now. You can continue; we&apos;ll ask again next time.</p>}
         <p className="text-[12.5px] text-ink-3">Don&apos;t agree? Sign out — and you can delete your account any time from Profile → Your data.</p>
       </div>

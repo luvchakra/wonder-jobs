@@ -51,7 +51,7 @@ export async function openApp(page: Page, next = "/app", opts: SampleOptions = {
     });
   }
   // The privacy notice is answered the way the in-app gate would, so it doesn't interrupt the journey.
-  await page.request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, adult: true } });
+  await page.request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age: "adult" } });
   await page.request.post("/api/billing/test-plan", { data: { plan: opts.plan ?? "max" } });
   await page.goto(next);
   if (new URL(page.url()).pathname === "/sign-in") {
