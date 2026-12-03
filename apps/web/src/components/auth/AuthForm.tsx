@@ -28,7 +28,8 @@ const safeNext = (raw: string | null, fallback: string) => safeNextPath(raw, fal
 /** Sign-in / sign-up (spec §5.1 "Get Started" / "Already have an account? Sign in"). Email + password, or a magic link. */
 export function AuthForm({ mode, jobTeaser }: { mode: "sign-in" | "sign-up"; jobTeaser?: PublicJobTeaser | null }) {
   const params = useSearchParams();
-  const next = safeNext(params.get("next"), mode === "sign-up" ? "/onboarding" : "/app");
+  // A new account opens on the module in use; Jobs asks for the CV itself (AppShell), other modules don't.
+  const next = safeNext(params.get("next"), "/app");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
