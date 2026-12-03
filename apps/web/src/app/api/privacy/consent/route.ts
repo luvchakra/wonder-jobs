@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import { consentHistory, recordConsent } from "@/server/privacy/records";
+import { parseConsentBody } from "@/server/privacy/consentBody";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,16 +28,17 @@ export async function GET() {
   }
 }
 
-const Body = z.object({ noticeVersion: z.literal(PRIVACY_NOTICE_VERSION), accept: z.literal(true), adult: z.literal(true) }).strict();
-
 export async function POST(req: Request) {
   const session = await requireSession();
   if (session instanceof NextResponse) return session;
   const rl = rateLimit(`consent:${session.tenantId}`, { capacity: 10, refillPerSec: 0.1 });
   if (!rl.ok) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
-  if (!Body.safeParse(await req.json().catch(() => null)).success) return NextResponse.json({ error: `Confirm you are ${MINIMUM_AGE} or older and accept the current privacy notice.` }, { status: 400 });
+  const age = parseConsentBody(await req.json().catch(() => null));
+  if (!age) return NextResponse.json({ error: `Confirm you are ${MINIMUM_AGE} or older and accept the current privacy notice.` }, { status: 400 });
   try {
     await recordConsent(session.tenantId, { purpose: "age_confirmation", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
+    // 16 or 17: their own statement that a parent or guardian agrees, kept as its own record (owner, 2026-12-03).
+    if (age === "guardian") await recordConsent(session.tenantId, { purpose: "guardian_consent", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
     const rec = await recordConsent(session.tenantId, { purpose: "privacy_notice", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
     await recordServerAudit(session.tenantId, { actionId: `notice:${PRIVACY_NOTICE_VERSION}`, actionType: "privacy_notice", event: "accepted" });
     return NextResponse.json({ current: true, latest: rec });

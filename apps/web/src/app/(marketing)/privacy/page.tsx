@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingPage } from "@/components/landing/MarketingPage";
-import { MINIMUM_AGE, PRIVACY_NOTICE_VERSION, RETENTION, SUB_PROCESSORS, grievanceContact } from "@/content/privacy";
+import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_VERSION, RETENTION, SUB_PROCESSORS, grievanceContact } from "@/content/privacy";
 
 export const metadata: Metadata = { title: "Privacy notice", description: "What WonderWorks stores, why, who processes it, how long it's kept, and your rights under the GDPR and India's DPDP Act." };
 
@@ -153,7 +153,7 @@ export default function PrivacyPage() {
         {
           id: "children",
           title: "Children",
-          body: <p>WonderWorks is for people aged {MINIMUM_AGE} and over. Signed-in users confirm their age when they accept this notice. If you believe a child has an account, contact us and we will delete it.</p>,
+          body: <p>WonderWorks is for people aged {MINIMUM_AGE} and over, so students can look for part-time work, internships and scholarships. Signed-in users confirm their age when they accept this notice; anyone under {ADULT_AGE} confirms that a parent or guardian agrees to them using WonderWorks, and that confirmation is recorded. WonderWorks shows no advertising and doesn&apos;t profile anyone for advertising. If you believe someone under {MINIMUM_AGE}, or under {ADULT_AGE} without a parent or guardian&apos;s agreement, has an account, contact us and we will delete it.</p>,
         },
         {
           id: "security",

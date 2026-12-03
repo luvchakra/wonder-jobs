@@ -17,7 +17,7 @@ export default function TermsPage() {
           title: "Your responsibilities",
           body: (
             <ul>
-              <li>You must be 18 or older to use WonderWorks.</li>
+              <li>You must be 16 or older to use WonderWorks. If you&apos;re under 18, your parent or guardian must agree to you using it.</li>
               <li>Keep your sign-in details private and tell us if you think your account has been used without permission.</li>
               <li>Review anything Wonder drafts before you send it. You are the author of every application you submit.</li>
               <li>Use your own AI provider keys only in line with that provider&apos;s terms.</li>

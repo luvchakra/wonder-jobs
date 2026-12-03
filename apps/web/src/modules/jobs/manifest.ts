@@ -25,3 +25,11 @@ export const jobsManifest: ModuleManifest = {
   ownerSide: { workspace: "company" },
   trust: { reviews: "off" },
 };
+
+/**
+ * Whether a page is one of Jobs' own (Find, Saved, Pipeline, You and what's under them). Only these ask a new account
+ * for its CV first: the CV step belongs to Jobs, so another module never shows it (owner, 2026-12-03).
+ */
+export function isJobsPage(pathname: string): boolean {
+  return Object.values(jobsManifest.routes).some((r) => pathname === r || pathname.startsWith(`${r}/`));
+}

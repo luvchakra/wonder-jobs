@@ -139,7 +139,7 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
   const planLabel = data.plans?.[data.plan]?.label ?? (paid ? "Pro" : "Free");
   // A paid month (no renewal): another month of the same plan, or a bigger one, can be bought straight away.
   const prepaidSub = paid && !!sub?.prepaid;
-  // The launch gift isn't paid for: every paid plan can be chosen, to keep going after it.
+  // The launch gift isn't paid for: every paid plan is listed, but can't be chosen until the gift ends (owner, 2026-12-03).
   const gift = !!data.gift && !sub;
   const upgrades = (["pro", "max"] as const).filter((p) => (gift || (prepaidSub ? PLAN_RANK[p] >= PLAN_RANK[data.plan] : PLAN_RANK[p] > PLAN_RANK[data.plan])) && data.plans?.[p]);
   // Razorpay without Subscriptions sells one month at a time (Standard Checkout with an order).
@@ -168,7 +168,7 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
       {gift && data.until && (
         <p className="mt-3 flex items-start gap-2 rounded-[12px] bg-brand-50 px-3 py-2 text-[13px] text-brand-700" role="status">
           <Gift className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>Our launch gift: {planLabel} is free until {formatDate(data.until)}. No card needed and nothing to cancel; after that you&apos;re on {data.plans?.free?.label ?? "Free"} unless you choose a plan below, which starts the day you pay.</span>
+          <span>Our launch gift: {planLabel} is free until {formatDate(data.until)}. No card needed and nothing to cancel. The plans below can be chosen once it ends; until you choose one you&apos;re on {data.plans?.free?.label ?? "Free"}.</span>
         </p>
       )}
       {waiting && <p className="mt-3 rounded-[12px] bg-info-100 px-3 py-2 text-[13px] text-info-600" role="status">Payment received. Confirming it with {paidRef ? "Razorpay" : "the payment provider"}; your plan changes as soon as it does, usually within a few seconds.</p>}
@@ -260,11 +260,11 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {ready.map(({ provider }) => (
-                    <Button key={provider} size="sm" loading={busy === `${provider}:${p}`} disabled={!!busy || waiting} onClick={() => checkout(provider, p)} icon={<CreditCard className="size-4" aria-hidden />}>
+                    <Button key={provider} size="sm" loading={busy === `${provider}:${p}`} disabled={!!busy || waiting || gift} onClick={() => checkout(provider, p)} icon={<CreditCard className="size-4" aria-hidden />}>
                       {p === data.plan && prepaidSub ? `Pay for another month of ${l.label}` : gift && ready.length === 1 ? `Choose ${l.label}` : ready.length === 1 ? `Upgrade to ${l.label}` : `${l.label} · pay with ${BILLING_PROVIDERS[provider].name}`}
                     </Button>
                   ))}
-                  {ready.length === 1 && <span className="text-[12px] text-ink-3">{BILLING_PROVIDERS[ready[0].provider].methods} · {monthByMonth ? "one month, no auto-renewal" : "cancel any time"}</span>}
+                  {ready.length === 1 && <span className="text-[12px] text-ink-3">{gift && data.until ? `From ${formatDate(data.until)} · ` : ""}{BILLING_PROVIDERS[ready[0].provider].methods} · {monthByMonth ? "one month, no auto-renewal" : "cancel any time"}</span>}
                 </div>
               </li>
             );

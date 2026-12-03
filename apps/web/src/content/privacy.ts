@@ -4,13 +4,18 @@
  */
 
 /** Bump when the privacy notice changes materially; signed-in candidates are asked to review it again. */
-export const PRIVACY_NOTICE_VERSION = "2026-10-03.2";
+export const PRIVACY_NOTICE_VERSION = "2026-12-03.1";
 
 /** The candidate types this exact phrase to delete their account; a stray click or a forged request can't. */
 export const ERASE_PHRASE = "DELETE MY ACCOUNT";
 
-/** Minimum age to use WonderJobs (DPDP Act s.9 treats under-18s as children needing verifiable parental consent). */
-export const MINIMUM_AGE = 18;
+/**
+ * Minimum age to use WonderWorks: 16, so students can look for part-time work, internships and scholarships (owner,
+ * 2026-12-03). Under ADULT_AGE (DPDP Act s.9's children) they confirm a parent or guardian agrees; whether that
+ * meets "verifiable" parental consent is an owner decision for legal review (decisions.ts `under-18-consent`).
+ */
+export const MINIMUM_AGE = 16;
+export const ADULT_AGE = 18;
 
 export interface RetentionRule {
   data: string;

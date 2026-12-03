@@ -15,11 +15,12 @@ import { PageLoading } from "@/components/common/States";
 import { PrivacyNoticeGate } from "@/components/privacy/PrivacyNoticeGate";
 import { useHelperSaves } from "@/components/extension/useHelperSaves";
 import { useScrollBars } from "@/wonderworks/chrome/useScrollBars";
+import { isJobsPage } from "@/modules/jobs/manifest";
 
 /**
  * Renders product pages once local state is hydrated. A signed-in account
- * that hasn't finished onboarding is taken there first, so Career DNA exists
- * before any run or match is shown.
+ * that hasn't finished onboarding is taken there first when it opens a Jobs page, so Career DNA exists
+ * before any run or match is shown. Other modules never show the CV step (owner, 2026-12-03).
  */
 function Gate({ children }: { children: React.ReactNode }) {
   const hydrated = useHydration((s) => s.hydrated);
@@ -28,7 +29,7 @@ function Gate({ children }: { children: React.ReactNode }) {
   const mode = useAuthStore((s) => s.mode);
   const router = useRouter();
   const pathname = usePathname();
-  const needsOnboarding = hydrated && mode === "user" && !onboarded;
+  const needsOnboarding = hydrated && mode === "user" && !onboarded && isJobsPage(pathname);
   useEffect(() => {
     if (needsOnboarding) router.replace(`/onboarding?next=${encodeURIComponent(pathname)}`);
   }, [needsOnboarding, router, pathname]);
