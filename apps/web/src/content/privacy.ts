@@ -11,8 +11,8 @@ export const ERASE_PHRASE = "DELETE MY ACCOUNT";
 
 /**
  * Minimum age to use WonderWorks: 16, so students can look for part-time work, internships and scholarships (owner,
- * 2026-12-03). Under ADULT_AGE (DPDP Act s.9's children) they confirm a parent or guardian agrees; whether that
- * meets "verifiable" parental consent is an owner decision for legal review (decisions.ts `under-18-consent`).
+ * 2026-12-03). Under ADULT_AGE (DPDP Act s.9's children) they confirm a parent or guardian agrees. The owner
+ * decided this confirmation is enough and needs no legal review (2026-12-03).
  */
 export const MINIMUM_AGE = 16;
 export const ADULT_AGE = 18;
