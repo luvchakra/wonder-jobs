@@ -12,7 +12,7 @@ import { isExpired, readStoredSession, refreshStoredSession, verifyAccessToken }
  * cookie so the client can namespace its local state before any request.
  */
 // The help center is for signed-in accounts too (WJ-309); app/help/page.tsx checks the session again.
-const PROTECTED = [/^\/app(\/|$)/, /^\/onboarding(\/|$)/, /^\/help(\/|$)/];
+const PROTECTED = [/^\/app(\/|$)/, /^\/onboarding(\/|$)/, /^\/start(\/|$)/, /^\/help(\/|$)/];
 const AUTH_PAGES = [/^\/sign-in(\/|$)/, /^\/sign-up(\/|$)/, /^\/forgot-password(\/|$)/];
 
 function writeSessionCookies(res: NextResponse, req: NextRequest, session: StoredSession) {
@@ -75,5 +75,5 @@ export const config = {
   // /api is matched only for the CSRF check above; it returns before any session work.
   // Not /api/company-logo or /api/img: read-only, CDN-cached images loaded many times per page; running the proxy on
   // each cost CPU for nothing (they take GET only, so there's no cross-site mutation to refuse).
-  matcher: ["/app/:path*", "/onboarding", "/help", "/help/:path*", "/sign-in", "/sign-up", "/forgot-password", "/platform/:path*", "/api/((?!company-logo|img).*)"],
+  matcher: ["/app/:path*", "/onboarding", "/start", "/help", "/help/:path*", "/sign-in", "/sign-up", "/forgot-password", "/platform/:path*", "/api/((?!company-logo|img).*)"],
 };

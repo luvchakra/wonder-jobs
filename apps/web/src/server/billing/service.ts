@@ -141,6 +141,10 @@ export type CheckoutStart =
 export async function startCheckout(input: { tenantId: string; email?: string; provider: BillingProviderId; origin: string; plan?: PaidPlanId }): Promise<CheckoutStart> {
   const { tenantId, provider, origin } = input;
   const plan: PaidPlanId = input.plan ?? "pro";
+  // During the launch gift no plan can be bought: it opens the day the gift ends (owner, 2026-12-03). Plan & billing
+  // shows the buttons disabled; this keeps a stale page or a direct request from starting a payment.
+  const now = await entitlement(tenantId);
+  if (now.gift) throw new BillingError(`Plans can be chosen once your launch gift ends${now.until ? ` on ${new Date(now.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}` : ""}`, 409);
   await loadBillingKeys();
   const missing = missingBillingEnv(provider);
   if (missing.length) throw new BillingError("This payment provider isn't set up on this deployment yet", 503);

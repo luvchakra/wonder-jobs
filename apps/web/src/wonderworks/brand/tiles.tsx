@@ -20,7 +20,7 @@ export function ModuleIcon({ m }: { m: ModuleManifest }) {
 }
 
 /** A module's lucide line icon in its tinted rounded-square tile. */
-export function ModuleIconTile({ m, size = "md" }: { m: ModuleManifest; size?: "sm" | "md" }) {
+export function ModuleIconTile({ m, size = "md" }: { m: Pick<ModuleManifest, "icon" | "accent">; size?: "sm" | "md" }) {
   const I = ICONS[m.icon];
   const t = TINTS[m.accent];
   return (

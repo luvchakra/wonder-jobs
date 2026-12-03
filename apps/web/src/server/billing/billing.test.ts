@@ -314,4 +314,17 @@ describe("launch gift", () => {
     await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, since: past } });
     expect((await entitlement("t-gift")).plan).toBe("free");
   });
+
+  it("refuses to start a payment while the gift runs, and allows it once it ends", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, since: today } });
+    const during = await startCheckout({ tenantId: "t-gift-pay", provider: "razorpay", origin: "https://x" }).catch((e: unknown) => e);
+    expect(during).toBeInstanceOf(BillingError);
+    expect((during as BillingError).status).toBe(409);
+    expect((during as BillingError).message).toMatch(/^Plans can be chosen once your launch gift ends on /);
+    const past = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
+    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, since: past } });
+    const after = await startCheckout({ tenantId: "t-gift-pay", provider: "razorpay", origin: "https://x" }).catch((e: unknown) => e);
+    expect((after as Error).message).not.toMatch(/launch gift/);
+  });
 });
