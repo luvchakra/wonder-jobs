@@ -60,7 +60,7 @@ function LookPanel() {
                 {data.ui.updatedBy && data.ui.updatedAt ? ` Last set by ${data.ui.updatedBy}, ${new Date(data.ui.updatedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}
               </span>
             </span>
-            <Segmented value={String(data.ui.version)} onChange={(v) => !saving && Number(v) !== data.ui.version && void choose(Number(v) as UiVersion)} label="Everyone sees" options={UI_OPTIONS} />
+            <Segmented value={String(data.ui.version)} onChange={(v) => !saving && Number(v) !== data.ui.version && void choose(Number(v) as UiVersion)} label="Everyone sees" size="sm" className="max-sm:self-start [&>button]:whitespace-nowrap" options={UI_OPTIONS} />
           </div>
           <div className="flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
             <span>
@@ -75,6 +75,8 @@ function LookPanel() {
                 setPreview(next);
               }}
               label="This device"
+              size="sm"
+              className="max-sm:self-start [&>button]:whitespace-nowrap"
               options={[{ value: "0", label: "As everyone" }, ...UI_OPTIONS]}
             />
           </div>

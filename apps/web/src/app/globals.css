@@ -173,7 +173,7 @@
   --wj-bg-soft: #efecfb;
   --wj-surface: #ffffff;
   --wj-surface-2: #faf9ff;
-  --wj-glass: rgba(255, 255, 255, 0.72);
+  --wj-glass: rgba(255, 255, 255, 0.78);
   --wj-line: #e9e6f6;
   --wj-line-strong: #d6d1eb;
   --wj-fill: #f0edfc;
@@ -196,7 +196,7 @@
   --wj-brand-800: #3c18a6;
   --wj-brand-900: #24106b;
   --wj-indigo-500: #4f46ff;
-  /* The second colour: hot pink (counts, the gradient's far end). White on it: 4.5:1. */
+  /* The second colour: hot pink (counts; the gradient ends a shade deeper). White on it: 4.5:1. */
   --wj-pink-500: #e11d74;
   --wj-light-blue: #eaf6ff;
   --wj-blue-100: #dbefff;
@@ -212,7 +212,8 @@
   --wj-info-100: #e0f1ff;
   --wj-info-600: #0b63ce;
 
-  --wj-gradient-brand: linear-gradient(135deg, #5b2eff 0%, #a02cf0 55%, #e11d74 100%);
+  /* White text is 4.8:1 or better on every stop, so it stays above 4.5:1 under a button's light from above. */
+  --wj-gradient-brand: linear-gradient(135deg, #5b2eff 0%, #a02cf0 55%, #d81b78 100%);
   --wj-gradient-text: linear-gradient(90deg, #5b27f0 0%, #a02cf0 55%, #d01670 100%);
 
   /* Soft, layered, violet-tinted: a tight contact shadow under a wide ambient one. */
@@ -1191,13 +1192,13 @@ html[data-ui="3"],
   }
 }
 /* A block inside a card stays flat: one level of depth on a page. */
-[data-ui="3"] :is(.wj-card, .wj-result, .wj-card-premium) :is(.rounded-\[16px\], .rounded-\[18px\], .rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\]).border.border-line.bg-surface:not([class*="shadow"]) {
+[data-ui="3"] :is(.wj-card, .wj-result, .wj-card-premium, :is(.rounded-\[16px\], .rounded-\[18px\], .rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\]).border.border-line.bg-surface) :is(.rounded-\[16px\], .rounded-\[18px\], .rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\]).border.border-line.bg-surface:not([class*="shadow"]) {
   border-color: var(--wj-line);
   box-shadow: none;
 }
 /* Buttons: the gradient, lit from above, with a glow of its own colour (the tokens); a press gives. */
 [data-ui="3"] .wj-gradient-bg {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%), var(--wj-gradient-brand);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 55%), var(--wj-gradient-brand);
 }
 [data-ui="3"] .wj-apply {
   border-radius: 9999px;
@@ -1222,12 +1223,6 @@ html[data-ui="3"],
 [data-ui="3"] .wj-search-submit {
   box-shadow: var(--wj-shadow-brand);
 }
-/* Fields: a soft accent halo when in use. */
-[data-ui="3"] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible {
-  outline: none;
-  border-color: var(--wj-brand-400);
-  box-shadow: 0 0 0 4px rgba(109, 59, 255, 0.14);
-}
 /* Counts wear the second colour. */
 [data-ui="3"] .wj-count {
   background: var(--wj-pink-500);
@@ -1249,6 +1244,12 @@ html[data-ui="3"],
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+/* Where the browser can't blur, the bars are nearly solid, so what scrolls under them never shows through the words. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-ui="3"] :is([data-top-bar], [data-module-bar], [data-bottom-bar]) {
+    background: rgba(255, 255, 255, 0.96);
+  }
 }
 [data-ui="3"] [data-top-bar] .wj-top-avatar {
   border: 0;
@@ -1298,7 +1299,7 @@ html[data-ui="3"],
 }
 /* Their one action is a primary button here, not the second UI's text button. */
 [data-ui="3"] .wj-empty-action {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%), var(--wj-gradient-brand);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 55%), var(--wj-gradient-brand);
   color: #fff;
 }
 /* Loading blocks carry the page's tint. */
