@@ -31,7 +31,7 @@ import { useMediaQuery } from "@/lib/motion";
 import { arrangeMenu } from "@/domain/navigation/menus";
 import { useMenu } from "@/lib/menus";
 import { usePathname } from "next/navigation";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 import { isActivePath } from "./nav";
 import { useModuleNav } from "./useModuleNav";
 
@@ -77,7 +77,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   useOutside(profileRef, () => setProfileOpen(false));
 
   // The second UI's header (domain/platform/ui.ts): the place's name as the title, the module as its context line.
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   const pathname = usePathname();
   const place2 = useModuleNav().find((item) => isActivePath(pathname, item));
 

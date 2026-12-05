@@ -15,13 +15,13 @@ export async function GET() {
   return json({ ui: await loadUi() });
 }
 
-/** Switch every user to the first or the second UI. Only the look changes; audited. */
+/** Switch every user to the first, the second or the third UI. Only the look changes; audited. */
 export async function PUT(req: Request) {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
   const body = (await readJson(req)) as { version?: unknown } | null;
   if (!body) return badJson();
-  if (!isUiVersion(body.version)) return jlError("INVALID_REQUEST", "The UI is 1 or 2.", 400);
+  if (!isUiVersion(body.version)) return jlError("INVALID_REQUEST", "The UI is 1, 2 or 3.", 400);
   const ui = await saveUi({ version: body.version }, a.actor);
   await audit(a.actor, "ui.update", undefined, { version: ui.version });
   return json({ ui });

@@ -10,7 +10,7 @@ import { DictateButton } from "@/components/common/DictateButton";
 import { PlaceInput } from "@/components/common/PlaceInput";
 import type { Dictation } from "@/lib/dictation";
 import { cn } from "@/lib/cn";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 
 /**
  * Find's building blocks, shared by every WonderWorks module (docs/WONDERWORKS_PLATFORM.md §4.1): the search box, the
@@ -218,7 +218,7 @@ const ACCENT_PILL = "border-brand-300 text-brand-700 hover:border-brand-500";
 
 /** Opens and closes Refine: the first control in the row under the search box. */
 export function RefineToggle({ open, count, onToggle, className }: { open: boolean; count: number; onToggle: () => void; className?: string }) {
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   return (
     <button type="button" onClick={onToggle} aria-expanded={open} aria-label={`Refine${count ? `, ${count} set` : ""}`} title="Refine" className={cn(PILL, "shrink-0 gap-2.5 px-4 font-semibold max-[380px]:px-3", second && ACCENT_PILL, open && "border-brand-200 bg-brand-50", className)}>
       <SlidersHorizontal className="size-4" aria-hidden />
@@ -229,7 +229,7 @@ export function RefineToggle({ open, count, onToggle, className }: { open: boole
 
 /** A pill that opens Refine at its own section, labelled with what's picked there. */
 export function PillButton({ label, shown, open, onClick, className }: { label: string; shown: string; open: boolean; onClick: () => void; className?: string }) {
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   return (
     <button type="button" onClick={onClick} aria-label={`${label}: ${shown}`} aria-expanded={open} className={cn(PILL, "gap-1 pl-3.5 pr-2.5 text-left text-[14px] max-[430px]:pl-2.5 max-[430px]:pr-1.5 max-[430px]:text-[12.5px]", second && ACCENT_PILL, className)}>
       <span className="min-w-0 flex-1 truncate">{shown}</span>
@@ -346,9 +346,9 @@ export function RefinePlaces({ places, onChange }: { places: string[]; onChange:
 /** "Sort by Relevance ▾": a select that reads as a line of text. */
 export function SortSelect<T extends string>({ value, labels, onChange, className }: { value: T; labels: Record<T, string>; onChange: (v: T) => void; className?: string }) {
   // The second UI: an outlined accent pill, like Refine's.
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   return (
-    <label className={cn("relative inline-flex shrink-0 items-center gap-1 text-[13px] [&_select]:outline-none", second ? "h-8 rounded-full border border-brand-300 px-3 text-brand-700" : "text-ink-3", className)}>
+    <label className={cn("relative inline-flex shrink-0 items-center gap-1 text-[13px] [&_select]:outline-none", second ? "wj-sort h-8 rounded-full border border-brand-300 px-3 text-brand-700" : "text-ink-3", className)}>
       Sort by <span className={cn("font-semibold", second ? "text-brand-700" : "text-ink")}>{labels[value]}</span>
       <ChevronDown className={cn("size-4", second ? "text-brand-600" : "text-ink-2")} aria-hidden />
       <select aria-label="Sort by" value={value} onChange={(e) => onChange(e.target.value as T)} className="absolute inset-0 cursor-pointer opacity-0">
@@ -501,12 +501,13 @@ export function SaveButton({ saved, onToggle, noun }: { saved: boolean; onToggle
 
 export function ResultCard({ className, premium = true, cover, aside, title, facts, tags = [], reasons = [], summary, summaryTitle, trailing, status, footnote, share, actions, children }: { className?: string; /** The roomier, bolder look (owner, 2026-11-12: Jobs first, then every module); false for the old flat card. */ premium?: boolean; /** Share, in the footer beside Save: what to share, or null where the module draws its own (Jobs). */ share: ListingShareProps | null; aside: React.ReactNode; title: React.ReactNode; facts: React.ReactNode[]; tags?: string[]; reasons?: string[]; summary?: string; summaryTitle?: string; trailing?: React.ReactNode; status?: React.ReactNode; footnote: React.ReactNode; actions?: React.ReactNode; /** A picture across the top of the card (Events' cover), full width; none for most modules. */ cover?: React.ReactNode; children?: React.ReactNode }) {
   const shown = facts.filter((f) => f !== null && f !== undefined && f !== false && f !== "");
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   // The second UI's info card (domain/platform/ui.ts): flat, white and bordered. The same slots in the same order:
   // the title, a grey line of facts, skills as pills, why it fits as one highlighted line, then the footer.
+  // wj-result: the third UI gives the card its own radius and shadow (globals.css); it changes nothing in the second.
   if (second) {
     return (
-      <article className={cn("relative flex flex-col rounded-[12px] border border-line bg-surface p-4 transition-colors duration-150 hover:border-line-strong", className)}>
+      <article className={cn("wj-result relative flex flex-col rounded-[12px] border border-line bg-surface p-4 transition-colors duration-150 hover:border-line-strong", className)}>
         {cover}
         <div className="flex flex-1 items-stretch gap-3">
           <div className="flex shrink-0 flex-col items-center gap-1.5">{aside}</div>

@@ -19,7 +19,7 @@ import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
 import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 
 /** The bottom bar: the module's four places, nothing else. Each place's own pages are tabs at its top (or rows
  * on You); help, account and sign-out are in the account menu (the top-bar avatar, or ⋯ in the quick actions). Above the
@@ -71,7 +71,7 @@ export function MobileNav() {
   }, [onNetwork, pathname]);
   const away = useLeaveNetwork();
   // The second UI's bar floats: a pill off the screen's edge (domain/platform/ui.ts). Same places, same links.
-  const floating = useUi() === 2;
+  const floating = useSecondLayout();
   // The quick actions are open on the page they were opened on; going to another page folds them away.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;

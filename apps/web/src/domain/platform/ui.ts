@@ -6,12 +6,15 @@
  * a floating bottom bar). The choice is the platform's, the same for everyone, set in Admin → Settings. It changes
  * only how things look and are laid out: never a route, what is fetched, who may do what, or what an action does.
  *
- * A platform admin can also try the second UI on one device before switching everyone (`UI_PREVIEW_KEY`).
+ * 3 is the third (owner, 2026-12-05: "bright colors, modern sleek UI, and premium look; make it selectable in
+ * settings"): the second UI's layout in its own colours, a violet-to-pink accent on soft, shadowed, glassy surfaces.
+ *
+ * A platform admin can also try a UI on one device before switching everyone (`UI_PREVIEW_KEY`).
  */
-export type UiVersion = 1 | 2;
+export type UiVersion = 1 | 2 | 3;
 
 export const UI_DEFAULT: UiVersion = 1;
-export const UI_LABEL: Record<UiVersion, string> = { 1: "First UI", 2: "Second UI" };
+export const UI_LABEL: Record<UiVersion, string> = { 1: "First UI", 2: "Second UI", 3: "Third UI" };
 
 export interface UiConfig {
   version: UiVersion;
@@ -19,7 +22,17 @@ export interface UiConfig {
   updatedBy?: string;
 }
 
-export const isUiVersion = (v: unknown): v is UiVersion => v === 1 || v === 2;
+/** Every UI, in the order Admin → Settings → Look offers them. */
+export const UI_VERSIONS: readonly UiVersion[] = [1, 2, 3];
+
+export const isUiVersion = (v: unknown): v is UiVersion => v === 1 || v === 2 || v === 3;
+
+/**
+ * How a UI is laid out: the first UI's way (1) or the second's (2: the large-title header, the module row, the
+ * floating bottom bar, the ui2 parts). The third UI wears the second's layout, so a component asks this (through
+ * `useSecondLayout()`), never `=== 2`.
+ */
+export const uiLayout = (v: UiVersion): 1 | 2 => (v === 1 ? 1 : 2);
 
 /** The saved choice, or the first UI for anything missing or unusable: a bad value never changes the look. */
 export function cleanUi(raw: unknown): UiConfig {
@@ -43,4 +56,4 @@ export function effectiveUi(platform: unknown, preview: unknown): UiVersion {
  * Runs in <head> before anything paints: puts the look this browser last knew on <html data-ui>, so a reload never
  * flashes the other one. Plain ES5, no imports; it must never throw (private mode, storage off).
  */
-export const UI_EARLY_APPLY = `try{var p=localStorage.getItem(${JSON.stringify(UI_PREVIEW_KEY)}),s=localStorage.getItem(${JSON.stringify(UI_STORED_KEY)}),v=p==="1"||p==="2"?p:s;if(v==="2")document.documentElement.setAttribute("data-ui","2")}catch(e){}`;
+export const UI_EARLY_APPLY = `try{var p=localStorage.getItem(${JSON.stringify(UI_PREVIEW_KEY)}),s=localStorage.getItem(${JSON.stringify(UI_STORED_KEY)}),v=p==="1"||p==="2"||p==="3"?p:s;if(v==="2"||v==="3")document.documentElement.setAttribute("data-ui",v)}catch(e){}`;

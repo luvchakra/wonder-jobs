@@ -48,7 +48,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useScrollBars();
   return (
     <StoreHydrator>
-      <div className="flex min-h-dvh flex-col bg-bg">
+      {/* data-app-shell: the third UI paints its page wash here (globals.css). */}
+      <div data-app-shell className="flex min-h-dvh flex-col bg-bg">
         <div className="flex min-w-0 flex-1">
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">

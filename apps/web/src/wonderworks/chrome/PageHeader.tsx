@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 import { isActivePath } from "./nav";
 import { useModuleNav } from "./useModuleNav";
 
@@ -13,7 +13,7 @@ import { useModuleNav } from "./useModuleNav";
  * times"). From 1024px there is no header, and the title shows as before.
  */
 function useSaidByHeader(title: string) {
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   const pathname = usePathname();
   const place = useModuleNav().find((item) => isActivePath(pathname, item));
   return second && !!place && place.label.trim().toLowerCase() === title.trim().toLowerCase();

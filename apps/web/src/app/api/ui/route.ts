@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Which UI the platform shows (1 or 2), the same for everyone (set in Admin → Settings). Nothing in it is anyone's
+ * Which UI the platform shows (1, 2 or 3), the same for everyone (set in Admin → Settings). Nothing in it is anyone's
  * data, so it's cached briefly at the edge: a switch reaches every user within a minute or so.
  */
 export async function GET() {

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 import { useHydration } from "@/store/hydration";
 import { useChromeSlots } from "./slots";
 import { useModuleNav } from "./useModuleNav";
@@ -21,7 +21,7 @@ const COLLAPSE_AT = 28;
  * Phones and tablets only: from 1024px the sidebar lists the modules. Nothing renders in the first UI.
  */
 export function ModuleRow() {
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   const pathname = usePathname();
   const hydrated = useHydration((s) => s.hydrated);
   const onNetwork = useNetworkMode();
@@ -88,7 +88,7 @@ export function ModuleRow() {
   if (!show) return null;
   return (
     // Sticks under the header, and follows it up when the header slides away on scroll (useScrollBars).
-    <nav aria-label="Modules" style={{ top: "calc(var(--wj-top-h) - var(--wj-top-hidden, 0px))" }} className={cn("sticky z-20 overflow-hidden border-b border-line bg-surface/90 backdrop-blur transition-[height] duration-200 ease-out motion-reduce:transition-none lg:hidden", compact ? "h-[3.25rem]" : "h-[6.5rem]")}>
+    <nav aria-label="Modules" style={{ top: "calc(var(--wj-top-h) - var(--wj-top-hidden, 0px))" }} data-module-bar className={cn("sticky z-20 overflow-hidden border-b border-line bg-surface/90 backdrop-blur transition-[height] duration-200 ease-out motion-reduce:transition-none lg:hidden", compact ? "h-[3.25rem]" : "h-[6.5rem]")}>
       {/* The two rows cross-fade; only the one showing can be reached. */}
       <ul ref={icons} inert={compact} aria-hidden={compact} className={cn("wj-scrollbar-none absolute inset-x-0 top-0 flex snap-x overflow-x-auto px-2.5 pb-2 transition-opacity duration-200 motion-reduce:transition-none", compact ? "opacity-0" : "opacity-100")}>
         {items.map((m) => (

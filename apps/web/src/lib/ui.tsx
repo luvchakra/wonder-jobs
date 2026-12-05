@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
-import { effectiveUi, UI_PREVIEW_KEY, UI_STORED_KEY, isUiVersion, type UiVersion } from "@/domain/platform/ui";
+import { effectiveUi, UI_PREVIEW_KEY, UI_STORED_KEY, isUiVersion, uiLayout, type UiVersion } from "@/domain/platform/ui";
 
 /**
- * The look this page wears (domain/platform/ui.ts): `<html data-ui="2">` for the second UI, nothing for the first.
- * The tokens in globals.css follow that attribute; a component whose layout differs reads `useUi()`.
+ * The look this page wears (domain/platform/ui.ts): `<html data-ui="2">` for the second UI, `data-ui="3"` for the
+ * third, nothing for the first. The tokens in globals.css follow that attribute; a component whose layout differs
+ * reads `useSecondLayout()` (the third UI is laid out like the second).
  * The platform's choice is fetched once per page load (edge-cached) and remembered in this browser, so the next load
  * paints the right look at once (`UI_EARLY_APPLY` in <head>).
  */
-const THEME = { 1: "#f6f6fb", 2: "#ffffff" } as const;
+const THEME = { 1: "#f6f6fb", 2: "#ffffff", 3: "#f7f6fd" } as const;
 const listeners = new Set<() => void>();
 let request: Promise<unknown> | null = null;
 
@@ -28,13 +29,16 @@ const write = (key: string, value: string | null) => {
   }
 };
 
-const current = (): UiVersion => (document.documentElement.getAttribute("data-ui") === "2" ? 2 : 1);
+const current = (): UiVersion => {
+  const v = Number(document.documentElement.getAttribute("data-ui"));
+  return isUiVersion(v) ? v : 1;
+};
 
 function apply(version: UiVersion) {
   if (current() === version) return;
   const root = document.documentElement;
-  if (version === 2) root.setAttribute("data-ui", "2");
-  else root.removeAttribute("data-ui");
+  if (version === 1) root.removeAttribute("data-ui");
+  else root.setAttribute("data-ui", String(version));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME[version]);
   for (const l of listeners) l();
 }
@@ -44,9 +48,14 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
-/** 1 or 2. The server renders the first UI; a browser showing the second switches as it hydrates. */
+/** 1, 2 or 3. The server renders the first UI; a browser showing another switches as it hydrates. */
 export function useUi(): UiVersion {
   return useSyncExternalStore(subscribe, current, () => 1 as UiVersion);
+}
+
+/** Whether this page is laid out the second UI's way (the second and the third UI): what a component asks before it draws its ui2 layout. */
+export function useSecondLayout(): boolean {
+  return uiLayout(useUi()) === 2;
 }
 
 /** This device's own preview (platform admins, Admin → Settings), or null when it follows the platform. */

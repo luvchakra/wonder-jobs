@@ -11,7 +11,7 @@ import { useUIStore } from "@/store/ui";
 import { moduleStore } from "@/wonderworks/store";
 import type { ModuleId } from "@/wonderworks/manifest";
 import { cn } from "@/lib/cn";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 import { useModuleNav } from "@/wonderworks/chrome/useModuleNav";
 import { CardRail, ChipRow, Section, SectionHeader, Sections } from "@/wonderworks/ui2/parts";
 import { SkeletonCard, SkeletonRegion } from "@/wonderworks/ui2/Skeleton";
@@ -102,7 +102,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
   // The second UI (domain/platform/ui.ts): before the first search, Find shows what this browser already holds — the
   // recent searches and the saved listings — as sections, and skeleton cards while a first search runs. Nothing is
   // fetched for it.
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   const savedAt = useStore(store, (s) => s.saved);
   const savedItems = useStore(store, (s) => s.items);
   const savedHref = useModuleNav().find((t) => t.label === "Saved")?.href;
