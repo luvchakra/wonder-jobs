@@ -5,7 +5,7 @@ import { toast } from "@/components/feedback/Toast";
 import { TINTS } from "@/wonderworks/brand/tiles";
 import type { ModuleTint } from "@/wonderworks/manifest";
 import { cn } from "@/lib/cn";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 
 /** One entry in the menu: the active module's own choices (WonderJobs: Full Time Jobs, Part Time Jobs), or a module. */
 export interface MenuItem {
@@ -43,7 +43,7 @@ export function ModuleMenu({ label, now, choices, live, upcoming, onChoice, onMo
 
   // The second UI (domain/platform/ui.ts): the menu is the header's second row, the current value in bold with a
   // chevron and its one line under it (owner's mock, 2026-11-28). The same menu opens, from the row's own left edge.
-  const context = useUi() === 2;
+  const context = useSecondLayout();
   return (
     <div ref={ref} className={cn("relative min-w-0", context ? "w-fit max-w-full" : "w-full md:max-w-[22rem]")}>
       {context ? (

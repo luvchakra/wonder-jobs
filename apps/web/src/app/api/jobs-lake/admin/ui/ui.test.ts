@@ -44,9 +44,17 @@ describe("the platform's UI switch", () => {
     expect(audit[0]).toMatchObject({ actor: "admin@wonderapps.biz" });
   });
 
-  it("refuses anything but 1 or 2, and keeps the look", async () => {
+  it("switches everyone to the third UI, and back to the first", async () => {
+    expect((await put({ version: 3 })).status).toBe(200);
+    expect(await (await publicGET()).json()).toEqual({ version: 3 });
+    expect((await (await GET()).json()).ui).toMatchObject({ version: 3, updatedBy: "admin@wonderapps.biz" });
+    expect((await put({ version: 1 })).status).toBe(200);
+    expect(await (await publicGET()).json()).toEqual({ version: 1 });
+  });
+
+  it("refuses anything but 1, 2 or 3, and keeps the look", async () => {
     await put({ version: 2 });
-    for (const bad of [{ version: 3 }, { version: "1" }, {}, { version: null }]) expect((await put(bad)).status).toBe(400);
+    for (const bad of [{ version: 4 }, { version: 0 }, { version: "1" }, { version: "3" }, {}, { version: null }]) expect((await put(bad)).status).toBe(400);
     expect(await (await publicGET()).json()).toEqual({ version: 2 });
   });
 });

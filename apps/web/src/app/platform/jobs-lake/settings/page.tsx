@@ -6,7 +6,7 @@ import { StatusPill } from "@/components/common/Badge";
 import { useState } from "react";
 import { LoadError, Loading, Note, PageTitle, Panel, adminFetch, useAdmin } from "@/components/jobslake/ui";
 import { Segmented } from "@/components/common/Input";
-import { UI_LABEL, type UiConfig, type UiVersion } from "@/domain/platform/ui";
+import { UI_LABEL, UI_VERSIONS, type UiConfig, type UiVersion } from "@/domain/platform/ui";
 import { platformUiChanged, setUiPreview, uiPreview } from "@/lib/ui";
 
 type Settings = {
@@ -30,6 +30,8 @@ const FLAG_INFO: { key: keyof JobsLakeFlags; env: string; label: string; off: st
  * Which UI everyone sees (domain/platform/ui.ts; owner, 2026-11-28). The one switch on this page an admin sets here
  * rather than in the deployment: it changes only the look, and switching back is the same press.
  */
+const UI_OPTIONS = UI_VERSIONS.map((v) => ({ value: String(v), label: UI_LABEL[v] }));
+
 function LookPanel() {
   const { data, error, reload } = useAdmin<{ ui: UiConfig }>("ui");
   const [saving, setSaving] = useState(false);
@@ -58,7 +60,7 @@ function LookPanel() {
                 {data.ui.updatedBy && data.ui.updatedAt ? ` Last set by ${data.ui.updatedBy}, ${new Date(data.ui.updatedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}
               </span>
             </span>
-            <Segmented value={String(data.ui.version)} onChange={(v) => !saving && Number(v) !== data.ui.version && void choose(Number(v) as UiVersion)} label="Everyone sees" options={[{ value: "1", label: UI_LABEL[1] }, { value: "2", label: UI_LABEL[2] }]} />
+            <Segmented value={String(data.ui.version)} onChange={(v) => !saving && Number(v) !== data.ui.version && void choose(Number(v) as UiVersion)} label="Everyone sees" options={UI_OPTIONS} />
           </div>
           <div className="flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
             <span>
@@ -73,7 +75,7 @@ function LookPanel() {
                 setPreview(next);
               }}
               label="This device"
-              options={[{ value: "0", label: "As everyone" }, { value: "1", label: UI_LABEL[1] }, { value: "2", label: UI_LABEL[2] }]}
+              options={[{ value: "0", label: "As everyone" }, ...UI_OPTIONS]}
             />
           </div>
           {failed && <Note tone="danger">Not switched: {failed}</Note>}

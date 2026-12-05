@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter, Poppins } from "next/font/google";
+import { Geist_Mono, Inter, Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { INSTALL_EARLY_CAPTURE } from "@/lib/installBanner";
@@ -15,6 +15,8 @@ const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 // The second UI's typeface (domain/platform/ui.ts). Not preloaded: only a browser showing the second UI fetches it.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap", preload: false });
+// The third UI's typeface. Not preloaded either: only a browser showing the third UI fetches it.
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap", preload: false });
 
 const TITLE = "WonderWorks — Your next opportunity is out there. Wonder finds it.";
 const DESCRIPTION =
@@ -51,14 +53,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // data-ui is set by the early script before React hydrates, so its mismatch on <html> is expected.
-    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${geistMono.variable} ${inter.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${geistMono.variable} ${inter.variable} ${jakarta.variable} h-full antialiased`}>
       <head>
         {/* impact.com affiliate site verification (owner, 2026-11-05). It reads a `value` attribute, which Next's metadata
             API can't write (it writes `content`), so the tag is plain markup. */}
         <meta name="impact-site-verification" {...{ value: "e7bc1d92-3f06-475c-bd7d-2d308db27727" }} />
         {/* Holds Chromium's install prompt if it fires before the app's JavaScript loads (WJ-301). */}
         <script dangerouslySetInnerHTML={{ __html: INSTALL_EARLY_CAPTURE }} />
-        {/* The first or the second UI, as this browser last knew it, before anything paints. */}
+        {/* The first, second or third UI, as this browser last knew it, before anything paints. */}
         <script dangerouslySetInnerHTML={{ __html: UI_EARLY_APPLY }} />
         {/* Opened from the home screen: the launch splash, before anything paints (components/pwa/LaunchSplash.tsx). */}
         <script dangerouslySetInnerHTML={{ __html: SPLASH_EARLY }} />

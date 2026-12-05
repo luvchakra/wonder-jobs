@@ -155,8 +155,87 @@
   --wj-mobile-nav-h: calc(4.5rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px));
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-:root[data-ui="2"][data-network-mode] {
+:root[data-ui][data-network-mode] {
   --wj-mobile-nav-h: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------------------------------------------------------------------------
+   The third UI (owner, 2026-12-05: "bright colors, modern sleek UI, and premium look; make it selectable in
+   settings"; domain/platform/ui.ts). <html data-ui="3"> carries it. It is laid out like the second UI (every
+   [data-ui] rule below is shared by the two; a component asks useSecondLayout()), in its own tokens: a vivid violet
+   accent with a hot-pink second, a violet-to-pink gradient on primary surfaces only, a faintly tinted page under
+   white cards with soft layered shadows, larger radii, glass bars, Plus Jakarta Sans. Every text colour clears WCAG
+   AA (4.5:1) on the surface it sits on; white clears it on every stop of the gradient.
+   Removing this block and the [data-ui="3"] rules at the foot of the file removes the third UI.
+   ------------------------------------------------------------------------ */
+:root[data-ui="3"] {
+  --wj-bg: #f7f6fd;
+  --wj-bg-soft: #efecfb;
+  --wj-surface: #ffffff;
+  --wj-surface-2: #faf9ff;
+  --wj-glass: rgba(255, 255, 255, 0.72);
+  --wj-line: #e9e6f6;
+  --wj-line-strong: #d6d1eb;
+  --wj-fill: #f0edfc;
+  --wj-fill-hover: #e5e0f9;
+
+  --wj-ink: #15122e;
+  --wj-ink-2: #3a3658;
+  --wj-ink-3: #5f5b7e; /* 5.9:1 on the page, 6.4:1 on white */
+  --wj-ink-4: #6b6788; /* 4.9:1 on the page */
+
+  /* The accent: electric violet. */
+  --wj-brand-50: #f4f1ff;
+  --wj-brand-100: #e9e3ff;
+  --wj-brand-200: #d3c7ff;
+  --wj-brand-300: #b29eff;
+  --wj-brand-400: #8f6fff;
+  --wj-brand-500: #6d3bff; /* white on it: 5.7:1 */
+  --wj-brand-600: #5b27f0;
+  --wj-brand-700: #4a1bd1; /* on brand-50: 7.9:1 */
+  --wj-brand-800: #3c18a6;
+  --wj-brand-900: #24106b;
+  --wj-indigo-500: #4f46ff;
+  /* The second colour: hot pink (counts, the gradient's far end). White on it: 4.5:1. */
+  --wj-pink-500: #e11d74;
+  --wj-light-blue: #eaf6ff;
+  --wj-blue-100: #dbefff;
+  --wj-blue-500: #1e9bff;
+  --wj-blue-600: #0b63ce;
+  /* Status: brighter tints, each -600 at 4.5:1 or better on its own -100. */
+  --wj-success-100: #d9faea;
+  --wj-success-600: #0b7a55;
+  --wj-warning-100: #fff1cc;
+  --wj-warning-600: #9a5a00;
+  --wj-danger-100: #ffe3ea;
+  --wj-danger-600: #c81e4a;
+  --wj-info-100: #e0f1ff;
+  --wj-info-600: #0b63ce;
+
+  --wj-gradient-brand: linear-gradient(135deg, #5b2eff 0%, #a02cf0 55%, #e11d74 100%);
+  --wj-gradient-text: linear-gradient(90deg, #5b27f0 0%, #a02cf0 55%, #d01670 100%);
+
+  /* Soft, layered, violet-tinted: a tight contact shadow under a wide ambient one. */
+  --wj-shadow-xs: 0 1px 2px rgba(36, 16, 107, 0.05);
+  --wj-shadow-sm: 0 1px 2px rgba(36, 16, 107, 0.04), 0 8px 20px -8px rgba(36, 16, 107, 0.1);
+  --wj-shadow-md: 0 2px 6px -2px rgba(36, 16, 107, 0.06), 0 18px 40px -12px rgba(36, 16, 107, 0.18);
+  --wj-shadow-lg: 0 6px 12px -4px rgba(36, 16, 107, 0.08), 0 30px 64px -16px rgba(36, 16, 107, 0.28);
+  --wj-shadow-brand: 0 1px 2px rgba(74, 27, 209, 0.3), 0 8px 20px -6px rgba(124, 58, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --wj-shadow-brand-hover: 0 1px 2px rgba(74, 27, 209, 0.32), 0 12px 26px -6px rgba(160, 44, 240, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+
+  --wj-radius-sm: 12px;
+  --wj-radius-md: 14px;
+  --wj-radius-lg: 18px;
+  --wj-radius-xl: 22px;
+  --wj-radius-2xl: 26px;
+  --wj-radius-3xl: 32px;
+
+  --wj-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wj-dur: 220ms;
+
+  /* The floating bottom bar, as in the second UI. */
+  --wj-mobile-nav-h: calc(4.5rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px));
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @theme inline {
@@ -639,22 +718,22 @@ html[data-ui="2"],
 }
 /* The server renders the first UI's bars; a browser showing the second swaps them as it hydrates (lib/ui.tsx). Until
    then they keep their room but stay unseen, so the first UI's bars never flash by. */
-[data-ui="2"] .wj-ui1 {
+[data-ui] .wj-ui1 {
   visibility: hidden;
 }
 /* Find's pills and round Search button (wonderworks/find/parts.tsx): slim, 36px (owner, 2026-11-28: "make height of
    these elements lesser and sleek"), no shadow; an invisible margin keeps each tap target 44px tall. */
-[data-ui="2"] .wj-pill {
+[data-ui] .wj-pill {
   height: 2.25rem;
   box-shadow: none;
 }
-[data-ui="2"] .wj-search-submit {
+[data-ui] .wj-search-submit {
   position: relative;
   width: 2.25rem;
   height: 2.25rem;
 }
-[data-ui="2"] .wj-pill::after,
-[data-ui="2"] .wj-search-submit::after {
+[data-ui] .wj-pill::after,
+[data-ui] .wj-search-submit::after {
   content: "";
   position: absolute;
   inset: -0.25rem 0;
@@ -691,68 +770,68 @@ html[data-ui="2"],
 /* Four sizes: 12 meta, 14 body, 16 subtitle, 20 title. The first UI's in-between sizes land on the nearest one, at
    each breakpoint they were written for. Counters under 11px, in badges and rings, keep theirs; so do the landing
    page's display sizes. */
-[data-ui="2"] :is(.text-\[11px\], .text-\[11\.5px\], .text-\[12\.5px\]) {
+[data-ui] :is(.text-\[11px\], .text-\[11\.5px\], .text-\[12\.5px\]) {
   font-size: 12px;
 }
-[data-ui="2"] :is(.text-\[13px\], .text-\[13\.5px\], .text-\[14\.5px\], .text-\[15px\], .text-\[15\.5px\]) {
+[data-ui] :is(.text-\[13px\], .text-\[13\.5px\], .text-\[14\.5px\], .text-\[15px\], .text-\[15\.5px\]) {
   font-size: 14px;
 }
-[data-ui="2"] :is(.text-\[17px\], .text-\[18px\], .text-\[19px\], .text-lg) {
+[data-ui] :is(.text-\[17px\], .text-\[18px\], .text-\[19px\], .text-lg) {
   font-size: 16px;
 }
-[data-ui="2"] :is(.text-\[22px\], .text-\[23px\], .text-\[24px\], .text-\[26px\], .text-\[28px\]) {
+[data-ui] :is(.text-\[22px\], .text-\[23px\], .text-\[24px\], .text-\[26px\], .text-\[28px\]) {
   font-size: 20px;
 }
-[data-ui="2"] [class*="[&_label]:text-"] label {
+[data-ui] [class*="[&_label]:text-"] label {
   font-size: 12px;
 }
 @media (max-width: 430px) {
-  [data-ui="2"] :is(.max-\[430px\]\:text-\[12\.5px\], .max-\[380px\]\:text-\[11\.5px\]) {
+  [data-ui] :is(.max-\[430px\]\:text-\[12\.5px\], .max-\[380px\]\:text-\[11\.5px\]) {
     font-size: 12px;
   }
 }
 @media (min-width: 640px) {
-  [data-ui="2"] :is(.sm\:text-\[11px\], .sm\:text-\[11\.5px\], .sm\:text-\[12\.5px\]) {
+  [data-ui] :is(.sm\:text-\[11px\], .sm\:text-\[11\.5px\], .sm\:text-\[12\.5px\]) {
     font-size: 12px;
   }
-  [data-ui="2"] :is(.sm\:text-\[13px\], .sm\:text-\[13\.5px\], .sm\:text-\[14\.5px\], .sm\:text-\[15px\], .sm\:text-\[15\.5px\]) {
+  [data-ui] :is(.sm\:text-\[13px\], .sm\:text-\[13\.5px\], .sm\:text-\[14\.5px\], .sm\:text-\[15px\], .sm\:text-\[15\.5px\]) {
     font-size: 14px;
   }
-  [data-ui="2"] :is(.sm\:text-\[17px\], .sm\:text-\[18px\], .sm\:text-\[19px\]) {
+  [data-ui] :is(.sm\:text-\[17px\], .sm\:text-\[18px\], .sm\:text-\[19px\]) {
     font-size: 16px;
   }
-  [data-ui="2"] :is(.sm\:text-\[22px\], .sm\:text-\[23px\], .sm\:text-\[24px\], .sm\:text-\[26px\], .sm\:text-\[28px\]) {
+  [data-ui] :is(.sm\:text-\[22px\], .sm\:text-\[23px\], .sm\:text-\[24px\], .sm\:text-\[26px\], .sm\:text-\[28px\]) {
     font-size: 20px;
   }
-  [data-ui="2"] [class*="[&_label]:text-"] label {
+  [data-ui] [class*="[&_label]:text-"] label {
     font-size: 14px;
   }
 }
 @media (min-width: 768px) {
-  [data-ui="2"] :is(.md\:text-\[11px\], .md\:text-\[11\.5px\], .md\:text-\[12\.5px\]) {
+  [data-ui] :is(.md\:text-\[11px\], .md\:text-\[11\.5px\], .md\:text-\[12\.5px\]) {
     font-size: 12px;
   }
-  [data-ui="2"] :is(.md\:text-\[13px\], .md\:text-\[13\.5px\], .md\:text-\[14\.5px\], .md\:text-\[15px\], .md\:text-\[15\.5px\]) {
+  [data-ui] :is(.md\:text-\[13px\], .md\:text-\[13\.5px\], .md\:text-\[14\.5px\], .md\:text-\[15px\], .md\:text-\[15\.5px\]) {
     font-size: 14px;
   }
-  [data-ui="2"] :is(.md\:text-\[17px\], .md\:text-\[18px\], .md\:text-\[19px\]) {
+  [data-ui] :is(.md\:text-\[17px\], .md\:text-\[18px\], .md\:text-\[19px\]) {
     font-size: 16px;
   }
-  [data-ui="2"] :is(.md\:text-\[22px\], .md\:text-\[23px\], .md\:text-\[24px\], .md\:text-\[26px\], .md\:text-\[28px\]) {
+  [data-ui] :is(.md\:text-\[22px\], .md\:text-\[23px\], .md\:text-\[24px\], .md\:text-\[26px\], .md\:text-\[28px\]) {
     font-size: 20px;
   }
 }
 @media (min-width: 1024px) {
-  [data-ui="2"] :is(.lg\:text-\[11px\], .lg\:text-\[11\.5px\], .lg\:text-\[12\.5px\]) {
+  [data-ui] :is(.lg\:text-\[11px\], .lg\:text-\[11\.5px\], .lg\:text-\[12\.5px\]) {
     font-size: 12px;
   }
-  [data-ui="2"] :is(.lg\:text-\[13px\], .lg\:text-\[13\.5px\], .lg\:text-\[14\.5px\], .lg\:text-\[15px\], .lg\:text-\[15\.5px\]) {
+  [data-ui] :is(.lg\:text-\[13px\], .lg\:text-\[13\.5px\], .lg\:text-\[14\.5px\], .lg\:text-\[15px\], .lg\:text-\[15\.5px\]) {
     font-size: 14px;
   }
-  [data-ui="2"] :is(.lg\:text-\[17px\], .lg\:text-\[18px\], .lg\:text-\[19px\]) {
+  [data-ui] :is(.lg\:text-\[17px\], .lg\:text-\[18px\], .lg\:text-\[19px\]) {
     font-size: 16px;
   }
-  [data-ui="2"] :is(.lg\:text-\[22px\], .lg\:text-\[23px\], .lg\:text-\[24px\], .lg\:text-\[26px\], .lg\:text-\[28px\]) {
+  [data-ui] :is(.lg\:text-\[22px\], .lg\:text-\[23px\], .lg\:text-\[24px\], .lg\:text-\[26px\], .lg\:text-\[28px\]) {
     font-size: 20px;
   }
 }
@@ -765,38 +844,38 @@ html[data-ui="2"],
 }
 /* Buttons: 600, and a press that gives a little. Primary is the solid accent (above); secondary is a light grey fill
    with black text, never an outline. */
-[data-ui="2"] .wj-press {
+[data-ui] .wj-press {
   font-weight: 600;
 }
-[data-ui="2"] .wj-press:active {
+[data-ui] .wj-press:active {
   transform: scale(0.97);
 }
-[data-ui="2"] .wj-btn-fill {
+[data-ui] .wj-btn-fill {
   background: var(--wj-fill);
   border-color: transparent;
   color: var(--wj-ink);
 }
 @media (hover: hover) {
-  [data-ui="2"] .wj-btn-fill:hover {
+  [data-ui] .wj-btn-fill:hover {
     background: var(--wj-fill-hover);
     border-color: transparent;
   }
 }
 /* Keyboard focus is always visible. */
-[data-ui="2"] :is(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [tabindex]):focus-visible {
+[data-ui] :is(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [tabindex]):focus-visible {
   outline: 2px solid var(--wj-brand-500);
   outline-offset: 2px;
 }
 /* Red is for counts that want attention (and destructive actions, which were red already). */
-[data-ui="2"] .wj-count {
+[data-ui] .wj-count {
   background: var(--wj-danger-600);
 }
 /* Empty states: one outline icon in a circle, a bold line, a grey line, a text button. No dashed box. */
-[data-ui="2"] .wj-empty {
+[data-ui] .wj-empty {
   border: 0;
   background: none;
 }
-[data-ui="2"] .wj-empty-icon {
+[data-ui] .wj-empty-icon {
   width: 4rem;
   height: 4rem;
   background: none;
@@ -804,12 +883,12 @@ html[data-ui="2"],
   color: var(--wj-ink);
   box-shadow: none;
 }
-[data-ui="2"] .wj-empty-icon svg {
+[data-ui] .wj-empty-icon svg {
   width: 1.75rem;
   height: 1.75rem;
   stroke-width: 1.5;
 }
-[data-ui="2"] .wj-empty-action {
+[data-ui] .wj-empty-action {
   background: none;
   color: var(--wj-brand-600);
   min-height: 2.75rem;
@@ -830,15 +909,15 @@ html[data-ui="2"],
 .wj-ui2-only {
   display: none;
 }
-[data-ui="2"] .wj-ui2-only {
+[data-ui] .wj-ui2-only {
   display: flex;
 }
-[data-ui="2"] .wj-ui1-only {
+[data-ui] .wj-ui1-only {
   display: none;
 }
 
 /* A listing page's "Built for" picker (wonderworks/listing/ResumeButton.tsx): an outlined accent pill, like Find's. */
-[data-ui="2"] .wj-chooser select {
+[data-ui] .wj-chooser select {
   appearance: none;
   height: 2.75rem;
   max-width: 100%;
@@ -943,27 +1022,27 @@ html[data-splash] body {
 /* The second UI's top-bar icons show when they're pressed (owner, 2026-11-28: "once a top navbar icon is pressed, show
    that it's pressed"): the page an icon opens (Messages, Notifications), or the menu or panel it has open (the
    avatar's menu, Network's invitations), gets a soft accent circle and a filled icon, as the bottom bar's places do. */
-[data-ui="2"] [data-top-bar] :is(a[aria-current="page"], button[aria-expanded="true"]).rounded-full {
+[data-ui] [data-top-bar] :is(a[aria-current="page"], button[aria-expanded="true"]).rounded-full {
   background-color: var(--color-brand-50);
   color: var(--color-brand-700);
 }
-[data-ui="2"] [data-top-bar] :is(a[aria-current="page"], button[aria-haspopup="dialog"][aria-expanded="true"]) > svg {
+[data-ui] [data-top-bar] :is(a[aria-current="page"], button[aria-haspopup="dialog"][aria-expanded="true"]) > svg {
   fill: currentColor;
 }
-[data-ui="2"] [data-top-bar] a {
+[data-ui] [data-top-bar] a {
   transition: background-color 0.15s, color 0.15s;
 }
 
 /* Career Profile's folds (app/career-dna): what a fold opens is already inside the page's card and under the fold's own
    title, so a card nested in it loses its frame, and a heading that only repeats the fold's title isn't shown twice. */
-[data-ui="2"] .wj-fold-body > .wj-card {
+[data-ui] .wj-fold-body > .wj-card {
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
-[data-ui="2"] .wj-fold-body > .wj-card[aria-labelledby="wj-remembered"] > h2 {
+[data-ui] .wj-fold-body > .wj-card[aria-labelledby="wj-remembered"] > h2 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -971,7 +1050,7 @@ html[data-splash] body {
   clip-path: inset(50%);
 }
 /* A plain <select> inside a fold reads like the page's other fields. */
-[data-ui="2"] .wj-fold-body > .wj-card select {
+[data-ui] .wj-fold-body > .wj-card select {
   appearance: none;
   height: 2.75rem;
   padding: 0 2.25rem 0 0.875rem;
@@ -980,7 +1059,7 @@ html[data-splash] body {
   font-size: 14px;
 }
 /* A fold with nothing in it yet says so, rather than opening onto nothing. */
-[data-ui="2"] .wj-fold-body:empty::after {
+[data-ui] .wj-fold-body:empty::after {
   content: "Nothing yet.";
   font-size: 14px;
   color: var(--wj-ink-3);
@@ -990,20 +1069,20 @@ html[data-splash] body {
    size and evenly spaced, a pressed one in a soft accent circle (above); the avatar in a thin ring. Over the module row
    the header has no line of its own, so the two read as one surface. --wj-top-h is the header's height, which the
    module row sticks under. */
-[data-ui="2"] {
+[data-ui] {
   --wj-top-h: 6.5rem;
 }
-[data-ui="2"] [data-top-bar] .wj-top-title {
+[data-ui] [data-top-bar] .wj-top-title {
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
-[data-ui="2"] [data-top-bar] .wj-top-title-long {
+[data-ui] [data-top-bar] .wj-top-title-long {
   font-size: 1.25rem;
   line-height: 1.6;
 }
-[data-ui="2"] [data-top-bar] .wj-top-icon {
+[data-ui] [data-top-bar] .wj-top-icon {
   width: 2.25rem;
   height: 2.5rem;
   border: 0;
@@ -1012,37 +1091,236 @@ html[data-splash] body {
   box-shadow: none;
   transition: background-color 0.15s, color 0.15s, transform 0.15s;
 }
-[data-ui="2"] [data-top-bar] .wj-top-icon:active {
+[data-ui] [data-top-bar] .wj-top-icon:active {
   transform: scale(0.92);
 }
-[data-ui="2"] [data-top-bar] .wj-top-icon > svg {
+[data-ui] [data-top-bar] .wj-top-icon > svg {
   width: 1.5rem;
   height: 1.5rem;
   stroke-width: 1.8;
 }
-[data-ui="2"] [data-top-bar] .wj-top-icons {
+[data-ui] [data-top-bar] .wj-top-icons {
   gap: 0;
 }
 /* A count has a ring of the bar's own colour around it. */
-[data-ui="2"] [data-top-bar] .wj-top-icon .wj-count {
+[data-ui] [data-top-bar] .wj-top-icon .wj-count {
   top: 0;
   right: 0;
   box-shadow: 0 0 0 2px var(--wj-surface);
 }
-[data-ui="2"] [data-top-bar] .wj-top-avatar {
+[data-ui] [data-top-bar] .wj-top-avatar {
   border: 1px solid var(--wj-line-strong);
   transition: box-shadow 0.15s, border-color 0.15s;
 }
-[data-ui="2"] [data-top-bar] .wj-top-avatar[aria-expanded="true"] {
+[data-ui] [data-top-bar] .wj-top-avatar[aria-expanded="true"] {
   background-color: transparent;
   border-color: var(--wj-brand-600);
   box-shadow: 0 0 0 1px var(--wj-brand-600);
 }
 /* The module row's selected circle (wonderworks/chrome/ModuleRow.tsx): the accent, lit from above, inside its ring. */
-[data-ui="2"] .wj-module-on {
+[data-ui] .wj-module-on {
   background: linear-gradient(160deg, var(--wj-brand-500), var(--wj-brand-700));
   box-shadow: 0 0 0 2.5px var(--wj-surface), 0 0 0 4.5px var(--wj-brand-500);
 }
-[data-ui="2"][data-module-row] [data-top-bar] {
+[data-ui][data-module-row] [data-top-bar] {
   border-bottom-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   The third UI's skin (owner, 2026-12-05; tokens at :root[data-ui="3"] above). Laid out like the second UI, so the
+   [data-ui] rules above apply to it as well; these give it its own shapes, surfaces and depth. Unlayered, so they
+   win over the utilities. Nothing here matches the first or the second UI.
+   ------------------------------------------------------------------------ */
+html[data-ui="3"],
+[data-ui="3"] body,
+[data-ui="3"] .font-sans {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* The page: a faint tint, with a soft wash of the two colours behind its top (it scrolls away with the page). */
+[data-ui="3"] [data-app-shell] {
+  background-image: radial-gradient(60rem 24rem at 0% -8rem, rgba(109, 59, 255, 0.16), transparent 70%), radial-gradient(48rem 22rem at 100% -9rem, rgba(225, 29, 116, 0.12), transparent 70%);
+  background-repeat: no-repeat;
+}
+/* Headings sit a little tighter. */
+[data-ui="3"] :is(h1, h2, h3) {
+  letter-spacing: -0.015em;
+}
+/* Weights: 500 for emphasis in a line, 600 for labels and buttons, 700 for titles. */
+[data-ui="3"] :is(.font-bold, .font-extrabold, .font-black) {
+  font-weight: 700;
+}
+/* Shapes: 14px controls, 16px tiles, 20px and 24px cards; pills stay pills. */
+[data-ui="3"] :is(.rounded-\[9px\], .rounded-\[10px\], .rounded-\[12px\]) {
+  border-radius: 14px;
+}
+[data-ui="3"] :is(.rounded-\[13px\], .rounded-\[14px\]) {
+  border-radius: 16px;
+}
+[data-ui="3"] :is(.rounded-\[16px\], .rounded-\[18px\]) {
+  border-radius: 20px;
+}
+[data-ui="3"] :is(.rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\], .rounded-\[28px\]) {
+  border-radius: 24px;
+}
+[data-ui="3"] .wj-press:not(.rounded-full) {
+  border-radius: 14px;
+}
+/* Cards: white on the tinted page, a hairline and a soft layered shadow; one that can be pressed lifts a little. */
+[data-ui="3"] .wj-card {
+  border-color: rgba(36, 16, 107, 0.06);
+  box-shadow: var(--wj-shadow-sm);
+}
+/* The same for a plain bordered block of a card's size that has no shadow of its own (menus keep theirs). */
+[data-ui="3"] :is(.rounded-\[16px\], .rounded-\[18px\], .rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\]).border.border-line.bg-surface:not([class*="shadow"]) {
+  border-color: rgba(36, 16, 107, 0.06);
+  box-shadow: var(--wj-shadow-sm);
+}
+[data-ui="3"] :is(.wj-result, .wj-card-premium) {
+  border: 1px solid rgba(36, 16, 107, 0.06);
+  border-radius: 24px;
+  background: var(--wj-surface);
+  box-shadow: var(--wj-shadow-sm);
+  transition: box-shadow var(--wj-dur) var(--wj-ease), transform var(--wj-dur) var(--wj-ease), border-color var(--wj-dur) var(--wj-ease);
+}
+@media (hover: hover) {
+  [data-ui="3"] :is(.wj-result, .wj-card-premium):hover {
+    border-color: var(--wj-brand-200);
+    background: var(--wj-surface);
+    box-shadow: var(--wj-shadow-md);
+    transform: translateY(-2px);
+  }
+}
+/* A block inside a card stays flat: one level of depth on a page. */
+[data-ui="3"] :is(.wj-card, .wj-result, .wj-card-premium) :is(.rounded-\[16px\], .rounded-\[18px\], .rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\]).border.border-line.bg-surface:not([class*="shadow"]) {
+  border-color: var(--wj-line);
+  box-shadow: none;
+}
+/* Buttons: the gradient, lit from above, with a glow of its own colour (the tokens); a press gives. */
+[data-ui="3"] .wj-gradient-bg {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%), var(--wj-gradient-brand);
+}
+[data-ui="3"] .wj-apply {
+  border-radius: 9999px;
+  background: var(--wj-gradient-brand);
+  box-shadow: var(--wj-shadow-brand);
+}
+/* The second kind of button: a soft fill of the accent, with the accent's text. */
+[data-ui="3"] .wj-btn-fill {
+  color: var(--wj-brand-700);
+}
+/* Find's pills: white, no outline, on a soft shadow; the accent only in their text. */
+[data-ui="3"] :is(.wj-pill, .wj-sort) {
+  border-color: rgba(36, 16, 107, 0.07);
+  background-color: var(--wj-surface);
+  box-shadow: var(--wj-shadow-xs);
+}
+@media (hover: hover) {
+  [data-ui="3"] :is(.wj-pill, .wj-sort):hover {
+    border-color: var(--wj-brand-300);
+  }
+}
+[data-ui="3"] .wj-search-submit {
+  box-shadow: var(--wj-shadow-brand);
+}
+/* Fields: a soft accent halo when in use. */
+[data-ui="3"] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible {
+  outline: none;
+  border-color: var(--wj-brand-400);
+  box-shadow: 0 0 0 4px rgba(109, 59, 255, 0.14);
+}
+/* Counts wear the second colour. */
+[data-ui="3"] .wj-count {
+  background: var(--wj-pink-500);
+}
+/* The bars: frosted glass. The header and the module row are one sheet; the bottom bar floats on a deeper shadow. */
+[data-ui="3"] :is([data-top-bar], [data-module-bar]) {
+  background: var(--wj-glass);
+  border-bottom-color: rgba(36, 16, 107, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+/* The place's name: the one line of gradient text on a page. */
+[data-ui="3"] [data-top-bar] .wj-top-title {
+  width: fit-content;
+  max-width: 100%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: var(--wj-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-ui="3"] [data-top-bar] .wj-top-avatar {
+  border: 0;
+  box-shadow: 0 0 0 2px var(--wj-surface), 0 0 0 3.5px var(--wj-brand-300);
+}
+[data-ui="3"] [data-top-bar] .wj-top-avatar[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px var(--wj-surface), 0 0 0 4px var(--wj-brand-500);
+}
+[data-ui="3"] [data-bottom-bar] {
+  background: var(--wj-glass);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, var(--wj-shadow-lg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+/* The place you are in: the gradient, with white on it. */
+[data-ui="3"] [data-bottom-bar] a[aria-current="page"] {
+  background: var(--wj-gradient-brand);
+  color: #fff;
+  box-shadow: var(--wj-shadow-brand);
+}
+[data-ui="3"] [data-bottom-bar] a[aria-current="page"] svg {
+  color: #fff;
+}
+/* The module row: white discs on a soft shadow; the selected one is the gradient inside its ring. */
+[data-ui="3"] [data-module-bar] li > button > span:first-child:not(.wj-module-on) {
+  border-color: rgba(36, 16, 107, 0.06);
+  background: var(--wj-surface);
+  color: var(--wj-brand-700);
+  box-shadow: var(--wj-shadow-xs);
+}
+[data-ui="3"] .wj-module-on {
+  background: var(--wj-gradient-brand);
+  box-shadow: 0 0 0 2.5px var(--wj-surface), 0 0 0 4.5px var(--wj-brand-300), 0 8px 18px -6px rgba(124, 58, 255, 0.55);
+}
+/* Scrolled, the row is pills: the selected one is the gradient too. */
+[data-ui="3"] [data-module-bar] button.rounded-full[aria-pressed="true"] {
+  background: var(--wj-gradient-brand);
+  box-shadow: var(--wj-shadow-brand);
+}
+/* Empty states: the icon in a disc of the gradient. */
+[data-ui="3"] .wj-empty-icon {
+  border: 0;
+  background: var(--wj-gradient-brand);
+  color: #fff;
+  box-shadow: var(--wj-shadow-brand);
+}
+/* Their one action is a primary button here, not the second UI's text button. */
+[data-ui="3"] .wj-empty-action {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%), var(--wj-gradient-brand);
+  color: #fff;
+}
+/* Loading blocks carry the page's tint. */
+[data-ui="3"] .wj-skeleton {
+  border-radius: 14px;
+  background: linear-gradient(90deg, #ebe7f9 25%, #f6f4fd 37%, #ebe7f9 63%);
+  background-size: 400% 100%;
+}
+/* Sheets and dialogs: 28px, glass behind them. */
+[data-ui="3"] dialog.wj-sheet {
+  border-radius: 28px 28px 0 0;
+}
+[data-ui="3"] dialog.wj-sheet-top {
+  border-radius: 0 0 28px 28px;
+}
+@media (min-width: 640px) {
+  [data-ui="3"] dialog:is(.wj-sheet, .wj-sheet-top) {
+    border-radius: 28px;
+  }
+}
+[data-ui="3"] dialog::backdrop {
+  background: rgba(21, 18, 46, 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }

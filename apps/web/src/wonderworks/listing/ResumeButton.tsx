@@ -1,5 +1,5 @@
 "use client";
-import { useUi } from "@/lib/ui";
+import { useSecondLayout } from "@/lib/ui";
 import { FeatureCard } from "@/wonderworks/ui2/cards";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -128,7 +128,7 @@ export function ResumeButton({ target: job, primary = false, noun = "job", onMad
   const before = useMemo(() => (existing ? renderSaved(existing.document, existing.templateId) : null), [existing]);
   const fromBefore = phase.kind === "idle" ? before : null;
 
-  const second = useUi() === 2;
+  const second = useSecondLayout();
   const base = "relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-[12px] px-4 text-sm font-medium wj-press transition-colors";
   const filled = "wj-gradient-bg text-white shadow-brand hover:brightness-105";
   // wj-btn-fill: the second UI's secondary button (a light grey fill, no outline); it changes nothing in the first.

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * A screenshot of one screen in the first or the second UI (domain/platform/ui.ts), for before/after checks.
+ * A screenshot of one screen in the first, the second or the third UI (domain/platform/ui.ts), for before/after checks.
  *
- *   node scripts/ui-shot.mjs <path> --ui 1|2 --out shot.png [--width 390] [--height 844] [--scale 2] [--full] [--scroll 300] [--click "text"]…
+ *   node scripts/ui-shot.mjs <path> --ui 1|2|3 --out shot.png [--width 390] [--height 844] [--scale 2] [--full] [--scroll 300] [--click "text"]…
  *
  * Same server and sample candidate as scripts/ui-check.mjs. For pictures, prefer a production build (`next build &&
  * next start -p 3123`, with the same environment): on `next dev` a listing's page can reload itself over and over (hot
@@ -24,7 +24,7 @@ const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const ui = opt("ui", "2") === "1" ? "1" : "2";
+const ui = ["1", "2", "3"].includes(opt("ui", "2")) ? opt("ui", "2") : "2";
 const out = opt("out", `ui${ui}.png`);
 const executablePath = process.env.WJ_CHROMIUM ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
