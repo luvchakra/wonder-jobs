@@ -26,8 +26,8 @@ export interface ChromeSlots {
   moduleFromPath: (pathname: string) => string | null;
   /** Each place's own pages, as tabs at its top. */
   sections: { title: string; items: NavItem[] }[];
-  /** The menu in the middle of the top bar. */
-  FindMenu?: ComponentType;
+  /** The menu in the middle of the top bar; in the second UI, only a down arrow beside Find's title (`chevron`). */
+  FindMenu?: ComponentType<{ chevron?: boolean }>;
   /** The same choices as the desktop sidebar's Modules list (from 1024px), and how many modules are still to come. */
   useSidebarModules?: () => { items: SidebarModule[]; soon: number };
   /** How many things need the person in the module selected (Needs attention, the bell's badge), and their status line in the account menu. */
