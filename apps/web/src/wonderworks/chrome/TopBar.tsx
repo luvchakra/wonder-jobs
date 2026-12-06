@@ -79,7 +79,10 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   // The second UI's header (domain/platform/ui.ts): the place's name as the title, the module as its context line.
   const second = useSecondLayout();
   const pathname = usePathname();
-  const place2 = useModuleNav().find((item) => isActivePath(pathname, item));
+  const nav2 = useModuleNav();
+  const place2 = nav2.find((item) => isActivePath(pathname, item));
+  // Find is every module's first place; only there does its title carry the module menu's down arrow (owner, 2026-12-06).
+  const onFind = !!place2 && place2 === nav2[0];
 
   const menuConfig = useMenu("account");
   // Platform admins get an Admin link (the WorksLake portal); everyone else never sees it.
@@ -213,11 +216,11 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   }
   if (wide) return null;
   // The second UI (owner's mock, 2026-11-28: "use this for top portion"): the place's name large on the left with the
-  // bar's icons, plain, on its right and the avatar in a thin ring; under them the module (the same module menu) in
-  // bold with its one-line description. Network's pages have the first row only.
+  // bar's icons, plain, on its right and the avatar in a thin ring. On Find
+  // the title carries the module menu as a down arrow (owner, 2026-12-06); no other place shows it.
   if (second) {
     return (
-      <header data-top-bar style={{ transform: "translateY(calc(var(--wj-top-hidden, 0px) * -1))" }} className={cn("sticky top-0 z-30 border-b border-line bg-surface/90 px-4 pt-2 backdrop-blur transition-transform duration-200 ease-out motion-reduce:transition-none md:px-6 lg:hidden", onNetwork ? "h-[3.75rem]" : "h-[var(--wj-top-h)]")}>
+      <header data-top-bar style={{ transform: "translateY(calc(var(--wj-top-hidden, 0px) * -1))" }} className="sticky top-0 z-30 h-[var(--wj-top-h)] border-b border-line bg-surface/90 px-4 pt-2 backdrop-blur transition-transform duration-200 ease-out motion-reduce:transition-none md:px-6 lg:hidden">
        <div className="flex h-11 items-center gap-0.5">
         <div className="min-w-0 flex-1">
           {onNetwork ? (
@@ -229,7 +232,12 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
           ) : (
             // The page keeps its own <h1>; this names the place it belongs to.
             // A long name ("Applications", "Connections") is set smaller, so it fits beside the icons on a phone.
-            <p className={cn("wj-top-title truncate text-ink", (place2?.label ?? "WonderWorks").length > 9 && "wj-top-title-long")}>{place2?.label ?? "WonderWorks"}</p>
+            // On Find the module menu is a down arrow beside the title (owner, 2026-12-06: no module row under it); the
+            // menu opens from the header's left edge.
+            <div className="relative flex min-w-0 items-center gap-1">
+              <p className={cn("wj-top-title truncate text-ink", (place2?.label ?? "WonderWorks").length > 9 && "wj-top-title-long")}>{place2?.label ?? "WonderWorks"}</p>
+              {onFind && hydrated && slots.FindMenu && <slots.FindMenu chevron />}
+            </div>
           )}
         </div>
         {/* The + (CreateButton), then Network. Wrapped: both network buttons carry the first UI's own flex order. */}
@@ -251,8 +259,6 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
           {profileOpen && (menu === "fab" ? createPortal(<div data-menu-trigger>{accountMenu}</div>, document.body) : accountMenu)}
         </div>
        </div>
-        {/* The module and its line. */}
-        {!onNetwork && hydrated && slots.FindMenu && <slots.FindMenu />}
         {cmd && <CommandPalette open onClose={() => setCmd(false)} />}
       </header>
     );

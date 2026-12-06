@@ -1071,7 +1071,7 @@ html[data-splash] body {
    the header has no line of its own, so the two read as one surface. --wj-top-h is the header's height, which the
    module row sticks under. */
 [data-ui] {
-  --wj-top-h: 6.5rem;
+  --wj-top-h: 3.75rem;
 }
 [data-ui] [data-top-bar] .wj-top-title {
   font-size: 1.75rem;
