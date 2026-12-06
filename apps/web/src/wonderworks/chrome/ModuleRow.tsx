@@ -9,8 +9,9 @@ import { useChromeSlots } from "./slots";
 import { useModuleNav } from "./useModuleNav";
 import { useNetworkMode } from "./networkMode";
 
-/** Past this much scroll the icon row gives way to the chips. */
+/** Past this much scroll the icon row gives way to the chips; back above the lower mark, it opens again. */
 const COLLAPSE_AT = 28;
+const EXPAND_AT = 8;
 
 /**
  * The second UI's module row (domain/platform/ui.ts), under the header on a module's Find page: the modules that are
@@ -35,7 +36,8 @@ export function ModuleRow() {
     let frame = 0;
     const read = () => {
       frame = 0;
-      setCompact(window.scrollY > COLLAPSE_AT);
+      const y = window.scrollY;
+      setCompact((was) => (was ? y > EXPAND_AT : y > COLLAPSE_AT));
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(read);
@@ -88,41 +90,46 @@ export function ModuleRow() {
   if (!show) return null;
   return (
     // Sticks under the header, and follows it up when the header slides away on scroll (useScrollBars).
-    <nav aria-label="Modules" style={{ top: "calc(var(--wj-top-h) - var(--wj-top-hidden, 0px))" }} data-module-bar className={cn("sticky z-20 overflow-hidden border-b border-line bg-surface/90 backdrop-blur transition-[height] duration-200 ease-out motion-reduce:transition-none lg:hidden", compact ? "h-[3.25rem]" : "h-[6.5rem]")}>
-      {/* The two rows cross-fade; only the one showing can be reached. */}
-      <ul ref={icons} inert={compact} aria-hidden={compact} className={cn("wj-scrollbar-none absolute inset-x-0 top-0 flex snap-x overflow-x-auto px-2.5 pb-2 transition-opacity duration-200 motion-reduce:transition-none", compact ? "opacity-0" : "opacity-100")}>
-        {items.map((m) => (
-          <li key={m.id} data-module={m.id} className="shrink-0 snap-center">
-            <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("group flex w-[4.75rem] flex-col items-center gap-1.5 px-0.5 pt-1.5 text-[12px] leading-[1.2] text-ink transition-colors duration-150", m.on ? "font-semibold" : "font-normal")}>
-              {/* A plain circle; the selected one is solid accent with a ring of the accent around it. */}
-              <span className={cn("grid size-[3.25rem] place-items-center rounded-full transition-[box-shadow,transform,background-color] duration-150 group-active:scale-95", m.on ? "wj-module-on text-white" : "border border-line bg-surface-2 text-ink")}>
-                <m.icon aria-hidden className="size-6" strokeWidth={m.on ? 2 : 1.6} />
-              </span>
-              <span className="line-clamp-2 max-w-full text-center">{m.label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {/* More to the right: a tap moves the row along (the row itself scrolls by touch and keyboard, so this is for the pointer only). */}
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-hidden
-        onClick={() => icons.current?.scrollBy({ left: 228, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
-        className={cn("absolute right-0 top-0 flex h-[4.25rem] w-9 items-center justify-end bg-gradient-to-l from-surface from-55% to-transparent pr-1 text-ink-3 transition-opacity duration-150", more && !compact ? "opacity-100" : "pointer-events-none opacity-0")}
-      >
-        <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
-      </button>
-      <ul ref={pills} inert={!compact} aria-hidden={!compact} className={cn("wj-scrollbar-none absolute inset-x-0 top-0 flex snap-x gap-2 overflow-x-auto px-4 py-2 transition-opacity duration-200 motion-reduce:transition-none", compact ? "opacity-100" : "opacity-0")}>
-        {items.map((m) => (
-          <li key={m.id} data-module={m.id} className="shrink-0 snap-center">
-            <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors duration-150", m.on ? "bg-brand-600 font-semibold text-white" : "bg-bg-soft font-normal text-ink")}>
-              <m.icon aria-hidden className="size-4" strokeWidth={1.9} />
-              {m.label}
-            </button>
-          </li>
-        ))}
-      </ul>
+    // The bar's place in the page never changes size: only the sheet inside it (data-module-bar) shrinks, over the page,
+    // and the page scrolls on under the space it leaves. Were the page to move up as the row collapsed, the browser would
+    // scroll back to hold its place, the row would open again, and the two would flicker (2026-12-06).
+    <nav aria-label="Modules" style={{ top: "calc(var(--wj-top-h) - var(--wj-top-hidden, 0px))" }} className="pointer-events-none sticky z-20 h-[6.5rem] lg:hidden">
+      <div data-module-bar className={cn("pointer-events-auto absolute inset-x-0 top-0 overflow-hidden border-b border-line bg-surface/90 backdrop-blur transition-[height] duration-200 ease-out motion-reduce:transition-none", compact ? "h-[3.25rem]" : "h-[6.5rem]")}>
+        {/* The two rows cross-fade; only the one showing can be reached. The icons go quickly, so their names are never cut. */}
+        <ul ref={icons} inert={compact} aria-hidden={compact} className={cn("wj-scrollbar-none absolute inset-x-0 top-0 flex snap-x overflow-x-auto px-2.5 pb-2 transition-opacity motion-reduce:transition-none", compact ? "opacity-0 duration-100" : "opacity-100 duration-200")}>
+          {items.map((m) => (
+            <li key={m.id} data-module={m.id} className="shrink-0 snap-center">
+              <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("group flex w-[4.75rem] flex-col items-center gap-1.5 px-0.5 pt-1.5 text-[12px] leading-[1.2] text-ink transition-colors duration-150", m.on ? "font-semibold" : "font-normal")}>
+                {/* A plain circle; the selected one is solid accent with a ring of the accent around it. */}
+                <span className={cn("grid size-[3.25rem] place-items-center rounded-full transition-[box-shadow,transform,background-color] duration-150 group-active:scale-95", m.on ? "wj-module-on text-white" : "border border-line bg-surface-2 text-ink")}>
+                  <m.icon aria-hidden className="size-6" strokeWidth={m.on ? 2 : 1.6} />
+                </span>
+                <span className="line-clamp-2 max-w-full text-center">{m.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {/* More to the right: a tap moves the row along (the row itself scrolls by touch and keyboard, so this is for the pointer only). */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={() => icons.current?.scrollBy({ left: 228, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
+          className={cn("absolute right-0 top-0 flex h-[4.25rem] w-9 items-center justify-end bg-gradient-to-l from-surface from-55% to-transparent pr-1 text-ink-3 transition-opacity duration-150", more && !compact ? "opacity-100" : "pointer-events-none opacity-0")}
+        >
+          <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
+        </button>
+        <ul ref={pills} inert={!compact} aria-hidden={!compact} className={cn("wj-scrollbar-none absolute inset-x-0 top-0 flex snap-x gap-2 overflow-x-auto px-4 py-2 transition-opacity duration-200 motion-reduce:transition-none", compact ? "opacity-100" : "opacity-0")}>
+          {items.map((m) => (
+            <li key={m.id} data-module={m.id} className="shrink-0 snap-center">
+              <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors duration-150", m.on ? "bg-brand-600 font-semibold text-white" : "bg-bg-soft font-normal text-ink")}>
+                <m.icon aria-hidden className="size-4" strokeWidth={1.9} />
+                {m.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }
