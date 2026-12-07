@@ -32,4 +32,21 @@ describe("web app manifest", () => {
     headerValues.set("host", "localhost:3000");
     expect((await manifest()).related_applications).toEqual([{ platform: "webapp", url: "http://localhost:3000/manifest.webmanifest" }]);
   });
+
+  it("names a test deployment and versions its icons apart; production is unchanged", async () => {
+    headerValues.clear();
+    headerValues.set("host", "test.example");
+    vi.stubEnv("NEXT_PUBLIC_WJ_ENV_LABEL", "test");
+    try {
+      const m = await manifest();
+      expect(m.name).toBe("WonderWorks TEST");
+      expect(m.short_name).toBe("WW TEST");
+      expect((m.icons ?? []).every((i) => i.src.endsWith("-test"))).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    const prod = await manifest();
+    expect(prod.name).toBe("WonderWorks");
+    expect((prod.icons ?? []).some((i) => i.src.includes("-test"))).toBe(false);
+  });
 });

@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { brandMarkDataUri } from "@/server/brandMark";
+import { envIconBand } from "@/server/envIconBand";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -16,10 +17,12 @@ export default function AppleIcon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#FFFFFF",
+          position: "relative",
         }}
       >
         { }
         <img src={brandMarkDataUri()} alt="" width={128} height={128} />
+        {envIconBand(180)}
       </div>
     ),
     { ...size },
