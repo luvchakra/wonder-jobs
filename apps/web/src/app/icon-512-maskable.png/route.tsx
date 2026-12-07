@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { brandMarkDataUri } from "@/server/brandMark";
+import { envIconBand } from "@/server/envIconBand";
 
 export const runtime = "nodejs";
 
@@ -20,10 +21,12 @@ export function GET() {
           alignItems: "center",
           justifyContent: "center",
           background: "#FFFFFF",
+          position: "relative",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={brandMarkDataUri()} alt="" width={300} height={300} />
+        {envIconBand(512, Math.round(512 * 0.15))}
       </div>
     ),
     { width: 512, height: 512 },
