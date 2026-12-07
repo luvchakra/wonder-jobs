@@ -7,6 +7,8 @@ import { siteUrl } from "@/lib/siteUrl";
 import { UI_EARLY_APPLY } from "@/domain/platform/ui";
 import { LaunchSplash, SPLASH_EARLY } from "@/components/pwa/LaunchSplash";
 import { UiSync } from "@/lib/ui";
+import { envLabel } from "@/lib/envLabel";
+import { EnvMarker } from "@/components/env/EnvMarker";
 import "./globals.css";
 
 // The WonderWorks typeface (docs/WONDERWORKS_PLATFORM.md §9). Not a variable font, so the four weights the UI
@@ -19,6 +21,9 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "sw
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap", preload: false });
 
 const TITLE = "WonderWorks — Your next opportunity is out there. Wonder finds it.";
+// A test deployment prefixes every tab title and the home-screen name with its label (lib/envLabel.ts).
+const ENV = envLabel();
+const APP_NAME = ENV ? `WonderWorks ${ENV}` : "WonderWorks";
 const DESCRIPTION =
   "WonderWorks is your AI job-search agent. It scans the market, finds opportunities that actually fit you, and helps you take the next step — with less effort and more clarity.";
 
@@ -26,12 +31,12 @@ export const metadata: Metadata = {
   // Without this, Next emits *relative* og:image URLs and no link-preview scraper can fetch them —
   // which is why a shared link used to show a title and description but no logo.
   metadataBase: siteUrl(),
-  title: { default: TITLE, template: "%s · WonderWorks" },
+  title: { default: ENV ? `[${ENV}] ${TITLE}` : TITLE, template: ENV ? `[${ENV}] %s · WonderWorks` : "%s · WonderWorks" },
   description: DESCRIPTION,
   applicationName: "WonderWorks",
   // manifest.ts and apple-icon.tsx are picked up automatically by their file names; this fills in the
   // iOS-specific "add to home screen" tags that a web manifest alone doesn't cover.
-  appleWebApp: { capable: true, title: "WonderWorks", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
   // Next now writes `capable` as the standard `mobile-web-app-capable`; older iOS versions only read the
   // Apple-prefixed tag, so it's set explicitly too (WJ-301).
   other: { "apple-mobile-web-app-capable": "yes" },
@@ -72,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <UiSync />
         {children}
         <RegisterServiceWorker />
+        <EnvMarker />
       </body>
     </html>
   );

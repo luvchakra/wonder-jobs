@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
+import { envLabel } from "@/lib/envLabel";
 
 /**
  * Web app manifest — makes WonderWorks installable (Chrome/Edge "Install app", Android "Add to Home screen").
@@ -21,10 +22,13 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const host = h.get("host") ?? h.get("x-forwarded-host");
   const local = !!host && /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
   const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() || (local ? "http" : "https");
+  // A test deployment names itself and versions its icons apart, so its installed app reads "WonderWorks TEST".
+  const label = envLabel();
+  const v = label ? `${ICON_VERSION}-${label.toLowerCase()}` : ICON_VERSION;
   return {
     id: "/app",
-    name: "WonderWorks",
-    short_name: "WonderWorks",
+    name: label ? `WonderWorks ${label}` : "WonderWorks",
+    short_name: label ? `WW ${label}` : "WonderWorks",
     description: "WonderWorks scans the market, finds opportunities that actually fit you, and helps you take the next step.",
     start_url: "/app",
     scope: "/",
@@ -34,9 +38,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: "#f6f6fb",
     categories: ["business", "productivity"],
     icons: [
-      { src: `/icon-192.png?v=${ICON_VERSION}`, sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: `/icon-512.png?v=${ICON_VERSION}`, sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: `/icon-512-maskable.png?v=${ICON_VERSION}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: `/icon-192.png?v=${v}`, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: `/icon-512.png?v=${v}`, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: `/icon-512-maskable.png?v=${v}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     // Real screens from the product (the landing page's own captures), for Chrome's richer install sheet.
     screenshots: [
