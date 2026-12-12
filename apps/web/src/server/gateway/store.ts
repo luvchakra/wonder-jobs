@@ -219,6 +219,10 @@ export class GatewayListingsTable {
   async replace(sourceId: string, results: GatewayListing[], merge: boolean): Promise<number> {
     const now = new Date().toISOString();
     const runAt = results.reduce((m, l) => (l.observedAt < m ? l.observedAt : m), now);
+    // Listing retention (owner, 2026-12-12): a posting already older than the threshold isn't written again.
+    const { postedTooLongAgo, writeCutoff } = await import("@/server/jobslake/safeguards");
+    const cutoff = await writeCutoff();
+    if (cutoff) results = results.filter((l) => !postedTooLongAgo({ module: l.module, postedAt: l.publishedAt, attributes: l.attributes }, cutoff));
     await this.upsert(results);
     const every = await everyListingsTable();
     if (!every) {
