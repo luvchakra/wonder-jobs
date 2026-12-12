@@ -64,6 +64,8 @@ describe("Supabase WorksLake store: every source and posting query names its mod
     await s.upsertOpportunities([opp]);
     await s.upsertOpportunities([opp], "events");
     await s.putSource({ id: "x", status: "active" } as never);
+    // The retention settings' read (app_state, cached) isn't a write: only the writes are checked.
+    log = log.filter((e) => e.table !== "app_state");
     expect(log[0].ops[0]).toEqual(["upsert", [[expect.objectContaining({ id: "opp_1", module: "jobs" })]]]);
     expect(log[1].ops[0]).toEqual(["upsert", [[expect.objectContaining({ id: "events:opp_1", module: "events" })]]]);
     expect(log[2].ops[0]).toEqual(["upsert", [expect.objectContaining({ id: "x", module: "jobs" })]]);

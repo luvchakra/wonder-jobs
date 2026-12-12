@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanSafeguards, deletable, loadSafeguards, overCap, runSafeguards, saveSafeguards, SAFEGUARD_DEFAULTS, usageLevel } from "./safeguards";
+import { cleanSafeguards, deletable, DIRECTORY_MODULES, loadSafeguards, overCap, postedTooLongAgo, POSTING_MODULES, retentionCutoff, runSafeguards, saveSafeguards, SAFEGUARD_DEFAULTS, stillToCome, usageLevel, writeCutoff } from "./safeguards";
 
 describe("storage safeguards", () => {
   it("clamps every number to its range and keeps the defaults for anything missing or junk", () => {
@@ -38,5 +38,44 @@ describe("storage safeguards", () => {
     const { settings, lastRun } = await loadSafeguards();
     expect(settings.staleDays).toBe(30);
     expect(lastRun?.at).toBe("2026-11-02T00:00:00.000Z");
+  });
+
+  describe("listing retention (owner, 2026-12-12)", () => {
+    const NOW = Date.parse("2026-12-12T00:00:00Z");
+    const cut = retentionCutoff({ listingMaxAgeWeeks: 4 }, NOW);
+
+    it("defaults to four weeks, set in weeks from 1 to 52", () => {
+      expect(SAFEGUARD_DEFAULTS.listingMaxAgeWeeks).toBe(4);
+      expect(cut).toBe("2026-11-14T00:00:00.000Z");
+      expect(cleanSafeguards({ listingMaxAgeWeeks: 0 }).listingMaxAgeWeeks).toBe(1);
+      expect(cleanSafeguards({ listingMaxAgeWeeks: 99 }).listingMaxAgeWeeks).toBe(52);
+    });
+
+    it("covers every module with postings, and never a directory module", () => {
+      expect(POSTING_MODULES).toEqual(["jobs", "internships", "teaching", "cofounders", "events", "scholarships"]);
+      for (const m of DIRECTORY_MODULES) expect(postedTooLongAgo({ module: m, postedAt: "2020-01-01T00:00:00Z" }, cut, NOW)).toBe(false);
+    });
+
+    it("removes a posting older than the threshold, keeps a newer or undated one", () => {
+      expect(postedTooLongAgo({ module: "jobs", postedAt: "2026-11-01T00:00:00Z" }, cut, NOW)).toBe(true);
+      expect(postedTooLongAgo({ module: "internships", postedAt: "2026-11-20T00:00:00Z" }, cut, NOW)).toBe(false);
+      expect(postedTooLongAgo({ module: "jobs", postedAt: undefined }, cut, NOW)).toBe(false);
+      expect(postedTooLongAgo({ module: "jobs", postedAt: "not a date" }, cut, NOW)).toBe(false);
+    });
+
+    it("never removes an event still to come for age", () => {
+      expect(stillToCome({ startDate: "2026-12-20" }, NOW)).toBe(true);
+      expect(stillToCome({ startDate: "2026-11-01", endDate: "2026-12-12" }, NOW)).toBe(true);
+      expect(postedTooLongAgo({ module: "events", postedAt: "2026-10-01T00:00:00Z", attributes: { startDate: "2027-01-10" } }, cut, NOW)).toBe(false);
+      expect(postedTooLongAgo({ module: "events", postedAt: "2026-10-01T00:00:00Z", attributes: { startDate: "2026-10-05" } }, cut, NOW)).toBe(true);
+    });
+
+    it("gives writers the saved threshold's cutoff, and none while removal is off", async () => {
+      await saveSafeguards({ enabled: true, listingMaxAgeWeeks: 2 });
+      expect(await writeCutoff(NOW)).toBe("2026-11-28T00:00:00.000Z");
+      await saveSafeguards({ enabled: false });
+      expect(await writeCutoff(NOW)).toBeNull();
+      await saveSafeguards({ enabled: true, listingMaxAgeWeeks: 4 });
+    });
   });
 });
