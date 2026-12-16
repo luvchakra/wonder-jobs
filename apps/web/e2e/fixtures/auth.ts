@@ -149,11 +149,15 @@ export async function skipOnboardingIfShown(page: Page): Promise<void> {
   const settled = async () =>
     expect(async () => {
       if (/\/onboarding/.test(page.url())) return;
+      // /app itself only redirects (to a module's Find); the decision is made on the page it lands on.
+      expect(new URL(page.url()).pathname).not.toBe("/app");
       await expect(page.locator("#main")).toBeVisible({ timeout: 1_000 });
       // The loading mark by its role, not its label (the label is "Loading…" now, and a page may pass its own).
       await expect(page.locator('#main [role="status"][aria-busy="true"]')).toHaveCount(0, { timeout: 1_000 });
     }).toPass({ timeout: 45_000 });
   await settled();
+  // A redirect already on its way still lands: give it a moment before deciding there is none.
+  if (!/\/onboarding/.test(page.url())) await page.waitForURL(/\/onboarding/, { timeout: 3_000 }).catch(() => {});
   if (/\/onboarding/.test(page.url())) {
     // The onboarding page checks the account's saved profile first and may send it straight back.
     await page
