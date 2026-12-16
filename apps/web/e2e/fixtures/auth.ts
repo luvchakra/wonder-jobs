@@ -143,16 +143,26 @@ export async function signInThroughUI(page: Page, account: Pick<TestAccount, "em
  */
 export async function skipOnboardingIfShown(page: Page): Promise<void> {
   // The app sends a new account to onboarding once its stored state has loaded, which on a first visit waits on
-  // the server: wait for that decision (the page's loading skeleton gone, or onboarding), not a fixed time.
-  await expect(async () => {
-    if (/\/onboarding/.test(page.url())) return;
-    // The loading mark by its role, not its label (the label is "Loading…" now, and a page may pass its own).
-    await expect(page.locator('#main [role="status"][aria-busy="true"]')).toHaveCount(0, { timeout: 1_000 });
-  }).toPass({ timeout: 45_000 });
+  // the server: wait for that decision (the app's page drawn with its loading mark gone, or onboarding), not a fixed
+  // time. The app's #main must be there: right after sign-in the URL is /app while the sign-in page is still on
+  // screen, which has no loading mark either, and the redirect would then land after this returned.
+  const settled = async () =>
+    expect(async () => {
+      if (/\/onboarding/.test(page.url())) return;
+      await expect(page.locator("#main")).toBeVisible({ timeout: 1_000 });
+      // The loading mark by its role, not its label (the label is "Loading…" now, and a page may pass its own).
+      await expect(page.locator('#main [role="status"][aria-busy="true"]')).toHaveCount(0, { timeout: 1_000 });
+    }).toPass({ timeout: 45_000 });
+  await settled();
   if (/\/onboarding/.test(page.url())) {
-    await page.getByRole("button", { name: "Skip" }).click();
+    // The onboarding page checks the account's saved profile first and may send it straight back.
+    await page
+      .getByRole("button", { name: "Skip" })
+      .click({ timeout: 20_000 })
+      .catch(() => {});
     // Against a deployment, the first sign-in after a quiet spell can wait on cold functions; allow for that.
-  await page.waitForURL(/\/app(\/|$)/, { timeout: 45_000 });
+    await page.waitForURL(/\/app(\/|$)/, { timeout: 45_000 });
+    await settled();
   }
 }
 

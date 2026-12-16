@@ -100,8 +100,12 @@ const test = base.extend<Fixtures>({
 
 /* ------------------------------------------------------------------ steps */
 
-async function openApply(page: Page) {
-  await openApp(page, APPLY);
+/**
+ * The apply page, for a candidate whose "Fill forms" is Ask, so each journey can watch the panel before anything is
+ * filled. Filling by itself is the default since WJ-910; `fill: "automatic"` keeps it.
+ */
+async function openApply(page: Page, fill: "ask" | "automatic" = "ask") {
+  await openApp(page, APPLY, fill === "ask" ? { automation: { fill_application: "ask" } } : {});
   await expect(page.getByRole("heading", { name: "How would you like to apply?" })).toBeVisible({ timeout: 30_000 });
 }
 
@@ -325,6 +329,16 @@ test.describe("JobsApply with the browser helper", () => {
     await page.getByText("Application answers", { exact: true }).first().click({ timeout: 20_000 });
     await expect(page.getByText("60 days")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Current 45 LPA, expected 60 LPA")).toBeVisible();
+  });
+
+  test("WJ-910: with Fill forms on its default (Automatic), the helper fills the form by itself and presses nothing", async ({ page, context }) => {
+    await openApply(page, "automatic");
+    const employer = await startWithHelper(page, context);
+    await expect(employer.locator("#first_name")).toHaveValue("Alex", { timeout: 20_000 });
+    await expect(employer.locator("#email")).toHaveValue("alex.morgan@example.com");
+    // Sensitive questions stay the candidate's, and nothing is submitted.
+    await expect(employer.locator("#gender")).toHaveValue("");
+    expect(await employer.evaluate(() => (window as unknown as { __submits: number }).__submits)).toBe(0);
   });
 
   test("APPLY-051: a payment request blocks the application", async ({ page, context, portal }) => {

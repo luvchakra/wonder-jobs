@@ -1,5 +1,17 @@
+import type { Page } from "@playwright/test";
 import { test, expect, supabaseConfigured, createTestAccount, removeTestAccount, signInThroughUI, skipOnboardingIfShown } from "./fixtures/auth";
 import { uniqueTestEmail } from "./utils/testUser";
+
+/** Profile menu → Sign out, again if the menu was redrawn under the click (the shell re-renders as the account's saved state arrives). */
+async function signOut(page: Page) {
+  await expect(async () => {
+    if (/\/sign-in|^[^/]*\/\/[^/]+\/$/.test(page.url())) return;
+    const item = page.getByRole("menuitem", { name: "Sign out" });
+    if (!(await item.isVisible())) await page.getByRole("button", { name: "Profile menu" }).click({ timeout: 5_000 });
+    await item.click({ timeout: 5_000 });
+  }).toPass({ timeout: 45_000 });
+  await expect(page).toHaveURL(/\/$|\/sign-in/, { timeout: 15_000 });
+}
 
 test.describe("AUTH — landing and sign-up UI (no account needed)", () => {
   test("AUTH-001 landing page has the essentials, no broken assets, no console errors", async ({ page }) => {
@@ -109,9 +121,7 @@ test.describe("AUTH — real account lifecycle (Supabase-backed, disposable)", (
     await skipOnboardingIfShown(page);
     await expect(page).toHaveURL(/\/app(\/|$)/);
 
-    await page.getByRole("button", { name: "Profile menu" }).click();
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await expect(page).toHaveURL(/\/$|\/sign-in/, { timeout: 15_000 });
+    await signOut(page);
 
     await signInThroughUI(page, account);
     // Same account's onboarding-complete state round-trips through the server: signing back in with the
@@ -129,9 +139,7 @@ test.describe("AUTH — real account lifecycle (Supabase-backed, disposable)", (
   test("AUTH-016 sign-out clears the session and protected routes reject access again", async ({ signedInPage }) => {
     const { page } = signedInPage;
     await skipOnboardingIfShown(page);
-    await page.getByRole("button", { name: "Profile menu" }).click();
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await expect(page).toHaveURL(/\/$|\/sign-in/, { timeout: 15_000 });
+    await signOut(page);
     await page.goto("/app");
     await expect(page).toHaveURL(/\/sign-in/);
   });
@@ -147,9 +155,7 @@ test.describe("AUTH — real account lifecycle (Supabase-backed, disposable)", (
       // account A in the first place, so it wouldn't actually exercise the isolation this test is for.
       const secretKey = `${a.id}:wj.e2e.secret`;
       await page.evaluate((k) => localStorage.setItem(k, "belongs-to-A"), secretKey);
-      await page.getByRole("button", { name: "Profile menu" }).click();
-      await page.getByRole("menuitem", { name: "Sign out" }).click();
-      await expect(page).toHaveURL(/\/$|\/sign-in/, { timeout: 15_000 });
+      await signOut(page);
 
       await signInThroughUI(page, b);
       const leaked = await page.evaluate((k) => localStorage.getItem(k), secretKey);

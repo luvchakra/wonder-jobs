@@ -38,6 +38,16 @@ async function removeSource(request: APIRequestContext, id: string) {
   await request.delete(`${ADMIN}/sources/${id}`);
 }
 
+/** The first of these Lever boards that lists at least one job right now, with the name Add source gives it. */
+async function firstListingLeverBoard(request: APIRequestContext, slugs: string[]): Promise<{ slug: string; company: string } | null> {
+  for (const slug of slugs) {
+    const res = await request.get(`https://api.lever.co/v0/postings/${slug}?mode=json&limit=1`, { timeout: 15_000 }).catch(() => null);
+    const list = res?.ok() ? ((await res.json().catch(() => [])) as unknown[]) : [];
+    if (Array.isArray(list) && list.length) return { slug, company: slug.replace(/\b\w/g, (c) => c.toUpperCase()) };
+  }
+  return null;
+}
+
 async function noHorizontalScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
@@ -70,7 +80,12 @@ test.describe("WorksLake admin", () => {
     test.setTimeout(120_000);
     // The desktop and phone runs share one server, and a board is one source there (its id is the board's): each
     // run adds its own board, or one would find the other's "already registered".
-    const board = info.project.name === "Mobile Chrome" ? { slug: "palantir", company: "Palantir" } : { slug: "spotify", company: "Spotify" };
+    // Real boards empty out (Spotify's Lever board has had no listings since late Nov 2026), so each run takes the first of
+    // its own boards that lists something today; the two lists never share a board.
+    const boards = info.project.name === "Mobile Chrome" ? ["palantir", "outreach", "whoop"] : ["zoox", "spotify", "voleon"];
+    const board = await firstListingLeverBoard(request, boards);
+    test.skip(!board, `None of ${boards.join(", ")} lists anything on Lever today`);
+    if (!board) return;
     await removeSource(request, `ats_lever_${board.slug}`);
     await page.goto(`${PORTAL}/add`);
     await page.getByLabel("Link to the listings").fill(`https://jobs.lever.co/${board.slug}`);
@@ -299,7 +314,8 @@ test.describe("Candidate searches through WorksLake", () => {
   });
 
   async function find(page: Page, request: string) {
-    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST");
+    // Live searches against the real sources: the first page load of a fresh account and the search can each be slow.
+    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST", { timeout: 60_000 });
     await page.goto(`/app/jobs?search=${encodeURIComponent(request)}`);
     await page.waitForURL(/\/app\/jobs$/, { timeout: 20_000 });
     // The live status's Details link re-renders as results arrive and becomes the finished search's
@@ -308,8 +324,8 @@ test.describe("Candidate searches through WorksLake", () => {
     const details = page.locator("#main").getByRole("link", { name: /^Details/ }).first();
     await expect(async () => {
       await details.click({ timeout: 2_000 });
-      await page.waitForURL(RUN_URL, { timeout: 3_000 });
-    }).toPass({ timeout: 30_000 });
+      await page.waitForURL(RUN_URL, { timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
     return { card: page.locator("section[aria-labelledby='run-experience-title']"), lake: await lake };
   }
   async function searchEvidence(page: Page): Promise<Locator> {
