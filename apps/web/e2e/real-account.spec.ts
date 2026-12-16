@@ -118,10 +118,7 @@ test.describe("Real account — production walk-through", () => {
     const switched = await page.request.post("/api/billing/test-plan", { data: { plan: "max" } });
     expect([200, 403], await switched.text()).toContain(switched.status());
     const paid = switched.status() === 200;
-    // Back to Find in the app, not by reloading it: a reload opens Find on the Career Profile's own results, and this
-    // account has only searched typed words so far.
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Find" }).click();
-    await page.waitForURL(/\/app\/jobs/);
+    await page.goto("/app/jobs");
     // A posting on an employer's own site: a job posted on WonderJobs (its card's Apply is "Easy Apply to …") is
     // applied to on WonderJobs itself with one tap, not through the guided page.
     const firstJob = page.locator("#main article").filter({ hasNot: page.getByRole("link", { name: /^Easy Apply to / }) }).locator("h3 a[href^='/app/jobs/']").first();
