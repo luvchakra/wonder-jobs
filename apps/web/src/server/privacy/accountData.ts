@@ -18,6 +18,12 @@ export interface AccountData {
   key: string;
   export: (tenantId: string) => Promise<unknown>;
   erase: (tenantId: string) => Promise<void>;
+  /**
+   * Runs after every other entry has finished. The others run at the same time (WJ-1031: one after another, an empty
+   * account's deletion took 16–30 s of database round trips), so an entry whose rows another entry also deletes waits
+   * for them instead of racing them.
+   */
+  last?: boolean;
 }
 
 export const ACCOUNT_DATA: AccountData[] = [
@@ -31,7 +37,8 @@ export const ACCOUNT_DATA: AccountData[] = [
   // Phone and email offered in any module's conversation, and those offered to the person.
   { key: "contact", export: exportContact, erase: eraseContact },
   // Reports and blocks in every module (module_reports, module_blocks), not only Network's and Buy, Sell & Rent's.
-  { key: "safety", export: exportSafety, erase: eraseSafety },
+  // It deletes the same module_blocks and module_reports rows as network and marketplace do for their own module.
+  { key: "safety", export: exportSafety, erase: eraseSafety, last: true },
   // What the person sent to companies and schools: Easy Apply applications, module requests, bookings (owner,
   // 2026-11-22: deleted with the account, with a full warning first).
   { key: "sent", export: exportSent, erase: eraseSent },

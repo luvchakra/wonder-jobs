@@ -90,6 +90,12 @@ export type EraseResult = { ok: true } | { ok: false; status: 409 | 500; error: 
  *    deleted by tenant id; the sign-in identity is deleted from Supabase Auth;
  * 4. keep only the billing ledger (statutory financial record, no profile data) and the hashed request record.
  */
+/** Waits for every step, then throws the first failure: no step is still running when the caller goes on. */
+async function settleAll(steps: PromiseLike<unknown>[]): Promise<void> {
+  const failed = (await Promise.allSettled(steps)).find((r): r is PromiseRejectedResult => r.status === "rejected");
+  if (failed) throw failed.reason;
+}
+
 export async function eraseAccount(session: Session): Promise<EraseResult> {
   const { tenantId } = session;
   const store = billingStore();
@@ -105,10 +111,13 @@ export async function eraseAccount(session: Session): Promise<EraseResult> {
   const sb = getSupabaseAdmin();
   try {
     // First, what deleting the tenant row doesn't cascade to. A failure here stops the erasure, so it can be retried whole.
-    for (const d of ACCOUNT_DATA) await d.erase(tenantId);
+    // The entries touch different rows, so they run at the same time; each waits for every other before the tenant row goes.
+    await settleAll([
+      ...ACCOUNT_DATA.filter((d) => !d.last).map((d) => d.erase(tenantId)),
+      ...(sb ? [sb.from("contact_messages").delete().eq("tenant_id", tenantId).then((r) => { if (r.error) throw new Error(r.error.message); })] : []),
+    ]);
+    await settleAll(ACCOUNT_DATA.filter((d) => d.last).map((d) => d.erase(tenantId)));
     if (sb) {
-      const contact = await sb.from("contact_messages").delete().eq("tenant_id", tenantId);
-      if (contact.error) throw new Error(contact.error.message);
       const tenant = await sb.from("tenants").delete().eq("id", tenantId);
       if (tenant.error) throw new Error(tenant.error.message);
       forgetTenant(tenantId);

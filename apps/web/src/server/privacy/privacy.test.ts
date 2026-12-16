@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stateStore } from "../state";
 import { secretStore } from "../secrets";
 import { MemoryBillingStore, setBillingStoreForTests } from "../billing/store";
 import { MemoryResumeFileStore, setResumeFileStoreForTests } from "../resume/files";
 import { buildExport, eraseAccount } from "./subjectRights";
+import { ACCOUNT_DATA } from "./accountData";
 import { consentHistory, latestConsent, privacyRequests, recordConsent, resetPrivacyMemory, subjectRef } from "./records";
 import { RETENTION, grievanceContact } from "@/content/privacy";
 
@@ -24,6 +25,7 @@ beforeEach(async () => {
   }
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   setBillingStoreForTests(undefined);
   setResumeFileStoreForTests(undefined);
 });
@@ -84,6 +86,47 @@ describe("account erasure", () => {
     // Tenant B untouched.
     expect((await stateStore.get(B.tenantId, "wj.career"))?.state).toEqual({ dna: { name: "name-tenant-b" } });
     expect(await secretStore.list(B.tenantId)).toHaveLength(1);
+  });
+
+  it("runs the account-data steps at the same time, the last ones after them, and all before the account goes (WJ-1031)", async () => {
+    const log: string[] = [];
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    for (const d of ACCOUNT_DATA) {
+      vi.spyOn(d, "erase").mockImplementation(async () => {
+        log.push(`start ${d.key}`);
+        if (!d.last) await gate;
+        log.push(`end ${d.key}`);
+      });
+    }
+    const done = eraseAccount(A);
+    await vi.waitFor(() => expect(log.filter((l) => l.startsWith("start"))).toHaveLength(ACCOUNT_DATA.filter((d) => !d.last).length));
+    // Every step has started while none has finished, and the account is still there.
+    expect(log.some((l) => l.startsWith("end"))).toBe(false);
+    expect((await stateStore.get(A.tenantId, "wj.career"))?.state).toBeTruthy();
+    release();
+    expect(await done).toEqual({ ok: true });
+    const lastStart = Math.min(...ACCOUNT_DATA.filter((d) => d.last).map((d) => log.indexOf(`start ${d.key}`)));
+    const firstEnds = ACCOUNT_DATA.filter((d) => !d.last).map((d) => log.indexOf(`end ${d.key}`));
+    expect(ACCOUNT_DATA.some((d) => d.last)).toBe(true);
+    expect(Math.max(...firstEnds)).toBeLessThan(lastStart);
+    expect(await stateStore.get(A.tenantId, "wj.career")).toBeUndefined();
+  });
+
+  it("keeps the account when any step fails, once every other step has finished, so it can be retried whole", async () => {
+    const finished: string[] = [];
+    for (const d of ACCOUNT_DATA) {
+      vi.spyOn(d, "erase").mockImplementation(async () => {
+        if (d.key === "network") throw new Error("network down");
+        await new Promise((r) => setTimeout(r, 5));
+        finished.push(d.key);
+      });
+    }
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await eraseAccount(A)).toMatchObject({ ok: false, status: 500 });
+    expect(finished.sort()).toEqual(ACCOUNT_DATA.filter((d) => !d.last && d.key !== "network").map((d) => d.key).sort());
+    expect((await stateStore.get(A.tenantId, "wj.career"))?.state).toBeTruthy();
+    expect((await privacyRequests(A.tenantId)).map((x) => x.event)).toEqual(["requested"]);
   });
 });
 
