@@ -6,6 +6,8 @@ import { uniqueTestEmail } from "./utils/testUser";
 async function signOut(page: Page) {
   await expect(async () => {
     if (/\/sign-in|^[^/]*\/\/[^/]+\/$/.test(page.url())) return;
+    // A new account's first-run redirect to onboarding can still land here; skip it and try again.
+    if (/\/onboarding/.test(page.url())) await skipOnboardingIfShown(page);
     const item = page.getByRole("menuitem", { name: "Sign out" });
     if (!(await item.isVisible())) await page.getByRole("button", { name: "Profile menu" }).click({ timeout: 5_000 });
     await item.click({ timeout: 5_000 });
