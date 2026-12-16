@@ -52,8 +52,11 @@ async function person(browser: Browser, next: string, tag: string, accounts: Tes
   return { ctx, page, id: "", account };
 }
 
-/** Deletes the signed-in account through the product itself ("Delete my account"), as the person would. */
-const deleteOwnAccount = (p: Person) => p.page.request.post("/api/privacy/erase", { data: { confirm: ERASE_PHRASE } });
+/**
+ * Deletes the signed-in account through the product itself ("Delete my account"), as the person would. Erasure walks
+ * every table that holds the person's data, which against the live database can take longer than one click's 15s.
+ */
+const deleteOwnAccount = (p: Person) => p.page.request.post("/api/privacy/erase", { data: { confirm: ERASE_PHRASE }, timeout: 60_000 });
 
 /**
  * Deletes the signed-in account from Profile → Your data → Delete account (WJ-838): the warning names this

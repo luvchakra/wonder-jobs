@@ -19,6 +19,9 @@ export async function pickKind(page: Page, label: Kind) {
 export async function expectKind(page: Page, label: Kind) {
   const inSidebar = sidebar(page).getByRole("button", { name: label, exact: true });
   await expect(inSidebar.or(menu(page)).first()).toBeVisible({ timeout: 20_000 });
-  if (await inSidebar.isVisible()) await expect(inSidebar).toHaveAttribute("aria-current", "true");
+  // The sidebar marks the module in use as current; the second and third UI's module row on a phone (also a "Modules"
+  // list) mark it pressed. Which UI a run sees is the platform's Look setting, so either counts.
+  if (await inSidebar.isVisible())
+    await expect.poll(async () => (await inSidebar.getAttribute("aria-current")) === "true" || (await inSidebar.getAttribute("aria-pressed")) === "true", { timeout: 10_000 }).toBe(true);
   else await expect(menu(page)).toHaveAccessibleName(`Module: ${label}`);
 }

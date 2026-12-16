@@ -66,7 +66,8 @@ test.describe("Real account — production walk-through", () => {
     await page.locator("#goal").fill("Senior product manager role in fintech");
     // Work history lives in its own folded row.
     await page.getByText("Work history, education and contact", { exact: true }).click();
-    await page.getByRole("button", { name: "Add a role" }).click();
+    // Experience's own button: "Your profiles" has an "Add a role" too (a new search profile).
+    await page.getByRole("region", { name: "Experience", exact: true }).getByRole("button", { name: "Add a role" }).click();
     await page.getByLabel("Job title").fill("Product Manager");
     await page.getByLabel("Employer").fill("Example Payments");
     await page.getByLabel("Started").first().fill("2021-04");
