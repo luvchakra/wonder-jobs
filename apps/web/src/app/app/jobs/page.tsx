@@ -31,7 +31,11 @@ function JobsHome() {
   const params = useSearchParams();
   const router = useRouter();
   const explicit = params.has("search") || params.has("role") || params.has("refresh");
-  const search = useJobSearch({ auto: !explicit });
+  // Opened to search for something: that search goes first, and none starts on its own for the rest of this visit.
+  // The address loses ?search= as soon as the search is asked for (below), before it has started; reading `explicit`
+  // alone then let the first-visit search start the latest listings ahead of the words asked for (WJ-1033).
+  const [openedToAsk] = useState(explicit);
+  const search = useJobSearch({ auto: !explicit && !openedToAsk });
   const attention = useHomeAttention();
 
   const mode = useJobsStore((s) => findModeOf(s.filters));
