@@ -95,11 +95,12 @@ test.describe("WorksLake admin", () => {
     await page.getByRole("button", { name: "Save as draft" }).click();
     await page.getByRole("button", { name: "Run test" }).click();
     await expect(page.getByText(/^Test (passed|failed)/)).toBeVisible({ timeout: 60_000 });
-    // A real test only lists checks that ran, with real counts.
+    // A real test only lists checks that ran, with real counts: when Lever doesn't answer, Connection is the only one.
     await expect(page.getByText("Connection", { exact: true })).toBeVisible();
-    await expect(page.getByText("Protocol v1 validation", { exact: true })).toBeVisible();
     const passed = await page.getByText(/^Test passed/).isVisible();
-    test.skip(!passed, `${board.company}'s Lever board didn't pass today; nothing to activate`);
+    if (!passed) await expect(page.getByText(/^Test failed/)).toBeVisible();
+    test.skip(!passed, `${board.company}'s Lever board didn't pass today (${await page.getByText(/^Test failed/).innerText().catch(() => "")}); nothing to activate`);
+    await expect(page.getByText("Protocol v1 validation", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Make it live" }).click();
     await expect(page.getByText(new RegExp(`${board.company} careers is live in Jobs`))).toBeVisible();
