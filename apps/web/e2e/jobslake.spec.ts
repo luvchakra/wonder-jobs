@@ -315,7 +315,9 @@ test.describe("Candidate searches through WorksLake", () => {
 
   async function find(page: Page, request: string) {
     // Live searches against the real sources: the first page load of a fresh account and the search can each be slow.
-    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST", { timeout: 60_000 });
+    // The search for these words: a page opened just before (a never-searched account's first visit to Find) may still
+    // send its own search for the latest jobs, with no words, as this page loads (WJ-1034).
+    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST" && !!(r.postDataJSON() as { query?: { text?: string } } | null)?.query?.text, { timeout: 60_000 });
     await page.goto(`/app/jobs?search=${encodeURIComponent(request)}`);
     await page.waitForURL(/\/app\/jobs$/, { timeout: 20_000 });
     // The live status's Details link re-renders as results arrive and becomes the finished search's
