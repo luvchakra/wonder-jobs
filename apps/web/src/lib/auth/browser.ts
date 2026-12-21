@@ -73,8 +73,20 @@ export function readUserCookie() {
   return readCookie(USER_COOKIE) ?? null;
 }
 
+/** Removes every local key namespaced to one of these accounts (`<userId>:…`), and nothing else. */
+export function forgetLocalCopy(storage: Pick<Storage, "key" | "removeItem" | "length">, userIds: string[]) {
+  const prefixes = userIds.map((id) => `${id}:`);
+  for (let i = storage.length - 1; i >= 0; i--) {
+    const k = storage.key(i);
+    if (k && prefixes.some((p) => k.startsWith(p))) storage.removeItem(k);
+  }
+}
+
 /** Sign out everywhere: revoke the refresh token, drop cookies, forget this user's local copy. */
 export async function signOutEverywhere(userId: string | null) {
+  // The account whose local copy goes: the one the caller knows, and the one this browser's keys are namespaced by
+  // (the user cookie, read before it's dropped below). Right after sign-in the app may not know its user yet (WJ-1035).
+  const owners = [...new Set([userId, readUserCookie()].filter((x): x is string => !!x))];
   const sb = getSupabaseBrowser();
   try {
     await sb?.auth.signOut({ scope: "global" });
@@ -84,13 +96,9 @@ export async function signOutEverywhere(userId: string | null) {
   cookieStorage.removeItem(AUTH_COOKIE);
   cookieStorage.removeItem(`${AUTH_COOKIE}-code-verifier`);
   rememberUser(null);
-  if (userId && typeof localStorage !== "undefined") {
+  if (owners.length && typeof localStorage !== "undefined") {
     try {
-      const prefix = `${userId}:`;
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(prefix)) localStorage.removeItem(k);
-      }
+      forgetLocalCopy(localStorage, owners);
     } catch {
       /* ignore */
     }
