@@ -95,11 +95,12 @@ test.describe("WorksLake admin", () => {
     await page.getByRole("button", { name: "Save as draft" }).click();
     await page.getByRole("button", { name: "Run test" }).click();
     await expect(page.getByText(/^Test (passed|failed)/)).toBeVisible({ timeout: 60_000 });
-    // A real test only lists checks that ran, with real counts.
+    // A real test only lists checks that ran, with real counts: when Lever doesn't answer, Connection is the only one.
     await expect(page.getByText("Connection", { exact: true })).toBeVisible();
-    await expect(page.getByText("Protocol v1 validation", { exact: true })).toBeVisible();
     const passed = await page.getByText(/^Test passed/).isVisible();
-    test.skip(!passed, `${board.company}'s Lever board didn't pass today; nothing to activate`);
+    if (!passed) await expect(page.getByText(/^Test failed/)).toBeVisible();
+    test.skip(!passed, `${board.company}'s Lever board didn't pass today (${await page.getByText(/^Test failed/).innerText().catch(() => "")}); nothing to activate`);
+    await expect(page.getByText("Protocol v1 validation", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Make it live" }).click();
     await expect(page.getByText(new RegExp(`${board.company} careers is live in Jobs`))).toBeVisible();
@@ -315,7 +316,9 @@ test.describe("Candidate searches through WorksLake", () => {
 
   async function find(page: Page, request: string) {
     // Live searches against the real sources: the first page load of a fresh account and the search can each be slow.
-    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST", { timeout: 60_000 });
+    // The search for these words: a page opened just before (a never-searched account's first visit to Find) may still
+    // send its own search for the latest jobs, with no words, as this page loads (WJ-1034).
+    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST" && !!(r.postDataJSON() as { query?: { text?: string } } | null)?.query?.text, { timeout: 60_000 });
     await page.goto(`/app/jobs?search=${encodeURIComponent(request)}`);
     await page.waitForURL(/\/app\/jobs$/, { timeout: 20_000 });
     // The live status's Details link re-renders as results arrive and becomes the finished search's
