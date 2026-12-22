@@ -14,6 +14,8 @@ import { EmptyState } from "@/components/common/States";
 import { toast } from "@/components/feedback/Toast";
 import { Resources, type LearnItem } from "@/components/skillup/Resources";
 import { SavedSkills, SaveButton } from "@/components/skillup/SavedSkills";
+import { CourseLink, Courses, useCourses } from "@/components/skillup/Courses";
+import { courseFor } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
 
 interface Learn {
@@ -58,6 +60,7 @@ export default function SkillUpPage() {
   const isSaved = (name: string) => saved.some((x) => x.name.toLowerCase() === name.toLowerCase());
   // Skills a posting names in its text count as well as its tags, by the same whole-word rule matching uses.
   const report = useMemo(() => skillGaps(haveNames, fitting, { mentions, generic: GENERIC_SKILLS, goals, hidden }), [haveNames, fitting, goals, hidden]);
+  const courses = useCourses();
   const certNames = useMemo(() => (held ?? []).map((c) => c.name), [held]);
   const certs = useMemo(() => certificationsAsked(fitting, certNames, 6, hidden), [fitting, certNames, hidden]);
   // Shown most-confident first, so the order on screen is the order of the scores.
@@ -101,6 +104,7 @@ export default function SkillUpPage() {
           <SavedSkills items={saved} learn={learn} />
         </div>
       )}
+      <Courses courses={courses} />
       {!skills.length ? (
         <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="Add your skills first" body="Skill Up compares what your jobs ask for with the skills in your Career Profile." action={{ label: "Open Career Profile", href: "/app/career-dna" }} />
       ) : !fitting.length ? (
@@ -138,9 +142,16 @@ export default function SkillUpPage() {
               <p className="rounded-[16px] border border-line bg-surface p-4 text-[14px] text-ink-3">The jobs that fit you ask for nothing your Career Profile doesn&apos;t already show.</p>
             ) : (
               <ul className="overflow-hidden rounded-[16px] border border-line bg-surface">
-                {rankedGaps.map(({ g, c }) => (
+                {rankedGaps.map(({ g, c }) => {
+                  const course = courseFor(courses ?? [], g.skill);
+                  return (
                   <Row key={g.skill} title={g.skill} count={g.jobs} of={report.considered} note={[g.strong ? `${g.strong} strong` : "", g.goal ? "your growth area" : "", isSaved(g.skill) ? "saved" : ""].filter(Boolean).join(" · ")} confidence={c}>
                     <AskedBy jobs={g.examples} more={g.jobs - g.examples.length} />
+                    {course && (
+                      <div className="mt-3">
+                        <CourseLink course={course} />
+                      </div>
+                    )}
                     <Resources term={g.skill} items={learn?.skills[g.skill] ?? []} />
                     <div className="mt-3 flex flex-wrap gap-x-4">
                       <SaveButton name={g.skill} kind="skill" saved={isSaved(g.skill)} />
@@ -150,7 +161,8 @@ export default function SkillUpPage() {
                       <RemoveButton name={g.skill} onRemove={remove} />
                     </div>
                   </Row>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </section>
