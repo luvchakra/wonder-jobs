@@ -30,7 +30,8 @@ function contentSecurityPolicy(): string {
     "img-src": ["'self'", "data:", "blob:", "https://vercel.live", "https://vercel.com", "https://cdn.razorpay.com"],
     "font-src": ["'self'", "data:", "https://vercel.live", "https://assets.vercel.com"],
     "connect-src": ["'self'", ...supabaseOrigins, "https://vercel.live", "wss://ws-us3.pusher.com", "https://api.razorpay.com", "https://lumberjack.razorpay.com", ...(dev ? ["ws:", "http://localhost:*"] : [])],
-    "frame-src": ["https://vercel.live", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+    // youtube-nocookie.com: the lessons of WonderWorks' own courses (Skill Up), loaded only when one is played.
+    "frame-src": ["https://vercel.live", "https://api.razorpay.com", "https://checkout.razorpay.com", "https://www.youtube-nocookie.com"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     "media-src": ["'self'", "blob:"],

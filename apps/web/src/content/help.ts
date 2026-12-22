@@ -213,7 +213,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: "Skill Up",
     summary: "The skills and certifications your jobs ask for that you can learn, and where to learn them.",
     keywords: ["skill up", "skills", "skill gap", "learn", "learning", "course", "courses", "certification", "certifications", "certificate", "upskill", "train", "training", "coursera", "udemy", "edx", "linkedin learning", "youtube", "microsoft learn", "interview ready"],
-    updated: "2026-10-21",
+    updated: "2026-12-22",
     body: [
       "Skill Up is under You (a row on the You page, and a tab at the top of You's pages). It compares the jobs that fit you — the Strong and Worth considering ones in your list, not closed or marked not for me — with the skills in your Career Profile. At the top: how many jobs it compared, how many skills to build and how many certifications they name.",
       "What you already bring: your own skills those jobs ask for most, with how many ask — the ones to lead with in your résumé and interviews.",
@@ -222,6 +222,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       "Confidence: every skill and certification has a score out of 100 in a ring — green High (70+), purple Medium (40–69), amber Low — and the list is in that order. It is higher the more of the jobs that fit you ask for it, the more of those are Strong matches, and the more plainly they ask (a skill tag or a named certification, rather than a passing mention). Broad skills count for less, and your growth areas for more. Open a row to see its own breakdown.",
       "Certifications employers ask for: credentials the same jobs name in their own words — well-known ones such as PMP, CISSP or ITIL, and “AWS / Microsoft / Google Cloud / Salesforce Certified …” roles — with how many jobs name each. Ones already in your Career Profile's certifications are left out.",
       "Where to learn: for a specific skill or a Microsoft certification, Microsoft Learn's own public catalog (its certifications and learning paths, with level and length) is shown first when it has a match by title — never for broad skills, which match too much to mean anything. For every skill and certification there are links that open Coursera, Udemy, edX, LinkedIn Learning and YouTube searching for that exact term — they are searches on those platforms, so what you see is what each platform lists today. Wonder doesn't rate or enrol you in anything.",
+      "WonderWorks courses: when WonderWorks has a course of its own open, it is listed at the top of Skill Up, and beside each skill it teaches. Open it to see its lessons by module and press Play; the videos play from YouTube, which is contacted only when you press Play. With none open yet, this section does not show.",
       "Nothing here is assumed: with no skills in your Career Profile, or no jobs that fit you yet, Skill Up says so and links to the step that fixes it. The old Learning page is now Skill Up.",
     ],
   },
