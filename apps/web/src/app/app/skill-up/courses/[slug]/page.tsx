@@ -1,5 +1,6 @@
 "use client";
 import { use, useEffect, useState } from "react";
+import Link from "next/link";
 import { BookOpen, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
 import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
@@ -125,7 +126,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
       </p>
       <YourProgress course={course} />
       <PathButton course={course} className="mb-4" />
-      {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
+      {course.note && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Who sees this: {course.note.startsWith("Hidden") ? "only admins" : course.note}. Change it in <Link href="/platform/jobs-lake/courses" className="font-semibold underline">Admin → Courses</Link>.</p>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("min-w-0 scroll-mt-20", wide && !current.written && "lg:col-span-2")}>
@@ -173,7 +174,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
           <div className="border-b border-line px-4 py-3">
             <h2 className="text-[15px] font-semibold text-ink">Course content</h2>
           </div>
-          {course.modules.map((m, i) => (
+          {course.modules.map((m, i) => m.lessons.length > 0 && (
             <section key={m.title} aria-labelledby={`module-${i}`}>
               <h3 id={`module-${i}`} className="bg-bg-soft px-4 py-2 text-[13px] font-semibold text-ink-2">
                 {i + 1}. {m.title}

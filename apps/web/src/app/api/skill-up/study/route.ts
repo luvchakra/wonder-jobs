@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/server/auth";
-import { isAdminSession } from "@/server/jobslake/access";
 import { rateLimit } from "@/server/rateLimit";
 import { isTestId } from "@/domain/skills/study";
-import { coursesFor } from "@/server/skillup/courses";
+import { coursesOpenTo } from "@/server/skillup/catalogue";
 import { mediaKeys } from "@/server/skillup/courseMedia";
 import { MAX_ANSWER, saveAnswers, saveAssignment, startTest, studyPack, studyView, StudyError, submitTest } from "@/server/skillup/study";
 
@@ -18,7 +17,9 @@ async function open(slug: unknown) {
   const rl = rateLimit(`skill-up-study:${session.tenantId}`, { capacity: 90, refillPerSec: 1 });
   if (!rl.ok) return NextResponse.json({ error: "Too many requests. Give it a minute." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
   const keys = await mediaKeys();
-  const course = coursesFor(isAdminSession(session), !!keys).find((c) => c.slug === slug);
+  const courses = await coursesOpenTo(session);
+  if (!courses) return say("The course couldn't be loaded just now. Try again.", 503);
+  const course = courses.find((c) => c.slug === slug);
   if (!course || !keys) return say("That course isn't available.", 404);
   try {
     return { session, course, pack: await studyPack(course.slug, keys) };

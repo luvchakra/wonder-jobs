@@ -39,14 +39,14 @@ describe("admin menus", () => {
     }
   });
 
-  it("is short: two sections, at most 7 menus and 5 links a menu (owner, 2026-11-02: menus to a minimum)", () => {
-    expect(ADMIN_MENUS.length).toBeLessThanOrEqual(7);
+  it("is short: at most 8 menus (the eighth is Courses, owner, 2026-12-23) and 5 links a menu (owner, 2026-11-02: menus to a minimum)", () => {
+    expect(ADMIN_MENUS.length).toBeLessThanOrEqual(8);
     expect(Math.max(...ADMIN_MENUS.map((m) => m.links.length))).toBeLessThanOrEqual(5);
   });
 
   it("reads as WonderWorks: no old product names in the rail, and sections start with Data", () => {
     const words = ADMIN_MENUS.flatMap((m) => [m.label, m.section ?? "", ...m.links.map((l) => l.label)]).join(" ");
     expect(words).not.toMatch(/WonderJobs|WonderStar|JobsApply|JobsLake|Jobs data|Employer|Compan|Application helper|Career site/);
-    expect(ADMIN_MENUS.filter((m) => m.section).map((m) => m.section)).toEqual(["Data", "Platform"]);
+    expect(ADMIN_MENUS.filter((m) => m.section).map((m) => m.section)).toEqual(["Data", "Learning", "Platform"]);
   });
 });

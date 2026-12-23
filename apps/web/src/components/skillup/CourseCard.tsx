@@ -40,7 +40,7 @@ export function CourseCover({ course, small }: { course: Course; /** At a thumbn
   const picture = thumbnailOf(course.slug);
   // The thumbnail's words are the card's own, so it's decoration to a screen reader.
   // eslint-disable-next-line @next/next/no-img-element
-  if (picture) return <img src={picture} alt="" width={960} height={540} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" />;
+  if (picture && !course.plainCover) return <img src={picture} alt="" width={960} height={540} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" />;
   const season = /Season \d+$/.exec(course.title)?.[0];
   return (
     <span aria-hidden className={cn("relative grid aspect-video w-full place-items-center overflow-hidden bg-gradient-to-br text-white", COVERS[course.area] ?? COVERS.Security)}>
@@ -89,7 +89,7 @@ export function CourseCard({ course, why, lessons }: { course: Course; /** Why i
           ) : why ? (
             <span className="truncate pr-9 text-[12px] font-medium text-brand-700">{why}</span>
           ) : null}
-          {course.status === "draft" && <span className="self-start rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-600">Draft, only admins see this</span>}
+          {course.note && <span className="self-start rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-600">{course.note}</span>}
         </span>
       </Link>
       <PathButton course={course} round className="absolute bottom-1.5 right-1.5" />

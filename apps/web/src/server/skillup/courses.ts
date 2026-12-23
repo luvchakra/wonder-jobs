@@ -1,4 +1,4 @@
-import { isWritten, type Course } from "@/domain/skills/courses";
+import type { Course } from "@/domain/skills/courses";
 import { listed } from "./written";
 import { WRITTEN_COURSES } from "./written/index";
 
@@ -8,7 +8,7 @@ import { WRITTEN_COURSES } from "./written/index";
  *
  * Each lesson's `file` is its name in the private media bucket: `<slug>/<file>.mp4`, with captions at `<slug>/<file>.vtt`
  * (`courseMedia.ts` signs a short-lived link). A course opens to members when its `status` is "live" and the bucket's keys
- * are set in Admin → Platform keys; an admin sees every course. This file is written from the recorded courses, so a new season is a
+ * are set in Admin → Platform keys, unless Admin → Courses says otherwise (`catalogue.ts`); an admin sees every course. This file is written from the recorded courses, so a new season is a
  * new entry here plus its files in the bucket. Courses to read are in `written/` and join the list at its end.
  */
 export const COURSES: readonly Course[] = [
@@ -1133,11 +1133,3 @@ export const COURSES: readonly Course[] = [
   },
   ...WRITTEN_COURSES.map(listed),
 ];
-
-/**
- * What this viewer may see. Members: live courses, those with videos only once the video storage is set up (a course whose
- * videos can't play is not offered). A platform admin: everything, drafts included.
- */
-export function coursesFor(admin: boolean, storageReady: boolean, all: readonly Course[] = COURSES): Course[] {
-  return admin ? [...all] : all.filter((c) => c.status === "live" && (storageReady || isWritten(c)));
-}

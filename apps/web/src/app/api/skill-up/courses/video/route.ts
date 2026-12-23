@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/server/auth";
-import { isAdminSession } from "@/server/jobslake/access";
 import { rateLimit } from "@/server/rateLimit";
 import { lessonsOf } from "@/domain/skills/courses";
-import { coursesFor } from "@/server/skillup/courses";
+import { coursesOpenTo } from "@/server/skillup/catalogue";
 import { lessonMedia, mediaKeys } from "@/server/skillup/courseMedia";
 
 export const runtime = "nodejs";
@@ -17,7 +16,7 @@ export async function GET(req: Request) {
   if (!rl.ok) return NextResponse.json({ error: "Too many requests. Give it a minute." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
   const q = new URL(req.url).searchParams;
   const keys = await mediaKeys();
-  const course = coursesFor(isAdminSession(session), !!keys).find((c) => c.slug === q.get("course"));
+  const course = (await coursesOpenTo(session))?.find((c) => c.slug === q.get("course"));
   const lesson = course && lessonsOf(course).find((l) => l.id === q.get("lesson"));
   if (!course || !lesson?.file) return NextResponse.json({ error: "That lesson isn't available." }, { status: 404, headers });
   if (!keys) return NextResponse.json({ error: "Videos aren't set up yet. Add the course video keys in Admin → Settings → Platform keys." }, { status: 503, headers });
