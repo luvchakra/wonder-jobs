@@ -10,7 +10,7 @@ export interface CourseLesson {
   file: string;
 }
 export type CourseLevel = "beginner" | "intermediate" | "advanced";
-export type InterestId = "identity" | "cybersecurity" | "cloud" | "development" | "privacy" | "ai" | "operations" | "marketing" | "hr" | "finance" | "sales";
+export type InterestId = "identity" | "cybersecurity" | "cloud" | "development" | "privacy" | "ai" | "operations" | "marketing" | "hr" | "finance" | "sales" | "data" | "support";
 export interface CourseModule {
   title: string;
   lessons: CourseLesson[];
