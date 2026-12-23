@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Link2, Loader2, Mail, MessageSquarePlus, Share2, Users } from "lucide-react";
+import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { toast } from "@/components/feedback/Toast";
 import { track } from "@/lib/analytics";
@@ -61,7 +62,7 @@ function useSummary(given: string | undefined): { summary: ShareSummary | null; 
  * Share, for every module and every place a listing shows (taken from Jobs' ShareJobButton): an icon button that opens
  * the share sheet. The sheet is mounted only when open — the link and the device's share sheet exist only in the browser.
  */
-export function ShareButton({ label, title, description, build, onShared, className, post }: { label: string; title: string; description?: string; build: ShareBuilder; onShared?: (via: string) => void; className?: string; /** Also "Post to my network" before Share (owner, 2026-11-21: on listing cards, your own words on top). */ post?: boolean }) {
+export function ShareButton({ label, title, description, build, onShared, className, post, text }: { label: string; /** A worded button instead of the icon alone: its words. */ text?: string; title: string; description?: string; build: ShareBuilder; onShared?: (via: string) => void; className?: string; /** Also "Post to my network" before Share (owner, 2026-11-21: on listing cards, your own words on top). */ post?: boolean }) {
   const [open, setOpen] = useState(false);
   const [posting, setPosting] = useState<{ page: string; title: string; module: string } | null>(null);
   const signedIn = useSyncExternalStore(noChange, () => getClientMode().mode === "user", () => false);
@@ -86,17 +87,23 @@ export function ShareButton({ label, title, description, build, onShared, classN
         </button>
       )}
       {posting && <PostSheet attach={posting} onClose={() => setPosting(null)} />}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          setOpen(true);
-        }}
-        aria-label={label}
-        className={cn("relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full text-ink-4 transition-colors hover:bg-bg-soft hover:text-brand-600", className)}
-      >
-        <Share2 className="size-[17px]" aria-hidden />
-      </button>
+      {text ? (
+        <Button variant="outline" aria-label={label} icon={<Share2 className="size-4" aria-hidden />} onClick={() => setOpen(true)} className={className}>
+          {text}
+        </Button>
+      ) : (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            setOpen(true);
+          }}
+          aria-label={label}
+          className={cn("relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full text-ink-4 transition-colors hover:bg-bg-soft hover:text-brand-600", className)}
+        >
+          <Share2 className="size-[17px]" aria-hidden />
+        </button>
+      )}
       {open && <ShareSheet title={title} description={description} build={build} onShared={onShared} onClose={() => setOpen(false)} />}
     </>
   );
