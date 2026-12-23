@@ -12,6 +12,7 @@ import { eraseSent, exportSent } from "../sentAccount";
 import { eraseMarketplace, exportMarketplace } from "../marketplace/account";
 import { eraseNetwork, exportNetwork } from "../network/account";
 import { eraseCourseInvites, exportCourseInvites } from "../skillup/catalogue";
+import { erasePortfolio, exportPortfolio } from "../portfolio/portfolio";
 import { eraseCommunities, exportCommunities } from "../network/communities";
 
 export interface AccountData {
@@ -31,6 +32,8 @@ export const ACCOUNT_DATA: AccountData[] = [
   { key: "network", export: exportNetwork, erase: eraseNetwork },
   // Network communities and discussions: owned communities pass on, the person's posts go (WJ-835).
   { key: "communities", export: exportCommunities, erase: eraseCommunities },
+  // The portfolio page, its draft and its pictures (they also cascade from the tenant row; the export needs them).
+  { key: "portfolio", export: exportPortfolio, erase: erasePortfolio },
   { key: "marketplace", export: exportMarketplace, erase: eraseMarketplace },
   // Hiring workspaces stay (owner, 2026-11-21): only the person's own part is handed on (hiringAccount.ts).
   { key: "hiring", export: exportHiring, erase: eraseHiring },
