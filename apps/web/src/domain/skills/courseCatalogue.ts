@@ -126,3 +126,55 @@ export function topicsOf(courses: readonly Course[]): { id: InterestId; label: s
 }
 
 export const courseFacts = (c: Course) => `${lessonsOf(c).length} lessons · ${courseMinutes(c)} min`;
+
+/** A course as Find needs it: enough to match it to a search and show it in one line, without its lessons. */
+export interface CourseBrief extends Pick<Course, "slug" | "title" | "area" | "interests" | "skills" | "plainCover"> {
+  lessons: number;
+  minutes: number;
+}
+export const courseBrief = (c: Course): CourseBrief => ({ slug: c.slug, title: c.title, area: c.area, interests: c.interests, skills: c.skills, ...(c.plainCover ? { plainCover: true as const } : {}), lessons: lessonsOf(c).length, minutes: courseMinutes(c) });
+
+/** Interest words that also mean other work ("civil engineer", "security guard"): alone they count only when the listings found ask for that field's skills. */
+const LOOSE = new Set(["engineer", "security", "process", "admin", "operations", "risk", "content", "brand", "legal", "audit", "talent acquisition", "identity", "accounts"]);
+
+/** The fields typed words name; not `sure` when only a loose word says so. */
+export function fieldsIn(query: string): { id: InterestId; sure: boolean }[] {
+  const text = words(query);
+  return INTERESTS.flatMap((i) => {
+    const said = i.words.filter((w) => text.includes(words(w)));
+    return said.length ? [{ id: i.id, sure: said.some((w) => !LOOSE.has(w)) }] : [];
+  });
+}
+
+/**
+ * Courses that go with a search on Find: those teaching a skill the words name, those in the words' field, and those
+ * teaching a skill at least two of the listings found ask for. `why` is given only for the last, with the count. None
+ * when nothing fits: a search for a sofa suggests no course.
+ */
+export function coursesForSearch(courses: readonly CourseBrief[], o: { query: string; /** What each listing found asks for. */ skills?: readonly (readonly string[])[]; skip?: readonly string[]; max?: number }): { course: CourseBrief; asked?: { skill: string; listings: number } }[] {
+  const text = words(o.query);
+  const listings = (o.skills ?? []).map((s) => new Set(s.map(words)));
+  const count = (skill: string) => listings.filter((l) => l.has(words(skill))).length;
+  const asked = new Map(
+    courses.map((c) => {
+      const best = c.skills.map((skill) => ({ skill, listings: count(skill) })).sort((a, b) => b.listings - a.listings)[0];
+      return [c.slug, best && best.listings >= 2 ? best : undefined] as const;
+    }),
+  );
+  const said = fieldsIn(o.query);
+  const fields = said.filter((f) => f.sure || courses.some((c) => c.interests.includes(f.id) && asked.get(c.slug))).map((f) => f.id);
+  return courses
+    .map((course, i) => {
+      if (o.skip?.includes(course.slug)) return null;
+      const named = course.skills.some((s) => text.includes(words(s)));
+      const at = course.interests.findIndex((x) => fields.includes(x));
+      const a = asked.get(course.slug);
+      if (!named && at < 0 && !a) return null;
+      const score = (named ? 10 : 0) + (at < 0 ? 0 : 4 - Math.min(at, 2)) + (a ? 2 + (6 * a.listings) / listings.length : 0);
+      return { course, asked: a, score, i };
+    })
+    .filter((x) => x !== null)
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, o.max ?? 3)
+    .map(({ course, asked: a }) => (a ? { course, asked: a } : { course }));
+}

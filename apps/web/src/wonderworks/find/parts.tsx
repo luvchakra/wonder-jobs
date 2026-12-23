@@ -2,7 +2,7 @@
 export { shortSourceNames } from "./sourceName";
 import { shortSourceNames } from "./sourceName";
 import { ListingShare, type ListingShareProps } from "@/wonderworks/listing/ShareButton";
-import { Fragment, useState } from "react";
+import { Children, Fragment, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUp, Bookmark, CheckCircle2, ChevronDown, History, Search, SlidersHorizontal, X } from "lucide-react";
 import { Chip, Input, Select } from "@/components/common/Input";
 import { Button } from "@/components/common/Button";
@@ -378,11 +378,23 @@ export function ResultsLine({ summary, sort, pinned = true }: { summary: React.R
   );
 }
 
-/** The results, one column on a phone and up to three on a wide screen. */
-export function ResultsGrid({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * The results, one column on a phone and up to three on a wide screen. `between`: a full-width list item after the
+ * third result (after the last when there are fewer); in two columns the fourth moves up beside the third, so it leaves no gap.
+ */
+export function ResultsGrid({ label, children, between }: { label: string; children: React.ReactNode; between?: React.ReactNode }) {
+  const items = between ? Children.toArray(children) : null;
   return (
-    <ul className="wj-stagger grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 [&>li]:flex [&>li>*]:min-w-0 [&>li>*]:flex-1" aria-label={label}>
-      {children}
+    <ul className="wj-stagger grid grid-flow-row-dense grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 [&>li]:flex [&>li>*]:min-w-0 [&>li>*]:flex-1" aria-label={label}>
+      {items ? (
+        <>
+          {items.slice(0, 3)}
+          {between}
+          {items.slice(3)}
+        </>
+      ) : (
+        children
+      )}
     </ul>
   );
 }

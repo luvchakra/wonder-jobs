@@ -54,6 +54,16 @@ describe("taking a test", () => {
   });
 });
 
+describe("what a test leaves for the analytics", () => {
+  it("is when and how it went, and which questions were right, in this member's own document", async () => {
+    await sit("quiz-1", true, undefined, new Date("2026-12-23T05:00:00Z"));
+    await sit("quiz-1", false, undefined, new Date("2026-12-23T06:00:00Z"));
+    const doc = (await stateStore.get(who, "wj.study"))!.state as { log: unknown[]; asked: Record<string, unknown> };
+    expect(doc.log).toEqual([{ slug: "c", test: "quiz-1", percent: 100, passed: true, at: "2026-12-23T05:00:00.000Z", seconds: 0 }, { slug: "c", test: "quiz-1", percent: 0, passed: false, at: "2026-12-23T06:00:00.000Z", seconds: 0 }]);
+    expect(doc.asked["c/quiz-1/q1-1"]).toEqual([2, 1]);
+  });
+});
+
 describe("the certification exam", () => {
   it("opens after the assessment, never shows answers, and gives a certificate anyone with the link can check", async () => {
     await expect(startTest(who, course, pack, "exam", "Asha Rao")).rejects.toThrow(/assessment first/);

@@ -60,7 +60,7 @@ export default function PrivacyPage() {
               <li>Account: your email, name and a hashed password (or your Google identity), held by our authentication provider.</li>
               <li>Career Profile: goals, skills, locations, pay expectations, work history, education and the contact details you choose to put on your résumé.</li>
               <li>Résumé files, if you upload your own: the PDF or Word file itself, encrypted (AES-256-GCM) before storage and bound to your account, with its name, size and upload date. It&apos;s attached to an application only when you choose it, and deleted when you delete it or your account. A résumé you import only to fill in your Career Profile is read once and not kept.</li>
-              <li>Activity: saved and dismissed jobs, drafted applications, submission records, follow-ups, interviews, search history and settings.</li>
+              <li>Activity: saved and dismissed jobs, drafted applications, submission records, follow-ups, interviews, search history and settings. In Skill Up: the lessons you open and finish, the time you spend on them and your test results.</li>
               <li>Provider keys: if you bring your own AI key it is encrypted (AES-256-GCM) before storage and decrypted only on the server, for the request that uses it.</li>
               <li>Billing, if you subscribe: your subscription status and a ledger of payment events (amounts, currency, dates, provider reference ids). Card, UPI and bank details are entered on the payment provider&apos;s own page and never reach us.</li>
               <li>Records of this notice being accepted, and of any export or erasure you request.</li>
@@ -79,9 +79,10 @@ export default function PrivacyPage() {
                 <li>Reading a résumé with AI, only when you press &ldquo;Read with AI&rdquo; while filling in your Career Profile — the same basis; that résumé&apos;s text is sent to the provider you chose, and only entries actually written in it are shown to you, each for you to accept or not.</li>
                 <li>Taking payments and keeping financial records — contract, and legal obligation for tax and accounting records (GDPR Art. 6(1)(c)).</li>
                 <li>Security, fraud prevention and the audit trail of what Wonder did on your behalf — legitimate interests (GDPR Art. 6(1)(f)).</li>
+                <li>Seeing which Skill Up courses work and which need improving — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who did what.</li>
                 <li>Notifications on a device — only after you turn them on, and you can turn them off at any time.</li>
               </ul>
-              <p>There is no advertising, no tracking, no profiling for anyone else and no sale of data. Automated scoring of jobs is shown to you with its reasons; it never makes a decision about you that has legal or similarly significant effect.</p>
+              <p>There is no advertising, no tracking across other sites, no profiling for anyone else and no sale of data. Automated scoring of jobs is shown to you with its reasons; it never makes a decision about you that has legal or similarly significant effect.</p>
             </>
           ),
         },

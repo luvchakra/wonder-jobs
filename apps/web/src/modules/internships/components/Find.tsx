@@ -27,6 +27,7 @@ export function refineInternships(list: InternshipListing[], v: FacetValues, sor
   return { kept: sorted, hidden };
 }
 
+const skillsOf = (l: InternshipListing) => l.skills;
 const search = (query: string, places: string[]) => call<FindRun<InternshipListing>>("/api/m/internships/search", { body: { query, places } });
 
 /**
@@ -59,6 +60,7 @@ export function InternshipsFind() {
       Card={InternshipCard}
       idle={{ title: "Search for an internship", body: "Type the field you want to intern in — for example what you study — and press Search." }}
       needWords="Type the field you want to intern in — for example what you study."
+      skillsOf={skillsOf}
       dictateHint="Listening — say the field and where, e.g. “marketing internship in Pune”."
     />
   );

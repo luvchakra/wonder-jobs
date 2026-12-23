@@ -34,6 +34,7 @@ export function refineScholarships(list: ScholarshipListing[], v: FacetValues, s
 }
 
 // Worldwide (owner, 2026-11-01: "don't put any restriction on location, make it global"): no places are ever sent.
+const skillsOf = (l: ScholarshipListing) => l.skills;
 const search = (query: string) => call<FindRun<ScholarshipListing>>("/api/m/scholarships/search", { body: { query, places: [] } });
 
 /**
@@ -67,6 +68,7 @@ export function ScholarshipsFind() {
       refine={refineScholarships}
       Card={ScholarshipCard}
       idle={{ title: "Search scholarships and projects", body: "Type your field or what you're looking for, or press Search to see the latest." }}
+      skillsOf={skillsOf}
       dictateHint="Listening — say what you want, e.g. “engineering scholarship for women”."
       global
     />
