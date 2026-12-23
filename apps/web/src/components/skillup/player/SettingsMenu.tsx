@@ -42,6 +42,7 @@ export function SettingsMenu({
   onSleep,
   onMini,
   onLock,
+  tall,
   onClose,
 }: {
   prefs: PlayerPrefs;
@@ -54,12 +55,17 @@ export function SettingsMenu({
   /** Absent where the browser can't, or where a button already does it. */
   onMini?: () => void;
   onLock?: () => void;
+  /** On touch the panel may cover the controls under it, so every row fits a phone held sideways. */
+  tall: boolean;
   onClose: () => void;
 }) {
   const [view, setView] = useState<View>("main");
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    panel.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    // The choice in use, so it's in sight in a long list; otherwise the first row.
+    const row = panel.current?.querySelector<HTMLElement>("[role=menuitemradio][aria-checked=true]") ?? panel.current?.querySelector<HTMLElement>("button");
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: "nearest" });
   }, [view]);
   const then = (f: () => void) => () => {
     f();
@@ -73,7 +79,7 @@ export function SettingsMenu({
         ref={panel}
         role="menu"
         aria-label={view === "main" ? "Player settings" : titles[view]}
-        className="pointer-events-auto fixed inset-x-2 bottom-2 z-[81] max-h-[70dvh] overflow-y-auto rounded-[16px] bg-[#1c1c1f]/95 py-2 backdrop-blur sm:absolute sm:inset-x-auto sm:bottom-16 sm:right-3 sm:max-h-[calc(100%-5rem)] sm:w-72"
+        className={cn("wj-scrollbar-none pointer-events-auto fixed inset-x-2 bottom-2 z-[81] max-h-[70dvh] overflow-y-auto overscroll-contain rounded-[16px] bg-[#1c1c1f]/95 py-2 backdrop-blur sm:absolute sm:inset-x-auto sm:right-3 sm:w-72", tall ? "sm:bottom-2 sm:max-h-[calc(100%-1rem)]" : "sm:bottom-16 sm:max-h-[calc(100%-5rem)]")}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.stopPropagation();
