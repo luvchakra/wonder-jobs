@@ -1,4 +1,4 @@
-import type { CircuitStep, ReadingBlock } from "@/domain/skills/reading";
+import { layersOf, type CircuitStep, type ReadingBlock } from "@/domain/skills/reading";
 
 type Of<K extends string> = Extract<ReadingBlock, Record<K, unknown>>;
 
@@ -70,10 +70,11 @@ const STEP = 58;
 const ROW = 54;
 const said = (s: CircuitStep, wires: string[]) => ("gate" in s ? `${s.gate} on ${wires[s.on]}` : "cnot" in s ? `CNOT from ${wires[s.cnot[0]]} to ${wires[s.cnot[1]]}` : `measure ${wires[s.measure]}`);
 
-/** A circuit: one line for each qubit, its steps from left to right. */
+/** A circuit: one line for each qubit, its steps from left to right, those that can run together one above the other. */
 export function CircuitDrawing({ circuit: { wires, steps }, caption }: Of<"circuit">) {
-  const width = 50 + STEP * steps.length + 10;
-  const x = (i: number) => 50 + STEP * i + STEP / 2;
+  const layers = layersOf(steps);
+  const width = 50 + STEP * (Math.max(...layers) + 1) + 10;
+  const x = (i: number) => 50 + STEP * layers[i] + STEP / 2;
   const y = (w: number) => ROW * w + ROW / 2;
   return (
     <figure className={frame}>
