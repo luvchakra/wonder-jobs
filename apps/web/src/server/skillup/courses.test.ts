@@ -17,6 +17,11 @@ describe("WonderWorks courses", () => {
     expect(coursesFor(true, false, [course("l")])).toHaveLength(1);
   });
 
+  it("offers a live written course without the video storage, and a draft one never", () => {
+    const written = (slug: string, status: Course["status"]): Course => ({ ...course(slug, status), modules: [{ title: "M", lessons: [{ id: "1.1", title: "L", goal: "G", seconds: 90, written: true }] }] });
+    expect(coursesFor(false, false, [written("w", "live"), written("d", "draft"), course("l")]).map((c) => c.slug)).toEqual(["w"]);
+  });
+
   it("links a course to the skills it teaches by exact name only", () => {
     const all = [course("l")];
     expect(courseFor(all, "iam")?.slug).toBe("l");
@@ -40,8 +45,12 @@ describe("WonderWorks courses", () => {
       const lessons = lessonsOf(c);
       expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
       for (const l of lessons) {
-        expect(l.file).toMatch(/^\d-\d-[a-z0-9-]+$/);
-        expect(l.file.startsWith(l.id.replace(".", "-"))).toBe(true);
+        // A lesson is either a video or to read, never both or neither.
+        expect(!!l.file).toBe(!l.written);
+        if (l.file) {
+          expect(l.file).toMatch(/^\d-\d-[a-z0-9-]+$/);
+          expect(l.file.startsWith(l.id.replace(".", "-"))).toBe(true);
+        }
         expect(l.seconds).toBeGreaterThan(30);
       }
       expect(courseMinutes(c)).toBeGreaterThan(0);

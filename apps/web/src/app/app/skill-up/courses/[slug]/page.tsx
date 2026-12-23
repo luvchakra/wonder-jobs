@@ -1,19 +1,20 @@
 "use client";
 import { use, useState } from "react";
-import { Check, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
-import { clock, courseMinutes, courseProgress, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { BookOpen, Check, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
+import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { useCourses, useWatched } from "@/components/skillup/Courses";
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
+import { LessonReading } from "@/components/skillup/LessonReading";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { cn } from "@/lib/cn";
 
 const BACK = { href: "/app/skill-up", label: "Skill Up" };
 
-/** A WonderWorks course: the lesson being watched, then every lesson by module. */
+/** A WonderWorks course: the lesson being watched or read, then every lesson by module. */
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const courses = useCourses();
@@ -24,11 +25,12 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
   return <CourseView key={course.slug} course={course} courses={courses} />;
 }
 
-/** A lesson's thumbnail in the list, with a tick once it's watched; the plain icon for a course without thumbnails. */
-function LessonThumb({ course, lesson, seen, on }: { course: string; lesson: string; seen: boolean; on: boolean }) {
-  const picture = thumbnailOf(course, lesson);
-  const tick = <CircleCheck className="size-5 shrink-0 text-success-600" aria-label="Watched" />;
-  if (!picture) return seen ? tick : <PlayCircle className={cn("size-5 shrink-0", on ? "text-brand-600" : "text-ink-4")} aria-hidden />;
+/** A lesson's thumbnail in the list, with a tick once it's watched or read; the plain icon for a course without thumbnails. */
+function LessonThumb({ course, lesson, seen, on }: { course: string; lesson: CourseLesson; seen: boolean; on: boolean }) {
+  const picture = thumbnailOf(course, lesson.id);
+  const tick = <CircleCheck className="size-5 shrink-0 text-success-600" aria-label={lesson.written ? "Read" : "Watched"} />;
+  const Icon = lesson.written ? BookOpen : PlayCircle;
+  if (!picture) return seen ? tick : <Icon className={cn("size-5 shrink-0", on ? "text-brand-600" : "text-ink-4")} aria-hidden />;
   return (
     <span className={cn("relative w-[92px] shrink-0 overflow-hidden rounded-[8px]", on && "ring-2 ring-brand-500")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -42,7 +44,7 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
   const watched = useWatched();
   const markWatched = useCareerStore((s) => s.markLessonWatched);
   const progress = courseProgress(course, watched);
-  // The lesson opened; until one is, the first not watched yet (or the first, once all are).
+  // The lesson opened; until one is, the first not done yet (or the first, once all are).
   const [chosen, setChosen] = useState<CourseLesson>();
   const [playing, setPlaying] = useState(false);
   const lessons = lessonsOf(course);
@@ -66,27 +68,42 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
     <div className="mx-auto max-w-6xl">
       <PageHeader back={BACK} title={course.title} description={course.summary} className="mb-3 md:mb-4" />
       <p className="mb-4 text-[13px] text-ink-3">
-        <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min · English captions
+        <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min{isWritten(course) ? " to read" : " · English captions"}
       </p>
       {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <section id="lesson" aria-label={`Lesson ${current.id}`} className="scroll-mt-20">
-          <LessonPlayer
-            key={current.id}
-            course={course.slug}
-            lesson={current}
-            autoPlay={playing}
-            onPlay={() => {
-              setChosen(current);
-              setPlaying(true);
-            }}
-            onEnded={ended}
-          />
+        <section id="lesson" aria-label={`Lesson ${current.id}`} className="min-w-0 scroll-mt-20">
+          {!current.written && (
+            <LessonPlayer
+              key={current.id}
+              course={course.slug}
+              lesson={current}
+              autoPlay={playing}
+              onPlay={() => {
+                setChosen(current);
+                setPlaying(true);
+              }}
+              onEnded={ended}
+            />
+          )}
           <h2 className="mt-3 text-[17px] font-semibold text-ink">
             {current.id} {current.title}
           </h2>
           <p className="text-[14px] text-ink-3">{current.goal}</p>
+          {current.written && (
+            <LessonReading
+              key={current.id}
+              course={course.slug}
+              lesson={current}
+              done={watched.includes(lessonKey(course, current))}
+              last={current.id === lessons[lessons.length - 1].id}
+              onDone={() => {
+                ended();
+                document.getElementById("lesson")?.scrollIntoView({ block: "start" });
+              }}
+            />
+          )}
         </section>
         <section aria-label="Course content" className="overflow-hidden rounded-[18px] border border-line bg-surface lg:sticky lg:top-5 lg:row-span-2 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto">
           <div className="border-b border-line px-4 py-3">
@@ -96,7 +113,7 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
                   <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((progress.watched / progress.total) * 100)}%` }} />
                 </span>
-                {progress.watched} of {progress.total} watched
+                {progress.watched} of {progress.total} {isWritten(course) ? "read" : "watched"}
               </div>
             )}
           </div>
@@ -111,7 +128,7 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
                   return (
                     <li key={l.id} className="border-t border-line">
                       <button type="button" aria-current={current.id === l.id || undefined} onClick={() => open(l)} className={cn("flex min-h-[64px] w-full items-center gap-3 px-3 py-1.5 text-left hover:bg-bg-soft", current.id === l.id && "bg-brand-50")}>
-                        <LessonThumb course={course.slug} lesson={l.id} seen={seen} on={current.id === l.id} />
+                        <LessonThumb course={course.slug} lesson={l} seen={seen} on={current.id === l.id} />
                         <span className="min-w-0 flex-1 text-[14px] font-medium leading-snug text-ink">
                           {l.id} {l.title}
                         </span>

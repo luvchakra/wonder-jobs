@@ -1,7 +1,7 @@
 "use client";
 import { useId, useRef } from "react";
 import Link from "next/link";
-import { BadgeCheck, Banknote, Bot, BrainCircuit, ChevronLeft, ChevronRight, Cloud, CodeXml, FileLock2, KeyRound, Landmark, Megaphone, Radar, ShieldCheck, TrendingUp, Users, Workflow, type LucideIcon } from "lucide-react";
+import { Atom, BadgeCheck, Banknote, Bot, BrainCircuit, ChevronLeft, ChevronRight, Cloud, CodeXml, FileLock2, KeyRound, Landmark, Megaphone, Radar, ShieldCheck, TrendingUp, Users, Workflow, type LucideIcon } from "lucide-react";
 import { courseMinutes, courseProgress, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { courseHref, useWatched } from "@/components/skillup/Courses";
@@ -11,11 +11,13 @@ import { cn } from "@/lib/cn";
 const COVERS: Record<string, string> = {
   Identity: "from-[#5b21b6] via-[#6d28d9] to-[#86198f]",
   Security: "from-[#0f3d63] via-[#075985] to-[#0f766e]",
+  "Quantum computing": "from-[#1e3a8a] via-[#4338ca] to-[#6d28d9]",
   Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };
 const icon = (I: LucideIcon) => <I className="size-8" strokeWidth={1.7} />;
 const ICONS: [RegExp, React.ReactNode][] = [
+  [/^quantum/, icon(Atom)],
   [/^iam/, icon(KeyRound)],
   [/agents/, icon(Bot)],
   [/automation/, icon(Workflow)],

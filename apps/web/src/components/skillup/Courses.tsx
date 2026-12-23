@@ -23,7 +23,7 @@ export function useCourses(): Course[] | null | undefined {
   return courses;
 }
 
-/** The lessons this member has watched to the end, as "<course>/<lesson>". */
+/** The lessons this member has watched or read to the end, as "<course>/<lesson>". */
 export const useWatched = () => useCareerStore((s) => s.courseLessonsWatched ?? NONE);
 
 export const courseHref = (c: Pick<Course, "slug">) => `/app/skill-up/courses/${c.slug}`;
@@ -32,7 +32,7 @@ export const courseHref = (c: Pick<Course, "slug">) => `/app/skill-up/courses/${
 export function CourseLink({ course }: { course: Course }) {
   const p = courseProgress(course, useWatched());
   const done = !p.next;
-  const facts = [course.status === "draft" ? "Draft, only admins see this" : "", p.watched ? (done ? "Completed" : `${p.watched} of ${p.total} lessons watched`) : `${p.total} lessons`, `${courseMinutes(course)} min`].filter(Boolean);
+  const facts = [course.status === "draft" ? "Draft, only admins see this" : "", p.watched ? (done ? "Completed" : `${p.watched} of ${p.total} lessons done`) : `${p.total} lessons`, `${courseMinutes(course)} min`].filter(Boolean);
   const Icon = done ? CircleCheck : PlayCircle;
   return (
     <Link href={courseHref(course)} className="flex min-h-[64px] items-center gap-3 rounded-[16px] border border-brand-200 bg-brand-50/40 px-4 py-3 hover:bg-brand-50">

@@ -6,8 +6,10 @@ export interface CourseLesson {
   /** What the learner can do after it. */
   goal: string;
   seconds: number;
-  /** The lesson's file name in the media bucket, without its ending. */
-  file: string;
+  /** A video lesson: its file name in the media bucket, without its ending. */
+  file?: string;
+  /** A lesson to read, not watch; its text is asked for when it's opened. */
+  written?: true;
 }
 export type CourseLevel = "beginner" | "intermediate" | "advanced";
 export type InterestId = "identity" | "cybersecurity" | "cloud" | "development" | "privacy" | "ai" | "operations" | "marketing" | "hr" | "finance" | "sales" | "data" | "support";
@@ -40,6 +42,8 @@ export function courseFor<T extends Pick<Course, "skills">>(courses: readonly T[
 }
 
 export const lessonsOf = (c: Pick<Course, "modules">) => c.modules.flatMap((m) => m.lessons);
+/** A course with nothing to play: every lesson is to read. */
+export const isWritten = (c: Pick<Course, "modules">) => lessonsOf(c).every((l) => l.written);
 export const courseMinutes = (c: Pick<Course, "modules">) => Math.max(1, Math.round(lessonsOf(c).reduce((n, l) => n + l.seconds, 0) / 60));
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 
