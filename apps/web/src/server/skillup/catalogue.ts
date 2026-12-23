@@ -53,13 +53,28 @@ export async function coursesOpenTo(session: Session, all: readonly Course[] = C
     const plans = (await getPlansConfig()).plans;
     return listed.map(({ own, set, shown }) => {
       const note = accessNote(own, set, (p) => plans[p].label);
-      return note ? { ...shown, note } : shown;
+      return note ? { ...shown, note, limited: true as const } : shown;
     });
   }
   const storage = !!(await mediaKeys());
   // The plan is looked up only when a course asks for one, and an unknown plan opens nothing.
   const plans: PaidPlanId[] = listed.some(({ set }) => set?.access === "plan") ? await plansOf(session.tenantId) : [];
-  return listed.filter(({ own, set, shown }) => hasLessons(shown) && (storage || isWritten(own)) && mayOpen(own, set, { email: session.email, plans })).map((x) => x.shown);
+  return listed.filter(({ own, set, shown }) => hasLessons(shown) && (storage || isWritten(own)) && mayOpen(own, set, { email: session.email, plans })).map(({ own, set, shown }) => (mayOpen(own, set, ANYONE) ? shown : { ...shown, limited: true as const }));
+}
+
+/** A member with no plan whom nobody chose: what they may open, everyone may. */
+const ANYONE = { plans: [] };
+
+/** The courses open to every member, for a link anyone can be sent (`/s/skillup/<id>`). Null when the settings can't be read. */
+export async function coursesOpenToAll(all: readonly Course[] = COURSES): Promise<Course[] | null> {
+  let control: CourseControl;
+  try {
+    control = await courseControl();
+  } catch {
+    return null;
+  }
+  const storage = !!(await mediaKeys());
+  return all.filter((c) => (storage || isWritten(c)) && mayOpen(c, control.courses[c.slug], ANYONE)).map((c) => withSetting(c, control.courses[c.slug])).filter(hasLessons);
 }
 
 async function plansOf(tenantId: string): Promise<PaidPlanId[]> {

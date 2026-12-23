@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { courseShare, SKILL_UP_SHARE } from "@/components/skillup/share";
+import { sharedCourse } from "@/server/skillup/share";
 import type { ListingShareProps } from "@/wonderworks/listing/ShareButton";
 import { jobsLakeStore } from "@/server/jobslake/store";
 import { shareOf as internshipShare } from "@/modules/internships/share";
@@ -131,5 +133,9 @@ const loaded = cache(async (module: string, rawId: string): Promise<Found | null
  */
 export const moduleListing = async (module: string, rawId: string): Promise<{ id: string } | null> => (await loaded(module, rawId))?.listing ?? null;
 
-/** The listing as it is now, or null when it's gone, closed, or not a listing this module has. Read once per request. */
-export const sharedListing = cache(async (module: string, rawId: string): Promise<ListingShareProps | null> => (await loaded(module, rawId))?.share ?? null);
+/** The listing as it is now, or null when it's gone, closed, or not a listing this module has. Skill Up's courses and lessons too, though it's no module. Read once per request. */
+export const sharedListing = cache(async (module: string, rawId: string): Promise<ListingShareProps | null> => {
+  if (module !== SKILL_UP_SHARE) return (await loaded(module, rawId))?.share ?? null;
+  const found = await sharedCourse(rawId).catch(() => null);
+  return found && courseShare(found.course, found.lesson);
+});
