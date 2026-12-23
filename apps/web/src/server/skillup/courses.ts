@@ -322,6 +322,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-governance-season-3",
+    title: "AI Governance Season 3",
+    area: "AI at work",
+    summary: "Govern AI across countries and suppliers, monitor it, handle incidents and plan three years ahead.",
+    level: "advanced",
+    interests: ["ai", "privacy"],
+    skills: ["AI Governance Strategy", "Model Monitoring", "AI Policy"],
+    status: "live",
+    modules: [
+      {
+        title: "Set the rules",
+        lessons: [
+          { id: "1.1", title: "Govern AI across several countries", goal: "Build one global baseline for AI, and add local rules without creating confusion.", seconds: 111, file: "1-1-govern-ai-across-several-countries" },
+          { id: "1.2", title: "Set risk appetite and approval levels", goal: "Turn a statement about acceptable risk into clear levels of approval.", seconds: 109, file: "1-2-set-risk-appetite-and-approval-levels" },
+          { id: "1.3", title: "Monitor drift, complaints and overrides", goal: "Calculate three monitoring signals, and decide when to act.", seconds: 115, file: "1-3-monitor-drift-complaints-and-overrides" },
+          { id: "1.4", title: "Govern AI from many suppliers", goal: "Control purchased and embedded AI when you have too many suppliers to review equally.", seconds: 108, file: "1-4-govern-ai-from-many-suppliers" },
+        ],
+      },
+      {
+        title: "Lead the programme",
+        lessons: [
+          { id: "2.1", title: "Report AI incidents and put them right", goal: "Create a simple reporting process, and correct the result for everyone affected.", seconds: 120, file: "2-1-report-ai-incidents-and-put-them-right" },
+          { id: "2.2", title: "Prepare the workforce", goal: "Define skills for each role, check that training works, and consult staff early.", seconds: 118, file: "2-2-prepare-the-workforce" },
+          { id: "2.3", title: "Make independent review work", goal: "Set up independent checks and an ethics committee with real authority.", seconds: 119, file: "2-3-make-independent-review-work" },
+          { id: "2.4", title: "Plan a three-year governance roadmap", goal: "Create a realistic three-year plan, with priorities, resources and decision points.", seconds: 103, file: "2-4-plan-a-three-year-governance-roadmap" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-for-marketing",
     title: "AI for Marketing",
     area: "AI at work",
@@ -1192,6 +1222,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "application-security-season-3",
+    title: "Application Security Season 3",
+    area: "Security",
+    summary: "Architecture, service access, tenant isolation, signed builds, fuzzing and leading a programme.",
+    level: "advanced",
+    interests: ["development", "cybersecurity"],
+    skills: ["Security Architecture", "Software Supply Chain Security", "Fuzz Testing"],
+    status: "live",
+    modules: [
+      {
+        title: "Secure the architecture",
+        lessons: [
+          { id: "1.1", title: "Threat model a whole architecture", goal: "Map a system of many services, trace attack paths across it, and choose the most useful controls.", seconds: 112, file: "1-1-threat-model-a-whole-architecture" },
+          { id: "1.2", title: "Service-to-service access", goal: "Confirm which service is calling, and decide what that service may do.", seconds: 117, file: "1-2-service-to-service-access" },
+          { id: "1.3", title: "Multi-tenant isolation", goal: "Keep each customer's data separate in every part of a shared application.", seconds: 125, file: "1-3-multi-tenant-isolation" },
+          { id: "1.4", title: "Webhooks, queues and events", goal: "Verify events from outside, and process queued messages safely.", seconds: 120, file: "1-4-webhooks-queues-and-events" },
+        ],
+      },
+      {
+        title: "Test and lead",
+        lessons: [
+          { id: "2.1", title: "Provenance and signed builds", goal: "Prove where a release came from, and refuse anything that can't be verified.", seconds: 117, file: "2-1-provenance-and-signed-builds" },
+          { id: "2.2", title: "Fuzzing and property-based tests", goal: "Use generated input to find failures that hand-written examples miss.", seconds: 118, file: "2-2-fuzzing-and-property-based-tests" },
+          { id: "2.3", title: "Champions and training", goal: "Build a network of security champions, and train people for the work they do.", seconds: 113, file: "2-3-champions-and-training" },
+          { id: "2.4", title: "Lead an AppSec programme", goal: "Assess a programme, set priorities, and report progress to senior managers.", seconds: 116, file: "2-4-lead-an-appsec-programme" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-safety-for-every-employee",
     title: "AI Safety for Every Employee",
     area: "Security",
@@ -1547,6 +1607,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Accuracy, precision and recall", goal: "Calculate accuracy, precision and recall, and choose the measure that suits the decision.", seconds: 102, file: "2-2-accuracy-precision-and-recall" },
           { id: "2.3", title: "Overfitting, leakage and biased data", goal: "Identify three reasons why a model looks better than it is, and correct them.", seconds: 105, file: "2-3-overfitting-leakage-and-biased-data" },
           { id: "2.4", title: "From model to use", goal: "Introduce a model safely, monitor and retrain it, and keep people responsible for decisions.", seconds: 103, file: "2-4-from-model-to-use" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "data-engineering-basics",
+    title: "Data Engineering Basics",
+    area: "Data",
+    summary: "Move, transform, test and schedule data so that reports can be trusted.",
+    level: "intermediate",
+    interests: ["data", "development"],
+    skills: ["Data Engineering", "ETL", "Data Warehousing", "Data Pipelines", "Data Modeling"],
+    status: "live",
+    modules: [
+      {
+        title: "Move and transform",
+        lessons: [
+          { id: "1.1", title: "What a data engineer does", goal: "Describe the path from a source system to a report, and explain who is responsible for each part.", seconds: 104, file: "1-1-what-a-data-engineer-does" },
+          { id: "1.2", title: "Databases, warehouses and lakes", goal: "Compare three places to store data, and choose a suitable one for a task.", seconds: 109, file: "1-2-databases-warehouses-and-lakes" },
+          { id: "1.3", title: "Extract and load data safely", goal: "Choose between a full and an incremental load, and make a load safe to run again.", seconds: 108, file: "1-3-extract-and-load-data-safely" },
+          { id: "1.4", title: "Transform data in layers with SQL", goal: "Organise SQL transformations into raw, clean and report layers.", seconds: 106, file: "1-4-transform-data-in-layers-with-sql" },
+        ],
+      },
+      {
+        title: "Test and run",
+        lessons: [
+          { id: "2.1", title: "Model facts and dimensions", goal: "Choose the detail of a fact table, and keep the history of a dimension.", seconds: 109, file: "2-1-model-facts-and-dimensions" },
+          { id: "2.2", title: "Test data quality automatically", goal: "Write data tests as queries, and decide what happens when a test fails.", seconds: 103, file: "2-2-test-data-quality-automatically" },
+          { id: "2.3", title: "Schedule, monitor and recover", goal: "Run a pipeline on a schedule, notice problems early, and recover without errors.", seconds: 108, file: "2-3-schedule-monitor-and-recover" },
+          { id: "2.4", title: "Privacy, cost and ownership", goal: "Protect personal data, control costs, and agree who is responsible for each dataset.", seconds: 105, file: "2-4-privacy-cost-and-ownership" },
         ],
       },
     ],
