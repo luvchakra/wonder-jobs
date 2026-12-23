@@ -29,8 +29,12 @@ export interface Course {
   /** Skill names, as postings and profiles write them, that this course teaches. */
   skills: string[];
   modules: CourseModule[];
-  /** draft: only platform admins see it. live: every signed-in member. */
+  /** Until an admin chooses who may open it (Admin → Courses). draft: only platform admins. live: every signed-in member. */
   status: "draft" | "live";
+  /** Renamed by an admin: its thumbnail has the first title on it, so the drawn cover is used. */
+  plainCover?: true;
+  /** Sent only to a platform admin: who sees this course, when that isn't everyone. */
+  note?: string;
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s*\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();

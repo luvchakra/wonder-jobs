@@ -45,7 +45,7 @@ export const playHref = (c: Pick<Course, "slug">, path = false) => `${courseHref
 export function CourseLink({ course }: { course: Course }) {
   const p = courseProgress(course, useWatched());
   const done = !p.next;
-  const facts = [course.status === "draft" ? "Draft, only admins see this" : "", p.watched ? (done ? "Completed" : `${p.watched} of ${p.total} lessons done`) : `${p.total} lessons`, `${courseMinutes(course)} min`].filter(Boolean);
+  const facts = [course.note ?? "", p.watched ? (done ? "Completed" : `${p.watched} of ${p.total} lessons done`) : `${p.total} lessons`, `${courseMinutes(course)} min`].filter(Boolean);
   const Icon = done ? CircleCheck : PlayCircle;
   return (
     <Link href={courseHref(course)} className="flex min-h-[64px] items-center gap-3 rounded-[16px] border border-brand-200 bg-brand-50/40 px-4 py-3 hover:bg-brand-50">

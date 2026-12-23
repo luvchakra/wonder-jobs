@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { cleanRules } from "@/domain/skills/study";
+import { inOrder } from "@/domain/skills/courseControl";
 import { requireAdmin } from "@/server/jobslake/access";
 import { audit } from "@/server/jobslake/core";
 import { badJson, json, readJson } from "@/server/jobslake/http";
+import { adminControl } from "@/server/skillup/catalogue";
 import { COURSES } from "@/server/skillup/courses";
 import { saveTestRules, testRules } from "@/server/skillup/study";
 
@@ -13,7 +15,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
-  return json({ rules: await testRules(), courses: COURSES.map(({ slug, title }) => ({ slug, title })) });
+  const [rules, control] = await Promise.all([testRules(), adminControl()]);
+  return json({ rules, courses: inOrder(COURSES, control.order).map(({ slug, title }) => ({ slug, title: control.courses[slug]?.title ?? title })) });
 }
 
 /** Saves them for everyone. A test someone is sitting keeps the time, pass mark and marking it started with. Audited. */

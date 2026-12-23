@@ -1,27 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { courseFor, courseMinutes, courseProgress, lessonsOf, type Course } from "@/domain/skills/courses";
-import { COURSES, coursesFor } from "./courses";
+import { COURSES } from "./courses";
 
 const lesson = (id: string) => ({ id, title: `L${id}`, goal: "G", seconds: 90, file: `${id.replace(".", "-")}-l` });
 const course = (slug: string, status: Course["status"] = "live", skills = ["IAM", "Identity & Access Management"]): Course => ({ slug, title: slug, area: "A", summary: "S", level: "beginner", interests: ["identity"], skills, status, modules: [{ title: "M", lessons: [lesson("1.1"), lesson("1.2")] }] });
 
 describe("WonderWorks courses", () => {
-  it("shows a draft only to a platform admin", () => {
-    const all = [course("d", "draft"), course("l")];
-    expect(coursesFor(false, true, all).map((c) => c.slug)).toEqual(["l"]);
-    expect(coursesFor(true, true, all).map((c) => c.slug)).toEqual(["d", "l"]);
-  });
-
-  it("offers members nothing until the video storage is set up, since no lesson would play", () => {
-    expect(coursesFor(false, false, [course("l")])).toEqual([]);
-    expect(coursesFor(true, false, [course("l")])).toHaveLength(1);
-  });
-
-  it("offers a live written course without the video storage, and a draft one never", () => {
-    const written = (slug: string, status: Course["status"]): Course => ({ ...course(slug, status), modules: [{ title: "M", lessons: [{ id: "1.1", title: "L", goal: "G", seconds: 90, written: true }] }] });
-    expect(coursesFor(false, false, [written("w", "live"), written("d", "draft"), course("l")]).map((c) => c.slug)).toEqual(["w"]);
-  });
-
   it("links a course to the skills it teaches by exact name only", () => {
     const all = [course("l")];
     expect(courseFor(all, "iam")?.slug).toBe("l");
