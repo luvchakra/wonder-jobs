@@ -170,7 +170,7 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
             apps/web/e2e-results.json
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: ignore
       # Pass only when nothing failed, nothing was flaky and nothing was left unrun.
       - name: Verdict
