@@ -17,7 +17,7 @@ export default function SecurityPage() {
           title: "Accounts and sessions",
           body: (
             <ul>
-              <li>Authentication is handled by Supabase Auth: passwords are hashed, email confirmation is required, and Google sign-in uses OAuth with PKCE.</li>
+              <li>Authentication is handled by a dedicated sign-in service: passwords are hashed, email confirmation is required, and Google sign-in uses OAuth with PKCE.</li>
               <li>Every server request verifies the session token&apos;s signature against the provider&apos;s public keys before touching any data.</li>
               <li>Password reset links are single-use and expire after an hour.</li>
               <li>Sign-in redirects only ever go to a page on this site: every <code>?next=</code> value is resolved and checked to stay on our own origin.</li>
