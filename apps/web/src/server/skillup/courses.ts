@@ -1941,5 +1941,125 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "agile-and-scrum-basics",
+    title: "Agile and Scrum Basics",
+    area: "Management",
+    summary: "How agile teams work: Scrum events, user stories, sprint planning, boards, reviews and Kanban.",
+    level: "beginner",
+    interests: ["management", "development"],
+    skills: ["Agile", "Scrum", "Kanban", "Agile Methodologies", "Sprint Planning", "User Stories"],
+    status: "live",
+    modules: [
+      {
+        title: "The basics",
+        lessons: [
+          { id: "1.1", title: "Why agile", goal: "Explain how iterative work differs from plan-driven work, and judge whether agile fits a piece of work.", seconds: 102, file: "1-1-why-agile" },
+          { id: "1.2", title: "Scrum roles and events", goal: "Name the three Scrum accountabilities and the events of a sprint, and say what each one is for.", seconds: 115, file: "1-2-scrum-roles-and-events" },
+          { id: "1.3", title: "User stories and the backlog", goal: "Write a user story with acceptance criteria, split a large story, and order a backlog.", seconds: 112, file: "1-3-user-stories-and-the-backlog" },
+          { id: "1.4", title: "Estimate and plan a sprint", goal: "Estimate stories by comparison, adjust for capacity, and build a small sprint plan with a goal.", seconds: 117, file: "1-4-estimate-and-plan-a-sprint" },
+        ],
+      },
+      {
+        title: "Work in sprints",
+        lessons: [
+          { id: "2.1", title: "Daily work and the board", goal: "Run a short daily meeting, read a task board, limit work in progress, and deal with blockers.", seconds: 107, file: "2-1-daily-work-and-the-board" },
+          { id: "2.2", title: "Review and retrospective", goal: "Show working results, gather feedback, and agree one improvement at the end of each sprint.", seconds: 104, file: "2-2-review-and-retrospective" },
+          { id: "2.3", title: "Kanban and flow", goal: "Decide when Kanban suits a team, set up columns with limits, and calculate cycle time.", seconds: 108, file: "2-3-kanban-and-flow" },
+          { id: "2.4", title: "Common mistakes and a good start", goal: "Recognise three common agile mistakes, and plan a team's first month.", seconds: 102, file: "2-4-common-mistakes-and-a-good-start" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "first-time-manager",
+    title: "First-Time Manager",
+    area: "Management",
+    summary: "Lead a team for the first time: goals, delegation, one-to-ones, feedback and performance.",
+    level: "beginner",
+    interests: ["management", "hr"],
+    skills: ["People Management", "Team Leadership", "Leadership", "Coaching", "Performance Management", "Delegation"],
+    status: "live",
+    modules: [
+      {
+        title: "Lead the work",
+        lessons: [
+          { id: "1.1", title: "From doing to leading", goal: "Explain how your job changes when you become a manager, and plan your first thirty days.", seconds: 102, file: "1-1-from-doing-to-leading" },
+          { id: "1.2", title: "Set clear goals", goal: "Write a goal as an outcome with a measure and a date, and agree priorities with your team.", seconds: 93, file: "1-2-set-clear-goals" },
+          { id: "1.3", title: "Delegate well", goal: "Choose what to delegate, give a clear brief, and support the person without taking the work back.", seconds: 102, file: "1-3-delegate-well" },
+          { id: "1.4", title: "One-to-one meetings", goal: "Run a regular one-to-one meeting with a simple agenda, good questions and reliable follow-up.", seconds: 98, file: "1-4-one-to-one-meetings" },
+        ],
+      },
+      {
+        title: "Grow the people",
+        lessons: [
+          { id: "2.1", title: "Give feedback", goal: "Give specific, timely feedback about behaviour and its effect, for both praise and correction.", seconds: 102, file: "2-1-give-feedback" },
+          { id: "2.2", title: "Handle poor performance", goal: "Find the cause of poor performance, set a clear expectation, and follow a fair plan with records.", seconds: 102, file: "2-2-handle-poor-performance" },
+          { id: "2.3", title: "Motivate and develop people", goal: "Find out what each person wants from work, offer stretch tasks, and hold a career conversation.", seconds: 98, file: "2-3-motivate-and-develop-people" },
+          { id: "2.4", title: "Manage your time and your manager", goal: "Protect time for your team, refuse requests politely, and keep your own manager informed.", seconds: 98, file: "2-4-manage-your-time-and-your-manager" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "stakeholder-management",
+    title: "Stakeholder Management",
+    area: "Management",
+    summary: "Map stakeholders, plan communication, negotiate scope, handle conflict and deliver bad news.",
+    level: "intermediate",
+    interests: ["management", "operations"],
+    skills: ["Stakeholder Management", "Stakeholder Engagement", "Change Management", "Project Management", "Communication"],
+    status: "live",
+    modules: [
+      {
+        title: "Know your stakeholders",
+        lessons: [
+          { id: "1.1", title: "Map your stakeholders", goal: "List the people who are affected by your project or can affect it, and place each one on a power-interest grid.", seconds: 108, file: "1-1-map-your-stakeholders" },
+          { id: "1.2", title: "Understand their interests", goal: "Find out what each stakeholder gains and loses, and tell a stated concern from the real one.", seconds: 102, file: "1-2-understand-their-interests" },
+          { id: "1.3", title: "Plan your communication", goal: "Write a one-page communication plan that states who needs what, how often and in which form.", seconds: 99, file: "1-3-plan-your-communication" },
+          { id: "1.4", title: "Run a steering meeting", goal: "Prepare a pre-read, get the decisions you need within the time, and record them.", seconds: 110, file: "1-4-run-a-steering-meeting" },
+        ],
+      },
+      {
+        title: "Keep their support",
+        lessons: [
+          { id: "2.1", title: "Say no and negotiate scope", goal: "Answer a request for extra work with options and their trade-offs, and let the right person decide.", seconds: 105, file: "2-1-say-no-and-negotiate-scope" },
+          { id: "2.2", title: "Handle conflict between stakeholders", goal: "Find the goal that two stakeholders share, bring them together, and escalate fairly if they can't agree.", seconds: 108, file: "2-2-handle-conflict-between-stakeholders" },
+          { id: "2.3", title: "Deliver bad news", goal: "Tell a sponsor about a problem early, with facts, options and a recommendation.", seconds: 99, file: "2-3-deliver-bad-news" },
+          { id: "2.4", title: "Keep support through change", goal: "Explain why people resist a change, involve them early, show quick wins, and stay present after go-live.", seconds: 103, file: "2-4-keep-support-through-change" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "product-management-basics",
+    title: "Product Management Basics",
+    area: "Management",
+    summary: "Understand users, define the problem, prioritise, write requirements, launch and measure.",
+    level: "intermediate",
+    interests: ["management", "development"],
+    skills: ["Product Management", "Product Strategy", "Product Roadmap", "User Research", "Requirements Gathering"],
+    status: "live",
+    modules: [
+      {
+        title: "Find the right problem",
+        lessons: [
+          { id: "1.1", title: "What a product manager does", goal: "Explain the product manager's role, and describe your own work as an outcome.", seconds: 105, file: "1-1-what-a-product-manager-does" },
+          { id: "1.2", title: "Understand your users", goal: "Plan user interviews, ask questions that don't lead, and turn your notes into findings.", seconds: 104, file: "1-2-understand-your-users" },
+          { id: "1.3", title: "Define the problem", goal: "Write a problem statement with evidence and a success measure.", seconds: 100, file: "1-3-define-the-problem" },
+          { id: "1.4", title: "Prioritise", goal: "Score ideas by value and effort, choose an order, and say no with reasons.", seconds: 101, file: "1-4-prioritise" },
+        ],
+      },
+      {
+        title: "Deliver and learn",
+        lessons: [
+          { id: "2.1", title: "Write clear requirements", goal: "Write a short product brief and a user story with acceptance criteria.", seconds: 99, file: "2-1-write-clear-requirements" },
+          { id: "2.2", title: "Build a roadmap", goal: "Build a roadmap of outcomes by time horizon, and answer questions about dates honestly.", seconds: 104, file: "2-2-build-a-roadmap" },
+          { id: "2.3", title: "Launch", goal: "Plan a launch with a checklist, a staged release and agreed stop rules.", seconds: 100, file: "2-3-launch" },
+          { id: "2.4", title: "Measure and improve", goal: "Choose a small set of measures, read a simple experiment, and decide to keep, change or stop.", seconds: 116, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];
