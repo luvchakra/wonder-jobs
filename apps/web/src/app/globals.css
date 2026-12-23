@@ -1296,6 +1296,17 @@ html[data-ui="3"],
   width: 1.125rem;
   height: 1.125rem;
 }
+/* The four icons a step larger (owner, 2026-12-23: "make the icons slightly bigger"); on the narrowest phones they keep
+   the second UI's size, so a long title loses no more room. */
+@media (min-width: 350px) {
+  [data-ui="3"] [data-top-bar] .wj-top-icon {
+    width: 2.4375rem;
+  }
+  [data-ui="3"] [data-top-bar] .wj-top-icon > svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
 [data-ui="3"] [data-top-bar] .wj-top-icon > span.bg-danger-600 {
   background: var(--wj-pink-500);
 }
