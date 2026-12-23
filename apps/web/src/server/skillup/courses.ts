@@ -292,6 +292,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-governance-season-2",
+    title: "AI Governance Season 2",
+    area: "AI at work",
+    summary: "Run an AI management system: impact assessments, bias tests, documents, audits and board reports.",
+    level: "intermediate",
+    interests: ["ai", "privacy"],
+    skills: ["ISO 42001", "AI Audit", "AI Risk Assessment"],
+    status: "live",
+    modules: [
+      {
+        title: "Assess and document",
+        lessons: [
+          { id: "1.1", title: "Set up an AI management system", goal: "Turn separate AI rules into one management system with a clear scope.", seconds: 104, file: "1-1-set-up-an-ai-management-system" },
+          { id: "1.2", title: "Complete an impact assessment", goal: "Work through a full example, from the description to a signed decision.", seconds: 103, file: "1-2-complete-an-impact-assessment" },
+          { id: "1.3", title: "Test for bias with simple measures", goal: "Calculate three fairness measures, and know what each one can't show.", seconds: 111, file: "1-3-test-for-bias-with-simple-measures" },
+          { id: "1.4", title: "Document models and data", goal: "Write a short model card and a data sheet that other people can use.", seconds: 102, file: "1-4-document-models-and-data" },
+        ],
+      },
+      {
+        title: "Oversee and improve",
+        lessons: [
+          { id: "2.1", title: "Transparency notices and labels", goal: "Write a clear AI notice, and label AI content correctly.", seconds: 108, file: "2-1-transparency-notices-and-labels" },
+          { id: "2.2", title: "Govern general-purpose AI and agents", goal: "Approve each use of a general model, and set the freedom that an agent has.", seconds: 104, file: "2-2-govern-general-purpose-ai-and-agents" },
+          { id: "2.3", title: "Prepare for an AI audit", goal: "Collect the right evidence, answer an auditor well, and close the findings.", seconds: 100, file: "2-3-prepare-for-an-ai-audit" },
+          { id: "2.4", title: "Report to the board and improve", goal: "Set limits with the board, report against them, and correct the causes.", seconds: 104, file: "2-4-report-to-the-board-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-for-marketing",
     title: "AI for Marketing",
     area: "AI at work",
@@ -772,6 +802,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "cloud-security-season-2",
+    title: "Cloud Security Season 2",
+    area: "Security",
+    summary: "Accounts at scale, roles, networks, containers, code checks, keys and detection.",
+    level: "intermediate",
+    interests: ["cloud", "cybersecurity"],
+    skills: ["Kubernetes Security", "Infrastructure as Code Security", "Cloud Security Posture Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Design it",
+        lessons: [
+          { id: "1.1", title: "Accounts and guardrails", goal: "Organise many cloud accounts into groups, and apply guardrails to each group.", seconds: 100, file: "1-1-accounts-and-guardrails" },
+          { id: "1.2", title: "Roles and trust policies", goal: "Control who can use a role, what it allows, and how long the access lasts.", seconds: 104, file: "1-2-roles-and-trust-policies" },
+          { id: "1.3", title: "Design a cloud network", goal: "Place systems in the correct subnet, and control traffic in both directions.", seconds: 105, file: "1-3-design-a-cloud-network" },
+          { id: "1.4", title: "Container and Kubernetes security", goal: "Explain the main parts of Kubernetes, and secure the most important settings.", seconds: 112, file: "1-4-container-and-kubernetes-security" },
+        ],
+      },
+      {
+        title: "Operate it",
+        lessons: [
+          { id: "2.1", title: "Check infrastructure as code", goal: "Find unsafe settings in code before they reach a live account.", seconds: 104, file: "2-1-check-infrastructure-as-code" },
+          { id: "2.2", title: "Manage encryption keys", goal: "Choose who owns each key, plan its rotation, and separate key duties.", seconds: 110, file: "2-2-manage-encryption-keys" },
+          { id: "2.3", title: "Detect threats in cloud logs", goal: "Connect events into a pattern, write a detection, and respond safely.", seconds: 105, file: "2-3-detect-threats-in-cloud-logs" },
+          { id: "2.4", title: "Prioritise and measure", goal: "Decide which findings to fix first, and report progress with useful measures.", seconds: 106, file: "2-4-prioritise-and-measure" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "security-operations-basics",
     title: "Security Operations Basics",
     area: "Security",
@@ -797,6 +857,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Contain and recover", goal: "Limit the damage, remove the attacker, and restore systems safely.", seconds: 89, file: "2-2-contain-and-recover" },
           { id: "2.3", title: "Write it down", goal: "Write clear notes, hand over a case, and learn from it.", seconds: 80, file: "2-3-write-it-down" },
           { id: "2.4", title: "Fewer, better alerts", goal: "Improve detection rules, and use AI assistance with care.", seconds: 101, file: "2-4-fewer-better-alerts" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "security-operations-season-2",
+    title: "Security Operations Season 2",
+    area: "Security",
+    summary: "Write detections, hunt for threats, investigate accounts and computers, and handle ransomware.",
+    level: "intermediate",
+    interests: ["cybersecurity"],
+    skills: ["Threat Hunting", "Detection Engineering", "Threat Intelligence"],
+    status: "live",
+    modules: [
+      {
+        title: "Detect and investigate",
+        lessons: [
+          { id: "1.1", title: "Write a detection rule and tune it", goal: "Write a rule from a behaviour, test it on past data, and reduce false alarms.", seconds: 95, file: "1-1-write-a-detection-rule-and-tune-it" },
+          { id: "1.2", title: "Threat hunting with a hypothesis", goal: "Turn an idea about an attacker into a search that you can check.", seconds: 106, file: "1-2-threat-hunting-with-a-hypothesis" },
+          { id: "1.3", title: "Investigate a stolen account", goal: "Find out how an account was taken, what was done, and when it's safe again.", seconds: 101, file: "1-3-investigate-a-stolen-account" },
+          { id: "1.4", title: "Investigate a suspicious process", goal: "Decide whether a program on a computer is harmless, unknown or dangerous.", seconds: 105, file: "1-4-investigate-a-suspicious-process" },
+        ],
+      },
+      {
+        title: "Respond at scale",
+        lessons: [
+          { id: "2.1", title: "Ransomware: early signs and response", goal: "Recognise the signs before encryption, and organise the first hour.", seconds: 117, file: "2-1-ransomware-early-signs-and-response" },
+          { id: "2.2", title: "Threat intelligence that helps", goal: "Evaluate reports about attackers, and turn them into searches and rules.", seconds: 107, file: "2-2-threat-intelligence-that-helps" },
+          { id: "2.3", title: "Playbooks and safe automation", goal: "Write a clear playbook, and automate only the steps that are safe.", seconds: 105, file: "2-3-playbooks-and-safe-automation" },
+          { id: "2.4", title: "Exercises, metrics and a growing team", goal: "Practise your response, measure it fairly, and plan the team's growth.", seconds: 111, file: "2-4-exercises-metrics-and-a-growing-team" },
         ],
       },
     ],
@@ -857,6 +947,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Safe APIs", goal: "Protect the interfaces that applications use to communicate.", seconds: 90, file: "2-2-safe-apis" },
           { id: "2.3", title: "Security in the pipeline", goal: "Add quick, useful checks to the way code is delivered.", seconds: 84, file: "2-3-security-in-the-pipeline" },
           { id: "2.4", title: "Fail safely and fix fast", goal: "Handle errors, record what matters, and respond to reports.", seconds: 87, file: "2-4-fail-safely-and-fix-fast" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "application-security-season-2",
+    title: "Application Security Season 2",
+    area: "Security",
+    summary: "Security requirements, safe requests and uploads, cryptography choices, code review and fixes.",
+    level: "advanced",
+    interests: ["development", "cybersecurity"],
+    skills: ["Secure Code Review", "Vulnerability Management", "Threat Modeling"],
+    status: "live",
+    modules: [
+      {
+        title: "Build it safely",
+        lessons: [
+          { id: "1.1", title: "Security requirements that can be tested", goal: "Write security requirements and acceptance criteria that a team can build and test.", seconds: 101, file: "1-1-security-requirements-that-can-be-tested" },
+          { id: "1.2", title: "Safe outbound requests", goal: "Prevent users from choosing where your server sends its requests.", seconds: 105, file: "1-2-safe-outbound-requests" },
+          { id: "1.3", title: "Safe file uploads", goal: "Accept, store and return users' files without putting the application at risk.", seconds: 103, file: "1-3-safe-file-uploads" },
+          { id: "1.4", title: "Cookies and browser protections", goal: "Prevent cross-site request forgery, and set cookies and headers correctly.", seconds: 104, file: "1-4-cookies-and-browser-protections" },
+        ],
+      },
+      {
+        title: "Find and fix",
+        lessons: [
+          { id: "2.1", title: "Cryptography choices for developers", goal: "Choose the right cryptographic method, and manage keys correctly.", seconds: 111, file: "2-1-cryptography-choices-for-developers" },
+          { id: "2.2", title: "Business logic and race conditions", goal: "Protect business rules when users act out of order or at the same time.", seconds: 102, file: "2-2-business-logic-and-race-conditions" },
+          { id: "2.3", title: "A method for secure code review", goal: "Review a code change in a fixed order, and report findings clearly.", seconds: 103, file: "2-3-a-method-for-secure-code-review" },
+          { id: "2.4", title: "Run a vulnerability programme", goal: "Triage reports, set fix times, manage exceptions and disclose responsibly.", seconds: 106, file: "2-4-run-a-vulnerability-programme" },
         ],
       },
     ],
