@@ -62,6 +62,12 @@ function YourProgress({ course }: { course: Course }) {
         <span>
           <span className="font-semibold text-ink">Your progress</span> · {done === total ? "Completed" : `${done} of ${total} ${isWritten(course) ? "read" : "watched"} · ${minutesLeft} min left`}
         </span>
+        {/* A finished course is on their portfolio's draft by itself; publishing it stays their press there. */}
+        {done === total && !course.limited && (
+          <Link href="/app/network/portfolio" className="ml-auto font-semibold text-brand-600 hover:underline">
+            Show it on my portfolio
+          </Link>
+        )}
         <span className="font-semibold tabular-nums text-brand-700">{share}%</span>
       </p>
       <span className="block h-2 overflow-hidden rounded-full bg-line" aria-hidden>

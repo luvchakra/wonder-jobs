@@ -372,6 +372,11 @@ function Members({ c, role }: { c: Community; role: CommunityRole | undefined })
           <span className="block truncate text-[12px] text-ink-3">{m.perms ? permWords(m.perms) : m.modInvite ? `Invited to moderate · ${permWords(m.modInvite)}` : m.bannedUntil ? `Banned until ${new Date(m.bannedUntil).toLocaleDateString()}` : m.status === "banned" ? "Banned for good" : (m.member.headline ?? "")}</span>
         </span>
       </Link>
+      {m.portfolio && (
+        <Link href={`/p/${m.portfolio}`} aria-label={`${m.member.name}'s portfolio`} className="inline-flex min-h-9 shrink-0 items-center text-[12.5px] font-semibold text-brand-600 hover:underline">
+          Portfolio
+        </Link>
+      )}
       {children}
     </li>
   );
