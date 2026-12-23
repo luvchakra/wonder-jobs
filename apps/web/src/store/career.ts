@@ -11,6 +11,7 @@ import { newId } from "@/lib/ids";
 import { MAX_SAVED_RESUMES, type SavedResume } from "@/domain/resume/saved";
 import type { BaseResumeRef } from "@/domain/resume/files";
 import { MAX_ROLES, withoutResume, type CareerRole, type RoleInput } from "@/domain/career/roles";
+import type { CoursePrefs } from "@/domain/skills/courseCatalogue";
 import type { MemoryKey, RememberedAnswer } from "@/domain/jobs-apply/types";
 
 export interface SavedSkill {
@@ -103,6 +104,9 @@ interface CareerState {
   unsaveSkillUp: (name: string) => void;
   /** Lessons of WonderWorks' own courses watched to the end, as "<course>/<lesson>". */
   courseLessonsWatched: string[];
+  /** What the member said they want from Skill Up's courses: their work experience and interests. Unset: read from their Career Profile. */
+  coursePrefs?: CoursePrefs;
+  setCoursePrefs: (prefs: CoursePrefs) => void;
   markLessonWatched: (key: string) => void;
   /** The candidate's own rating of their progress, 0 (not started) to 4. */
   setSkillUpLevel: (name: string, level: SavedSkill["level"]) => void;
@@ -152,6 +156,7 @@ export const useCareerStore = create<CareerState>()(
           return key && !hidden.includes(key) ? { skillUpHidden: [...hidden, key].slice(-200) } : {};
         }),
       courseLessonsWatched: [],
+      setCoursePrefs: (coursePrefs) => set({ coursePrefs }),
       markLessonWatched: (key) =>
         set((s) => {
           const seen = s.courseLessonsWatched ?? [];

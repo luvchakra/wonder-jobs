@@ -21,7 +21,7 @@ export function JobsYou() {
 
   const rows = arrangeMenu([
     { id: "ask_wonder", href: "/app/ask", label: "Ask Wonder", value: "Ask, search or jump anywhere", icon: Search },
-    { id: "skill_up", href: "/app/skill-up", label: "Skill Up", value: "What your jobs ask for", icon: GraduationCap },
+    { id: "skill_up", href: "/app/skill-up/skills", label: "Skills to build", value: "What your jobs ask for", icon: GraduationCap },
     { id: "recruiters", href: "/app/recruiters", label: "Recruiters", value: "Let companies find you", icon: MessagesSquare },
     { id: "resumes", ...resumeRow },
     { id: "job_sources", href: "/app/settings", label: "Job sources", value: `${on} of ${integrated.length} searched`, icon: Database },

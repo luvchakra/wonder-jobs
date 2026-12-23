@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, CircleCheck, PlayCircle } from "lucide-react";
-import { courseMinutes, courseProgress, topCourses, type Course } from "@/domain/skills/courses";
+import { courseMinutes, courseProgress, type Course } from "@/domain/skills/courses";
 import { useCareerStore } from "@/store/career";
 
 const NONE: string[] = [];
@@ -48,33 +48,5 @@ export function CourseLink({ course }: { course: Course }) {
       </span>
       <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
     </Link>
-  );
-}
-
-/** Skill Up's own courses: the few that matter most now, and a way to the rest. Nothing at all when there are none to open. */
-export function Courses({ courses, gaps }: { courses: Course[] | null | undefined; gaps: string[] }) {
-  const watched = useWatched();
-  const top = useMemo(() => topCourses(courses ?? [], watched, gaps), [courses, watched, gaps]);
-  if (!courses?.length) return null;
-  return (
-    <section aria-labelledby="ww-courses" className="mb-6">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 id="ww-courses" className="text-[15px] font-semibold text-ink">
-          WonderWorks courses
-        </h2>
-        {courses.length > top.length && (
-          <Link href="/app/skill-up/courses" className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-brand-600">
-            See all {courses.length}
-          </Link>
-        )}
-      </div>
-      <ul className="flex flex-col gap-2">
-        {top.map((c) => (
-          <li key={c.slug}>
-            <CourseLink course={c} />
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

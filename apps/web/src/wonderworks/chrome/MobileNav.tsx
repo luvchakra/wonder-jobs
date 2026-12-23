@@ -21,7 +21,7 @@ import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { useSecondLayout } from "@/lib/ui";
 
-/** The bottom bar: the module's four places, nothing else. Each place's own pages are tabs at its top (or rows
+/** The bottom bar: the module's four places with Skill Up between them, nothing else. Each place's own pages are tabs at its top (or rows
  * on You); help, account and sign-out are in the account menu (the top-bar avatar, or ⋯ in the quick actions). Above the
  * bar, at the bottom right, one round up-arrow button opens the quick actions (owner, 2026-11-22: "by default just show
  * one up arrow kind of icon, on click open up these icons in animated way, also wrap up the icons again if not used"):
@@ -43,7 +43,7 @@ export function MobileNav() {
   const barShown = useUIStore((s) => s.bottomBars > 0);
   // Jobs' five places, or the active WonderWorks module's.
   const nav = useModuleNav();
-  // Network has its own round button, so the bar holds the other four.
+  // Network has its own round button, so the bar holds the other five, Skill Up in the middle.
   const places = nav.filter((item) => item.href !== NETWORK_HREF);
   // The + (owner, 2026-11-21: "use the + icon to create new post"): a post to the member's network from any module,
   // about the listing on screen if there is one. Where the module also has its own new entry (owner, 2026-11-02: post a
@@ -221,7 +221,7 @@ export function MobileNav() {
       )}
       {create === "post" && <PostSheet onClose={() => setCreate(null)} />}
       {create === "message" && <NewMessageSheet onClose={() => setCreate(null)} />}
-      {/* The bottom bar (owner, 2026-11-22: "make the bottom bar little more modern"): the four places share one look, a
+      {/* The bottom bar (owner, 2026-11-22: "make the bottom bar little more modern"): the places share one look, a
           soft pill behind the current one's icon. In network mode it isn't there at all. */}
       {!onNetwork && floating && (
         <nav aria-label="Primary" data-bottom-bar style={{ transform: "translateY(calc(var(--wj-bottom-hidden, 0px) * 2))", bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }} className="fixed inset-x-3 z-40 mx-auto max-w-md rounded-full border border-line/80 bg-surface/85 shadow-lg backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">

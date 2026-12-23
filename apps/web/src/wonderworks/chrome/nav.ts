@@ -1,4 +1,4 @@
-import { Bookmark, CalendarCheck, CalendarClock, CalendarHeart, Handshake, LayoutList, LifeBuoy, Search, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Bookmark, CalendarCheck, CalendarClock, CalendarHeart, GraduationCap, Handshake, LayoutList, LifeBuoy, Search, UserRound, Users, type LucideIcon } from "lucide-react";
 import type { ModuleManifest } from "@/wonderworks/manifest";
 
 export interface NavItem {
@@ -25,19 +25,22 @@ export function isActivePath(pathname: string, item: NavItem) {
 
 const PIPELINE_ICONS: Record<string, LucideIcon> = { LayoutList, Handshake, CalendarCheck, CalendarClock, CalendarHeart };
 // The pages under You that belong to every module (account, settings, workspaces), so opening one keeps the module's tabs.
-const SHARED_YOU = ["/app/ask", "/app/career-dna", "/app/skill-up", "/app/recruiters", "/app/resume-studio", "/app/settings", "/app/automation", "/app/hiring", "/app/profile", "/app/notifications"];
+const SHARED_YOU = ["/app/ask", "/app/career-dna", "/app/recruiters", "/app/resume-studio", "/app/settings", "/app/automation", "/app/hiring", "/app/profile", "/app/notifications"];
 
 type Tab = keyof ModuleManifest["routes"];
 
 /**
- * A module's five places: WonderWorks' Find, Saved and You, the module's own Pipeline tab (its label and icon from the
- * manifest), and in the middle Network (owner, 2026-11-20): the one place that is the same page in every module, where
- * members connect with each other. By default each tab is its own page, and You also holds the module's company pages
+ * A module's places: WonderWorks' Find, Saved and You, the module's own Pipeline tab (its label and icon from the
+ * manifest), and the two that are the same page in every module: Network (owner, 2026-11-20), where members connect with
+ * each other, and Skill Up (owner, 2026-12-23: "just below the network, can you add an option for skills up"), the courses. By default each tab is its own page, and You also holds the module's company pages
  * and the pages every module shares (account, settings, workspaces). A module may set its own match for any of its own
  * tabs (`undefined`: the tab's route and anything under it).
  */
 export const NETWORK_HREF = "/app/network";
 export const NETWORK_TAB: NavItem = { href: NETWORK_HREF, label: "Network", icon: Users };
+/** Skill Up: WonderWorks' courses, the same page in every module. Under Network in the sidebar, the middle of the bottom bar. */
+export const SKILL_UP_HREF = "/app/skill-up";
+export const SKILL_UP_TAB: NavItem = { href: SKILL_UP_HREF, label: "Skill Up", icon: GraduationCap };
 export function moduleTabs(m: Pick<ModuleManifest, "id" | "routes" | "pipeline">, match: Partial<Record<Tab, NavItem["match"]>> = {}): NavItem[] {
   const r = m.routes;
   const pick = (t: Tab, dflt: NavItem["match"]) => (t in match ? match[t] : dflt);
@@ -45,6 +48,7 @@ export function moduleTabs(m: Pick<ModuleManifest, "id" | "routes" | "pipeline">
     { href: r.find, label: "Find", icon: Search, match: pick("find", (p) => p === r.find || p.startsWith(`${r.find}/listing/`)) },
     { href: r.saved, label: "Saved", icon: Bookmark, match: pick("saved", (p) => p === r.saved) },
     NETWORK_TAB,
+    SKILL_UP_TAB,
     { href: r.pipeline, label: m.pipeline.label, icon: PIPELINE_ICONS[m.pipeline.icon] ?? LayoutList, match: pick("pipeline", (p) => p === r.pipeline) },
     { href: r.you, label: "You", icon: UserRound, match: pick("you", (p) => p === r.you || p.startsWith(`${r.you}/`) || p.startsWith(`/app/m/${m.id}/company`) || p === "/app/runs" || under(...SHARED_YOU)(p)) },
   ];

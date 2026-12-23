@@ -31,7 +31,7 @@ export const MENUS = {
     where: "The rows on Jobs' You page, under the Career Profile card (always there). Other modules' You pages show their own rows.",
     items: [
       { id: "ask_wonder", label: "Ask Wonder" },
-      { id: "skill_up", label: "Skill Up" },
+      { id: "skill_up", label: "Skills to build" },
       { id: "recruiters", label: "Recruiters" },
       { id: "resumes", label: "My Resume" },
       { id: "job_sources", label: "Job sources" },
