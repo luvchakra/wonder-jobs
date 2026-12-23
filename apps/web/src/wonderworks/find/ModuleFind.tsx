@@ -215,7 +215,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
   const visible = kept.slice(0, limit);
   const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
   const titles = useMemo(() => (aiReads === "search" ? kept.map((l) => (l as { title?: string }).title ?? "") : NONE), [kept, aiReads]);
-  const hints = <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} settled={!busy && aiReads !== "nothing"} />;
+  const hints = <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} settled={!busy} ai={aiReads !== "nothing"} />;
   const pills = facets.filter((f): f is Extract<FacetSpec, { kind: "chips" }> => f.kind === "chips" && !!f.pill).slice(0, 2);
   const corner = facets.find((f): f is Extract<FacetSpec, { kind: "check" }> => f.kind === "check" && !!f.corner);
   const shownValues = more ? editing : values;

@@ -191,13 +191,13 @@ export function coursesForSearch(courses: readonly CourseBrief[], o: { query: st
 }
 
 /**
- * The courses Find's row shows, whatever was searched (owner, 2026-12-23: "add the suggestions in every category of
- * find"): those that go with the search, else those on what the place is about, else those in the member's interests,
- * else the catalogue's first. Only the first kind has a count from the listings.
+ * The courses Find's row shows without a model: with words searched, only those that go with the search, never one that
+ * merely fits the member; with none, those on what the place is about, else those in the member's interests, else the
+ * catalogue's first.
  */
 export function coursesForFind(courses: readonly CourseBrief[], o: Parameters<typeof coursesForSearch>[1] & { /** What this kind of listing is about, when the search says nothing. */ about?: string; interests?: readonly InterestId[] }): ReturnType<typeof coursesForSearch> {
   const fit = coursesForSearch(courses, o);
-  if (fit.length) return fit;
+  if (fit.length || o.query.trim()) return fit;
   const near = o.about ? coursesForSearch(courses, { query: o.about, skip: o.skip, max: o.max }) : [];
   if (near.length) return near;
   const open = courses.filter((c) => !o.skip?.includes(c.slug));
@@ -213,13 +213,13 @@ export interface FindPicks {
 
 /**
  * The model's picks as Find's row shows them: only courses still listed and not to skip, with the count of listings that
- * ask for what they teach. When it says none fits, word matching isn't trusted either: the member's interests show.
+ * ask for what they teach. When it says none fits, none shows: nothing is put in their place.
  */
-export function coursesPicked(courses: readonly CourseBrief[], slugs: readonly string[], o: Parameters<typeof coursesForFind>[1]): ReturnType<typeof coursesForSearch> {
+export function coursesPicked(courses: readonly CourseBrief[], slugs: readonly string[], o: Parameters<typeof coursesForSearch>[1]): ReturnType<typeof coursesForSearch> {
   const counted = new Map(coursesForSearch(courses, { ...o, max: courses.length }).map((x) => [x.course.slug, x]));
   const picked = slugs.flatMap((slug) => {
     const course = o.skip?.includes(slug) ? undefined : courses.find((c) => c.slug === slug);
     return course ? [counted.get(slug) ?? { course }] : [];
   });
-  return picked.length ? picked.slice(0, o.max ?? 3) : coursesForFind(courses, { query: "", about: o.about, interests: o.interests, skip: o.skip, max: o.max });
+  return picked.slice(0, o.max ?? 3);
 }

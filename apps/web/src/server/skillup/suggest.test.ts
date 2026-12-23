@@ -27,6 +27,7 @@ const asha = person("u-asha");
 const kunal = person("u-kunal");
 const join = async (s: Session, name: string) => (await N.saveMyProfile(s, { name, headline: "", location: "", about: "", skills: [], experience: [], education: [], tiers: DEFAULT_TIERS, findBy: "everyone", requestsFrom: "everyone", statuses: [], shareUpdates: true })).publicId;
 const search = { query: "reinsurance", module: "jobs", listings: [{ title: "Treaty underwriter", skills: ["Accounting"] }] };
+const good = (id: string) => ({ id, use: "Underwriting", fit: "useful" });
 let prompts: string[] = [];
 const answer = (reply: unknown) =>
   setAssistModelForTests(async (_system, prompt) => {
@@ -44,10 +45,17 @@ describe("courses and a community picked by a model", () => {
   it("keeps only ids it was given, and gives the community as the network shows it", async () => {
     await join(asha, "Asha Rao");
     const pub = await C.createCommunity(asha, { name: "Insurance people" }, true);
-    answer({ courses: ["ai-for-finance", "hidden-one", "made-up", "ai-for-finance"], community: pub.id });
+    answer({ field: "Insurance", courses: ["ai-for-finance", "hidden-one", "made-up", "ai-for-finance"].map(good), community: good(pub.id) });
     expect(await suggestFor(asha, search)).toEqual({ courses: ["ai-for-finance"], community: { id: pub.id, name: "Insurance people", members: 1, joined: true } });
-    answer({ courses: [], community: "cm_madeup" });
+    answer({ courses: [], community: good("cm_madeup") });
     expect(await suggestFor(asha, search)).toEqual({ courses: [] });
+  });
+
+  it("shows nothing the model itself calls loose", async () => {
+    await join(asha, "Asha Rao");
+    const pub = await C.createCommunity(asha, { name: "Insurance people" }, true);
+    answer({ field: "Psychology", courses: [{ id: "ai-for-finance", use: "Budgets", fit: "loose" }], community: { id: pub.id, fit: "loose" } });
+    expect(await suggestFor(asha, { ...search, query: "psychology" })).toEqual({ courses: [] });
   });
 
   it("sends the search and the listings, never the member, a private community, an admin's course or one they're banned from", async () => {
@@ -72,7 +80,7 @@ describe("courses and a community picked by a model", () => {
   });
 
   it("isn't asked when the member turned it Off, for a therapist search, or for nothing", async () => {
-    answer({ courses: ["ai-for-finance"] });
+    answer({ courses: [good("ai-for-finance")] });
     const ask = async (body: unknown) => ((await (await POST(new Request("http://x/api/skill-up/suggest", { method: "POST", body: JSON.stringify(body) }))).json()) as { picks: unknown }).picks;
     expect(await ask({ ...search, module: "therapists" })).toBeNull();
     expect(await ask({ ...search, query: "", listings: [] })).toBeNull();
