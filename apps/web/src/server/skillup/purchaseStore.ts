@@ -35,6 +35,14 @@ export type PurchaseRow = {
 };
 export const purchases = () => table<PurchaseRow>("course_purchases");
 
+/** Before migration 0066 nobody has bought anything: that must not stop an account's export or deletion, or the daily check. Any other failure does. */
+const NO_TABLE = /course_purchases.*(schema cache|does not exist)/i;
+const ifTable = <T>(work: Promise<T>, nothing: T): Promise<T> =>
+  work.catch((e) => {
+    if (e instanceof Error && NO_TABLE.test(e.message)) return nothing;
+    throw e;
+  });
+
 /** An order nobody paid is asked about for this long, then closed. */
 const OPEN_DAYS = 7;
 
@@ -91,7 +99,7 @@ export async function settleCourseOrder(orderId: string, now = new Date()): Prom
 export async function reconcileCourseOrders(now = new Date(), budgetMs = 30_000): Promise<{ checked: number; paid: number; errors: number }> {
   const report = { checked: 0, paid: 0, errors: 0 };
   const started = Date.now();
-  for (const row of await purchases().find({ status: "created" }, { order: "created_at", limit: 500 })) {
+  for (const row of await ifTable(purchases().find({ status: "created" }, { order: "created_at", limit: 500 }), [])) {
     if (Date.now() - started > budgetMs) break;
     report.checked++;
     try {
@@ -106,8 +114,8 @@ export async function reconcileCourseOrders(now = new Date(), budgetMs = 30_000)
 /* ---- The account's export and erasure. Payments stay in the billing ledger, as the law asks. ---- */
 
 export async function exportPurchases(tenantId: string): Promise<unknown> {
-  return (await purchases().find({ tenant_id: tenantId }, { order: "created_at" })).map((r) => ({ course: r.course, order: r.order_id, amount: Number(r.amount), currency: r.currency, coupon: r.coupon, status: r.status, orderedAt: r.created_at, paidAt: r.paid_at, refundReason: r.refund_reason, refundedAt: r.refunded_at }));
+  return (await ifTable(purchases().find({ tenant_id: tenantId }, { order: "created_at" }), [])).map((r) => ({ course: r.course, order: r.order_id, amount: Number(r.amount), currency: r.currency, coupon: r.coupon, status: r.status, orderedAt: r.created_at, paidAt: r.paid_at, refundReason: r.refund_reason, refundedAt: r.refunded_at }));
 }
 export async function erasePurchases(tenantId: string): Promise<void> {
-  await purchases().remove({ tenant_id: tenantId });
+  await ifTable(purchases().remove({ tenant_id: tenantId }), 0);
 }
