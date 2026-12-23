@@ -472,6 +472,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "advanced-prompt-writing",
+    title: "Advanced Prompt Writing",
+    area: "AI at work",
+    summary: "Structured prompts, reliable output, long documents, prompt chains, scored tests and team libraries.",
+    level: "intermediate",
+    interests: ["ai"],
+    skills: ["Advanced Prompt Engineering", "Prompt Testing", "LLM Evaluation"],
+    status: "live",
+    modules: [
+      {
+        title: "Get reliable output",
+        lessons: [
+          { id: "1.1", title: "Structure a prompt with sections and variables", goal: "Write a prompt with labelled sections, and use variables for the parts that change.", seconds: 100, file: "1-1-structure-a-prompt-with-sections-and-variables" },
+          { id: "1.2", title: "Ask for structured output and check it", goal: "Request a table or JSON with defined fields, and check both the format and the values.", seconds: 117, file: "1-2-ask-for-structured-output-and-check-it" },
+          { id: "1.3", title: "Work with long documents: quote, then answer", goal: "Ask for exact quotes before an answer, and verify them in the original document.", seconds: 108, file: "1-3-work-with-long-documents-quote-then-answer" },
+          { id: "1.4", title: "Write prompts for reasoning tasks", goal: "State criteria and steps for a decision, and check the result independently.", seconds: 105, file: "1-4-write-prompts-for-reasoning-tasks" },
+        ],
+      },
+      {
+        title: "Test and scale",
+        lessons: [
+          { id: "2.1", title: "Build a chain of prompts with checks", goal: "Connect prompts in a chain, and place a check at each handoff.", seconds: 113, file: "2-1-build-a-chain-of-prompts-with-checks" },
+          { id: "2.2", title: "Compare prompts with a scored test set", goal: "Score two versions of a prompt on the same cases, and choose between them with evidence.", seconds: 119, file: "2-2-compare-prompts-with-a-scored-test-set" },
+          { id: "2.3", title: "Prompts for images, meetings and data", goal: "Write prompts for three common tasks, and handle consent and labels correctly.", seconds: 109, file: "2-3-prompts-for-images-meetings-and-data" },
+          { id: "2.4", title: "Manage prompts in a team", goal: "Control versions, owners and safety for the prompts that a team shares.", seconds: 124, file: "2-4-manage-prompts-in-a-team" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-for-customer-support",
     title: "AI for Customer Support",
     area: "AI at work",
@@ -677,6 +707,66 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Status reports for different readers", goal: "Produce honest status reports for a sponsor, a team and a customer from one set of facts.", seconds: 104, file: "2-2-status-reports-for-different-readers" },
           { id: "2.3", title: "Manage change requests", goal: "Calculate how a change affects time and cost, and get a recorded decision.", seconds: 109, file: "2-3-manage-change-requests" },
           { id: "2.4", title: "Lessons, confidentiality and routine", goal: "Turn experience into changes, protect project information, and follow a weekly routine.", seconds: 110, file: "2-4-lessons-confidentiality-and-routine" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-leaders",
+    title: "AI for Leaders",
+    area: "AI at work",
+    summary: "Choose where to invest in AI, judge cost and return, run a pilot and lead people through change.",
+    level: "beginner",
+    interests: ["ai", "operations"],
+    skills: ["AI Strategy", "Digital Transformation", "AI Leadership"],
+    status: "live",
+    modules: [
+      {
+        title: "Decide where to invest",
+        lessons: [
+          { id: "1.1", title: "What AI can and can't do for a business", goal: "Identify the kinds of work that suit AI, and explain its main limits to your team.", seconds: 102, file: "1-1-what-ai-can-and-cant-do-for-a-business" },
+          { id: "1.2", title: "Choose where to invest", goal: "Compare AI ideas by value, feasibility and risk, and select a short list.", seconds: 100, file: "1-2-choose-where-to-invest" },
+          { id: "1.3", title: "Build, buy or configure", goal: "Choose between a ready-made product, a configured platform and your own system.", seconds: 100, file: "1-3-build-buy-or-configure" },
+          { id: "1.4", title: "The real cost and return of an AI project", goal: "Calculate the full cost, the realistic benefit and the payback period of a project.", seconds: 106, file: "1-4-the-real-cost-and-return-of-an-ai-project" },
+        ],
+      },
+      {
+        title: "Lead the change",
+        lessons: [
+          { id: "2.1", title: "Run a pilot with a clear stop rule", goal: "Design a small pilot, and agree before it begins when you'll continue, change or stop.", seconds: 104, file: "2-1-run-a-pilot-with-a-clear-stop-rule" },
+          { id: "2.2", title: "Lead people through the change honestly", goal: "Tell staff what will change, admit what you don't know, and support them.", seconds: 96, file: "2-2-lead-people-through-the-change-honestly" },
+          { id: "2.3", title: "Risk questions every leader should ask", goal: "Ask six clear risk questions about an AI project, and recognise a weak answer.", seconds: 102, file: "2-3-risk-questions-every-leader-should-ask" },
+          { id: "2.4", title: "A 12-month AI plan on one page", goal: "Write a one-page plan with goals, projects, owners, money and decision dates.", seconds: 101, file: "2-4-a-12-month-ai-plan-on-one-page" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-content-creators",
+    title: "AI for Content Creators",
+    area: "AI at work",
+    summary: "Use AI for topics, scripts, editing and planning, with honest hooks, rights and labels.",
+    level: "beginner",
+    interests: ["ai", "marketing"],
+    skills: ["Content Creation", "Script Writing", "Video Editing"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan and write",
+        lessons: [
+          { id: "1.1", title: "Where AI helps a creator", goal: "Decide which creative tasks AI can support, and which must stay yours.", seconds: 96, file: "1-1-where-ai-helps-a-creator" },
+          { id: "1.2", title: "Find topics your audience wants", goal: "Collect real audience questions, and choose topics with evidence instead of guesses.", seconds: 102, file: "1-2-find-topics-your-audience-wants" },
+          { id: "1.3", title: "Write honest scripts and hooks", goal: "Write a script from your own notes, with an opening that the content delivers.", seconds: 94, file: "1-3-write-honest-scripts-and-hooks" },
+          { id: "1.4", title: "Titles and thumbnails that match", goal: "Write a title, description and thumbnail that describe the content accurately.", seconds: 96, file: "1-4-titles-and-thumbnails-that-match" },
+        ],
+      },
+      {
+        title: "Produce and grow",
+        lessons: [
+          { id: "2.1", title: "Edit faster, and check the result", goal: "Use AI for captions, cuts and translations, and find the errors it leaves.", seconds: 104, file: "2-1-edit-faster-and-check-the-result" },
+          { id: "2.2", title: "Images, voices and music", goal: "Check rights, obtain consent and label AI content before you publish.", seconds: 106, file: "2-2-images-voices-and-music" },
+          { id: "2.3", title: "Many formats and a calendar", goal: "Turn one long piece into complete short ones, and plan a calendar you can keep.", seconds: 99, file: "2-3-many-formats-and-a-calendar" },
+          { id: "2.4", title: "Measure, reply and earn honestly", goal: "Read your results, respond to viewers and disclose paid work clearly.", seconds: 96, file: "2-4-measure-reply-and-earn-honestly" },
         ],
       },
     ],
@@ -1217,6 +1307,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Prepare the data", goal: "Organise data into facts and dimensions, so that every chart uses the same figures.", seconds: 107, file: "2-2-prepare-the-data" },
           { id: "2.3", title: "Filters, comparisons and alerts", goal: "Let readers explore safely, compare equal periods, and send alerts that lead to action.", seconds: 99, file: "2-3-filters-comparisons-and-alerts" },
           { id: "2.4", title: "Launch, review and retire", goal: "Check a dashboard before launch, review it regularly, and remove it when it isn't needed.", seconds: 102, file: "2-4-launch-review-and-retire" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "machine-learning-basics",
+    title: "Machine Learning Basics",
+    area: "Data",
+    summary: "What machine learning is, how it’s trained and measured, and how to use it responsibly.",
+    level: "beginner",
+    interests: ["data", "ai"],
+    skills: ["Machine Learning", "Predictive Modeling", "Model Evaluation"],
+    status: "live",
+    modules: [
+      {
+        title: "Learn from data",
+        lessons: [
+          { id: "1.1", title: "What machine learning is, and when rules are better", goal: "Explain what machine learning is, and decide when a simple rule is the better choice.", seconds: 96, file: "1-1-what-machine-learning-is-and-when-rules-are-better" },
+          { id: "1.2", title: "Data: examples, features and labels", goal: "Read a training table, identify its features and label, and find common data problems.", seconds: 98, file: "1-2-data-examples-features-and-labels" },
+          { id: "1.3", title: "Train, validate and test", goal: "Divide examples into three sets, and explain why each set has a separate purpose.", seconds: 97, file: "1-3-train-validate-and-test" },
+          { id: "1.4", title: "Predict a number with a line", goal: "Use a simple line to predict a number, and calculate the average size of its errors.", seconds: 100, file: "1-4-predict-a-number-with-a-line" },
+        ],
+      },
+      {
+        title: "Judge and use a model",
+        lessons: [
+          { id: "2.1", title: "Predict a category with a decision tree", goal: "Follow a decision tree, and explain how it chooses its questions from examples.", seconds: 99, file: "2-1-predict-a-category-with-a-decision-tree" },
+          { id: "2.2", title: "Accuracy, precision and recall", goal: "Calculate accuracy, precision and recall, and choose the measure that suits the decision.", seconds: 102, file: "2-2-accuracy-precision-and-recall" },
+          { id: "2.3", title: "Overfitting, leakage and biased data", goal: "Identify three reasons why a model looks better than it is, and correct them.", seconds: 105, file: "2-3-overfitting-leakage-and-biased-data" },
+          { id: "2.4", title: "From model to use", goal: "Introduce a model safely, monitor and retrain it, and keep people responsible for decisions.", seconds: 103, file: "2-4-from-model-to-use" },
         ],
       },
     ],
