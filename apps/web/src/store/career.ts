@@ -116,6 +116,11 @@ interface CareerState {
   /** The lesson last opened in each course, so it's there to continue before one is finished. */
   courseLastLessons: LastLessons;
   openedLesson: (course: string, lesson: string) => void;
+  /** Courses on the path set aside for now: not played by the path, until resumed or opened. */
+  coursesPaused: string[];
+  pauseCourse: (slug: string, on: boolean) => void;
+  /** Replaces one course's finished lessons and where it was left: mark as done, start over, and their undo. */
+  setCourseLessons: (slug: string, watched: string[], last?: LastLessons[string]) => void;
   /** The candidate's own rating of their progress, 0 (not started) to 4. */
   setSkillUpLevel: (name: string, level: SavedSkill["level"]) => void;
 }
@@ -172,12 +177,21 @@ export const useCareerStore = create<CareerState>()(
         }),
       learningPath: [],
       setLearningPath: (slugs) => set({ learningPath: [...new Set(slugs)].slice(0, MAX_PATH) }),
-      toggleLearningPath: (slug) => set((s) => ({ learningPath: togglePath(s.learningPath ?? [], slug) })),
+      toggleLearningPath: (slug) => set((s) => ({ learningPath: togglePath(s.learningPath ?? [], slug), coursesPaused: (s.coursesPaused ?? []).filter((x) => x !== slug) })),
+      coursesPaused: [],
+      pauseCourse: (slug, on) => set((s) => ({ coursesPaused: [...(s.coursesPaused ?? []).filter((x) => x !== slug), ...(on ? [slug] : [])] })),
+      setCourseLessons: (slug, watched, last) =>
+        set((s) => {
+          const courseLastLessons = { ...s.courseLastLessons };
+          delete courseLastLessons[slug];
+          if (last) courseLastLessons[slug] = last;
+          return { courseLessonsWatched: [...(s.courseLessonsWatched ?? []).filter((k) => !k.startsWith(`${slug}/`)), ...watched].slice(-1000), courseLastLessons };
+        }),
       courseLastLessons: {},
       openedLesson: (course, lesson) =>
         set((s) => {
           const last = Object.entries({ ...s.courseLastLessons, [course]: { lesson, at: new Date().toISOString() } });
-          return { courseLastLessons: Object.fromEntries(last.sort(([, a], [, b]) => b.at.localeCompare(a.at)).slice(0, 100)) };
+          return { courseLastLessons: Object.fromEntries(last.sort(([, a], [, b]) => b.at.localeCompare(a.at)).slice(0, 100)), coursesPaused: (s.coursesPaused ?? []).filter((x) => x !== course) };
         }),
       skillUpSaved: [],
       saveSkillUp: (name, kind) =>

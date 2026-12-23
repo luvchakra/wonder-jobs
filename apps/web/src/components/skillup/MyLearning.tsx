@@ -1,15 +1,16 @@
 "use client";
 import { useId, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, Check, ChevronRight, Plus, Route, X } from "lucide-react";
-import { courseProgress, type Course } from "@/domain/skills/courses";
+import { ArrowDown, ArrowUp, Check, ChevronRight, CircleCheck, EllipsisVertical, ListVideo, Pause, Play, Plus, RotateCcw, Route, X } from "lucide-react";
+import { courseProgress, lessonKey, lessonsOf, type Course } from "@/domain/skills/courses";
 import { courseFacts, type Suggestion } from "@/domain/skills/courseCatalogue";
-import { moveInPath, resumeLesson, type MyLearning as Learning } from "@/domain/skills/learningPath";
+import { moveInPath, pathProgress, resumeLesson, type MyLearning as Learning } from "@/domain/skills/learningPath";
 import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { CourseCover } from "@/components/skillup/CourseCard";
-import { courseHref, useLastLessons, usePath, useWatched } from "@/components/skillup/Courses";
+import { courseHref, playHref, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
 import { useCareerStore } from "@/store/career";
+import { toast } from "@/components/feedback/Toast";
 import { cn } from "@/lib/cn";
 
 /** Path steps shown before "Show all"; one more is simply shown. */
@@ -30,7 +31,7 @@ function Bar({ course }: { course: Course }) {
 }
 
 /** The course to open now, the lesson it opens at, and one press to get there. */
-function Current({ course, started }: { course: Course; started: boolean }) {
+function Current({ course }: { course: Course }) {
   const watched = useWatched();
   const next = resumeLesson(course, useLastLessons()[course.slug], watched);
   return (
@@ -49,29 +50,133 @@ function Current({ course, started }: { course: Course; started: boolean }) {
         </span>
       </div>
       <Bar course={course} />
-      <Button href={courseHref(course)} full aria-label={`${started ? "Continue" : "Start"} ${course.title}`}>
-        {started ? "Continue" : "Start"}
+      <Button href={playHref(course, usePath().includes(course.slug))} full icon={<Play className="size-4" fill="currentColor" aria-hidden />} aria-label={`Continue ${course.title}`}>
+        Continue
       </Button>
     </div>
   );
 }
 
-/** One course on the path: its place, how far the member has got, and the way in. */
-function Step({ course, n }: { course: Course; n: number }) {
+/** One course on the path: its place, how far the member has got, play, and more to do with it. */
+function Step({ course, n, onMore }: { course: Course; n: number; onMore: (c: Course) => void }) {
   const p = courseProgress(course, useWatched());
   const started = !!useLastLessons()[course.slug] || p.watched > 0;
   const done = !p.next;
+  const paused = usePaused().includes(course.slug) && !done;
+  const round = "grid size-11 shrink-0 place-items-center rounded-full hover:bg-bg-soft";
   return (
-    <li>
-      <Link href={courseHref(course)} className="flex min-h-[52px] items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
-        <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold", done ? "bg-success-600 text-white" : started ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700")}>{done ? <Check className="size-4" strokeWidth={2.6} aria-hidden /> : n}</span>
+    <li className="flex items-center">
+      <Link href={courseHref(course)} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
+        <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold", done ? "bg-success-600 text-white" : started && !paused ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700")}>{done ? <Check className="size-4" strokeWidth={2.6} aria-hidden /> : n}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold text-ink">{course.title}</span>
-          <span className="block truncate text-[12px] text-ink-3">{done ? "Completed" : started ? `${p.watched} of ${p.total} lessons done` : courseFacts(course)}</span>
+          <span className="block truncate text-[12px] text-ink-3">{done ? "Completed" : paused ? `Paused · ${p.watched} of ${p.total} lessons done` : started ? `${p.watched} of ${p.total} lessons done` : courseFacts(course)}</span>
         </span>
-        <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
       </Link>
+      {!done && (
+        <Link href={playHref(course, true)} aria-label={`Play ${course.title}`} className={cn(round, "text-brand-700")}>
+          <Play className="size-5" fill="currentColor" aria-hidden />
+        </Link>
+      )}
+      <button type="button" aria-haspopup="dialog" aria-label={`More for ${course.title}`} onClick={() => onMore(course)} className={cn(round, "-mr-3 text-ink-3")}>
+        <EllipsisVertical className="size-5" aria-hidden />
+      </button>
     </li>
+  );
+}
+
+/** What else can be done with a course on the path. Anything that changes progress or the path can be undone. */
+function StepMenu({ course, onClose }: { course: Course; onClose: () => void }) {
+  const watched = useWatched();
+  const last = useLastLessons()[course.slug];
+  const path = usePath();
+  const paused = usePaused().includes(course.slug);
+  const store = useCareerStore.getState;
+  const p = courseProgress(course, watched);
+  const before = watched.filter((k) => k.startsWith(`${course.slug}/`));
+  const undo = { label: "Undo", onClick: () => store().setCourseLessons(course.slug, before, last) };
+  const items: { label: string; icon: React.ReactNode; run: () => void }[] = [
+    ...(p.next
+      ? [
+          paused
+            ? { label: "Resume this course", icon: <Play className="size-5" aria-hidden />, run: () => store().pauseCourse(course.slug, false) }
+            : { label: "Pause this course", icon: <Pause className="size-5" aria-hidden />, run: () => store().pauseCourse(course.slug, true) },
+          {
+            label: "Mark as done",
+            icon: <CircleCheck className="size-5" aria-hidden />,
+            run: () => {
+              store().setCourseLessons(course.slug, lessonsOf(course).map((l) => lessonKey(course, l)), last);
+              toast.success(`${course.title} marked as done`, undefined, undo);
+            },
+          },
+        ]
+      : []),
+    ...(p.watched || last
+      ? [
+          {
+            label: "Start over",
+            icon: <RotateCcw className="size-5" aria-hidden />,
+            run: () => {
+              store().setCourseLessons(course.slug, []);
+              toast.info(`${course.title} starts from lesson 1 again`, "Quiz results and certificates stay.", undo);
+            },
+          },
+        ]
+      : []),
+    {
+      label: "Remove from my path",
+      icon: <X className="size-5" aria-hidden />,
+      run: () => {
+        store().toggleLearningPath(course.slug);
+        toast.info(`${course.title} removed from your path`, undefined, { label: "Undo", onClick: () => store().setLearningPath([...path]) });
+      },
+    },
+  ];
+  return (
+    <Modal open onClose={onClose} title={course.title} size="sm">
+      <ul className="-mx-2">
+        {items.map((i) => (
+          <li key={i.label}>
+            <button
+              type="button"
+              onClick={() => {
+                i.run();
+                onClose();
+              }}
+              className="flex min-h-[52px] w-full items-center gap-4 rounded-[12px] px-2 text-left text-[15px] font-medium text-ink hover:bg-bg-soft"
+            >
+              <span className="text-ink-3">{i.icon}</span>
+              {i.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}
+
+/** The whole path: how far along it is, what's next, and one press that plays it in order. */
+function PlayPath({ path, next, main }: { path: Course[]; next: Course | undefined; /** No course is being continued, so this is the page's main button. */ main: boolean }) {
+  const watched = useWatched();
+  const last = useLastLessons();
+  const p = pathProgress(path, watched);
+  const lesson = next && resumeLesson(next, last[next.slug], watched);
+  return (
+    <div className="mb-2 flex flex-col gap-2.5">
+      <span className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+        <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((p.watched / p.total) * 100)}%` }} />
+      </span>
+      <p className="text-[12px] text-ink-3">
+        {p.watched} of {p.total} lessons done{p.minutesLeft > 0 && ` · ${p.minutesLeft} min left`}
+      </p>
+      {next && lesson ? (
+        <Button href={playHref(next, true)} variant={main ? "primary" : "secondary"} full icon={<ListVideo className="size-4 shrink-0" aria-hidden />} aria-label={`Play my path: ${next.title}, lesson ${lesson.id}`}>
+          <span className="truncate">Play my path</span>
+        </Button>
+      ) : (
+        <p className="text-[13px] font-medium text-ink-2">{p.minutesLeft ? "Every course left is paused. Press play on one to go on." : "You've finished your path."}</p>
+      )}
+    </div>
   );
 }
 
@@ -81,7 +186,9 @@ const quiet = "min-h-11 text-[13px] font-semibold text-brand-600 hover:underline
 
 /** First under Skill Up's search and topics: the course to continue and the others being taken, beside the member's own path. */
 export function MyLearning({ learning, courses, suggested }: { learning: Learning; courses: Course[]; suggested: Suggestion[] }) {
-  const { taking, path, current } = learning;
+  const { taking, path } = learning;
+  const current = taking[0];
+  const [more, setMore] = useState<Course>();
   const [editing, setEditing] = useState(false);
   const [all, setAll] = useState(false);
   const id = useId();
@@ -94,9 +201,9 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
       {current && (
         <section aria-labelledby={`${id}-now`} className={card}>
           <h2 id={`${id}-now`} className={cn(heading, "mb-3")}>
-            {taking.length > 1 ? "Courses I'm taking" : taking.length ? "Continue learning" : "Next on my path"}
+            {taking.length > 1 ? "Courses I'm taking" : "Continue learning"}
           </h2>
-          <Current course={current} started={taking.length > 0} />
+          <Current course={current} />
           {others.length > 0 && (
             <ul className="mt-3 border-t border-line pt-2">
               {others.map((c) => (
@@ -124,9 +231,10 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
               Edit
             </button>
           </div>
+          <PlayPath path={path} next={learning.next} main={!current} />
           <ol>
             {steps.map((c) => (
-              <Step key={c.slug} course={c} n={path.indexOf(c) + 1} />
+              <Step key={c.slug} course={c} n={path.indexOf(c) + 1} onMore={setMore} />
             ))}
           </ol>
           {path.length > STEPS + 1 && (
@@ -147,6 +255,7 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
           <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
         </button>
       )}
+      {more && <StepMenu course={more} onClose={() => setMore(undefined)} />}
       {editing && <PathEditor path={path} courses={courses} suggested={suggested} onClose={() => setEditing(false)} />}
     </div>
   );

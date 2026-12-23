@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, PageLoading } from "@/components/common/States"
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
 import { MyLearning } from "@/components/skillup/MyLearning";
-import { useCourses, useLastLessons, usePath, useWatched } from "@/components/skillup/Courses";
+import { useCourses, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
 import { useSkillGaps } from "@/components/skillup/useSkillGaps";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -83,7 +83,8 @@ function Catalogue({ courses }: { courses: Course[] }) {
   const { report } = useSkillGaps();
   const path = usePath();
   const last = useLastLessons();
-  const learning = useMemo(() => myLearning(courses, { path, last, watched }), [courses, path, last, watched]);
+  const paused = usePaused();
+  const learning = useMemo(() => myLearning(courses, { path, last, watched, paused }), [courses, path, last, watched, paused]);
   /** Taking, on the path, then finished: what My courses lists. */
   const mine = useMemo(() => [...new Set([...learning.taking, ...learning.path, ...learning.done])], [learning]);
   const suggested = useMemo(() => suggestCourses(courses, { prefs, gaps: report.gaps.map((g) => g.skill), watched, skip: mine.map((c) => c.slug) }), [courses, prefs, report, watched, mine]);
