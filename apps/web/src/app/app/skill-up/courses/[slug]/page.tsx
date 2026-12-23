@@ -13,6 +13,7 @@ import { PathStrip } from "@/components/skillup/PathStrip";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
 import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
 import { useStudy } from "@/components/skillup/study/useStudy";
+import { CourseCommunity } from "@/components/network/related";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -204,6 +205,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
         <div className="flex min-w-0 flex-col gap-6">
           {study && <CourseResources course={course} study={study} />}
           <CourseAids course={course} study={study} />
+          <CourseCommunity course={course} attach={{ page: `/s/skillup/${course.slug}`, title: course.title }} />
         </div>
       </div>
       {more.length > 0 && (

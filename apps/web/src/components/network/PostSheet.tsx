@@ -40,7 +40,7 @@ type Photo = { key: string; url: string; id?: string };
  * shows exactly what goes and to whom, so Post is the confirmation. The listing on screen, if any, is attached and can
  * be taken off; a post carrying a listing is marked with that listing's module, and a post without one names no module.
  */
-export function PostSheet({ attach, onClose }: { /** A listing to attach instead of the one on screen (Share → My network on a card). */ attach?: PostAbout; onClose: () => void }) {
+export function PostSheet({ attach, community, onClose }: { /** The community it starts in (Discuss this course). */ community?: string; /** A listing to attach instead of the one on screen (Share → My network on a card). */ attach?: PostAbout; onClose: () => void }) {
   const onScreen = usePostTarget((s) => s.about);
   const bump = usePostTarget((s) => s.bump);
   const [about, setAbout] = useState<PostAbout | null>(attach ?? onScreen);
@@ -52,10 +52,10 @@ export function PostSheet({ attach, onClose }: { /** A listing to attach instead
   // discussion with a title. Shown only to members of a community; on a community's own pages it starts there.
   const pathname = usePathname();
   const router = useRouter();
-  const here = /^\/app\/network\/communities\/(cm_[A-Za-z0-9_-]+)/.exec(pathname ?? "")?.[1] ?? "";
+  const here = community ?? /^\/app\/network\/communities\/(cm_[A-Za-z0-9_-]+)/.exec(pathname ?? "")?.[1] ?? "";
   const [places, setPlaces] = useState<Community[]>([]);
   const [to, setTo] = useState<string>("feed");
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(community ? (attach?.title ?? "") : "");
   useEffect(() => {
     communityApi
       .list()
@@ -204,7 +204,7 @@ export function PostSheet({ attach, onClose }: { /** A listing to attach instead
           {about && (
             <div className="relative">
               <ListingCard page={about.page} fallback={about.title} moduleLabel={moduleById(about.module)?.label ?? ""} link={false} />
-              <button type="button" aria-label={about?.page.startsWith("/app/network/communities/") ? "Remove the attached community" : "Remove the attached listing"} onClick={() => setAbout(null)} className="absolute right-2 top-4 grid size-8 place-items-center rounded-full bg-black/60 text-white hover:bg-black/75">
+              <button type="button" aria-label={about?.page.startsWith("/app/network/communities/") ? "Remove the attached community" : about?.page.startsWith("/s/skillup/") ? "Remove the attached course" : "Remove the attached listing"} onClick={() => setAbout(null)} className="absolute right-2 top-4 grid size-8 place-items-center rounded-full bg-black/60 text-white hover:bg-black/75">
                 <X className="size-4" aria-hidden />
               </button>
             </div>
