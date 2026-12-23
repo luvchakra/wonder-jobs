@@ -10,7 +10,7 @@ import { PathButton } from "@/components/skillup/PathButton";
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { PathStrip } from "@/components/skillup/PathStrip";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
-import { CourseAids, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
+import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
 import { useStudy } from "@/components/skillup/study/useStudy";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { useCareerStore } from "@/store/career";
@@ -172,7 +172,10 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
           {study && <FinishStudy course={course} study={study} />}
           {typeof loaded === "string" && <p className="border-t border-line px-4 py-3 text-[13px] text-ink-3">{loaded}</p>}
         </section>
-        <CourseAids course={course} study={study} />
+        <div className="flex min-w-0 flex-col gap-6">
+          {study && <CourseResources course={course} study={study} />}
+          <CourseAids course={course} study={study} />
+        </div>
       </div>
       {more.length > 0 && (
         <div className="mt-8">

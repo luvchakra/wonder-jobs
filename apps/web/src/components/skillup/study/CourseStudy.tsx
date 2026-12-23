@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Award, Check, ChevronLeft, ChevronRight, CircleCheck, ClipboardList, Download, FileText, GraduationCap, ListChecks, Lock, PencilLine } from "lucide-react";
+import { Award, Check, ChevronLeft, ChevronRight, CircleCheck, ClipboardList, Download, FileText, Database, GraduationCap, Layers, ListChecks, Lock, NotebookPen, PencilLine, Presentation } from "lucide-react";
 import { fileSize, testName, testOn, type StudyView, type TestId } from "@/domain/skills/study";
 import { lessonsOf, type Course } from "@/domain/skills/courses";
+import { Button } from "@/components/common/Button";
 import { Segmented } from "@/components/common/Input";
 import { Tabs } from "@/components/common/Tabs";
 import { cn } from "@/lib/cn";
@@ -63,15 +64,63 @@ export function FinishStudy({ course, study }: { course: Course; study: StudyVie
   );
 }
 
-type Tab = "learn" | "files" | "terms" | "summary";
+const ICONS: Record<string, React.ReactNode> = {
+  workbook: <NotebookPen className="size-5" aria-hidden />,
+  slides: <Presentation className="size-5" aria-hidden />,
+  "cheat-sheet": <ClipboardList className="size-5" aria-hidden />,
+  flashcards: <Layers className="size-5" aria-hidden />,
+  "practice-data": <Database className="size-5" aria-hidden />,
+};
 
-/** Under the lesson: what the course teaches, its downloads, key terms (as a list or flashcards) and a one-page summary. */
+/** The course's files to download (owner, 2026-12-23: "a resources section per course where users can download learning materials like pdf"). */
+export function CourseResources({ course, study }: { course: Course; study: StudyView }) {
+  if (!study.files.length) return null;
+  const all = study.files.find((f) => f.name.endsWith(".zip"));
+  const href = (name: string) => `/api/skill-up/study/file?course=${encodeURIComponent(course.slug)}&file=${encodeURIComponent(name)}`;
+  return (
+    <section id="resources" aria-labelledby="resources-title" className="min-w-0 scroll-mt-20 rounded-[18px] border border-line bg-surface p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 id="resources-title" className="text-[17px] font-semibold text-ink">
+          Resources
+        </h2>
+        {all && (
+          <Button variant="outline" size="sm" external href={href(all.name)} icon={<Download className="size-4" aria-hidden />}>
+            Download all ({fileSize(all.bytes)})
+          </Button>
+        )}
+      </div>
+      <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+        {study.files
+          .filter((f) => f !== all)
+          .map((f) => (
+            <li key={f.name}>
+              {/* A plain link: the route answers with a redirect to the file, which only a full request follows. */}
+              <a href={href(f.name)} target="_blank" rel="noopener" className="flex h-full min-h-[68px] items-center gap-3 rounded-[14px] border border-line px-3 py-2.5 hover:border-brand-300 hover:bg-brand-50/50">
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-brand-50 text-brand-700">{ICONS[f.name.split(".")[0]] ?? <FileText className="size-5" aria-hidden />}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14.5px] font-medium text-ink">{f.title}</span>
+                  <span className="block text-[12.5px] leading-snug text-ink-3">{f.about}</span>
+                  <span className="block text-[12px] text-ink-3">
+                    {f.name.split(".").pop()?.toUpperCase()}, {fileSize(f.bytes)}
+                  </span>
+                </span>
+                <Download className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </a>
+            </li>
+          ))}
+      </ul>
+    </section>
+  );
+}
+
+type Tab = "learn" | "terms" | "summary";
+
+/** Under the lesson: what the course teaches, key terms (as a list or flashcards) and a one-page summary. */
 export function CourseAids({ course, study }: { course: Course; study: StudyView | null }) {
   const [tab, setTab] = useState<Tab>("learn");
   const lessons = lessonsOf(course);
   const items: { value: Tab; label: string }[] = [
     { value: "learn", label: "Overview" },
-    ...(study?.files.length ? [{ value: "files" as const, label: "Downloads" }] : []),
     ...(study?.terms.length ? [{ value: "terms" as const, label: "Key terms" }] : []),
     ...(study?.sheet.length ? [{ value: "summary" as const, label: "Summary" }] : []),
   ];
@@ -95,27 +144,6 @@ export function CourseAids({ course, study }: { course: Course; study: StudyView
             <li key={l.id} className="flex gap-2 text-[14px] leading-snug text-ink-2">
               <Check className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
               {l.goal}
-            </li>
-          ))}
-        </ul>
-      )}
-      {tab === "files" && study && (
-        <ul className="mt-2 divide-y divide-line">
-          {study.files.map((f) => (
-            <li key={f.name}>
-              {/* A plain link: the route answers with a redirect to the file, which only a full request follows. */}
-              <a href={`/api/skill-up/study/file?course=${encodeURIComponent(course.slug)}&file=${encodeURIComponent(f.name)}`} target="_blank" rel="noopener" className="flex min-h-[60px] items-center gap-3 py-2 hover:text-brand-700">
-                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-brand-50 text-brand-700">
-                  <FileText className="size-5" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14.5px] font-medium text-ink">{f.title}</span>
-                  <span className="block text-[12.5px] text-ink-3">
-                    {f.about} · {f.name.split(".").pop()?.toUpperCase()}, {fileSize(f.bytes)}
-                  </span>
-                </span>
-                <Download className="size-5 shrink-0 text-ink-3" aria-hidden />
-              </a>
             </li>
           ))}
         </ul>
