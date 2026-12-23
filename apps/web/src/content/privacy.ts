@@ -30,7 +30,7 @@ export const RETENTION: RetentionRule[] = [
   { data: "Résumé files you upload (PDF or Word, encrypted)", period: "Until you delete the file or your account", basis: "Contract — attaching your own résumé when you apply" },
   { data: "Encrypted AI provider keys", period: "Until you remove the key or delete your account", basis: "Contract" },
   { data: "Action audit (what Wonder did on your behalf, and when)", period: "Until you delete your account; rows can't be edited", basis: "Legitimate interest — accountability and security" },
-  { data: "Contact-form messages", period: "24 months, then deleted automatically", days: 730, basis: "Legitimate interest — answering you" },
+  { data: "Contact-form messages and feedback you send", period: "24 months, then deleted automatically", days: 730, basis: "Legitimate interest — answering you and improving the app" },
   { data: "Notice acknowledgements and consents", period: "Until you delete your account", basis: "Legal obligation — proof of notice and consent" },
   { data: "Billing ledger (payment events: amounts, currency, dates, provider reference ids and your account id — no card or bank details, no profile data)", period: "At least 8 years (the legal minimum), including after account deletion; it isn't deleted automatically after that yet", basis: "Legal obligation — tax and accounting records (Companies Act 2013 s.128, CGST Act s.36)" },
   { data: "Record that an export or erasure was requested (a one-way hash, not your id)", period: "At least 8 years; not yet deleted automatically", basis: "Legal obligation — demonstrating compliance" },
@@ -50,7 +50,7 @@ export const SUB_PROCESSORS: { name: string; purpose: string; data: string }[] =
   { name: "AI provider", purpose: "AI drafting — only the provider you chose, or the one behind WonderWorks AI", data: "The Career Profile details and job posting a draft needs, only when you run that feature; the text of a résumé, only when you ask it to read one" },
   { name: "Payment provider (India)", purpose: "Payments in India (when you subscribe)", data: "Payment details you enter on the provider's page; your account id as a reference" },
   { name: "Payment provider (international)", purpose: "International payments (when you subscribe)", data: "Payment details you enter on the provider's page; your email and account id as a reference" },
-  { name: "Email provider", purpose: "Our email (wonderapps.biz): forwarding contact-form messages to our team", data: "Name, email and message you send us" },
+  { name: "Email provider", purpose: "Our email (wonderapps.biz): forwarding contact-form messages and feedback to our team", data: "Name, email and message you send us" },
   { name: "Your browser's push service (Google, Apple, Mozilla)", purpose: "Delivering notifications you turned on", data: "An encrypted notification; no profile data" },
   { name: "Job sources (Greenhouse, Lever, Ashby, Adzuna and others)", purpose: "Finding postings", data: "Search terms only — never your identity" },
 ];
