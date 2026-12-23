@@ -18,6 +18,7 @@ export const INTERESTS: { id: InterestId; label: string; /** Words in a headline
   { id: "sales", label: "Sales", words: ["sales", "business development", "account executive", "account manager"] },
   { id: "data", label: "Data and analysis", words: ["data", "sql", "analytics", "analyst", "analysis", "excel", "spreadsheet", "power bi", "tableau", "reporting"] },
   { id: "support", label: "Customer support", words: ["customer support", "customer service", "help desk", "service desk", "customer success"] },
+  { id: "quantum", label: "Quantum computing", words: ["quantum", "qubit", "qubits", "qiskit", "pennylane"] },
   { id: "operations", label: "Business operations", words: ["operations", "process", "admin", "project management", "business analyst"] },
 ];
 const INTEREST = new Map(INTERESTS.map((i) => [i.id, i]));
