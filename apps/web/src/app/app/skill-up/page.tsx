@@ -11,6 +11,7 @@ import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
 import { MyLearning } from "@/components/skillup/MyLearning";
 import { MyCertificates } from "@/components/skillup/study/MyCertificates";
+import { TopicLinks } from "@/components/network/related";
 import { useCourses, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
 import { SharedList, useSharing } from "@/components/skillup/SharedLists";
 import { useSkillGaps } from "@/components/skillup/useSkillGaps";
@@ -203,6 +204,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
               Show all courses
             </button>
           </div>
+          {topic && topic !== "mine" && <TopicLinks topic={topic} />}
           {hits.length ? (
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {hits.map((h) => (

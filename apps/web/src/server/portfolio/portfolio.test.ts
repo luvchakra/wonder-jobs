@@ -15,7 +15,7 @@ import { __resetModerationCache, reportListing } from "@/server/moderation";
 import { actOnConnection, blockMember, requestConnection, saveMyProfile } from "@/server/network/network";
 import { publishPost } from "@/server/network/social";
 import { listingPreview } from "@/server/network/preview";
-import { addPicture, erasePortfolio, exportPortfolio, myPicture, myPortfolio, portfolioOf, portfolioPicture, PORTFOLIO, publishPortfolio, saveDraft, unpublishPortfolio, viewPortfolio } from "./portfolio";
+import { addPicture, erasePortfolio, exportPortfolio, myPicture, myPortfolio, portfolioOf, portfoliosOf, portfolioPicture, PORTFOLIO, publishPortfolio, saveDraft, unpublishPortfolio, viewPortfolio } from "./portfolio";
 
 let n = 0;
 let asha: Session, ravi: Session, meera: Session;
@@ -118,6 +118,46 @@ describe("who sees it", () => {
     expect(await portfolioOf(ravi, id)).toBeUndefined();
     await net(asha, "Asha Rao", "connections");
     expect(await viewPortfolio("asha-rao", null)).not.toHaveProperty("networkId");
+  });
+
+  it("a community's member list links only the pages this viewer may open", async () => {
+    const id = (await net(asha, "Asha Rao")).publicId;
+    const raviId = (await net(ravi, "Ravi Shah")).publicId;
+    const seen = async (s: Session) => [...(await portfoliosOf(s, [id, raviId]))];
+    // Nothing before it's published, and none for someone without one.
+    expect(await seen(ravi)).toEqual([]);
+    const { id: page } = await publish(asha, { openTo: "network" });
+    expect(await seen(ravi)).toEqual([[id, "asha-rao"]]);
+    // Signed in but not on the network is no more than anyone.
+    expect(await seen(meera)).toEqual([]);
+    // Connections only: closed until they are connected; its owner always has it.
+    await publish(asha, { openTo: "connections" });
+    expect(await seen(ravi)).toEqual([]);
+    expect(await seen(asha)).toEqual([[id, "asha-rao"]]);
+    const c = await requestConnection(ravi, id, {}, true);
+    expect(await seen(ravi)).toEqual([]);
+    await actOnConnection(asha, c.connectionId!, "accept");
+    expect(await seen(ravi)).toEqual([[id, "asha-rao"]]);
+    // Taken down, it's gone for everyone else.
+    for (const r of ["r1", "r2", "r3"]) await reportListing(`${r}-${n}`, PORTFOLIO, page, "spam", "");
+    expect(await seen(ravi)).toEqual([]);
+    expect(await seen(asha)).toEqual([[id, "asha-rao"]]);
+  });
+
+  it("a block, in either direction, or unpublishing takes the link away", async () => {
+    const id = (await net(asha, "Asha Rao")).publicId;
+    const raviId = (await net(ravi, "Ravi Shah")).publicId;
+    await publish(asha);
+    await career(ravi, "Ravi Shah");
+    await publish(ravi);
+    expect([...(await portfoliosOf(ravi, [id]))]).toEqual([[id, "asha-rao"]]);
+    await blockMember(ravi, id);
+    expect((await portfoliosOf(ravi, [id])).size).toBe(0);
+    expect((await portfoliosOf(asha, [raviId])).size).toBe(0);
+    await net(meera, "Meera");
+    expect((await portfoliosOf(meera, [id])).size).toBe(1);
+    await unpublishPortfolio(asha);
+    expect((await portfoliosOf(meera, [id])).size).toBe(0);
   });
 
   it("enough reports take it down for everyone but its owner", async () => {

@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { ACCENTS, ON_ACCENT, templateById } from "@/domain/portfolio/templates";
 import type { PortfolioContent, PortfolioItem, PortfolioSection, SectionId } from "@/domain/portfolio/portfolio";
 import { NET_STATUSES } from "@/domain/network/network";
+import { topicsIn } from "@/domain/network/topics";
 import { FONT_STACK, portfolioFonts } from "./fonts";
 import css from "./portfolio.module.css";
 
@@ -9,13 +10,33 @@ import css from "./portfolio.module.css";
 const ASIDE: ReadonlySet<SectionId> = new Set(["skills", "links", "certifications", "interests", "communities"]);
 const CHIPS: ReadonlySet<SectionId> = new Set(["skills", "interests"]);
 
-const outside = (url: string) => (/^https?:/i.test(url) ? { target: "_blank", rel: "noopener noreferrer nofollow ugc" } : {});
-
-function Title({ i }: { i: PortfolioItem }) {
-  return <h3 className={css.itemTitle}>{i.url && !i.linkLabel ? <a href={i.url} {...outside(i.url)}>{i.title}</a> : i.title}</h3>;
+/** Where a page's own courses and interests lead inside WonderWorks. Worked out for each visitor, so nothing is stored with the page. */
+export interface PortfolioLinks {
+  /** Courses anyone may open. */
+  courses: readonly string[];
+  /** Skill Up topics this visitor can browse; empty for someone without an account. */
+  topics: readonly string[];
+}
+function linkOf(i: PortfolioItem, links?: PortfolioLinks): string | undefined {
+  if (!links) return undefined;
+  if (i.key.startsWith("course:")) {
+    const slug = i.key.slice("course:".length);
+    return links.courses.includes(slug) ? `/s/skillup/${slug}` : undefined;
+  }
+  const topic = topicsIn(i.title).find((t) => links.topics.includes(t));
+  return topic && `/app/skill-up?topic=${topic}`;
 }
 
-function Entry({ i, src }: { i: PortfolioItem; src: (image: string) => string }) {
+const outside = (url: string) => (/^https?:/i.test(url) ? { target: "_blank", rel: "noopener noreferrer nofollow ugc" } : {});
+
+function Title({ i, to }: { i: PortfolioItem; to?: string }) {
+  const url = i.url && !i.linkLabel ? i.url : to;
+  return <h3 className={css.itemTitle}>{url ? <a href={url} {...outside(url)}>{i.title}</a> : i.title}</h3>;
+}
+
+const Chip = ({ i, to }: { i: PortfolioItem; to?: string }) => <li>{to ? <a href={to}>{i.title}</a> : i.title}</li>;
+
+function Entry({ i, src, to }: { i: PortfolioItem; src: (image: string) => string; to?: string }) {
   return (
     <li className={css.item} data-image={i.image ? "" : undefined}>
       {i.image && (
@@ -24,7 +45,7 @@ function Entry({ i, src }: { i: PortfolioItem; src: (image: string) => string })
       )}
       <div className={css.itemBody}>
         <div className={css.itemHead}>
-          <Title i={i} />
+          <Title i={i} to={to} />
           {i.when && <span className={css.when}>{i.when}</span>}
         </div>
         {i.sub && <p className={css.sub}>{i.sub}</p>}
@@ -47,7 +68,7 @@ function Entry({ i, src }: { i: PortfolioItem; src: (image: string) => string })
   );
 }
 
-function Section({ s, src }: { s: PortfolioSection; src: (image: string) => string }) {
+function Section({ s, src, links }: { s: PortfolioSection; src: (image: string) => string; links?: PortfolioLinks }) {
   return (
     <section className={css.section} data-section={s.id}>
       <h2 className={css.sectionTitle}>{s.title}</h2>
@@ -56,7 +77,7 @@ function Section({ s, src }: { s: PortfolioSection; src: (image: string) => stri
         {CHIPS.has(s.id) ? (
           <ul className={css.chips}>
             {s.items.map((i) => (
-              <li key={i.key}>{i.title}</li>
+              <Chip key={i.key} i={i} to={s.id === "interests" ? linkOf(i, links) : undefined} />
             ))}
           </ul>
         ) : s.id === "links" ? (
@@ -72,7 +93,7 @@ function Section({ s, src }: { s: PortfolioSection; src: (image: string) => stri
         ) : s.items.length > 0 ? (
           <ul className={css.items}>
             {s.items.map((i) => (
-              <Entry key={i.key} i={i} src={src} />
+              <Entry key={i.key} i={i} src={src} to={s.id === "courses" ? linkOf(i, links) : undefined} />
             ))}
           </ul>
         ) : null}
@@ -86,7 +107,7 @@ function Section({ s, src }: { s: PortfolioSection; src: (image: string) => stri
  * this, so they can't differ. It sizes itself by its own width (container queries), so a preview in a phone-wide frame
  * looks as it does on a phone. Its look comes only from the template, never from the app's own theme.
  */
-export function PortfolioView({ content: c, photoSrc, imageBase, actions }: { content: PortfolioContent; /** Where the photo is, when the page shows one. */ photoSrc?: string; /** The address the member's own pictures sit under. */ imageBase: string; /** Connect and Share, on the live page. */ actions?: ReactNode }) {
+export function PortfolioView({ content: c, photoSrc, imageBase, actions, links }: { content: PortfolioContent; /** Where the photo is, when the page shows one. */ photoSrc?: string; /** The address the member's own pictures sit under. */ imageBase: string; /** Connect and Share, on the live page. */ actions?: ReactNode; /** On the live page: where its courses and interests lead. */ links?: PortfolioLinks }) {
   const t = templateById(c.template);
   const { mode, bg, panel, ink, muted, line } = t.palette;
   const font = FONT_STACK[c.font];
@@ -116,13 +137,13 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions }: { co
         <div className={css.body} data-two={aside.length > 0 && main.length > 0 ? "" : undefined}>
           <div className={css.main}>
             {main.map((s) => (
-              <Section key={s.id} s={s} src={src} />
+              <Section key={s.id} s={s} src={src} links={links} />
             ))}
           </div>
           {aside.length > 0 && (
             <div className={css.aside}>
               {aside.map((s) => (
-                <Section key={s.id} s={s} src={src} />
+                <Section key={s.id} s={s} src={src} links={links} />
               ))}
             </div>
           )}

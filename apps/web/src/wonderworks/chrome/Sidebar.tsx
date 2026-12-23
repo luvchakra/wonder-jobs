@@ -6,7 +6,7 @@ import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { useMediaQuery } from "@/lib/motion";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { TINTS } from "@/wonderworks/brand/tiles";
-import { NETWORK_HREF, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
+import { COMMUNITIES_TAB, NETWORK_HREF, PORTFOLIO_TAB, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
 import { useModuleNav } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { TopBar } from "./TopBar";
@@ -52,6 +52,8 @@ function ModuleList() {
     </nav>
   );
 }
+
+const CORE = [COMMUNITIES_TAB, PORTFOLIO_TAB];
 
 function NavLink({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
   const active = isActivePath(pathname, item);
@@ -141,6 +143,28 @@ function SkillUpLink({ item, pathname, collapsed }: { item: NavItem; pathname: s
   );
 }
 
+/** Communities and Portfolio, side by side under the two cards: one row for both, or two icons on a tablet. */
+function CoreLink({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
+  const active = isActivePath(pathname, item);
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      title={collapsed ? item.label : undefined}
+      className={cn(
+        "group flex items-center justify-center rounded-[12px] border transition-colors duration-200",
+        collapsed ? "size-11 self-center" : "h-[52px] min-w-0 flex-1 flex-col gap-1 px-1 text-[12px] font-semibold leading-tight",
+        active ? "border-brand-200 bg-brand-50 text-brand-700" : cn("text-ink-2 hover:border-brand-200 hover:bg-brand-50/60 hover:text-ink", collapsed ? "border-transparent" : "border-line"),
+      )}
+    >
+      <Icon className={cn("shrink-0", collapsed ? "size-5" : "size-4", active ? "text-brand-600" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
+      {!collapsed && <span className="max-w-full truncate">{item.label}</span>}
+    </Link>
+  );
+}
+
 /**
  * Sidebar from 768px. Tablets (768–1023px): icons only, the module's four places. Desktops (owner, 2026-11-06: "get
  * different kind of menus in the sidebar as it has enough space now"): the four places and the Modules list (in place
@@ -154,6 +178,7 @@ export function Sidebar() {
   const all = useModuleNav();
   const network = all.find((i) => i.href === NETWORK_HREF);
   const skillUp = all.find((i) => i.href === SKILL_UP_HREF);
+  const onCore = CORE.some((i) => isActivePath(pathname, i));
   const nav = all.filter((i) => i !== network && i !== skillUp);
   return (
     <aside className={cn("hidden md:flex h-dvh sticky top-0 shrink-0 flex-col border-r border-line bg-surface", collapsed ? "w-[72px] px-3" : "w-[232px] overflow-y-auto px-4 [scrollbar-width:thin]")} aria-label="Sidebar">
@@ -165,8 +190,14 @@ export function Sidebar() {
       <nav aria-label="Primary" className={cn("flex shrink-0 flex-col gap-0.5", collapsed ? "mt-4" : "mt-1")}>
         {(network || skillUp) && (
           <div className={cn("flex flex-col border-b border-line", collapsed ? "mb-2 gap-1 pb-2" : "mb-1.5 gap-1.5 pb-2")}>
-            {network && <NetworkLink item={network} pathname={pathname} collapsed={collapsed} />}
+            {/* On Communities or Portfolio, theirs is the one marked, not Network as well. */}
+            {network && <NetworkLink item={onCore ? { ...network, match: () => false } : network} pathname={pathname} collapsed={collapsed} />}
             {skillUp && <SkillUpLink item={skillUp} pathname={pathname} collapsed={collapsed} />}
+            <div className={cn("flex", collapsed ? "flex-col gap-1" : "gap-1.5")}>
+              {CORE.map((item) => (
+                <CoreLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+              ))}
+            </div>
           </div>
         )}
         {nav.map((item) => (
