@@ -77,8 +77,7 @@ is filled by the same setting as above.
 | Cover letter (textarea or file) | The prepared cover letter for that posting |
 
 Anything the Career Profile doesn't hold is **not** filled; the panel lists it
-rather than guessing — same rule as the rest of the product (see `CLAUDE.md`,
-"Real data only").
+rather than guessing, the same rule as the rest of the product.
 
 If the page isn't a posting WonderWorks has an application for, only the base
 profile is filled and the panel says why.
