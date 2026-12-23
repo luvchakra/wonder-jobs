@@ -12,6 +12,8 @@ export interface FindOptions {
   order?: string;
   desc?: boolean;
   limit?: number;
+  /** findIn only: the columns to read, when the rest are big and not needed (the others come back undefined). */
+  columns?: readonly string[];
 }
 
 export interface Table<T extends Row> {
@@ -127,7 +129,7 @@ class SupabaseTable<T extends Row> implements Table<T> {
   }
   async findIn(column: keyof T & string, values: string[], where: Partial<T> = {}, opts?: FindOptions) {
     if (!values.length) return [];
-    let q = this.q().select("*").in(column, values as never[]);
+    let q = this.q().select((opts?.columns?.join(",") ?? "*") as "*").in(column, values as never[]);
     for (const [k, v] of Object.entries(where)) q = q.eq(k, v as string);
     if (opts?.order) q = q.order(opts.order, { ascending: !opts.desc });
     if (opts?.limit) q = q.limit(opts.limit);

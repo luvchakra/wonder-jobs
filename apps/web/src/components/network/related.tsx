@@ -2,13 +2,14 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { BookOpen, ChevronRight, MessageCircle, Plus, Search } from "lucide-react";
+import { BookOpen, ChevronRight, MessageCircle, Plus, Search, UsersRound } from "lucide-react";
 import type { Community } from "@/domain/network/communities";
 import { communityTopics, isTopic, topicSearch, type Related } from "@/domain/network/topics";
 import { interestLabel } from "@/domain/skills/courseCatalogue";
 import type { Course } from "@/domain/skills/courses";
 import { isLive, moduleById } from "@/modules/registry";
 import { communityApi } from "@/services/network/client";
+import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
 import { Button } from "@/components/common/Button";
 import { useCourses } from "@/components/skillup/Courses";
@@ -94,6 +95,39 @@ export function CourseCommunity({ course, attach }: { course: Course; /** The co
       </ul>
       {writing && attach && <PostSheet community={r.postIn} attach={{ ...attach, module: "skillup" }} onClose={() => setWriting(false)} />}
     </section>
+  );
+}
+
+/**
+ * On a Skill Up topic: the communities on it (or starting one) and its jobs in Find, in one line. The jobs link is always
+ * there; the communities come once they're read.
+ */
+export function TopicLinks({ topic }: { topic: Course["interests"][number] }) {
+  const [r, setR] = useState<{ topic: string; related: Related } | null>(null);
+  useEffect(() => {
+    let live = true;
+    communityApi.related({ topics: [topic] }).then((related) => live && setR({ topic, related }), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [topic]);
+  const now = r?.topic === topic ? r.related : null;
+  return (
+    <nav aria-label={`More on ${interestLabel(topic)}`} className="wj-scrollbar-none -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+      <Link href={`/app/jobs?q=${encodeURIComponent(topicSearch(topic))}`} className={cn(CHIP, "shrink-0")}>
+        <Search className="size-3.5" aria-hidden /> {interestLabel(topic)} jobs
+      </Link>
+      {now?.communities.slice(0, 2).map((c) => (
+        <Link key={c.id} href={href(c.id)} className={cn(CHIP, "shrink-0")}>
+          <UsersRound className="size-3.5" aria-hidden /> <span className="max-w-[14rem] truncate">{c.name}</span>
+        </Link>
+      ))}
+      {now && !now.communities.length && (
+        <Link href={now.onNetwork ? `/app/network/communities?new=${topic}` : "/app/network/profile"} className={cn(CHIP, "shrink-0")}>
+          <UsersRound className="size-3.5" aria-hidden /> {now.onNetwork ? "Start a community" : "Join the network"}
+        </Link>
+      )}
+    </nav>
   );
 }
 

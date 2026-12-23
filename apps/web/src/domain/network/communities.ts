@@ -61,6 +61,8 @@ export interface CommunityMember {
   modInvite?: ModPerm[];
   /** A ban that ends (absent: permanent). */
   bannedUntil?: string;
+  /** The address of their portfolio (/p/<slug>), when the viewer may open it. */
+  portfolio?: string;
 }
 
 export type ThreadSort = "active" | "new" | "top";

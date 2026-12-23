@@ -22,7 +22,7 @@ import { table } from "../db/table";
 import { HiringError } from "../hiring";
 import { hiddenListingIds } from "../moderation";
 import { cleanPhoto } from "../modules/photo";
-import { blockedBetween } from "../modules/safety";
+import { blockedBetween, hiddenFrom } from "../modules/safety";
 import { cmembers, communities } from "../network/communities";
 import { audit, conns, gate, NETWORK, now, profiles } from "../network/network";
 import { decryptFile, encryptFile } from "../resume/files";
@@ -314,6 +314,36 @@ export async function portfolioOf(viewer: Session, publicId: string): Promise<st
     return o && !("closed" in o) ? row.slug : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * The same for many members at once (a community's people): public id to address, only for the pages `open` would let this
+ * viewer see. The pages themselves aren't read. Any failure, migration 0065 included, gives no links rather than an error.
+ */
+export async function portfoliosOf(viewer: Session, publicIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  try {
+    const people = await profiles().findIn("public_id", publicIds);
+    const rows = (await portfolios().findIn("tenant_id", people.map((p) => p.tenant_id), {}, { columns: ["tenant_id", "id", "slug", "open_to", "published_at"] })).filter((r) => r.slug && r.published_at);
+    if (!rows.length) return out;
+    const [me, asked, askedBy, down, hidden] = await Promise.all([
+      profiles().one({ tenant_id: viewer.tenantId }),
+      conns().find({ requester: viewer.tenantId, status: "connected" }),
+      conns().find({ recipient: viewer.tenantId, status: "connected" }),
+      hiddenListingIds(PORTFOLIO),
+      hiddenFrom(NETWORK, viewer.tenantId),
+    ]);
+    const connected = new Set([...asked.map((c) => c.recipient), ...askedBy.map((c) => c.requester)]);
+    const idOf = new Map(people.map((p) => [p.tenant_id, p.public_id]));
+    for (const r of rows) {
+      const own = r.tenant_id === viewer.tenantId;
+      const level = !me ? LEVEL.public : connected.has(r.tenant_id) ? LEVEL.connection : LEVEL.network;
+      if (own || (!down.has(r.id) && !hidden.has(r.tenant_id) && maySee(r.open_to, level))) out.set(idOf.get(r.tenant_id)!, r.slug!);
+    }
+    return out;
+  } catch {
+    return new Map();
   }
 }
 

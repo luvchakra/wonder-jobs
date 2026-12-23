@@ -1,4 +1,4 @@
-import { Bookmark, CalendarCheck, CalendarClock, CalendarHeart, GraduationCap, Handshake, LayoutList, LifeBuoy, Search, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Bookmark, CalendarCheck, CalendarClock, CalendarHeart, GraduationCap, Handshake, IdCard, LayoutList, LifeBuoy, Search, UserRound, Users, UsersRound, type LucideIcon } from "lucide-react";
 import type { ModuleManifest } from "@/wonderworks/manifest";
 
 export interface NavItem {
@@ -38,6 +38,13 @@ type Tab = keyof ModuleManifest["routes"];
  */
 export const NETWORK_HREF = "/app/network";
 export const NETWORK_TAB: NavItem = { href: NETWORK_HREF, label: "Network", icon: Users };
+/**
+ * With Find, Network and Skill Up, the product's core places (owner, 2026-12-23: "interlink find, communities, courses and
+ * portfolio … make these as core features"): the same pages in every module, in the sidebar's top group and, on a phone, in
+ * the account menu. Not places of the bottom bar, which keeps its five.
+ */
+export const COMMUNITIES_TAB: NavItem = { href: `${NETWORK_HREF}/communities`, label: "Communities", icon: UsersRound };
+export const PORTFOLIO_TAB: NavItem = { href: `${NETWORK_HREF}/portfolio`, label: "Portfolio", icon: IdCard };
 /** Skill Up: WonderWorks' courses, the same page in every module. Under Network in the sidebar, the middle of the bottom bar. */
 export const SKILL_UP_HREF = "/app/skill-up";
 export const SKILL_UP_TAB: NavItem = { href: SKILL_UP_HREF, label: "Skill Up", icon: GraduationCap };

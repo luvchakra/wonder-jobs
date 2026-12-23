@@ -9,6 +9,8 @@ import { templateById } from "@/domain/portfolio/templates";
 import { authConfigured } from "@/lib/auth/config";
 import { viewerOf } from "@/server/portfolio/file";
 import { viewPortfolio } from "@/server/portfolio/portfolio";
+import { topicsOf } from "@/domain/skills/courseCatalogue";
+import { coursesOpenTo, coursesOpenToAll } from "@/server/skillup/catalogue";
 import { WonderStarMark, WonderStarWord } from "@/wonderworks/brand/Logo";
 
 export const runtime = "nodejs";
@@ -53,12 +55,16 @@ export default async function PublicPortfolioPage({ params }: Props) {
   const { content, level, networkId } = view;
   const { bg, muted, line, mode } = templateById(content.template).palette;
   const mine = level === LEVEL.self;
+  // Its courses open their public pages; its interests open Skill Up's topics, for visitors who have an account.
+  const [open, browsable] = await Promise.all([coursesOpenToAll().catch(() => null), viewer ? coursesOpenTo(viewer).catch(() => null) : null]);
+  const links = { courses: (open ?? []).map((c) => c.slug), topics: topicsOf(browsable ?? []).map((t) => t.id) };
   return (
     <main id="main" className="min-h-dvh" style={{ background: bg }}>
       {/* The rest of the last sheet, in Save as PDF, in the page's own colour. */}
       <style>{`@media print{body{background:${bg}!important}}`}</style>
       <PortfolioView
         content={content}
+        links={links}
         photoSrc={`/p/${slug}/photo`}
         imageBase={`/p/${slug}/media`}
         actions={
