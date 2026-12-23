@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
-import { INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
+import { courseBrief, coursesForSearch, INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
 import { lessonKey, lessonsOf, thumbnailOf, THUMBNAILS } from "./courses";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
@@ -66,5 +66,37 @@ describe("course catalogue", () => {
 
   it("offers only topics that have a course", () => {
     expect(topicsOf([by("ai-for-hr")]).map((t) => t.id)).toEqual(["ai", "hr"]);
+  });
+});
+
+describe("courses for a search on Find", () => {
+  const all = COURSES.map(courseBrief);
+  const find = (query: string, skills?: string[][], skip?: string[]) => coursesForSearch(all, { query, skills, skip });
+  const got = (...a: Parameters<typeof find>) => find(...a).map((h) => h.course.slug);
+
+  it("puts the course the words name first, and at most three", () => {
+    expect(got("IAM director in Mumbai")[0]).toBe("iam-season-1");
+    expect(got("python developer")[0]).toBe("python-for-data-analysis-season-1");
+    expect(got("IAM director")).toHaveLength(3);
+    expect(got("marketing manager")).toContain("ai-for-marketing");
+  });
+
+  it("suggests nothing when no course fits", () => {
+    for (const q of ["", "plumber", "civil engineer", "security guard", "barista in Pune"]) expect(got(q), q).toEqual([]);
+  });
+
+  it("counts the listings that ask for what a course teaches, and needs two of them", () => {
+    const [first] = find("civil engineer", [["AutoCAD", "excel"], ["Excel"], ["Surveying"]]);
+    expect(first.course.slug).toBe("spreadsheet-skills");
+    expect(first.asked?.listings).toBe(2);
+    expect(got("civil engineer", [["Excel"], ["AutoCAD"]])).toEqual([]);
+  });
+
+  it("reads a loose word as the field once the listings back it", () => {
+    expect(got("security analyst", [["SIEM"], ["SIEM", "SOC"]])[0]).toBe("security-operations-basics");
+  });
+
+  it("leaves out the courses to skip", () => {
+    expect(got("IAM director", undefined, ["iam-season-1"])).not.toContain("iam-season-1");
   });
 });

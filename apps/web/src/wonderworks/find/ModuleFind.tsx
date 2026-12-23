@@ -10,6 +10,7 @@ import { useDictation } from "@/lib/dictation";
 import { useUIStore } from "@/store/ui";
 import { moduleStore } from "@/wonderworks/store";
 import type { ModuleId } from "@/wonderworks/manifest";
+import { CourseHints } from "@/components/skillup/CourseHints";
 import { cn } from "@/lib/cn";
 import { useSecondLayout } from "@/lib/ui";
 import { useModuleNav } from "@/wonderworks/chrome/useModuleNav";
@@ -68,6 +69,10 @@ export interface ModuleFindProps<L extends { id: string }> {
   dictateHint: string;
   /** Worldwide only: Refine offers no Location and every search is anywhere (e.g. Scholarships & Projects). */
   global?: boolean;
+  /** Skill Up courses that go with the search, in one row among the results. Off where nobody is there to learn (Therapists, Buy, Sell & Rent). */
+  courses?: boolean;
+  /** The skills a listing asks for, so a course can say how many of the results ask for what it teaches. Keep it stable. */
+  skillsOf?: (l: L) => string[];
 }
 
 const PAGE = 24;
@@ -89,7 +94,7 @@ const NONE: string[] = [];
 const NO_VALUES: FacetValues = {};
 const set = (v: FacetValues) => Object.values(v).filter((x) => x !== undefined && x !== "").length;
 
-export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks }: ModuleFindProps<L>) {
+export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks, courses = true, skillsOf }: ModuleFindProps<L>) {
   const store = moduleStore(module);
   const recent = store((s) => s.recentSearches);
   const forget = store((s) => s.forgetSearch);
@@ -203,6 +208,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
     return { kept: own, hidden: r.hidden + (r.kept.length - own.length) };
   }, [refine, run, values, sort, isOwn]);
   const visible = kept.slice(0, limit);
+  const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
   const pills = facets.filter((f): f is Extract<FacetSpec, { kind: "chips" }> => f.kind === "chips" && !!f.pill).slice(0, 2);
   const corner = facets.find((f): f is Extract<FacetSpec, { kind: "check" }> => f.kind === "check" && !!f.corner);
   const shownValues = more ? editing : values;
@@ -393,7 +399,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
             summary={`Showing ${kept.length.toLocaleString("en-IN")} ${kept.length === 1 ? noun.one : noun.many} ${forWhat(run.searched.query)}${where === " anywhere" ? "" : where} from ${answered} ${answered === 1 ? "source" : "sources"}${hidden ? ` · ${hidden} hidden by Refine` : ""}`}
             sort={Object.keys(sorts).length > 1 && <SortSelect value={sort} labels={sorts} onChange={setSort} />}
           />
-          <ResultsGrid label={`${noun.one[0].toUpperCase()}${noun.one.slice(1)} results`}>
+          <ResultsGrid label={`${noun.one[0].toUpperCase()}${noun.one.slice(1)} results`} between={courses && !busy && <CourseHints query={run.searched.query} skills={asked} noun={noun.many} />}>
             {visible.map((l) => (
               <Item key={l.id} item={l} Card={Card} onOpen={setOpen} />
             ))}
