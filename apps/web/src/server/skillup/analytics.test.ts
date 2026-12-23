@@ -68,7 +68,7 @@ describe("the admin's figures", () => {
     const learners = (v: Awaited<ReturnType<typeof readAnalytics>>) => [v.funnel[0].count, v.courses.find((c) => c.slug === COURSE)?.learners];
     expect(learners(await readAnalytics(30, false))).toEqual([1, 1]);
     expect(learners(await readAnalytics(30, true))).toEqual([2, 2]);
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(4);
     expect(asked.join()).toContain("watched:state->state->courseLessonsWatched");
     expect(asked.join()).not.toMatch(/dna|assignments|name|state->open|\bstate,/);
   });

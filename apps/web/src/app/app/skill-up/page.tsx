@@ -13,6 +13,7 @@ import { MyLearning } from "@/components/skillup/MyLearning";
 import { MyCertificates } from "@/components/skillup/study/MyCertificates";
 import { TopicLinks } from "@/components/network/related";
 import { useCourses, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
+import { SharedList, useSharing } from "@/components/skillup/SharedLists";
 import { useSkillGaps } from "@/components/skillup/useSkillGaps";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -35,13 +36,19 @@ export default function SkillUpPage() {
 
 function SkillUp() {
   const courses = useCourses();
+  const sharing = useSharing();
   if (courses === undefined) return <PageLoading label="Opening the courses…" />;
   if (courses === null) return <ErrorState page title="Couldn't open the courses" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }]} />;
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Skill Up" description="Free courses, in short lessons." />
-      {courses.length ? <Catalogue courses={courses} /> : <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="No courses open yet" body="WonderWorks' own courses will be listed here." />}
+      {courses.length ? <Catalogue courses={courses} received={sharing?.received} /> : <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="No courses open yet" body="WonderWorks' own courses will be listed here." />}
       <MyCertificates />
+      {sharing && sharing.sent.length > 0 && (
+        <div className="mt-8">
+          <SharedList title="Your shares" courses={courses} rows={sharing.sent.map((s) => ({ item: s.item, note: s.opened ? `Opened by ${s.opened} ${s.opened === 1 ? "friend" : "friends"}` : "Not opened yet" }))} />
+        </div>
+      )}
       <Link href="/app/skill-up/skills" className="mt-8 flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 hover:bg-bg-soft">
         <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand-100 text-brand-700">
           <Target className="size-5" aria-hidden />
@@ -56,7 +63,7 @@ function SkillUp() {
   );
 }
 
-function Catalogue({ courses }: { courses: Course[] }) {
+function Catalogue({ courses, received = [] }: { courses: Course[]; /** What others sent this member. */ received?: string[] }) {
   const params = useSearchParams();
   const topics = useMemo(() => topicsOf(courses), [courses]);
   const [query, setQuery] = useState(params.get("q") ?? "");
@@ -157,6 +164,7 @@ function Catalogue({ courses }: { courses: Course[] }) {
       {browsing ? (
         <div className="mt-6 flex flex-col gap-8">
           <MyLearning learning={learning} courses={courses} suggested={suggested} />
+          <SharedList title="Shared with you" courses={courses} rows={received.map((item) => ({ item }))} />
           {suggested.length > 0 ? (
             <CourseRail title="Recommended for you" hint={said.length ? `For: ${said.slice(0, 4).join(", ")}${said.length > 4 ? ` and ${said.length - 4} more` : ""}` : undefined} action={{ label: "Change", onClick: () => setChoosing(true) }}>
               {suggested.map((s) => (

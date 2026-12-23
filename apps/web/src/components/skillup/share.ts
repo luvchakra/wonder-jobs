@@ -12,8 +12,11 @@ export function readShareId(id: string): { slug: string; lesson?: string } {
   return m ? { slug: m[1], lesson: `${m[2]}.${m[3]}` } : { slug: id };
 }
 
-/** The course in the app, at the shared lesson when there is one. */
-export const sharedHref = (course: Pick<Course, "slug">, lesson?: Pick<CourseLesson, "id">) => `/app/skill-up/courses/${encodeURIComponent(course.slug)}${lesson ? `?lesson=${lesson.id}` : ""}`;
+/** The course in the app, at the shared lesson and moment when there are any, with the link's code. */
+export const sharedHref = (course: Pick<Course, "slug">, lesson?: Pick<CourseLesson, "id">, start = 0, code?: string) => {
+  const q = new URLSearchParams({ ...(lesson && { lesson: lesson.id }), ...(start && { t: String(start) }), ...(code && { r: code }) });
+  return `/app/skill-up/courses/${encodeURIComponent(course.slug)}${q.size ? `?${q}` : ""}`;
+};
 
 /** The picture that goes with it; none for a course without thumbnails, or renamed since its picture was made. */
 export const sharedPicture = (course: Course, lesson?: CourseLesson) => (course.plainCover ? null : thumbnailOf(course.slug, lesson?.id));

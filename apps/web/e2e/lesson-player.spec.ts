@@ -429,6 +429,44 @@ test.describe("Lesson player", () => {
     }
   });
 
+  test("PLAYER-006 sharing the lesson from this moment, and opening the link", async ({ page }, info) => {
+    info.skip(LIVE || !["chromium", "Mobile Chrome"].includes(info.project.name), "The sample course, in Chromium");
+    const touch = info.project.name !== "chromium";
+    await playing(page);
+    const sheet = page.getByRole("dialog", { name: "Share “One”" });
+    await test.step("The video waits while the sheet is open, and plays on after", async () => {
+      await jump(page, 0.3);
+      await press(page, touch, "Share this lesson");
+      await expect(sheet.getByLabel("Your message")).toHaveValue(/One/);
+      await becomes(page, { paused: true });
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await becomes(page, { paused: false });
+    });
+    const link = await test.step("The link starts where the video is when asked to", async () => {
+      await press(page, touch, "Share this lesson");
+      const shown = sheet.getByText(/\/s\/skillup\//);
+      await expect(shown).not.toHaveText(/[?&]t=/);
+      await sheet.getByRole("checkbox", { name: /^Start at 0:\d\d$/ }).check();
+      await expect(shown).toHaveText(/\/s\/skillup\/ai-for-hr--1-1\?t=\d+&r=\w{8}$/);
+      return new URL((await shown.textContent())!);
+    });
+    await test.step("It opens on that lesson, at that moment, and leaves the address clean", async () => {
+      await page.goto(`/app/skill-up/courses/${SLUG}?lesson=1.1&${link.searchParams}`);
+      await page.getByRole("button", { name: /^Play lesson 1\.1/ }).first().click();
+      await expect.poll(async () => (await state(page)).time, { timeout: 30_000 }).toBeGreaterThan(Number(link.searchParams.get("t")) - 1);
+      expect(new URL(page.url()).search).toBe("");
+    });
+    await test.step("Share is offered when the last lesson ends", async () => {
+      await page.goto(`/app/skill-up/courses/${SLUG}?lesson=1.3`);
+      await page.getByRole("button", { name: /^Play lesson 1\.3/ }).first().click();
+      await expect.poll(async () => (await state(page)).time, { timeout: 30_000 }).toBeGreaterThan(0.3);
+      await jump(page, 0.97);
+      await lesson(page).getByRole("button", { name: "Share this lesson" }).filter({ hasText: "Share this lesson" }).click({ timeout: 15_000 });
+      await expect(page.getByRole("dialog", { name: "Share “Three”" })).toBeVisible();
+    });
+  });
+
   test("PLAYER-003 the sleep timer pauses the lesson when its minutes are up", async ({ page }, info) => {
     info.skip(info.project.name === "firefox" || info.project.name === "webkit", "Chromium and Android");
     await playing(page, { clock: true });
