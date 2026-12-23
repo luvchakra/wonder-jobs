@@ -61,6 +61,7 @@ export default function SkillUpPage() {
   // Skills a posting names in its text count as well as its tags, by the same whole-word rule matching uses.
   const report = useMemo(() => skillGaps(haveNames, fitting, { mentions, generic: GENERIC_SKILLS, goals, hidden }), [haveNames, fitting, goals, hidden]);
   const courses = useCourses();
+  const gapNames = useMemo(() => report.gaps.map((g) => g.skill), [report]);
   const certNames = useMemo(() => (held ?? []).map((c) => c.name), [held]);
   const certs = useMemo(() => certificationsAsked(fitting, certNames, 6, hidden), [fitting, certNames, hidden]);
   // Shown most-confident first, so the order on screen is the order of the scores.
@@ -104,7 +105,7 @@ export default function SkillUpPage() {
           <SavedSkills items={saved} learn={learn} />
         </div>
       )}
-      <Courses courses={courses} />
+      <Courses courses={courses} gaps={gapNames} />
       {!skills.length ? (
         <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="Add your skills first" body="Skill Up compares what your jobs ask for with the skills in your Career Profile." action={{ label: "Open Career Profile", href: "/app/career-dna" }} />
       ) : !fitting.length ? (

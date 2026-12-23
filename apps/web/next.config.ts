@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { COURSE_MEDIA_ORIGIN } from "./src/domain/skills/courseMedia";
 
 /**
  * Security headers on every response (OWASP Secure Headers).
@@ -30,11 +31,11 @@ function contentSecurityPolicy(): string {
     "img-src": ["'self'", "data:", "blob:", "https://vercel.live", "https://vercel.com", "https://cdn.razorpay.com"],
     "font-src": ["'self'", "data:", "https://vercel.live", "https://assets.vercel.com"],
     "connect-src": ["'self'", ...supabaseOrigins, "https://vercel.live", "wss://ws-us3.pusher.com", "https://api.razorpay.com", "https://lumberjack.razorpay.com", ...(dev ? ["ws:", "http://localhost:*"] : [])],
-    // youtube-nocookie.com: the lessons of WonderWorks' own courses (Skill Up), loaded only when one is played.
-    "frame-src": ["https://vercel.live", "https://api.razorpay.com", "https://checkout.razorpay.com", "https://www.youtube-nocookie.com"],
+    "frame-src": ["https://vercel.live", "https://api.razorpay.com", "https://checkout.razorpay.com"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
-    "media-src": ["'self'", "blob:"],
+    // The private bucket holding WonderWorks' own courses (Skill Up); captions are read by the server and played from a blob.
+    "media-src": ["'self'", "blob:", COURSE_MEDIA_ORIGIN],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

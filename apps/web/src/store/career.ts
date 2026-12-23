@@ -101,6 +101,9 @@ interface CareerState {
   skillUpSaved: SavedSkill[];
   saveSkillUp: (name: string, kind: SavedSkill["kind"]) => void;
   unsaveSkillUp: (name: string) => void;
+  /** Lessons of WonderWorks' own courses watched to the end, as "<course>/<lesson>". */
+  courseLessonsWatched: string[];
+  markLessonWatched: (key: string) => void;
   /** The candidate's own rating of their progress, 0 (not started) to 4. */
   setSkillUpLevel: (name: string, level: SavedSkill["level"]) => void;
 }
@@ -147,6 +150,12 @@ export const useCareerStore = create<CareerState>()(
           const key = name.trim().toLowerCase();
           const hidden = s.skillUpHidden ?? [];
           return key && !hidden.includes(key) ? { skillUpHidden: [...hidden, key].slice(-200) } : {};
+        }),
+      courseLessonsWatched: [],
+      markLessonWatched: (key) =>
+        set((s) => {
+          const seen = s.courseLessonsWatched ?? [];
+          return seen.includes(key) ? {} : { courseLessonsWatched: [...seen, key].slice(-1000) };
         }),
       skillUpSaved: [],
       saveSkillUp: (name, kind) =>

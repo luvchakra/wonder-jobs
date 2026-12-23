@@ -1,51 +1,450 @@
 import type { Course } from "@/domain/skills/courses";
 
 /**
- * WonderWorks' own courses. Server-only: a draft's lessons and video ids never reach a member's browser.
+ * WonderWorks' own courses (owner, 2026-12-23: "connect all these videos to that module"). Server-only: a draft's lessons
+ * never reach a member's browser.
  *
- * Going live: set each video to Unlisted on YouTube first (a Private one won't play for members), check every lesson has
- * its video, then change `status` to "live". `courses.test.ts` refuses a live course with a missing video.
+ * Each lesson's `file` is its name in the private media bucket: `<slug>/<file>.mp4`, with captions at `<slug>/<file>.vtt`
+ * (`courseMedia.ts` signs a short-lived link). A course opens to members when its `status` is "live" and the bucket's keys
+ * are set in Admin → Platform keys; an admin sees every course. This file is written from the recorded courses, so a new season is a
+ * new entry here plus its files in the bucket.
  */
 export const COURSES: readonly Course[] = [
   {
-    slug: "iam-foundations",
-    title: "IAM Foundations",
-    summary: "A beginner course on identity and access management: who people are, what they can open, and when access should end.",
+    slug: "iam-season-1",
+    title: "IAM Season 1",
+    area: "Identity",
+    summary: "Foundations of identity and access management: identities, the access lifecycle and governance.",
     skills: ["IAM", "Identity and Access Management", "Identity & Access Management", "Identity Management", "Access Management", "Identity Governance", "Identity Governance and Administration", "IGA", "Access Governance", "RBAC", "Role-Based Access Control", "MFA", "Multi-Factor Authentication"],
-    status: "draft",
+    status: "live",
     modules: [
       {
         title: "The basics",
         lessons: [
-          { id: "1.1", title: "What identity and access management is", goal: "Explain IAM in plain words and name its three questions.", seconds: 150, youtubeId: "UTFVdy4A-QU" },
-          { id: "1.2", title: "Identities and accounts", goal: "Tell an identity from an account, and spot orphaned and shared accounts.", seconds: 144, youtubeId: "jaR9mX1m4vg" },
-          { id: "1.3", title: "Authentication and MFA", goal: "Explain what makes sign-in strong, and compare common methods.", seconds: 148, youtubeId: "r7EibScuuOo" },
-          { id: "1.4", title: "Authorization", goal: "Read a permission clearly, and compare roles, attributes and direct access.", seconds: 153, youtubeId: "yUG-nFuOlG8" },
+          { id: "1.1", title: "What identity and access management is", goal: "Explain IAM and its three questions.", seconds: 107, file: "1-1-what-identity-and-access-management-is" },
+          { id: "1.2", title: "Identities and accounts", goal: "Tell an identity from an account, and identify orphaned and shared accounts.", seconds: 115, file: "1-2-identities-and-accounts" },
+          { id: "1.3", title: "Authentication and MFA", goal: "Explain multi-factor authentication, and compare common sign-in methods.", seconds: 103, file: "1-3-authentication-and-mfa" },
+          { id: "1.4", title: "Authorisation", goal: "Read a permission clearly, and compare roles, attributes and direct access.", seconds: 110, file: "1-4-authorisation" },
         ],
       },
       {
         title: "The access lifecycle",
         lessons: [
-          { id: "2.1", title: "Joiners", goal: "Plan first-day access that is ready on time and no wider than needed.", seconds: 148, youtubeId: "0nf5DWZf5gk" },
-          { id: "2.2", title: "Movers", goal: "Handle a job change without leaving old access behind.", seconds: 142, youtubeId: "VkmEiljMIPE" },
-          { id: "2.3", title: "Leavers", goal: "Remove all access on time, including the kinds that are easy to miss.", seconds: 144, youtubeId: "1SUz-ZRkEF0" },
-          { id: "2.4", title: "Access requests and approvals", goal: "Design a request that an approver can judge properly.", seconds: 146, youtubeId: "Ksb8wMkY8fw" },
+          { id: "2.1", title: "Joiners", goal: "Plan first-day access that is ready on time and limited to what's needed.", seconds: 110, file: "2-1-joiners" },
+          { id: "2.2", title: "Movers", goal: "Handle a job change without leaving old access in place.", seconds: 105, file: "2-2-movers" },
+          { id: "2.3", title: "Leavers", goal: "Remove all access on time, including access that is easy to miss.", seconds: 113, file: "2-3-leavers" },
+          { id: "2.4", title: "Access requests and approvals", goal: "Design a request process that supports a proper decision.", seconds: 111, file: "2-4-access-requests-and-approvals" },
         ],
       },
       {
         title: "Governance",
         lessons: [
-          { id: "3.1", title: "Least privilege and roles", goal: "Give people enough access to work, and build roles that stay useful.", seconds: 145, youtubeId: "qsUF_AgZHSA" },
-          { id: "3.2", title: "Access reviews", goal: "Run a review that removes access people no longer need.", seconds: 146, youtubeId: "IYy2FqPcqrk" },
-          { id: "3.3", title: "Segregation of duties", goal: "Find access combinations that let one person do harm alone.", seconds: 150, youtubeId: null },
-          { id: "3.4", title: "Non-human identities and AI agents", goal: "Apply the same lifecycle to service accounts, keys and AI agents.", seconds: 165, youtubeId: null },
+          { id: "3.1", title: "Least privilege and roles", goal: "Apply least privilege, and design roles that remain useful.", seconds: 109, file: "3-1-least-privilege-and-roles" },
+          { id: "3.2", title: "Access reviews", goal: "Run a review that removes access people no longer need.", seconds: 107, file: "3-2-access-reviews" },
+          { id: "3.3", title: "Segregation of duties", goal: "Identify access combinations that let one person commit and hide fraud.", seconds: 109, file: "3-3-segregation-of-duties" },
+          { id: "3.4", title: "Non-human identities and AI agents", goal: "Apply the access lifecycle to service accounts, keys and AI agents.", seconds: 118, file: "3-4-non-human-identities-and-ai-agents" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "iam-season-2",
+    title: "IAM Season 2",
+    area: "Identity",
+    summary: "Intermediate: single sign-on, sessions, connecting applications, conditional access and passkeys.",
+    skills: ["SSO", "Single Sign-On", "SAML", "OAuth", "OAuth 2.0", "OpenID Connect", "OIDC", "SCIM", "Conditional Access", "Active Directory", "Microsoft Entra ID", "Azure Active Directory"],
+    status: "live",
+    modules: [
+      {
+        title: "Sign-in and sessions",
+        lessons: [
+          { id: "1.1", title: "Where identities live", goal: "Explain the role of a directory, and why one trusted record of each person matters.", seconds: 118, file: "1-1-where-identities-live" },
+          { id: "1.2", title: "How single sign-on works", goal: "Describe each step of a single sign-on, and list the checks an application must make.", seconds: 131, file: "1-2-how-single-sign-on-works" },
+          { id: "1.3", title: "When an app asks for permission", goal: "Evaluate an application's permission request, and control who can approve it.", seconds: 114, file: "1-3-when-an-app-asks-for-permission" },
+          { id: "1.4", title: "Sessions and tokens", goal: "Set suitable session lengths, and end a session when required.", seconds: 116, file: "1-4-sessions-and-tokens" },
+        ],
+      },
+      {
+        title: "Applications and access",
+        lessons: [
+          { id: "2.1", title: "Connect an application", goal: "Choose a connection method, and test that it adds, changes and removes access.", seconds: 125, file: "2-1-connect-an-application" },
+          { id: "2.2", title: "Match accounts to people", goal: "Build matching rules that link accounts safely, and resolve those that don't match.", seconds: 111, file: "2-2-match-accounts-to-people" },
+          { id: "2.3", title: "Conditional access", goal: "Use facts about a sign-in to allow it, request more proof, or block it.", seconds: 116, file: "2-3-conditional-access" },
+          { id: "2.4", title: "Roll out passkeys", goal: "Plan a passkey rollout, including lost devices and account recovery.", seconds: 122, file: "2-4-roll-out-passkeys" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "iam-season-3",
+    title: "IAM Season 3",
+    area: "Identity",
+    summary: "Advanced: privileged access, machine identities, central policy, identity attacks and recovery.",
+    skills: ["PAM", "Privileged Access Management", "Privileged Access", "Zero Trust", "Identity Security", "Policy as Code", "Secrets Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Advanced controls",
+        lessons: [
+          { id: "1.1", title: "Control privileged access", goal: "Protect administrator access with a vault, limited duration and recorded activity.", seconds: 119, file: "1-1-control-privileged-access" },
+          { id: "1.2", title: "Machine identities at scale", goal: "Find, own and renew the keys and certificates that programs use.", seconds: 118, file: "1-2-machine-identities-at-scale" },
+          { id: "1.3", title: "Rules in one place", goal: "Move access decisions out of each application and into a central, tested policy.", seconds: 118, file: "1-3-rules-in-one-place" },
+          { id: "1.4", title: "Access that reacts", goal: "Explain how systems share security events and end risky sessions quickly.", seconds: 119, file: "1-4-access-that-reacts" },
+        ],
+      },
+      {
+        title: "Attack, recovery and leadership",
+        lessons: [
+          { id: "2.1", title: "How attackers use identity", goal: "Recognise four common identity attacks, and the control that prevents each one.", seconds: 115, file: "2-1-how-attackers-use-identity" },
+          { id: "2.2", title: "When an account is taken", goal: "Respond to a compromised account in the correct order, and confirm that the attacker is removed.", seconds: 112, file: "2-2-when-an-account-is-taken" },
+          { id: "2.3", title: "When identity goes down", goal: "Prepare for an identity system outage, and recover in a controlled order.", seconds: 119, file: "2-3-when-identity-goes-down" },
+          { id: "2.4", title: "Lead an identity programme", goal: "Prioritise the work, measure progress, and explain it to business leaders.", seconds: 118, file: "2-4-lead-an-identity-programme" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "identity-for-ai-agents",
+    title: "Identity for AI Agents",
+    area: "Identity",
+    summary: "Give AI agents their own identity, access for one task, and a way to stop them.",
+    skills: ["AI Agent Security"],
+    status: "draft",
+    modules: [
+      {
+        title: "Identity and access",
+        lessons: [
+          { id: "1.1", title: "What makes an agent different", goal: "Tell an AI agent from a chatbot or a script, and say why it needs its own controls.", seconds: 95, file: "1-1-what-makes-an-agent-different" },
+          { id: "1.2", title: "An identity of its own", goal: "Give an agent its own identity, owner and record instead of a borrowed login.", seconds: 97, file: "1-2-an-identity-of-its-own" },
+          { id: "1.3", title: "Acting on someone's behalf", goal: "Limit an agent to what both it and its user are allowed to do.", seconds: 103, file: "1-3-acting-on-someones-behalf" },
+          { id: "1.4", title: "Access for one task", goal: "Replace standing access with small, short-lived permissions.", seconds: 97, file: "1-4-access-for-one-task" },
+        ],
+      },
+      {
+        title: "Control and oversight",
+        lessons: [
+          { id: "2.1", title: "When the agent reads a trap", goal: "Explain prompt injection, and limit the damage it can do.", seconds: 99, file: "2-1-when-the-agent-reads-a-trap" },
+          { id: "2.2", title: "Rules outside the model", goal: "Put decisions about access in a system the agent cannot talk its way past.", seconds: 98, file: "2-2-rules-outside-the-model" },
+          { id: "2.3", title: "When to ask a person", goal: "Choose which actions need approval, and make approval mean something.", seconds: 96, file: "2-3-when-to-ask-a-person" },
+          { id: "2.4", title: "Watch it, stop it, retire it", goal: "Keep evidence, stop an agent quickly, and close it down properly.", seconds: 98, file: "2-4-watch-it-stop-it-retire-it" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-automation-season-1",
+    title: "AI Automation Season 1",
+    area: "AI at work",
+    summary: "Build workflows with AI steps, without code: map, build, test and launch.",
+    skills: ["Workflow Automation", "Process Automation", "Business Process Automation", "No-Code", "Low-Code", "AI Automation"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand automation",
+        lessons: [
+          { id: "1.1", title: "What workflow automation is", goal: "Explain workflow automation, and tell a fixed workflow from an AI step and an AI agent.", seconds: 119, file: "1-1-what-workflow-automation-is" },
+          { id: "1.2", title: "Map a process before you automate", goal: "Document a process clearly enough to automate it.", seconds: 108, file: "1-2-map-a-process-before-you-automate" },
+          { id: "1.3", title: "Triggers, actions and conditions", goal: "Use the building blocks of a no-code workflow correctly.", seconds: 115, file: "1-3-triggers-actions-and-conditions" },
+          { id: "1.4", title: "Where AI fits in a workflow", goal: "Decide when to use a rule and when to use an AI step.", seconds: 111, file: "1-4-where-ai-fits-in-a-workflow" },
+        ],
+      },
+      {
+        title: "Build a workflow",
+        lessons: [
+          { id: "2.1", title: "Build your first workflow", goal: "Build a workflow that records a form, applies a rule and sends a notification.", seconds: 107, file: "2-1-build-your-first-workflow" },
+          { id: "2.2", title: "Add an AI step", goal: "Write a clear instruction for an AI step, and validate its output.", seconds: 119, file: "2-2-add-an-ai-step" },
+          { id: "2.3", title: "Handle errors and exceptions", goal: "Detect failures, recover safely, and make sure that no item is lost.", seconds: 106, file: "2-3-handle-errors-and-exceptions" },
+          { id: "2.4", title: "Test, launch and maintain", goal: "Launch a workflow safely, document it, and measure the result.", seconds: 93, file: "2-4-test-launch-and-maintain" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-governance-foundations",
+    title: "AI Governance Foundations",
+    area: "AI at work",
+    summary: "Know what AI a company uses, sort it by risk and stay answerable for it.",
+    skills: ["AI Governance", "Responsible AI", "AI Risk Management", "AI Ethics"],
+    status: "draft",
+    modules: [
+      {
+        title: "Know and sort",
+        lessons: [
+          { id: "1.1", title: "Why AI needs governance", goal: "Say who decides, who checks and who answers for an AI system.", seconds: 76, file: "1-1-why-ai-needs-governance" },
+          { id: "1.2", title: "Know what AI you have", goal: "Build an AI inventory, including tools staff brought in themselves.", seconds: 68, file: "1-2-know-what-ai-you-have" },
+          { id: "1.3", title: "Sort by risk", goal: "Tell a low-risk use from one that affects people's lives.", seconds: 74, file: "1-3-sort-by-risk" },
+          { id: "1.4", title: "The rules in plain words", goal: "Place the EU AI Act, India's rules and ISO 42001.", seconds: 93, file: "1-4-the-rules-in-plain-words" },
+        ],
+      },
+      {
+        title: "Run it",
+        lessons: [
+          { id: "2.1", title: "Roles and a usable policy", goal: "Name owners and write a one-page AI policy.", seconds: 78, file: "2-1-roles-and-a-usable-policy" },
+          { id: "2.2", title: "Check before you use it", goal: "Run an impact assessment and a simple fairness test.", seconds: 71, file: "2-2-check-before-you-use-it" },
+          { id: "2.3", title: "Keep people in charge", goal: "Design human review, labels and a way to appeal.", seconds: 72, file: "2-3-keep-people-in-charge" },
+          { id: "2.4", title: "Watch, record, improve", goal: "Monitor a live system and prepare for an audit.", seconds: 76, file: "2-4-watch-record-improve" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-marketing",
+    title: "AI for Marketing",
+    area: "AI at work",
+    summary: "Use AI in marketing work, with checks before anything is published.",
+    skills: ["AI Marketing", "AI in Marketing"],
+    status: "draft",
+    modules: [
+      {
+        title: "Start well",
+        lessons: [
+          { id: "1.1", title: "What AI does well, and badly", goal: "Choose marketing tasks that suit AI, and keep the ones that don't.", seconds: 70, file: "1-1-what-ai-does-well-and-badly" },
+          { id: "1.2", title: "Write a brief AI can follow", goal: "Turn a vague request into a brief that gives a usable draft.", seconds: 77, file: "1-2-write-a-brief-ai-can-follow" },
+          { id: "1.3", title: "Keep your brand's voice", goal: "Write a short voice guide, and use it to keep AI drafts sounding like you.", seconds: 66, file: "1-3-keep-your-brands-voice" },
+          { id: "1.4", title: "Check before you publish", goal: "Catch wrong facts, risky claims and borrowed work before customers see them.", seconds: 69, file: "1-4-check-before-you-publish" },
+        ],
+      },
+      {
+        title: "Use it in campaigns",
+        lessons: [
+          { id: "2.1", title: "Learn from customers' words", goal: "Use AI to sort reviews and comments, and check what it finds.", seconds: 73, file: "2-1-learn-from-customers-words" },
+          { id: "2.2", title: "One idea, many formats", goal: "Turn one strong piece into posts, emails and scripts without repeating yourself.", seconds: 74, file: "2-2-one-idea-many-formats" },
+          { id: "2.3", title: "AI images, consent and labels", goal: "Use AI pictures and voices honestly, with permission and clear labels.", seconds: 78, file: "2-3-ai-images-consent-and-labels" },
+          { id: "2.4", title: "Test, measure, repeat", goal: "Compare versions fairly, and build a weekly routine that lasts.", seconds: 84, file: "2-4-test-measure-repeat" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-hr",
+    title: "AI for HR",
+    area: "AI at work",
+    summary: "Use AI in hiring and HR fairly, with a person making each decision.",
+    skills: ["AI in HR", "HR Technology"],
+    status: "draft",
+    modules: [
+      {
+        title: "Start well",
+        lessons: [
+          { id: "1.1", title: "What AI does well, and badly, in HR", goal: "Choose HR tasks that suit AI, and keep decisions about people with people.", seconds: 84, file: "1-1-what-ai-does-well-and-badly-in-hr" },
+          { id: "1.2", title: "Write a brief AI can follow", goal: "Turn a vague request into a brief that gives a usable job post.", seconds: 82, file: "1-2-write-a-brief-ai-can-follow" },
+          { id: "1.3", title: "Fair and clear job posts", goal: "Write posts in plain words, with real requirements and no coded language.", seconds: 92, file: "1-3-fair-and-clear-job-posts" },
+          { id: "1.4", title: "Check before you send", goal: "Catch wrong facts, accidental promises, policy errors and private data.", seconds: 91, file: "1-4-check-before-you-send" },
+        ],
+      },
+      {
+        title: "Use it with people",
+        lessons: [
+          { id: "2.1", title: "Screening without unfairness", goal: "Let AI sort applications, compare groups, and keep the decision with a person.", seconds: 95, file: "2-1-screening-without-unfairness" },
+          { id: "2.2", title: "Better interviews", goal: "Ask structured questions, take notes with consent, and score against criteria.", seconds: 92, file: "2-2-better-interviews" },
+          { id: "2.3", title: "Answer staff questions from policy", goal: "Build answers on real sources, and send sensitive cases to a person.", seconds: 90, file: "2-3-answer-staff-questions-from-policy" },
+          { id: "2.4", title: "Measure and improve", goal: "Measure time, quality and candidate experience, and build a weekly routine.", seconds: 90, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-finance",
+    title: "AI for Finance",
+    area: "AI at work",
+    summary: "Use AI in finance work, with controls on numbers and confidential figures.",
+    skills: ["AI in Finance"],
+    status: "draft",
+    modules: [
+      {
+        title: "Start well",
+        lessons: [
+          { id: "1.1", title: "What AI does well and badly with money", goal: "Give AI the words and patterns, and keep the sums in a spreadsheet.", seconds: 85, file: "1-1-what-ai-does-well-and-badly-with-money" },
+          { id: "1.2", title: "Write a brief AI can follow", goal: "Turn a vague request into a brief that gives a usable variance note.", seconds: 78, file: "1-2-write-a-brief-ai-can-follow" },
+          { id: "1.3", title: "Formulas and spreadsheets", goal: "Ask AI for a formula instead of a number, and test it on a small example.", seconds: 87, file: "1-3-formulas-and-spreadsheets" },
+          { id: "1.4", title: "Check before you share", goal: "Catch wrong totals, mixed periods and invented figures before anyone acts on them.", seconds: 87, file: "1-4-check-before-you-share" },
+        ],
+      },
+      {
+        title: "Use it with numbers",
+        lessons: [
+          { id: "2.1", title: "Invoices and matching", goal: "Let AI read, let rules match, and let a person approve each payment.", seconds: 93, file: "2-1-invoices-and-matching" },
+          { id: "2.2", title: "Month-end notes and reports", goal: "Explain why the numbers moved, using evidence, and write for the person reading.", seconds: 85, file: "2-2-month-end-notes-and-reports" },
+          { id: "2.3", title: "Confidential numbers and controls", goal: "Keep sensitive figures in approved tools, and keep your controls in place.", seconds: 92, file: "2-3-confidential-numbers-and-controls" },
+          { id: "2.4", title: "Measure and improve", goal: "Measure time saved and errors caught, and build a routine that lasts.", seconds: 89, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-sales",
+    title: "AI for Sales",
+    area: "AI at work",
+    summary: "Use AI for research, preparation, follow-ups and proposals.",
+    skills: ["AI in Sales"],
+    status: "draft",
+    modules: [
+      {
+        title: "Start well",
+        lessons: [
+          { id: "1.1", title: "What AI does well, and badly", goal: "Choose the sales tasks that suit AI, and keep the ones that need you.", seconds: 87, file: "1-1-what-ai-does-well-and-badly" },
+          { id: "1.2", title: "Write a brief AI can follow", goal: "Brief AI for a first email that a busy buyer will read.", seconds: 90, file: "1-2-write-a-brief-ai-can-follow" },
+          { id: "1.3", title: "Research a customer properly", goal: "Prepare a one-page customer summary from public sources, and check every claim.", seconds: 90, file: "1-3-research-a-customer-properly" },
+          { id: "1.4", title: "Check before you send", goal: "Catch invented facts, risky promises, wrong tone and private data.", seconds: 87, file: "1-4-check-before-you-send" },
+        ],
+      },
+      {
+        title: "Use it with customers",
+        lessons: [
+          { id: "2.1", title: "Prepare for a call", goal: "Plan your questions and answers, and rehearse with AI as the buyer.", seconds: 90, file: "2-1-prepare-for-a-call" },
+          { id: "2.2", title: "Notes and follow-ups", goal: "Turn a call into clear next steps, with permission and without mistakes.", seconds: 89, file: "2-2-notes-and-follow-ups" },
+          { id: "2.3", title: "Proposals that fit", goal: "Write a short proposal around the customer's problem, with numbers you can explain.", seconds: 93, file: "2-3-proposals-that-fit" },
+          { id: "2.4", title: "Measure and improve", goal: "Send fewer, better messages, and count the results that matter.", seconds: 95, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-app-security",
+    title: "AI App Security",
+    area: "Security",
+    summary: "Protect applications built on AI: prompt injection, private data and testing.",
+    skills: ["AI Security", "LLM Security", "Prompt Injection"],
+    status: "draft",
+    modules: [
+      {
+        title: "How it goes wrong",
+        lessons: [
+          { id: "1.1", title: "How an AI app works", goal: "Name the parts of an AI app and the places where each one can fail.", seconds: 80, file: "1-1-how-an-ai-app-works" },
+          { id: "1.2", title: "Prompt injection", goal: "Explain direct and indirect prompt injection, and plan for it.", seconds: 78, file: "1-2-prompt-injection" },
+          { id: "1.3", title: "Keep private data private", goal: "Stop an AI app from revealing data the user should not see.", seconds: 70, file: "1-3-keep-private-data-private" },
+          { id: "1.4", title: "Check what comes out", goal: "Treat model output as untrusted, and handle wrong answers safely.", seconds: 70, file: "1-4-check-what-comes-out" },
+        ],
+      },
+      {
+        title: "Build and run it safely",
+        lessons: [
+          { id: "2.1", title: "Parts you didn't build", goal: "Check the models, data and add-ons that come from someone else.", seconds: 71, file: "2-1-parts-you-didnt-build" },
+          { id: "2.2", title: "Limit what it can do", goal: "Cut an AI app's tools, permissions and spending to what it needs.", seconds: 70, file: "2-2-limit-what-it-can-do" },
+          { id: "2.3", title: "Test it like an attacker", goal: "Plan tests that find unsafe answers before customers do.", seconds: 71, file: "2-3-test-it-like-an-attacker" },
+          { id: "2.4", title: "Run it safely", goal: "Watch an AI app after launch, respond to problems, and guide staff.", seconds: 72, file: "2-4-run-it-safely" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "cloud-security-foundations",
+    title: "Cloud Security Foundations",
+    area: "Security",
+    summary: "Secure cloud accounts, settings, data and logs.",
+    skills: ["Cloud Security", "AWS Security", "Azure Security"],
+    status: "draft",
+    modules: [
+      {
+        title: "Protect the account",
+        lessons: [
+          { id: "1.1", title: "Who protects what", goal: "Split security duties between the cloud provider and the customer.", seconds: 73, file: "1-1-who-protects-what" },
+          { id: "1.2", title: "Identity is the front door", goal: "Protect cloud accounts, roles and keys.", seconds: 76, file: "1-2-identity-is-the-front-door" },
+          { id: "1.3", title: "Settings that leak", goal: "Find and prevent the common configuration mistakes.", seconds: 75, file: "1-3-settings-that-leak" },
+          { id: "1.4", title: "Protect the data", goal: "Classify, encrypt, share and back up cloud data.", seconds: 79, file: "1-4-protect-the-data" },
+        ],
+      },
+      {
+        title: "Limit and respond",
+        lessons: [
+          { id: "2.1", title: "Keep a problem small", goal: "Separate systems so one mistake cannot spread.", seconds: 70, file: "2-1-keep-a-problem-small" },
+          { id: "2.2", title: "See what's happening", goal: "Turn on the right logs, and act on the signals that matter.", seconds: 71, file: "2-2-see-whats-happening" },
+          { id: "2.3", title: "Build it safely", goal: "Protect machines, containers and the pipeline that ships them.", seconds: 71, file: "2-3-build-it-safely" },
+          { id: "2.4", title: "When something goes wrong", goal: "Take the first steps in a cloud incident, in the right order.", seconds: 77, file: "2-4-when-something-goes-wrong" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "security-operations-basics",
+    title: "Security Operations Basics",
+    area: "Security",
+    summary: "Read logs, handle alerts, investigate and contain an attack.",
+    skills: ["SOC", "Security Operations", "Incident Response", "SIEM", "Security Monitoring"],
+    status: "draft",
+    modules: [
+      {
+        title: "Watch and investigate",
+        lessons: [
+          { id: "1.1", title: "What a security team watches for", goal: "Explain what a SOC does, and how an event becomes an incident.", seconds: 78, file: "1-1-what-a-security-team-watches-for" },
+          { id: "1.2", title: "Reading logs", goal: "Read a log line, and use normal behaviour to spot what is odd.", seconds: 74, file: "1-2-reading-logs" },
+          { id: "1.3", title: "Handling an alert", goal: "Triage an alert, and decide whether to close it or escalate it.", seconds: 67, file: "1-3-handling-an-alert" },
+          { id: "1.4", title: "Investigating a suspicious email", goal: "Check a phishing report, and find everyone affected.", seconds: 70, file: "1-4-investigating-a-suspicious-email" },
+        ],
+      },
+      {
+        title: "Respond and improve",
+        lessons: [
+          { id: "2.1", title: "Following an attacker", goal: "Build a timeline, and predict the attacker's next step.", seconds: 66, file: "2-1-following-an-attacker" },
+          { id: "2.2", title: "Contain and recover", goal: "Stop the damage, remove the attacker, and bring systems back safely.", seconds: 75, file: "2-2-contain-and-recover" },
+          { id: "2.3", title: "Write it down", goal: "Write clear notes, hand over a case, and learn from it.", seconds: 66, file: "2-3-write-it-down" },
+          { id: "2.4", title: "Fewer, better alerts", goal: "Improve detection, and use AI help with care.", seconds: 80, file: "2-4-fewer-better-alerts" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dpdp-for-it-teams",
+    title: "DPDP for IT Teams",
+    area: "Security",
+    summary: "What India’s data protection act asks of IT teams, and how to prepare.",
+    skills: ["DPDP", "DPDP Act", "Data Privacy", "Data Protection"],
+    status: "draft",
+    modules: [
+      {
+        title: "What the act asks",
+        lessons: [
+          { id: "1.1", title: "What the DPDP Act covers", goal: "Name the people and companies in the Act, and the dates that matter.", seconds: 96, file: "1-1-what-the-dpdp-act-covers" },
+          { id: "1.2", title: "Notice and consent", goal: "Ask for consent in a way that is clear and easy to take back.", seconds: 72, file: "1-2-notice-and-consent" },
+          { id: "1.3", title: "Find it and reduce it", goal: "Map personal data, limit it, and delete it on time.", seconds: 70, file: "1-3-find-it-and-reduce-it" },
+          { id: "1.4", title: "People's rights", goal: "Handle requests to see, correct and erase data, and protect children's data.", seconds: 73, file: "1-4-peoples-rights" },
+        ],
+      },
+      {
+        title: "Prepare your systems",
+        lessons: [
+          { id: "2.1", title: "Reasonable security", goal: "Match the security duties in the rules to everyday IT work.", seconds: 67, file: "2-1-reasonable-security" },
+          { id: "2.2", title: "When data leaks", goal: "Tell the right people about a breach, in the right order.", seconds: 72, file: "2-2-when-data-leaks" },
+          { id: "2.3", title: "Suppliers and transfers", goal: "Stay in control of data that other companies handle for you.", seconds: 70, file: "2-3-suppliers-and-transfers" },
+          { id: "2.4", title: "Getting ready", goal: "Build a short, realistic plan before May 2027.", seconds: 79, file: "2-4-getting-ready" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "application-security-basics",
+    title: "Application Security Basics",
+    area: "Security",
+    summary: "Build, test and release software that is harder to attack.",
+    skills: ["Application Security", "AppSec", "OWASP", "OWASP Top 10", "Secure Coding", "DevSecOps"],
+    status: "draft",
+    modules: [
+      {
+        title: "Common weaknesses",
+        lessons: [
+          { id: "1.1", title: "Think before you build", goal: "Find security problems in a design, before any code exists.", seconds: 73, file: "1-1-think-before-you-build" },
+          { id: "1.2", title: "Broken access control", goal: "Check on the server that each user may see or do what they ask.", seconds: 74, file: "1-2-broken-access-control" },
+          { id: "1.3", title: "Injection", goal: "Stop user input from being run as a command.", seconds: 78, file: "1-3-injection" },
+          { id: "1.4", title: "Sign-in, sessions and secrets", goal: "Protect logins, sessions and the keys your app uses.", seconds: 71, file: "1-4-sign-in-sessions-and-secrets" },
+        ],
+      },
+      {
+        title: "Build it in",
+        lessons: [
+          { id: "2.1", title: "Code you didn't write", goal: "Choose, track and update the packages your app depends on.", seconds: 70, file: "2-1-code-you-didnt-write" },
+          { id: "2.2", title: "Safe APIs", goal: "Protect the interfaces that apps use to talk to each other.", seconds: 67, file: "2-2-safe-apis" },
+          { id: "2.3", title: "Security in the pipeline", goal: "Add quick, useful checks to the way code is shipped.", seconds: 70, file: "2-3-security-in-the-pipeline" },
+          { id: "2.4", title: "Fail safely and fix fast", goal: "Handle errors, record what matters, and respond to reports.", seconds: 80, file: "2-4-fail-safely-and-fix-fast" },
         ],
       },
     ],
   },
 ];
 
-/** What this viewer may see: live courses, and drafts too for a platform admin checking one. */
-export function coursesFor(admin: boolean, all: readonly Course[] = COURSES): Course[] {
-  return all.filter((c) => c.status === "live" || admin);
+/**
+ * What this viewer may see. Members: live courses, once the video storage is set up (a course whose videos can't play is
+ * not offered). A platform admin: everything, drafts included.
+ */
+export function coursesFor(admin: boolean, storageReady: boolean, all: readonly Course[] = COURSES): Course[] {
+  return admin ? [...all] : storageReady ? all.filter((c) => c.status === "live") : [];
 }
