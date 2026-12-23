@@ -1255,20 +1255,20 @@ html[data-ui="3"],
 /* The module row's sheet is this high; the selected module's button hangs below it. The mask rounds the sheet's two
    lower corners wherever the row is scrolled to, and leaves the button whole. */
 [data-ui="3"] .wj-notch-row {
-  --wj-notch-sheet: 78px;
+  --wj-notch-sheet: 86px;
   --m: #000 0 0;
   -webkit-mask:
-    linear-gradient(var(--m)) 0 0 / 100% 53px no-repeat,
-    linear-gradient(var(--m)) 50% 52px / calc(100% - 51px) 27px no-repeat,
-    radial-gradient(circle at 100% 0, #000 25.5px, transparent 26px) 0 52px / 26px 26px no-repeat,
-    radial-gradient(circle at 0 0, #000 25.5px, transparent 26px) 100% 52px / 26px 26px no-repeat,
-    linear-gradient(var(--m)) 0 78px / 100% 40px no-repeat;
+    linear-gradient(var(--m)) 0 0 / 100% 61px no-repeat,
+    linear-gradient(var(--m)) 50% 60px / calc(100% - 51px) 27px no-repeat,
+    radial-gradient(circle at 100% 0, #000 25.5px, transparent 26px) 0 60px / 26px 26px no-repeat,
+    radial-gradient(circle at 0 0, #000 25.5px, transparent 26px) 100% 60px / 26px 26px no-repeat,
+    linear-gradient(var(--m)) 0 86px / 100% 40px no-repeat;
   mask:
-    linear-gradient(var(--m)) 0 0 / 100% 53px no-repeat,
-    linear-gradient(var(--m)) 50% 52px / calc(100% - 51px) 27px no-repeat,
-    radial-gradient(circle at 100% 0, #000 25.5px, transparent 26px) 0 52px / 26px 26px no-repeat,
-    radial-gradient(circle at 0 0, #000 25.5px, transparent 26px) 100% 52px / 26px 26px no-repeat,
-    linear-gradient(var(--m)) 0 78px / 100% 40px no-repeat;
+    linear-gradient(var(--m)) 0 0 / 100% 61px no-repeat,
+    linear-gradient(var(--m)) 50% 60px / calc(100% - 51px) 27px no-repeat,
+    radial-gradient(circle at 100% 0, #000 25.5px, transparent 26px) 0 60px / 26px 26px no-repeat,
+    radial-gradient(circle at 0 0, #000 25.5px, transparent 26px) 100% 60px / 26px 26px no-repeat,
+    linear-gradient(var(--m)) 0 86px / 100% 40px no-repeat;
 }
 /* The place's name in ink, as the bottom bar names the place you're in; its arrow in a small disc of the accent's tint. */
 [data-ui="3"] [data-top-bar] .wj-top-title {
