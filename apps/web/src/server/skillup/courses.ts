@@ -142,6 +142,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "identity-for-ai-agents-season-2",
+    title: "Identity for AI Agents Season 2",
+    area: "Identity",
+    summary: "Run AI agents safely across a company: registration, delegation, monitoring and response.",
+    level: "advanced",
+    interests: ["identity", "cybersecurity", "ai"],
+    skills: ["AI Agent Security", "Workload Identity", "Non-Human Identity"],
+    status: "live",
+    modules: [
+      {
+        title: "Connect and authorise",
+        lessons: [
+          { id: "1.1", title: "How a platform vouches for an agent", goal: "Explain how a platform verifies a running agent and gives it a short-lived identity.", seconds: 109, file: "1-1-how-a-platform-vouches-for-an-agent" },
+          { id: "1.2", title: "OAuth for agents: whose access is it?", goal: "Choose between an agent's own access and access on behalf of a user.", seconds: 111, file: "1-2-oauth-for-agents-whose-access-is-it" },
+          { id: "1.3", title: "Token exchange, audience and scope", goal: "Exchange a user's token for a narrower one, and check it correctly at the API.", seconds: 104, file: "1-3-token-exchange-audience-and-scope" },
+          { id: "1.4", title: "Connect tools with MCP-style authorisation", goal: "Connect an agent to a remote tool server without sharing or forwarding tokens.", seconds: 112, file: "1-4-connect-tools-with-mcp-style-authorisation" },
+        ],
+      },
+      {
+        title: "Operate and respond",
+        lessons: [
+          { id: "2.1", title: "Fine-grained policy for agent actions", goal: "Write, test and introduce a policy that decides on each individual action.", seconds: 108, file: "2-1-fine-grained-policy-for-agent-actions" },
+          { id: "2.2", title: "Multi-agent chains and delegated limits", goal: "Keep authority, evidence and control intact when one agent calls another.", seconds: 106, file: "2-2-multi-agent-chains-and-delegated-limits" },
+          { id: "2.3", title: "Discover and govern agents at scale", goal: "Find unregistered agents, classify them by risk, and automate their governance.", seconds: 109, file: "2-3-discover-and-govern-agents-at-scale" },
+          { id: "2.4", title: "Measure, audit and mature the programme", goal: "Choose useful measures, test the evidence, and plan the next stage of improvement.", seconds: 108, file: "2-4-measure-audit-and-mature-the-programme" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-automation-season-1",
     title: "AI Automation Season 1",
     area: "AI at work",
@@ -472,6 +502,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-for-small-business",
+    title: "AI for Small Business",
+    area: "AI at work",
+    summary: "Use AI for listings, customer messages, marketing, invoices and a weekly routine.",
+    level: "beginner",
+    interests: ["ai", "marketing", "sales"],
+    skills: ["Small Business Management", "Entrepreneurship"],
+    status: "live",
+    modules: [
+      {
+        title: "Win and serve customers",
+        lessons: [
+          { id: "1.1", title: "Where AI can save you time", goal: "Choose the first task in your business where AI can save time safely.", seconds: 89, file: "1-1-where-ai-can-save-you-time" },
+          { id: "1.2", title: "Write product listings", goal: "Turn a short fact sheet into a clear and accurate product listing.", seconds: 93, file: "1-2-write-product-listings" },
+          { id: "1.3", title: "Answer customer messages faster", goal: "Build a set of approved replies, and use AI to adapt them safely.", seconds: 97, file: "1-3-answer-customer-messages-faster" },
+          { id: "1.4", title: "Plan a month of marketing", goal: "Create a one-month marketing plan that you have time to complete.", seconds: 84, file: "1-4-plan-a-month-of-marketing" },
+        ],
+      },
+      {
+        title: "Run the business",
+        lessons: [
+          { id: "2.1", title: "Quotes, invoices and reminders", goal: "Prepare clear quotes and invoices, and write polite payment reminders.", seconds: 97, file: "2-1-quotes-invoices-and-reminders" },
+          { id: "2.2", title: "Understand your sales figures", goal: "Read a simple sales table, calculate profit, and ask AI useful questions.", seconds: 103, file: "2-2-understand-your-sales-figures" },
+          { id: "2.3", title: "Stay safe and honest", goal: "Protect private data, recognise common scams, and avoid false claims and reviews.", seconds: 109, file: "2-3-stay-safe-and-honest" },
+          { id: "2.4", title: "A simple weekly routine", goal: "Build a one-hour weekly routine with AI, and decide what to do next.", seconds: 90, file: "2-4-a-simple-weekly-routine" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
@@ -682,6 +742,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-safety-for-every-employee",
+    title: "AI Safety for Every Employee",
+    area: "Security",
+    summary: "Use AI tools safely, and recognise AI-written phishing, cloned voices and payment fraud.",
+    level: "beginner",
+    interests: ["cybersecurity", "ai"],
+    skills: ["Security Awareness", "Phishing Awareness", "Cybersecurity Awareness"],
+    status: "live",
+    modules: [
+      {
+        title: "Recognise the risk",
+        lessons: [
+          { id: "1.1", title: "How AI changes everyday security", goal: "Explain how AI affects security at work, and use one simple habit to stay safe.", seconds: 90, file: "1-1-how-ai-changes-everyday-security" },
+          { id: "1.2", title: "What you may put into an AI tool", goal: "Decide what information is safe to enter into an AI tool, and remove what is not.", seconds: 93, file: "1-2-what-you-may-put-into-an-ai-tool" },
+          { id: "1.3", title: "Recognise AI-written phishing", goal: "Identify a phishing message by its request, even when the writing is perfect.", seconds: 92, file: "1-3-recognise-ai-written-phishing" },
+          { id: "1.4", title: "Recognise cloned voices and fake video", goal: "Respond safely to a call or video that may not be genuine.", seconds: 86, file: "1-4-recognise-cloned-voices-and-fake-video" },
+        ],
+      },
+      {
+        title: "Work safely",
+        lessons: [
+          { id: "2.1", title: "Verify payment and account changes", goal: "Check a payment or account-change request before any money or access moves.", seconds: 92, file: "2-1-verify-payment-and-account-changes" },
+          { id: "2.2", title: "Check AI answers before you use them", goal: "Find errors in an AI answer, and decide how much checking it needs.", seconds: 93, file: "2-2-check-ai-answers-before-you-use-them" },
+          { id: "2.3", title: "Add-ons, meeting assistants and other tools", goal: "Recognise the risks of unapproved AI tools, and request a safe alternative.", seconds: 93, file: "2-3-add-ons-meeting-assistants-and-other-tools" },
+          { id: "2.4", title: "Report quickly: the first ten minutes", goal: "Take the right steps in the first ten minutes after a mistake or an attack.", seconds: 99, file: "2-4-report-quickly-the-first-ten-minutes" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "sql-for-data-analysis-season-1",
     title: "SQL for Data Analysis Season 1",
     area: "Data",
@@ -767,6 +857,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Avoid misleading charts", goal: "Recognise problems with axes, selected data and cause, and correct them.", seconds: 102, file: "2-2-avoid-misleading-charts" },
           { id: "2.3", title: "Structure a short presentation", goal: "Organise a presentation as finding, evidence and action.", seconds: 95, file: "2-3-structure-a-short-presentation" },
           { id: "2.4", title: "Present to decision-makers", goal: "Present figures clearly, answer questions honestly, and agree the next step.", seconds: 94, file: "2-4-present-to-decision-makers" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "spreadsheet-skills",
+    title: "Spreadsheet Skills",
+    area: "Data",
+    summary: "Clean data, write reliable formulas, use pivot tables and build a monthly report.",
+    level: "beginner",
+    interests: ["data", "finance", "operations"],
+    skills: ["Excel", "Microsoft Excel", "Google Sheets", "Spreadsheets", "Pivot Tables"],
+    status: "live",
+    modules: [
+      {
+        title: "Data and formulas",
+        lessons: [
+          { id: "1.1", title: "Organise data as a proper table", goal: "Arrange data in rows and columns so that formulas and pivot tables work correctly.", seconds: 98, file: "1-1-organise-data-as-a-proper-table" },
+          { id: "1.2", title: "Clean the data", goal: "Find and correct extra spaces, numbers stored as text, unclear dates and duplicates.", seconds: 104, file: "1-2-clean-the-data" },
+          { id: "1.3", title: "Formulas and references", goal: "Write formulas that remain correct when you copy them to other cells.", seconds: 103, file: "1-3-formulas-and-references" },
+          { id: "1.4", title: "Conditional totals", goal: "Add, count and average only the records that meet your conditions.", seconds: 104, file: "1-4-conditional-totals" },
+        ],
+      },
+      {
+        title: "Analyse and report",
+        lessons: [
+          { id: "2.1", title: "Look up values in another table", goal: "Find a matching value with XLOOKUP or VLOOKUP, and handle values that are missing.", seconds: 99, file: "2-1-look-up-values-in-another-table" },
+          { id: "2.2", title: "Summarise with a pivot table", goal: "Build a pivot table that groups, totals and compares your data without formulas.", seconds: 101, file: "2-2-summarise-with-a-pivot-table" },
+          { id: "2.3", title: "IF logic and error checks", goal: "Use IF to label results, and find errors before a reader does.", seconds: 99, file: "2-3-if-logic-and-error-checks" },
+          { id: "2.4", title: "Build a reliable monthly report", goal: "Create a report that updates when you change one date, and check it before you share it.", seconds: 95, file: "2-4-build-a-reliable-monthly-report" },
         ],
       },
     ],
