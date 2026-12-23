@@ -442,6 +442,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-for-operations",
+    title: "AI for Operations",
+    area: "AI at work",
+    summary: "Use AI for minutes, procedures, bottlenecks, project plans and supplier emails.",
+    level: "beginner",
+    interests: ["ai", "operations"],
+    skills: ["Operations Management", "Process Improvement", "Project Coordination"],
+    status: "live",
+    modules: [
+      {
+        title: "Start well",
+        lessons: [
+          { id: "1.1", title: "What AI does well and badly in operations", goal: "Choose operations tasks that suit AI, and keep the decisions that need a person.", seconds: 88, file: "1-1-what-ai-does-well-and-badly-in-operations" },
+          { id: "1.2", title: "Turn meetings into actions and minutes", goal: "Produce short minutes and a complete action list from meeting notes.", seconds: 93, file: "1-2-turn-meetings-into-actions-and-minutes" },
+          { id: "1.3", title: "Write clear procedures with AI", goal: "Write a standard operating procedure that a new colleague can follow.", seconds: 92, file: "1-3-write-clear-procedures-with-ai" },
+          { id: "1.4", title: "Check facts, dates and responsibilities", goal: "Find the errors in an AI draft before anyone acts on it.", seconds: 92, file: "1-4-check-facts-dates-and-responsibilities" },
+        ],
+      },
+      {
+        title: "Use it to improve work",
+        lessons: [
+          { id: "2.1", title: "Find delays and bottlenecks", goal: "Use simple process data to find the slowest stage, and investigate its cause.", seconds: 99, file: "2-1-find-delays-and-bottlenecks" },
+          { id: "2.2", title: "Plan projects, risks and dependencies", goal: "Build a simple project plan with tasks, dependencies and prepared responses to risk.", seconds: 96, file: "2-2-plan-projects-risks-and-dependencies" },
+          { id: "2.3", title: "Supplier emails, comparisons and follow-ups", goal: "Write clear supplier emails, compare quotations fairly, and follow up on time.", seconds: 104, file: "2-3-supplier-emails-comparisons-and-follow-ups" },
+          { id: "2.4", title: "Measure and improve", goal: "Measure whether AI saves time without reducing quality, and follow a weekly routine.", seconds: 100, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
@@ -497,6 +527,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Protect keys, access and budget", goal: "Keep model keys secure, control who can use the model, and limit cost abuse.", seconds: 102, file: "2-2-protect-keys-access-and-budget" },
           { id: "2.3", title: "Detect and investigate incidents", goal: "Record the right evidence, detect misuse, and investigate an AI incident in order.", seconds: 112, file: "2-3-detect-and-investigate-incidents" },
           { id: "2.4", title: "Build a secure release process", goal: "Version, test, approve and release AI features so that every change can be reversed.", seconds: 113, file: "2-4-build-a-secure-release-process" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-app-security-season-3",
+    title: "AI App Security Season 3",
+    area: "Security",
+    summary: "Test, assure and govern AI security, and lead the response to an incident.",
+    level: "advanced",
+    interests: ["cybersecurity", "ai", "privacy"],
+    skills: ["AI Red Teaming", "AI Risk Management", "NIST AI RMF", "ISO 42001"],
+    status: "live",
+    modules: [
+      {
+        title: "Test and assure",
+        lessons: [
+          { id: "1.1", title: "Plan an authorised red-team exercise", goal: "Write the scope, permission and rules for an AI red-team exercise.", seconds: 100, file: "1-1-plan-an-authorised-red-team-exercise" },
+          { id: "1.2", title: "Build and score an adversarial test set", goal: "Build a repeatable set of misuse tests, and report the results by risk.", seconds: 105, file: "1-2-build-and-score-an-adversarial-test-set" },
+          { id: "1.3", title: "Assure the model and data supply chain", goal: "Collect evidence for every model and dataset, and control how it reaches production.", seconds: 105, file: "1-3-assure-the-model-and-data-supply-chain" },
+          { id: "1.4", title: "Privacy: memory, retention and deletion", goal: "Find where an AI system keeps personal data, and make deletion work.", seconds: 104, file: "1-4-privacy-memory-retention-and-deletion" },
+        ],
+      },
+      {
+        title: "Lead",
+        lessons: [
+          { id: "2.1", title: "Assess an AI supplier", goal: "Ask the right questions, check the evidence, and plan how to leave.", seconds: 101, file: "2-1-assess-an-ai-supplier" },
+          { id: "2.2", title: "Use four public frameworks", goal: "Choose between NIST, ISO, OWASP and MITRE ATLAS for each task.", seconds: 117, file: "2-2-use-four-public-frameworks" },
+          { id: "2.3", title: "Respond to a serious AI incident", goal: "Lead the first day of an AI incident, from the first report to recovery.", seconds: 110, file: "2-3-respond-to-a-serious-ai-incident" },
+          { id: "2.4", title: "Lead an AI security programme", goal: "Set priorities, assign owners, and report progress to senior management.", seconds: 103, file: "2-4-lead-an-ai-security-programme" },
         ],
       },
     ],
@@ -677,6 +737,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Work with dates and periods", goal: "Filter a period correctly, total each month, and compare months fairly.", seconds: 98, file: "2-2-work-with-dates-and-periods" },
           { id: "2.3", title: "Rank rows and calculate running totals", goal: "Use window functions to rank rows, build running totals, and find the top row per group.", seconds: 101, file: "2-3-rank-rows-and-calculate-running-totals" },
           { id: "2.4", title: "Check data quality and present a result", goal: "Test data for common errors, correct them openly, and present a result that others can trust.", seconds: 105, file: "2-4-check-data-quality-and-present-a-result" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "data-storytelling",
+    title: "Data Storytelling",
+    area: "Data",
+    summary: "Find the message in figures, choose the right chart and present it to decision-makers.",
+    level: "beginner",
+    interests: ["data", "operations"],
+    skills: ["Data Storytelling", "Data Visualization", "Business Reporting", "Presentation Skills"],
+    status: "live",
+    modules: [
+      {
+        title: "Find and show the message",
+        lessons: [
+          { id: "1.1", title: "Begin with the question", goal: "Define the question, the audience and the decision before you open the data.", seconds: 90, file: "1-1-begin-with-the-question" },
+          { id: "1.2", title: "Find the message in the figures", goal: "Compare figures, identify what matters, and write it as one clear sentence.", seconds: 96, file: "1-2-find-the-message-in-the-figures" },
+          { id: "1.3", title: "Choose the right chart", goal: "Match the chart to the comparison that the audience needs to see.", seconds: 99, file: "1-3-choose-the-right-chart" },
+          { id: "1.4", title: "Make a chart clear", goal: "Improve a chart with a message title, a useful order, limited colour and direct labels.", seconds: 95, file: "1-4-make-a-chart-clear" },
+        ],
+      },
+      {
+        title: "Present it honestly",
+        lessons: [
+          { id: "2.1", title: "Compare fairly", goal: "Use percentages, averages and base sizes correctly when you compare figures.", seconds: 102, file: "2-1-compare-fairly" },
+          { id: "2.2", title: "Avoid misleading charts", goal: "Recognise problems with axes, selected data and cause, and correct them.", seconds: 102, file: "2-2-avoid-misleading-charts" },
+          { id: "2.3", title: "Structure a short presentation", goal: "Organise a presentation as finding, evidence and action.", seconds: 95, file: "2-3-structure-a-short-presentation" },
+          { id: "2.4", title: "Present to decision-makers", goal: "Present figures clearly, answer questions honestly, and agree the next step.", seconds: 94, file: "2-4-present-to-decision-makers" },
         ],
       },
     ],
