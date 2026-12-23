@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 const COVERS: Record<string, string> = {
   Identity: "from-[#5b21b6] via-[#6d28d9] to-[#86198f]",
   Security: "from-[#0f3d63] via-[#075985] to-[#0f766e]",
+  Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };
 const icon = (I: LucideIcon) => <I className="size-8" strokeWidth={1.7} />;
