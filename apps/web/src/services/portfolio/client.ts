@@ -1,0 +1,52 @@
+"use client";
+import type { PortfolioDraft, PortfolioSources, OpenTo } from "@/domain/portfolio/portfolio";
+import { sections, xPost, type ShareMessage } from "@/wonderworks/listing/share";
+
+export interface PortfolioStatus {
+  id: string;
+  slug: string | null;
+  publishedAt: string | null;
+  hash: string | null;
+  openTo: OpenTo;
+  takenDown: boolean;
+}
+export interface MyPortfolio {
+  draft: PortfolioDraft;
+  sources: PortfolioSources;
+  status: PortfolioStatus | null;
+}
+
+async function call<T>(method: string, json?: unknown): Promise<T> {
+  const res = await fetch("/api/portfolio", { method, headers: { "content-type": "application/json" }, body: json === undefined ? undefined : JSON.stringify(json) });
+  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
+  return data;
+}
+
+/** The member's own portfolio, from the browser. */
+export const portfolioApi = {
+  mine: () => call<MyPortfolio>("GET"),
+  save: (draft: PortfolioDraft) => call<{ slugProblem: string }>("PUT", { draft }),
+  // Pressed in the preview, which shows exactly the page this hash names: the press is the confirmation.
+  publish: (hash: string) => call<{ status: PortfolioStatus }>("POST", { action: "publish", hash, confirmed: true }),
+  unpublish: () => call("POST", { action: "unpublish" }),
+  pictures: "/api/portfolio/media",
+  addPicture: async (file: File): Promise<string> => {
+    const { preparePhoto } = await import("@/wonderworks/photo");
+    const fd = new FormData();
+    fd.append("file", await preparePhoto(file));
+    const res = await fetch("/api/portfolio/media", { method: "POST", body: fd });
+    const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+    if (!res.ok || !data.id) throw new Error(data.error ?? `Upload failed (${res.status})`);
+    return data.id;
+  },
+};
+
+export const portfolioPath = (slug: string) => `/p/${encodeURIComponent(slug)}`;
+
+/** What Share says about a portfolio: the name and headline its page shows, and the link. */
+export function portfolioMessage(name: string, headline: string, url: string): ShareMessage {
+  const head = `${name}'s portfolio`;
+  const text = sections(head, headline, url);
+  return { subject: head, body: text, whatsapp: text, text: sections(head, headline), x: xPost(head, headline, "#Portfolio"), caption: text };
+}

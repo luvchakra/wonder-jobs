@@ -80,7 +80,7 @@ export const networkApi = {
   save: (p: NetworkProfileInput) => call<{ profile: NetworkProfile }>("/api/network/me", { method: "PUT", json: p }),
   leave: () => call("/api/network/me", { method: "DELETE" }),
   people: (q: string) => call<{ people: Suggested[] }>(`/api/network/people?q=${encodeURIComponent(q)}`),
-  member: (id: string) => call<{ member: MemberView }>(person(id)),
+  member: (id: string) => call<{ member: MemberView; portfolio?: string }>(person(id)),
   photoUrl: (id: string) => `${person(id)}/photo`,
   // The Connect sheet shows the note and what the other person sees before Send, so this press is the confirmation.
   connect: (id: string, how: string, note: string) => call<{ member: MemberView }>(person(id), { method: "POST", json: { action: "connect", how, note, confirmed: true } }),

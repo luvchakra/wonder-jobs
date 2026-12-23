@@ -255,6 +255,7 @@ export const dayAgo = () => new Date(Date.now() - 864e5).toISOString();
 const PUBLIC_PAGE = /^\/(?:j\/[A-Za-z0-9_.~-]{1,120}|s\/([a-z]{2,20})\/[A-Za-z0-9_.~-]{1,120})$/;
 /** Or a community on the network (owner, 2026-11-23: share a community), which names no module. */
 const COMMUNITY_PAGE = /^\/app\/network\/communities\/cm_[A-Za-z0-9_-]{6,40}$/;
+const PORTFOLIO_PAGE = /^\/p\/[a-z0-9-]{3,40}$/;
 
 export interface PostInput {
   text: string;
@@ -279,9 +280,10 @@ export async function publishPost(s: Session, input: PostInput, confirmed?: bool
   const photos = await claimMedia(me.tenant_id, input.media ?? []);
   if (!text && !photos.length) throw new HiringError("Write something first.", 400);
   const page = input.about?.page ?? "";
-  const community = page ? COMMUNITY_PAGE.test(page) : false;
+  // A community, or a portfolio page (owner, 2026-12-23): neither belongs to a module.
+  const community = page ? COMMUNITY_PAGE.test(page) || PORTFOLIO_PAGE.test(page) : false;
   const m = page && !community ? PUBLIC_PAGE.exec(page) : null;
-  if (page && !m && !community) throw new HiringError("Only a listing's public page or a community can go with a post.", 400);
+  if (page && !m && !community) throw new HiringError("Only a listing's public page, a community or a portfolio can go with a post.", 400);
   const about = m || community ? (input.about?.title ?? "").replace(/\s+/g, " ").trim().slice(0, 140) : "";
   // A post names a module only when it carries that module's listing; the module open when + was pressed says nothing.
   const fromModule = m ? (m[1] ?? "jobs") : "";
