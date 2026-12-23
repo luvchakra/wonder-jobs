@@ -412,6 +412,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-for-customer-support",
+    title: "AI for Customer Support",
+    area: "AI at work",
+    summary: "Use AI to draft replies, sort tickets and hand over to a person well.",
+    level: "beginner",
+    interests: ["ai", "support"],
+    skills: ["Customer Support", "Customer Service", "Help Desk"],
+    status: "live",
+    modules: [
+      {
+        title: "Write better replies",
+        lessons: [
+          { id: "1.1", title: "What AI does well, and badly, in support", goal: "Choose the support tasks that suit AI, and keep the ones that need your judgement.", seconds: 96, file: "1-1-what-ai-does-well-and-badly-in-support" },
+          { id: "1.2", title: "Draft replies with a clear brief", goal: "Give AI the facts, the outcome and the limits it needs to draft a usable reply.", seconds: 89, file: "1-2-draft-replies-with-a-clear-brief" },
+          { id: "1.3", title: "Keep the tone right with upset customers", goal: "Reply to an upset customer with a specific apology, a clear action and suitable words.", seconds: 96, file: "1-3-keep-the-tone-right-with-upset-customers" },
+          { id: "1.4", title: "Check before you send", goal: "Check every draft for wrong facts, unauthorised promises and private data.", seconds: 96, file: "1-4-check-before-you-send" },
+        ],
+      },
+      {
+        title: "Run the support desk",
+        lessons: [
+          { id: "2.1", title: "Sort and prioritise tickets", goal: "Use AI labels and simple priority rules, so that urgent customers are answered first.", seconds: 99, file: "2-1-sort-and-prioritise-tickets" },
+          { id: "2.2", title: "Help articles and approved answers", goal: "Turn repeated questions into accurate help articles that people and AI can use.", seconds: 94, file: "2-2-help-articles-and-approved-answers" },
+          { id: "2.3", title: "Chatbots and handing over to a person", goal: "Plan a clear handover, and continue a chatbot conversation without repeated questions.", seconds: 88, file: "2-3-chatbots-and-handing-over-to-a-person" },
+          { id: "2.4", title: "Measure quality and improve", goal: "Review replies fairly, choose useful measures, and improve one thing each week.", seconds: 98, file: "2-4-measure-quality-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
@@ -437,6 +467,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Limit what it can do", goal: "Reduce an AI app's tools, permissions and spending to what it needs.", seconds: 87, file: "2-2-limit-what-it-can-do" },
           { id: "2.3", title: "Test it like an attacker", goal: "Plan tests that find unsafe answers before release.", seconds: 89, file: "2-3-test-it-like-an-attacker" },
           { id: "2.4", title: "Run it safely", goal: "Monitor an AI app after launch, respond to problems, and guide staff.", seconds: 86, file: "2-4-run-it-safely" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-app-security-season-2",
+    title: "AI App Security Season 2",
+    area: "Security",
+    summary: "Secure retrieval, tools, agents, keys and releases in applications built on AI.",
+    level: "intermediate",
+    interests: ["cybersecurity", "ai", "development"],
+    skills: ["RAG Security", "AI Agent Security", "Threat Modeling"],
+    status: "live",
+    modules: [
+      {
+        title: "Design it safely",
+        lessons: [
+          { id: "1.1", title: "Threat-model an AI application", goal: "Map an AI application, find where trust changes, and choose controls for the main threats.", seconds: 99, file: "1-1-threat-model-an-ai-application" },
+          { id: "1.2", title: "Secure retrieval", goal: "Apply permissions, document checks and vector store controls to a retrieval system.", seconds: 110, file: "1-2-secure-retrieval" },
+          { id: "1.3", title: "Secure tool calls", goal: "Design tools that check every request, and enforce permissions outside the model.", seconds: 104, file: "1-3-secure-tool-calls" },
+          { id: "1.4", title: "Secure agents and tool servers", goal: "Limit what an agent can combine, and approve the tool servers that it connects to.", seconds: 109, file: "1-4-secure-agents-and-tool-servers" },
+        ],
+      },
+      {
+        title: "Run it safely",
+        lessons: [
+          { id: "2.1", title: "Guardrails and their limits", goal: "Place input and output controls, measure them, and know what they can't do.", seconds: 109, file: "2-1-guardrails-and-their-limits" },
+          { id: "2.2", title: "Protect keys, access and budget", goal: "Keep model keys secure, control who can use the model, and limit cost abuse.", seconds: 102, file: "2-2-protect-keys-access-and-budget" },
+          { id: "2.3", title: "Detect and investigate incidents", goal: "Record the right evidence, detect misuse, and investigate an AI incident in order.", seconds: 112, file: "2-3-detect-and-investigate-incidents" },
+          { id: "2.4", title: "Build a secure release process", goal: "Version, test, approve and release AI features so that every change can be reversed.", seconds: 113, file: "2-4-build-a-secure-release-process" },
         ],
       },
     ],
@@ -587,6 +647,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Count, sum and average", goal: "Calculate counts, totals and averages, and explain how missing values affect them.", seconds: 102, file: "2-2-count-sum-and-average" },
           { id: "2.3", title: "Group results with GROUP BY and HAVING", goal: "Calculate a total for each group, and keep only the groups that meet a condition.", seconds: 102, file: "2-3-group-results-with-group-by-and-having" },
           { id: "2.4", title: "Answer a business question from start to finish", goal: "Turn a business question into a query, check the result, and report it clearly.", seconds: 103, file: "2-4-answer-a-business-question-from-start-to-finish" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "sql-for-data-analysis-season-2",
+    title: "SQL for Data Analysis Season 2",
+    area: "Data",
+    summary: "Combine tables, work with dates, rank rows and check data quality.",
+    level: "intermediate",
+    interests: ["data"],
+    skills: ["SQL Joins", "Window Functions", "Data Quality"],
+    status: "live",
+    modules: [
+      {
+        title: "Combine tables",
+        lessons: [
+          { id: "1.1", title: "Keys and relationships", goal: "Identify the keys in a set of tables, and explain how the tables are related.", seconds: 105, file: "1-1-keys-and-relationships" },
+          { id: "1.2", title: "Join two tables with INNER JOIN", goal: "Combine related tables with INNER JOIN, and summarise the result.", seconds: 96, file: "1-2-join-two-tables-with-inner-join" },
+          { id: "1.3", title: "Keep unmatched rows with LEFT JOIN", goal: "Use LEFT JOIN to keep unmatched rows, and avoid counting values twice.", seconds: 102, file: "1-3-keep-unmatched-rows-with-left-join" },
+          { id: "1.4", title: "Create categories with CASE", goal: "Use CASE to put rows into clear categories, and count each category.", seconds: 98, file: "1-4-create-categories-with-case" },
+        ],
+      },
+      {
+        title: "Analyse and check",
+        lessons: [
+          { id: "2.1", title: "Use subqueries and WITH", goal: "Divide a complex question into steps, using a subquery or a WITH clause.", seconds: 96, file: "2-1-use-subqueries-and-with" },
+          { id: "2.2", title: "Work with dates and periods", goal: "Filter a period correctly, total each month, and compare months fairly.", seconds: 98, file: "2-2-work-with-dates-and-periods" },
+          { id: "2.3", title: "Rank rows and calculate running totals", goal: "Use window functions to rank rows, build running totals, and find the top row per group.", seconds: 101, file: "2-3-rank-rows-and-calculate-running-totals" },
+          { id: "2.4", title: "Check data quality and present a result", goal: "Test data for common errors, correct them openly, and present a result that others can trust.", seconds: 105, file: "2-4-check-data-quality-and-present-a-result" },
         ],
       },
     ],
