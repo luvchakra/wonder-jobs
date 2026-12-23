@@ -162,11 +162,16 @@ export function VideoPlayer({
       if (!v.paused && a.paused) v.pause();
     } else if (v.paused) void v.play().catch(() => {});
   };
+  /** Whether the video holds this lesson's place, asked again after a wait. */
+  const holds = useRef(false);
+  useEffect(() => {
+    holds.current = !busy && loaded === src;
+  }, [busy, loaded, src]);
   /** The sound file takes over from the video, from the same moment. */
   const lead = async () => {
     const [a, v] = [audio.current, video.current];
     if (!a || !soundUrl || leading) return;
-    const carry = v && !busy && loaded === src && v.readyState > 0;
+    const carry = v && holds.current;
     if (carry) put(a, { currentTime: v.currentTime });
     let allowed = true;
     // Paused by the learner, it stays so; a video only about to start counts as playing.
@@ -175,6 +180,11 @@ export function VideoPlayer({
     if (a.src !== soundUrl) return;
     // Refused without a tap: the video goes on with its own sound, and the next tap tries again.
     if (!allowed && !audioOnly) return;
+    if (v && holds.current) {
+      // The learner may have skipped or paused while it was starting; a phone's own pause, on locking, doesn't count.
+      if (Math.abs(v.currentTime - a.currentTime) > 0.3) put(a, { currentTime: v.currentTime });
+      if (v.paused && v.played.length && !document.hidden) a.pause();
+    }
     put(v, { muted: true });
     setLed(soundUrl);
     if (audioOnly) setLoaded("");
