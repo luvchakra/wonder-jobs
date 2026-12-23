@@ -7,9 +7,9 @@ export const QUANTUM_PROGRAMMING: WrittenCourse = {
   area: "Quantum computing",
   summary: "Build, run and compare your first circuits in Python, up to an entangled pair of qubits.",
   level: "beginner",
-  interests: ["development", "ai"],
+  interests: ["quantum", "development", "ai"],
   skills: ["Qiskit", "PennyLane", "Quantum Programming", "Quantum Circuits"],
-  status: "draft",
+  status: "live",
   modules: [
     {
       title: "One qubit in Qiskit",
