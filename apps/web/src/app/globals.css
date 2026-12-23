@@ -1270,16 +1270,38 @@ html[data-ui="3"],
     radial-gradient(circle at 0 0, #000 25.5px, transparent 26px) 100% 52px / 26px 26px no-repeat,
     linear-gradient(var(--m)) 0 78px / 100% 40px no-repeat;
 }
-/* The place's name: the one line of gradient text on a page. */
+/* The place's name in ink, as the bottom bar names the place you're in; its arrow in a small disc of the accent's tint. */
 [data-ui="3"] [data-top-bar] .wj-top-title {
-  width: fit-content;
-  max-width: 100%;
-  font-weight: 800;
+  font-size: 1.625rem;
+  font-weight: 700;
   letter-spacing: -0.03em;
-  background: var(--wj-gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+}
+[data-ui="3"] [data-top-bar] .wj-top-title-long {
+  font-size: 1.25rem;
+}
+[data-ui="3"] [data-top-bar] .wj-top-chevron {
+  position: relative;
+  background: transparent;
+  color: var(--wj-brand-700);
+}
+[data-ui="3"] [data-top-bar] .wj-top-chevron::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 9999px;
+  background: var(--wj-brand-50);
+}
+[data-ui="3"] [data-top-bar] .wj-top-chevron > svg {
+  position: relative;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+/* The Network mark is one of the icons here, the same grey. */
+[data-ui="3"] [data-top-bar] .wj-top-icon:not([aria-current="page"]) > svg {
+  color: inherit;
+}
+[data-ui="3"] [data-top-bar] .wj-top-icon > span.bg-danger-600 {
+  background: var(--wj-pink-500);
 }
 /* Where the browser can't blur, the bars are nearly solid, so what scrolls under them never shows through the words. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1287,12 +1309,16 @@ html[data-ui="3"],
     background: rgba(255, 255, 255, 0.96);
   }
 }
+/* The avatar in one ring, the selected module's. */
 [data-ui="3"] [data-top-bar] .wj-top-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
   border: 0;
-  box-shadow: 0 0 0 2px var(--wj-surface), 0 0 0 3.5px var(--wj-brand-300);
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--wj-brand-300);
 }
 [data-ui="3"] [data-top-bar] .wj-top-avatar[aria-expanded="true"] {
-  box-shadow: 0 0 0 2px var(--wj-surface), 0 0 0 4px var(--wj-brand-500);
+  box-shadow: 0 0 0 2.5px var(--wj-brand-600);
 }
 [data-ui="3"] [data-bottom-bar]:not([data-notch]) {
   background: var(--wj-glass);

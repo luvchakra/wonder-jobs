@@ -9,7 +9,7 @@ import { effectiveUi, UI_PREVIEW_KEY, UI_STORED_KEY, isUiVersion, uiLayout, type
  * The platform's choice is fetched once per page load (edge-cached) and remembered in this browser, so the next load
  * paints the right look at once (`UI_EARLY_APPLY` in <head>).
  */
-const THEME = { 1: "#f6f6fb", 2: "#ffffff", 3: "#f7f6fd" } as const;
+const THEME = { 1: "#f6f6fb", 2: "#ffffff", 3: "#ffffff" } as const;
 const listeners = new Set<() => void>();
 let request: Promise<unknown> | null = null;
 
@@ -78,6 +78,9 @@ export function platformUiChanged(version: UiVersion) {
 /** Mounted once in the root layout: learns the platform's choice and applies it. Renders nothing. */
 export function UiSync() {
   useEffect(() => {
+    // The early script set data-ui before React ran, so apply() has nothing to change on such a load: the phone's status
+    // bar takes the third UI's white here, so it and the top bar are one surface.
+    if (current() === 3) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME[3]);
     request ??= fetch("/api/ui")
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
