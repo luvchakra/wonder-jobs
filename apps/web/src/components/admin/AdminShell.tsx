@@ -132,6 +132,8 @@ export const SUB_PAGES: Record<string, string> = {
   "/platform/billing/discounts": "/platform/billing/prices",
   // A reference page, reached from Feature switches, so Settings has room for Platform keys (owner, 2026-11-06).
   [`${LAKE}/protocols`]: `${LAKE}/settings`,
+  // Settings already has its five links.
+  [`${LAKE}/skill-up`]: `${LAKE}/settings`,
 };
 
 /** The page a path belongs to: the longest link that it is, or sits under. The Overview matches only itself. */
