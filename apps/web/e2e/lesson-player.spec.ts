@@ -401,6 +401,34 @@ test.describe("Lesson player", () => {
     });
   });
 
+  test("PLAYER-005 a skip or a pause made while the sound takes over from the video is kept", async ({ page }, info) => {
+    info.skip(info.project.name !== "Mobile Chrome" || LIVE, "Android phone, with the sound made slow to start");
+    for (const [key, skipped] of [["l", 10], ["k", 0]] as const) {
+      // The sound starts, but the player hears of it only when the test says so.
+      await page.addInitScript(() => {
+        const w = window as unknown as { begun?: boolean; carryOn?: () => void };
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = async function () {
+          await play.call(this);
+          if (this.tagName !== "AUDIO" || this.duration < 5 || w.begun) return;
+          w.begun = true;
+          await new Promise<void>((r) => (w.carryOn = r));
+        };
+      });
+      await playing(page);
+      await page.waitForFunction(() => (window as unknown as { begun?: boolean }).begun);
+      const at = (await state(page)).time;
+      await page.keyboard.press(key);
+      await page.waitForTimeout(300);
+      await page.evaluate(() => (window as unknown as { carryOn: () => void }).carryOn());
+      await becomes(page, { lead: "audio", paused: key === "k" });
+      const now = (await state(page)).time;
+      expect(now).toBeGreaterThanOrEqual(at + skipped - 0.5);
+      expect(now).toBeLessThan(at + skipped + 6);
+      if (key === "k") expect(await lesson(page).evaluate((b) => b.querySelector("audio")!.paused)).toBe(true);
+    }
+  });
+
   test("PLAYER-003 the sleep timer pauses the lesson when its minutes are up", async ({ page }, info) => {
     info.skip(info.project.name === "firefox" || info.project.name === "webkit", "Chromium and Android");
     await playing(page, { clock: true });
