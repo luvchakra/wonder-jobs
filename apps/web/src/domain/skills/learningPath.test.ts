@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
 import { lessonKey, lessonsOf } from "./courses";
-import { MAX_PATH, moveInPath, myLearning, resumeLesson, togglePath } from "./learningPath";
+import { MAX_PATH, moveInPath, myLearning, nextOnPath, pathProgress, resumeLesson, togglePath } from "./learningPath";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
 const [a, b, c] = [by("iam-season-1"), by("ai-for-hr"), by("cloud-security-foundations")];
@@ -10,13 +10,12 @@ const slugs = (x: { slug: string }[]) => x.map((y) => y.slug);
 
 describe("learning path", () => {
   it("is empty for a member who has added and opened nothing", () => {
-    expect(myLearning(COURSES, { path: [], last: {}, watched: [] })).toEqual({ taking: [], done: [], path: [], current: undefined });
+    expect(myLearning(COURSES, { path: [], last: {}, watched: [] })).toEqual({ taking: [], done: [], path: [], next: undefined });
   });
 
   it("counts a course as taken from the first lesson opened, the latest first", () => {
     const m = myLearning(COURSES, { path: [], last: { [a.slug]: { lesson: "1.1", at: "2026-12-20T10:00:00Z" }, [b.slug]: { lesson: "1.1", at: "2026-12-22T10:00:00Z" } }, watched: [all(c)[0]] });
     expect(slugs(m.taking)).toEqual([b.slug, a.slug, c.slug]);
-    expect(m.current).toBe(b);
   });
 
   it("keeps the member's order, leaves out courses that aren't open, and moves on from a finished one", () => {
@@ -24,7 +23,27 @@ describe("learning path", () => {
     expect(m.path).toEqual([b, a]);
     expect(m.done).toEqual([b]);
     expect(m.taking).toEqual([]);
-    expect(m.current).toBe(a);
+    expect(m.next).toBe(a);
+  });
+
+  it("leaves a paused course out of what's being taken and what plays next", () => {
+    const m = myLearning(COURSES, { path: [a.slug, b.slug], last: { [a.slug]: { lesson: "1.1", at: "2026-12-22T10:00:00Z" } }, watched: [], paused: [a.slug] });
+    expect(m.taking).toEqual([]);
+    expect(m.next).toBe(b);
+    expect(m.path).toEqual([a, b]);
+  });
+
+  it("plays on in order, comes back for a skipped course, and stops when nothing is left", () => {
+    expect(nextOnPath([a, b, c], { watched: [] }, a.slug)).toBe(b);
+    expect(nextOnPath([a, b, c], { watched: [], paused: [b.slug] }, a.slug)).toBe(c);
+    expect(nextOnPath([a, b, c], { watched: [] }, c.slug)).toBe(a);
+    expect(nextOnPath([a, b], { watched: all(b) }, a.slug)).toBeUndefined();
+  });
+
+  it("adds up the whole path", () => {
+    const total = lessonsOf(a).length + lessonsOf(b).length;
+    expect(pathProgress([a, b], all(b))).toMatchObject({ watched: lessonsOf(b).length, total });
+    expect(pathProgress([b], all(b)).minutesLeft).toBe(0);
   });
 
   it("carries on at the lesson left part-way, then the next one, then any skipped", () => {
