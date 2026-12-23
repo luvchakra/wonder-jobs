@@ -115,11 +115,15 @@ describe("Find's row, whatever is searched", () => {
     expect(coursesForSearch(all, { query: "zurich", titles: ["Data analyst", "Clerk", "Cook"] })).toEqual([]);
   });
 
-  it("else what the place is about, else the member's interests, else the catalogue's first, never one to skip", () => {
+  it("with no words, shows what the place is about, else the member's interests, else the catalogue's first, never one to skip", () => {
     expect(got({ query: "", about: "Teaching" })[0].slug).toBe("ai-for-teachers");
-    expect(got({ query: "sofa", interests: ["quantum"] }).every((c) => c.interests.includes("quantum"))).toBe(true);
-    expect(got({ query: "sofa", max: 2 }).map((c) => c.slug)).toEqual(all.slice(0, 2).map((c) => c.slug));
-    expect(got({ query: "sofa", skip: all.map((c) => c.slug) })).toEqual([]);
+    expect(got({ query: "", interests: ["quantum"] }).every((c) => c.interests.includes("quantum"))).toBe(true);
+    expect(got({ query: "", max: 2 }).map((c) => c.slug)).toEqual(all.slice(0, 2).map((c) => c.slug));
+    expect(got({ query: "", skip: all.map((c) => c.slug) })).toEqual([]);
+  });
+
+  it("never fills a search with the member's interests or the place's own subject", () => {
+    for (const query of ["psychology", "sofa", "pastry chef"]) expect(got({ query, about: "Teaching", interests: ["identity"] })).toEqual([]);
   });
 });
 
@@ -135,7 +139,7 @@ describe("a model's picks on Find", () => {
     expect(row[0].asked).toBeUndefined();
   });
 
-  it("shows the member's interests when it says none fits, not a match by words", () => {
-    expect(got([], { interests: ["quantum"] }).every((x) => x.course.interests.includes("quantum"))).toBe(true);
+  it("shows no course when it says none fits, though words would match", () => {
+    expect(got([])).toEqual([]);
   });
 });

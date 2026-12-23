@@ -12,7 +12,7 @@ const MAX = 20;
 const LISTINGS = 24;
 type Kept = Record<string, { at: number; picks: FindPicks }>;
 /** Under the account's own prefix, so signing out removes it (`forgetLocalCopy`). */
-const place = () => `${readUserCookie() ?? "none"}:wj.findpicks`;
+const place = () => `${readUserCookie() ?? "none"}:wj.findpicks2`;
 function read(): Kept {
   try {
     return (JSON.parse(localStorage.getItem(place()) ?? "{}") as Kept | null) ?? {};
@@ -48,18 +48,18 @@ function picksFor(key: string, body: string): Promise<FindPicks | null> {
 }
 
 /**
- * What a model picks for this search from its words and the listings found (`server/skillup/suggest.ts`), once the search
- * is over; undefined until then, with no words searched, when it can't say, or when `ai_match` doesn't run without asking.
+ * What a model picks for this search from its words and the listings found (`server/skillup/suggest.ts`). "waiting" until
+ * it answers; undefined when it isn't asked (`ai` off, no words searched, `ai_match` doesn't run by itself) or can't say.
  */
-export function usePicks({ query, module, titles, skills, settled }: { query: string; module: string; titles: readonly string[]; skills: readonly string[][]; settled: boolean }): FindPicks | undefined {
+export function usePicks({ query, module, titles, skills, settled, ai }: { query: string; module: string; titles: readonly string[]; skills: readonly string[][]; settled: boolean; ai: boolean }): FindPicks | "waiting" | undefined {
   const policy = useAutomationStore((s) => s.policy);
   const level = useAutomationStore((s) => s.defaultLevel);
   const words = query.trim().toLowerCase().slice(0, 160);
   const listings = useMemo(() => titles.slice(0, LISTINGS).map((t, i) => ({ title: t.slice(0, 120), skills: (skills[i] ?? []).slice(0, 6).map((s) => s.slice(0, 60)) })), [titles, skills]);
-  const on = settled && !!words && resolveCapability("ai_match", policy, level) === "run";
+  const on = ai && !!words && resolveCapability("ai_match", policy, level) === "run";
   // The list's order and Refine don't change what was searched, so they ask nothing new.
   const key = `${module}|${words}|${listings.length ? 1 : 0}`;
-  const ask = useDebounced(on ? key : "", 600);
+  const ask = useDebounced(on && settled ? key : "", 600);
   const [got, setGot] = useState<{ key: string; picks: FindPicks | null }>();
   useEffect(() => {
     if (!ask || ask !== key) return;
@@ -69,5 +69,6 @@ export function usePicks({ query, module, titles, skills, settled }: { query: st
       live = false;
     };
   }, [ask, key, words, module, listings]);
-  return on && got?.key === key ? (got.picks ?? undefined) : undefined;
+  if (!on) return undefined;
+  return got?.key === key ? (got.picks ?? undefined) : "waiting";
 }

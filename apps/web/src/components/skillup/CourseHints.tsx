@@ -5,6 +5,7 @@ import { coursesForFind, coursesPicked, prefsFromProfile, type CourseBrief } fro
 import { rupees } from "@/domain/skills/coursePrice";
 import { CourseCover } from "@/components/skillup/CourseCard";
 import { CommunitiesHint, CommunityHint, useCommunityFor } from "@/components/network/CommunityHint";
+import { cn } from "@/lib/cn";
 import { readUserCookie } from "@/lib/auth/browser";
 import { useCareerStore } from "@/store/career";
 import { usePicks } from "@/components/skillup/usePicks";
@@ -34,11 +35,12 @@ function openCourses(): Promise<CourseBrief[]> {
 
 /**
  * Skill Up courses and a community, as one slim row among Find's results in every module (owner, 2026-12-23: "start
- * suggesting relevant courses, keep it compact", "add the suggestions in every category of find"): what fits the search
- * first, by its words at once (`coursesForFind`) and then as a model picks (`usePicks`), and the way to all communities when none fits. A list item for `ResultsGrid`'s `between`.
+ * suggesting relevant courses, keep it compact", "add the suggestions in every category of find"): what a
+ * model picks for the search (`usePicks`), its place held until it answers. Matching by words (`coursesForFind`) is only for
+ * when no model is asked or it can't answer. No course shows when none fits, and the way to all communities when no community does. A list item for `ResultsGrid`'s `between`.
  * A course already started, finished or on the learning path isn't suggested.
  */
-export function CourseHints({ query, skills = NONE, titles, noun, module, about, settled }: { query: string; /** What each listing found asks for; keep the array stable. */ skills?: string[][]; /** Their titles, in the same order. */ titles: string[]; /** "jobs" */ noun: string; module: string; /** What the module is about, when the search says nothing. */ about?: string; /** No search is running, so the listings are all here and a model may be asked. */ settled: boolean }) {
+export function CourseHints({ query, skills = NONE, titles, noun, module, about, settled, ai = true }: { query: string; /** What each listing found asks for; keep the array stable. */ skills?: string[][]; /** Their titles, in the same order. */ titles: string[]; /** "jobs" */ noun: string; module: string; /** What the module is about, when the search says nothing. */ about?: string; /** No search is running, so the listings are all here and a model may be asked. */ settled: boolean; /** False where a search is never sent to a model. */ ai?: boolean }) {
   const [courses, setCourses] = useState<CourseBrief[]>();
   useEffect(() => {
     let off = false;
@@ -56,14 +58,16 @@ export function CourseHints({ query, skills = NONE, titles, noun, module, about,
   // While a search runs its listings keep arriving: the cards come first, this row catches up.
   const found = useDeferredValue(skills);
   const named = useDeferredValue(titles);
-  const picks = usePicks({ query, module, titles, skills, settled });
+  const answer = usePicks({ query, module, titles, skills, settled, ai });
+  const waiting = answer === "waiting";
+  const picks = waiting ? undefined : answer;
   const hints = useMemo(() => {
     // Titles say a listing's field only where listings name skills: a sofa's title or a pro's says nothing to learn.
     const o = { query, skills: found, titles: found.length ? named : NO_TITLES, about, interests, max: 2, skip: [...path, ...Object.keys(last), ...watched.map((k) => k.split("/")[0])] };
     return picks ? coursesPicked(courses ?? [], picks.courses, o) : coursesForFind(courses ?? [], o);
   }, [courses, picks, query, found, named, about, interests, path, last, watched]);
   const fitting = useCommunityFor(query, module);
-  const community = picks?.community ?? fitting;
+  const community = picks ? picks.community : fitting;
   if (!courses) return null;
   const card = ({ course: c, asked }: (typeof hints)[number]) => (
     <Link key={c.slug} href={courseHref(c)} className={CARD}>
@@ -81,13 +85,19 @@ export function CourseHints({ query, skills = NONE, titles, noun, module, about,
   );
   return (
     <li className="col-span-full">
-      <div role="group" aria-label="Learn and connect" className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3">
-        <p className="shrink-0 text-[12px] font-semibold text-ink-3">Learn and connect{picks && <span className="font-normal"> · Picked by AI</span>}</p>
+      <div role="group" aria-label="Learn and connect" aria-busy={waiting} className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3">
+        <p className="shrink-0 text-[12px] font-semibold text-ink-3">Learn and connect{picks && (hints.length > 0 || community) && <span className="font-normal"> · Picked by AI</span>}</p>
         {/* The community comes second, so on a phone it shows beside the first course before any swipe. */}
         <div className="wj-scrollbar-none -mx-4 flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto scroll-px-4 px-4 md:mx-0 md:scroll-px-0 md:px-0">
-          {hints.slice(0, 1).map(card)}
-          {community ? <CommunityHint c={community} className={CARD} /> : <CommunitiesHint className={CARD} />}
-          {hints.slice(1).map(card)}
+          {waiting ? (
+            [0, 1].map((i) => <span key={i} aria-hidden className={cn(CARD, "bg-bg-soft motion-safe:animate-pulse")} />)
+          ) : (
+            <>
+              {hints.slice(0, 1).map(card)}
+              {community ? <CommunityHint c={community} className={CARD} /> : <CommunitiesHint className={CARD} />}
+              {hints.slice(1).map(card)}
+            </>
+          )}
         </div>
       </div>
     </li>
