@@ -10,6 +10,7 @@ import {
   ChevronDown,
   CreditCard,
   Database,
+  GraduationCap,
   LayoutDashboard,
   Menu,
   Search,
@@ -37,8 +38,9 @@ const LAKE = "/platform/jobs-lake";
 /**
  * The WonderWorks admin rail (owner, 2026-11-02: "rename, reorganize, merge based on new design. make it generic
  * WonderWorks design, instead of jobs specific terms. keep the menus to minimum while not losing any function").
- * Overview also holds Feedback (what members and visitors wrote to us). Two sections. Data: where listings come from (Sources), what they are (Listings), and who offers them
- * (Organisations: companies, schools, practices, organisers, shops). Platform: keeping it running (Operations),
+ * Overview also holds Feedback (what members and visitors wrote to us). Three sections. Data: where listings come from (Sources), what they are (Listings), and who offers them
+ * (Organisations: companies, schools, practices, organisers, shops). Learning: Skill Up's courses and
+ * their tests (owner, 2026-12-23: "add section for managing courses"). Platform: keeping it running (Operations),
  * money (Billing) and settings. Pages that belong to another page are reached from it (SUB_PAGES), not the rail:
  * Add a source from Sources and Import, Storage limits from Databases; DDBs (each module's own data database) are under Sources. Alerts are on Health,
  * source credentials on Source keys, and the WorksLake protocol under Feature switches. Paths keep their old names (`/platform/jobs-lake/...`); only what people read changed.
@@ -89,6 +91,16 @@ export const ADMIN_MENUS: AdminMenu[] = [
     ],
   },
   {
+    id: "courses",
+    section: "Learning",
+    label: "Courses",
+    icon: GraduationCap,
+    links: [
+      { href: `${LAKE}/courses`, label: "All courses" },
+      { href: `${LAKE}/skill-up`, label: "Tests & exams" },
+    ],
+  },
+  {
     id: "operations",
     section: "Platform",
     label: "Operations",
@@ -135,8 +147,6 @@ export const SUB_PAGES: Record<string, string> = {
   "/platform/billing/discounts": "/platform/billing/prices",
   // A reference page, reached from Feature switches, so Settings has room for Platform keys (owner, 2026-11-06).
   [`${LAKE}/protocols`]: `${LAKE}/settings`,
-  // Settings already has its five links.
-  [`${LAKE}/skill-up`]: `${LAKE}/settings`,
 };
 
 /** The page a path belongs to: the longest link that it is, or sits under. The Overview matches only itself. */

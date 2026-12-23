@@ -9,12 +9,12 @@ type Data = { rules: TestRules; courses: { slug: string; title: string }[] };
 type NumberKey = keyof typeof RULE_RANGE;
 type SwitchKey = { [K in keyof TestRules]: TestRules[K] extends boolean ? K : never }[keyof TestRules];
 
-/** Admin → Settings → Skill Up tests (owner, 2026-12-23: "if there's anything that should be configurable, put it in the platform admin section so I can control it from there"). */
+/** Admin → Courses → Tests & exams (owner, 2026-12-23: "if there's anything that should be configurable, put it in the platform admin section so I can control it from there"). */
 export default function SkillUpTestsPage() {
   const { data, error, reload } = useAdmin<Data>("skill-up");
   return (
     <>
-      <PageTitle title="Skill Up tests" subtitle="The rules for every course's quizzes, final assessment and certification exam. A test someone has already started keeps the time and pass mark it began with." />
+      <PageTitle title="Tests & exams" subtitle="The rules for every course's quizzes, final assessment and certification exam. A test someone has already started keeps the time and pass mark it began with." />
       {error && <LoadError error={error} onRetry={reload} />}
       {!data && !error && <Loading />}
       {data && <Editor key={JSON.stringify(data.rules)} data={data} onSaved={reload} />}

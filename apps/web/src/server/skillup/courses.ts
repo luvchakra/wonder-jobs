@@ -1,4 +1,4 @@
-import { isWritten, type Course } from "@/domain/skills/courses";
+import type { Course } from "@/domain/skills/courses";
 import { listed } from "./written";
 import { WRITTEN_COURSES } from "./written/index";
 
@@ -8,7 +8,7 @@ import { WRITTEN_COURSES } from "./written/index";
  *
  * Each lesson's `file` is its name in the private media bucket: `<slug>/<file>.mp4`, with captions at `<slug>/<file>.vtt`
  * (`courseMedia.ts` signs a short-lived link). A course opens to members when its `status` is "live" and the bucket's keys
- * are set in Admin → Platform keys; an admin sees every course. This file is written from the recorded courses, so a new season is a
+ * are set in Admin → Platform keys, unless Admin → Courses says otherwise (`catalogue.ts`); an admin sees every course. This file is written from the recorded courses, so a new season is a
  * new entry here plus its files in the bucket. Courses to read are in `written/` and join the list at its end.
  */
 export const COURSES: readonly Course[] = [
@@ -592,6 +592,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-for-teachers",
+    title: "AI for Teachers",
+    area: "AI at work",
+    summary: "Plan lessons, explain ideas at each level, write quizzes and give feedback, with clear rules for students.",
+    level: "beginner",
+    interests: ["ai"],
+    skills: ["Teaching", "Lesson Planning", "Education Technology"],
+    status: "live",
+    modules: [
+      {
+        title: "Prepare lessons",
+        lessons: [
+          { id: "1.1", title: "Where AI helps a teacher", goal: "Decide which teaching tasks suit AI, and which decisions must stay with you.", seconds: 100, file: "1-1-where-ai-helps-a-teacher" },
+          { id: "1.2", title: "Plan a lesson with AI", goal: "Produce a lesson plan with a clear objective, realistic timings and the right level.", seconds: 104, file: "1-2-plan-a-lesson-with-ai" },
+          { id: "1.3", title: "Explain one idea at three levels", goal: "Create explanations and examples that suit students at different levels.", seconds: 104, file: "1-3-explain-one-idea-at-three-levels" },
+          { id: "1.4", title: "Check AI materials before class", goal: "Check the facts, the answers and the suitability of any AI material before students see it.", seconds: 102, file: "1-4-check-ai-materials-before-class" },
+        ],
+      },
+      {
+        title: "Assess and guide",
+        lessons: [
+          { id: "2.1", title: "Write quizzes and marking criteria", goal: "Create questions that test your objective, and criteria that make marking consistent.", seconds: 98, file: "2-1-write-quizzes-and-marking-criteria" },
+          { id: "2.2", title: "Give useful feedback faster", goal: "Turn your own notes into clear feedback, and keep every mark as your decision.", seconds: 99, file: "2-2-give-useful-feedback-faster" },
+          { id: "2.3", title: "Students and AI: rules and honest work", goal: "Set clear rules for students, and respond fairly when you have a concern.", seconds: 101, file: "2-3-students-and-ai-rules-and-honest-work" },
+          { id: "2.4", title: "Protect students' data and build a routine", goal: "Keep students' information private, and use AI safely in a simple weekly routine.", seconds: 104, file: "2-4-protect-students-data-and-build-a-routine" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-project-managers",
+    title: "AI for Project Managers",
+    area: "AI at work",
+    summary: "Use AI for scope, estimates, risks, reports and change requests, with your judgement in charge.",
+    level: "intermediate",
+    interests: ["operations", "ai"],
+    skills: ["Project Management", "Risk Management", "Project Planning"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan the project",
+        lessons: [
+          { id: "1.1", title: "Which project tasks suit AI", goal: "Sort your project work into tasks that AI can draft, tasks it can support, and decisions you keep.", seconds: 105, file: "1-1-which-project-tasks-suit-ai" },
+          { id: "1.2", title: "From a goal to a work breakdown", goal: "Turn a goal into a scope, a list of deliverables and a work breakdown structure.", seconds: 100, file: "1-2-from-a-goal-to-a-work-breakdown" },
+          { id: "1.3", title: "Estimate with ranges and past data", goal: "Produce an estimate with a range, based on what similar work really took.", seconds: 105, file: "1-3-estimate-with-ranges-and-past-data" },
+          { id: "1.4", title: "Requirements and acceptance criteria", goal: "Write requirements that can be tested, and agree in advance what \"finished\" means.", seconds: 99, file: "1-4-requirements-and-acceptance-criteria" },
+        ],
+      },
+      {
+        title: "Run the project",
+        lessons: [
+          { id: "2.1", title: "A risk register that is used", goal: "Score risks, choose a response, and keep the register part of your weekly work.", seconds: 105, file: "2-1-a-risk-register-that-is-used" },
+          { id: "2.2", title: "Status reports for different readers", goal: "Produce honest status reports for a sponsor, a team and a customer from one set of facts.", seconds: 104, file: "2-2-status-reports-for-different-readers" },
+          { id: "2.3", title: "Manage change requests", goal: "Calculate how a change affects time and cost, and get a recorded decision.", seconds: 109, file: "2-3-manage-change-requests" },
+          { id: "2.4", title: "Lessons, confidentiality and routine", goal: "Turn experience into changes, protect project information, and follow a weekly routine.", seconds: 110, file: "2-4-lessons-confidentiality-and-routine" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
@@ -892,6 +952,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "sql-for-data-analysis-season-3",
+    title: "SQL for Data Analysis Season 3",
+    area: "Data",
+    summary: "Compare rows, build cohorts and funnels, reuse queries and make them faster.",
+    level: "advanced",
+    interests: ["data"],
+    skills: ["Advanced SQL", "Query Optimization", "Cohort Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Answer harder questions",
+        lessons: [
+          { id: "1.1", title: "Compare each row with the previous one", goal: "Use LAG and LEAD to compare a row with the one before it or after it.", seconds: 106, file: "1-1-compare-each-row-with-the-previous-one" },
+          { id: "1.2", title: "Cohorts and repeat customers", goal: "Calculate a repeat rate, and follow groups of customers by the month they first bought.", seconds: 105, file: "1-2-cohorts-and-repeat-customers" },
+          { id: "1.3", title: "Funnels and conversion", goal: "Count the people at each step of a process, and find where most of them stop.", seconds: 99, file: "1-3-funnels-and-conversion" },
+          { id: "1.4", title: "Pivot rows into columns with CASE", goal: "Turn a long result into a compact grid, and check that no value is lost.", seconds: 100, file: "1-4-pivot-rows-into-columns-with-case" },
+        ],
+      },
+      {
+        title: "Work like an analyst",
+        lessons: [
+          { id: "2.1", title: "Combine results: UNION, INTERSECT, EXCEPT", goal: "Combine two result sets, find what they share, and find what is missing from one of them.", seconds: 107, file: "2-1-combine-results-union-intersect-except" },
+          { id: "2.2", title: "Views and reusable queries", goal: "Save a query as a view, and write queries that are easy to run again.", seconds: 98, file: "2-2-views-and-reusable-queries" },
+          { id: "2.3", title: "Why a query is slow: indexes and plans", goal: "Read a simple query plan, and explain when an index helps.", seconds: 101, file: "2-3-why-a-query-is-slow-indexes-and-plans" },
+          { id: "2.4", title: "A full analysis project: question to report", goal: "Take a business question through definitions, queries and checks to a short report.", seconds: 106, file: "2-4-a-full-analysis-project-question-to-report" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "python-for-data-analysis-season-1",
     title: "Python for Data Analysis Season 1",
     area: "Data",
@@ -982,6 +1072,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "dashboards-and-kpis",
+    title: "Dashboards and KPIs",
+    area: "Data",
+    summary: "Choose the right measures, define them exactly and build a dashboard that people use.",
+    level: "intermediate",
+    interests: ["data", "operations"],
+    skills: ["Dashboards", "KPI Reporting", "Business Intelligence"],
+    status: "live",
+    modules: [
+      {
+        title: "Choose the measures",
+        lessons: [
+          { id: "1.1", title: "One reader, one decision", goal: "Decide who a dashboard is for, which decision it supports, and whether you need one.", seconds: 91, file: "1-1-one-reader-one-decision" },
+          { id: "1.2", title: "Choose your KPIs", goal: "Connect each key measure to a goal and a target, and keep the list short.", seconds: 100, file: "1-2-choose-your-kpis" },
+          { id: "1.3", title: "Define each measure exactly", goal: "Write a definition with a formula, a source and an owner, so that everyone gets the same number.", seconds: 101, file: "1-3-define-each-measure-exactly" },
+          { id: "1.4", title: "Leading and lagging measures", goal: "Combine early signals with final results, and reduce the side effects of targets.", seconds: 105, file: "1-4-leading-and-lagging-measures" },
+        ],
+      },
+      {
+        title: "Build the dashboard",
+        lessons: [
+          { id: "2.1", title: "Design the layout", goal: "Arrange a page so that the reader sees the most important information first.", seconds: 101, file: "2-1-design-the-layout" },
+          { id: "2.2", title: "Prepare the data", goal: "Organise data into facts and dimensions, so that every chart uses the same figures.", seconds: 107, file: "2-2-prepare-the-data" },
+          { id: "2.3", title: "Filters, comparisons and alerts", goal: "Let readers explore safely, compare equal periods, and send alerts that lead to action.", seconds: 99, file: "2-3-filters-comparisons-and-alerts" },
+          { id: "2.4", title: "Launch, review and retire", goal: "Check a dashboard before launch, review it regularly, and remove it when it isn't needed.", seconds: 102, file: "2-4-launch-review-and-retire" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "spreadsheet-skills",
     title: "Spreadsheet Skills",
     area: "Data",
@@ -1013,11 +1133,3 @@ export const COURSES: readonly Course[] = [
   },
   ...WRITTEN_COURSES.map(listed),
 ];
-
-/**
- * What this viewer may see. Members: live courses, those with videos only once the video storage is set up (a course whose
- * videos can't play is not offered). A platform admin: everything, drafts included.
- */
-export function coursesFor(admin: boolean, storageReady: boolean, all: readonly Course[] = COURSES): Course[] {
-  return admin ? [...all] : all.filter((c) => c.status === "live" && (storageReady || isWritten(c)));
-}

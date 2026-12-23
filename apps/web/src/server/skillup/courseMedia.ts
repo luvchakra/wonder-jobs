@@ -66,3 +66,17 @@ export async function lessonMedia(keys: MediaKeys, base: string): Promise<Lesson
     return { ok: false, reason: "unreachable" };
   }
 }
+
+/** The largest video taken into memory for its sound; a lesson is a few minutes and a few megabytes. */
+const MAX_FILM_BYTES = 80 * 1024 * 1024;
+
+/** One lesson's whole video, for the server's own use; null when it can't be had. */
+export async function lessonFilm(keys: MediaKeys, base: string): Promise<Buffer | null> {
+  try {
+    const r = await fetch(signedUrl(keys, `${base}.mp4`, { seconds: 60 }), { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    if (!r.ok || Number(r.headers.get("content-length") ?? 0) > MAX_FILM_BYTES) return null;
+    return Buffer.from(await r.arrayBuffer());
+  } catch {
+    return null;
+  }
+}

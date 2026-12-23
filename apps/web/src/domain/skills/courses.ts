@@ -29,8 +29,12 @@ export interface Course {
   /** Skill names, as postings and profiles write them, that this course teaches. */
   skills: string[];
   modules: CourseModule[];
-  /** draft: only platform admins see it. live: every signed-in member. */
+  /** Until an admin chooses who may open it (Admin → Courses). draft: only platform admins. live: every signed-in member. */
   status: "draft" | "live";
+  /** Renamed by an admin: its thumbnail has the first title on it, so the drawn cover is used. */
+  plainCover?: true;
+  /** Sent only to a platform admin: who sees this course, when that isn't everyone. */
+  note?: string;
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s*\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -52,7 +56,7 @@ export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(
  * `public/courses/lessons/<slug>--<1-1>.webp` (16:9). Each family of courses has its own colour and all share the title
  * bar, so a series reads as one. A course without them gets a drawn cover.
  */
-export const THUMBNAILS: readonly string[] = ["quantum-computing-basics", "quantum-programming", "quantum-gates-and-entanglement", "iam-season-1", "iam-season-2", "iam-season-3", "identity-for-ai-agents", "ai-automation-season-1", "ai-governance-foundations", "ai-for-marketing", "ai-for-hr", "ai-for-finance", "ai-for-sales", "ai-app-security", "cloud-security-foundations", "security-operations-basics", "dpdp-for-it-teams", "application-security-basics", "ai-automation-season-2", "ai-automation-season-3", "sql-for-data-analysis-season-1", "prompt-writing-for-work", "ai-app-security-season-2", "sql-for-data-analysis-season-2", "ai-for-customer-support", "ai-app-security-season-3", "data-storytelling", "ai-for-operations", "identity-for-ai-agents-season-2", "spreadsheet-skills", "ai-for-small-business", "ai-safety-for-every-employee", "ai-for-job-seekers", "python-for-data-analysis-season-1", "ai-for-software-developers", "statistics-for-work"];
+export const THUMBNAILS: readonly string[] = ["quantum-computing-basics", "quantum-programming", "quantum-gates-and-entanglement", "iam-season-1", "iam-season-2", "iam-season-3", "identity-for-ai-agents", "ai-automation-season-1", "ai-governance-foundations", "ai-for-marketing", "ai-for-hr", "ai-for-finance", "ai-for-sales", "ai-app-security", "cloud-security-foundations", "security-operations-basics", "dpdp-for-it-teams", "application-security-basics", "ai-automation-season-2", "ai-automation-season-3", "sql-for-data-analysis-season-1", "prompt-writing-for-work", "ai-app-security-season-2", "sql-for-data-analysis-season-2", "ai-for-customer-support", "ai-app-security-season-3", "data-storytelling", "ai-for-operations", "identity-for-ai-agents-season-2", "spreadsheet-skills", "ai-for-small-business", "ai-safety-for-every-employee", "ai-for-job-seekers", "python-for-data-analysis-season-1", "ai-for-software-developers", "statistics-for-work", "sql-for-data-analysis-season-3", "dashboards-and-kpis", "ai-for-project-managers", "ai-for-teachers"];
 export const thumbnailOf = (slug: string, lesson?: string) => (!THUMBNAILS.includes(slug) ? null : lesson ? `/courses/lessons/${slug}--${lesson.replace(".", "-")}.webp` : `/courses/${slug}.webp`);
 
 /** How a watched lesson is remembered in the member's Skill Up progress. */

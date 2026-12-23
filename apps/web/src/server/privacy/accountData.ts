@@ -11,6 +11,7 @@ import { eraseSafety, exportSafety } from "../modules/safety";
 import { eraseSent, exportSent } from "../sentAccount";
 import { eraseMarketplace, exportMarketplace } from "../marketplace/account";
 import { eraseNetwork, exportNetwork } from "../network/account";
+import { eraseCourseInvites, exportCourseInvites } from "../skillup/catalogue";
 import { eraseCommunities, exportCommunities } from "../network/communities";
 
 export interface AccountData {
@@ -42,4 +43,6 @@ export const ACCOUNT_DATA: AccountData[] = [
   // What the person sent to companies and schools: Easy Apply applications, module requests, bookings (owner,
   // 2026-11-22: deleted with the account, with a full warning first).
   { key: "sent", export: exportSent, erase: eraseSent },
+  // Skill Up courses an admin opened to chosen people, by email.
+  { key: "courseInvites", export: exportCourseInvites, erase: eraseCourseInvites },
 ];

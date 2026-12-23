@@ -18,6 +18,7 @@ async function sampleCourse(page: Page) {
   const film = readFileSync(join(__dirname, "data", "lesson.webm"));
   await page.route("**/api/skill-up/courses", (r) => r.fulfill({ json: { courses: [course] } }));
   await page.route("**/api/skill-up/courses/video**", (r) => r.fulfill({ json: { url: `/e2e-lesson.webm?${new URL(r.request().url()).searchParams.get("lesson")}`, captions: "WEBVTT\n\n00:00.000 --> 00:39.900\nA test caption.\n" } }));
+  await page.route("**/api/skill-up/courses/audio**", (r) => r.fulfill({ path: join(__dirname, "data", "lesson-sound.webm"), contentType: "audio/webm" }));
   await page.route("**/e2e-lesson.webm**", (r) => {
     const [from, to] = (/bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? "") ?? ["", "0", ""]).slice(1);
     const end = to ? Math.min(Number(to), film.length - 1) : film.length - 1;
@@ -45,19 +46,34 @@ async function playing(page: Page, options: { clock?: boolean } = {}) {
 
 const lesson = (page: Page) => page.locator("#lesson");
 const button = (page: Page, name: string) => lesson(page).getByRole("button", { name, exact: true });
+/** What the learner hears and sees: the sound file's place when it leads (touch, audio only), else the video's. */
 const state = (page: Page) =>
-  lesson(page)
-    .locator("video")
-    .first()
-    .evaluate((v: HTMLVideoElement) => ({ time: v.currentTime, length: v.duration, paused: v.paused, ended: v.ended, rate: v.playbackRate, muted: v.muted, volume: v.volume, name: v.getAttribute("aria-label") ?? "", fit: getComputedStyle(v).objectFit, full: !!document.fullscreenElement, mini: !!document.pictureInPictureElement }));
+  lesson(page).evaluate((box) => {
+    const video = box.querySelector("video");
+    const lead = box.querySelector<HTMLElement>("[data-lead]")?.dataset.lead ?? "";
+    const m = lead === "audio" ? box.querySelector("audio")! : video;
+    return { lead, time: m?.currentTime ?? 0, length: m?.duration ?? 0, paused: m?.paused ?? true, ended: m?.ended ?? false, rate: m?.playbackRate ?? 1, muted: m?.muted ?? false, volume: m?.volume ?? 1, name: video?.getAttribute("aria-label") ?? "", fit: video ? getComputedStyle(video).objectFit : "", full: !!document.fullscreenElement, mini: !!document.pictureInPictureElement };
+  });
+/** The picture beside the sound: how far apart they are, and whether it's playing. */
+const picture = (page: Page) =>
+  lesson(page).evaluate((box) => {
+    const [v, a] = [box.querySelector("video")!, box.querySelector("audio")!];
+    return { apart: Math.abs(v.currentTime - a.currentTime), paused: v.paused, muted: v.muted, loaded: !!v.currentSrc && v.readyState > 0 };
+  });
 const becomes = (page: Page, part: Partial<Awaited<ReturnType<typeof state>>>) => expect.poll(() => state(page), { timeout: 15_000 }).toMatchObject(part);
 const jump = (page: Page, share: number) =>
-  lesson(page)
-    .locator("video")
-    .first()
-    .evaluate((v: HTMLVideoElement, s) => {
-      v.currentTime = v.duration * s;
-    }, share);
+  lesson(page).evaluate((box, s) => {
+    const m = box.querySelector<HTMLElement>("[data-lead]")!.dataset.lead === "audio" ? box.querySelector("audio")! : box.querySelector("video")!;
+    m.currentTime = m.duration * s;
+  }, share);
+/** What a phone does to the page when it locks or another app opens: hides it and pauses the video, never the sound. */
+const away = (page: Page, hidden: boolean) =>
+  page.evaluate((h) => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (h ? "hidden" : "visible") });
+    if (h) document.querySelectorAll("video").forEach((v) => v.pause());
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
 const nearEnd = (page: Page) => jump(page, 0.985);
 const on = (page: Page, name: RegExp | string) => page.getByRole("menuitemcheckbox", { name });
 
@@ -148,6 +164,34 @@ async function everySetting(page: Page, phone: boolean) {
     await expect.poll(async () => (await state(page)).name, { timeout: 15_000 }).not.toBe(name);
     await becomes(page, { paused: false });
   });
+}
+
+/** The sound alone, and back to the picture at the same moment. */
+async function audioOnly(page: Page, phone: boolean) {
+  await jump(page, 0.2);
+  const at = (await state(page)).time;
+  await press(page, phone, "Audio only");
+  await becomes(page, { lead: "audio", paused: false, muted: false });
+  expect((await state(page)).time).toBeGreaterThan(at - 1);
+  await expect(lesson(page).getByText("Audio only", { exact: true })).toBeVisible();
+  await expect.poll(async () => (await picture(page)).loaded).toBe(false);
+  await press(page, phone, "Pause");
+  await becomes(page, { paused: true });
+  await press(page, phone, "Play");
+  await becomes(page, { paused: false });
+}
+
+/** Locked, or in another app: the lesson plays on, the next one starts, and the picture catches up after. */
+async function background(page: Page) {
+  const before = await state(page);
+  await away(page, true);
+  await expect.poll(async () => (await state(page)).time, { timeout: 15_000 }).toBeGreaterThan(before.time + 2);
+  await becomes(page, { paused: false, lead: "audio" });
+  await nearEnd(page);
+  await expect.poll(async () => (await state(page)).name, { timeout: 15_000 }).not.toBe(before.name);
+  await expect.poll(async () => (await state(page)).time, { timeout: 15_000 }).toBeGreaterThan(1);
+  await becomes(page, { paused: false, lead: "audio" });
+  await away(page, false);
 }
 
 /** The sleep timer in minutes, with the page's clock moved on. */
@@ -331,6 +375,29 @@ test.describe("Lesson player", () => {
       await becomes(page, { full: true });
       await gear(page, true, /Mini player/);
       await becomes(page, { mini: true, full: false });
+    });
+  });
+
+  test("PLAYER-004 audio only, and playing on with the phone locked or in another app", async ({ page }, info) => {
+    info.skip(info.project.name === "firefox" || info.project.name === "webkit", "Chromium and Android");
+    const phone = info.project.name === "Mobile Chrome";
+    await playing(page);
+    if (phone)
+      await test.step("Video mode: the sound leads and the picture keeps step", async () => {
+        await becomes(page, { lead: "audio", paused: false, muted: false });
+        await expect.poll(() => picture(page), { timeout: 15_000 }).toMatchObject({ muted: true, paused: false });
+        await expect.poll(async () => (await picture(page)).apart).toBeLessThan(0.35);
+        await background(page);
+        await expect.poll(async () => ((p) => p.loaded && !p.paused && p.apart < 0.35)(await picture(page)), { timeout: 15_000 }).toBe(true);
+      });
+    await test.step("Audio only", async () => {
+      await audioOnly(page, phone);
+      await info.attach("audio only", { body: await page.screenshot(), contentType: "image/png" });
+      if (phone) await jump(page, 0);
+      await background(page);
+      await press(page, phone, "Audio only");
+      await expect.poll(async () => ((p) => p.loaded && !p.paused && p.apart < 0.35)(await picture(page)), { timeout: 15_000 }).toBe(true);
+      await becomes(page, { paused: false });
     });
   });
 
