@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PREFS, keyAction, parsePrefs, stepSpeed } from "./player";
+import { cueAt, DEFAULT_PREFS, keyAction, parseCues, parsePrefs, stepSpeed } from "./player";
 
 describe("lesson player rules", () => {
   it("steps the speed within the list", () => {
@@ -28,5 +28,15 @@ describe("lesson player rules", () => {
     expect(keyAction({ key: " " }, "other")).toBeNull();
     expect(keyAction({ key: "ArrowDown" }, "page")).toBeNull();
     expect(keyAction({ key: "ArrowDown" }, "player")).toEqual({ do: "volume", by: -0.05 });
+  });
+  it("reads captions with their times", () => {
+    const cues = parseCues("WEBVTT\n\nNOTE a note\n\n1\n00:00.000 --> 00:02.500 align:center\nHello <b>there</b>\nR&amp;D\n\n01:00:01.000 --> 01:00:02.000\nLater\n");
+    expect(cues).toEqual([
+      { from: 0, to: 2.5, text: "Hello there\nR&D" },
+      { from: 3601, to: 3602, text: "Later" },
+    ]);
+    expect(cueAt(cues, 1)).toBe("Hello there\nR&D");
+    expect(cueAt(cues, 2.5)).toBe("");
+    expect(parseCues(null)).toEqual([]);
   });
 });
