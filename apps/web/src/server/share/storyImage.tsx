@@ -26,6 +26,8 @@ export interface StoryCard {
   image?: string | null;
   /** A photo of the listing itself (a shop's product photo) as a data URI: shown large, in place of the logo. */
   photo?: string | null;
+  /** The photo is a 16:9 picture that fills its frame (a course's thumbnail), not a product on white. */
+  wide?: boolean;
   /** The listing's public link, shown at the foot so a screenshot still says where to go. */
   url: string;
   /** Where the link is and what it does: "See the job and apply at the link in the message" (an image can't be tapped). */
@@ -140,9 +142,9 @@ export function storyImage(c: StoryCard): ImageResponse {
 
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "space-around", paddingTop: 40, paddingBottom: 40 }}>
           {c.photo && (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 620, borderRadius: 40, background: "#ffffff", overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.35)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: c.wide ? 527 : 620, borderRadius: 40, background: "#ffffff", overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.35)" }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws a plain img */}
-              <img src={c.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <img src={c.photo} alt="" style={{ width: "100%", height: "100%", objectFit: c.wide ? "cover" : "contain" }} />
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column" }}>

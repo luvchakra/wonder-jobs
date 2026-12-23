@@ -15,6 +15,9 @@ import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/compone
 import { finishedLearning } from "@/components/skillup/learnTime";
 import { useStudy } from "@/components/skillup/study/useStudy";
 import { LessonReading } from "@/components/skillup/LessonReading";
+import { courseShare, SKILL_UP_SHARE } from "@/components/skillup/share";
+import { ListingShare } from "@/wonderworks/listing/ShareButton";
+import { usePostAbout } from "@/wonderworks/chrome/postTarget";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { cn } from "@/lib/cn";
@@ -22,15 +25,15 @@ import { cn } from "@/lib/cn";
 const BACK = { href: "/app/skill-up", label: "Skill Up" };
 
 /** A WonderWorks course: the lesson being watched or read, then every lesson by module. */
-export default function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ play?: string; path?: string }> }) {
+export default function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ play?: string; path?: string; lesson?: string }> }) {
   const { slug } = use(params);
-  const { play, path } = use(searchParams);
+  const { play, path, lesson } = use(searchParams);
   const courses = useCourses();
   if (courses === undefined) return <PageLoading label="Opening the course…" />;
   if (courses === null) return <ErrorState page title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
   if (!course) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
-  return <CourseView key={course.slug} course={course} courses={courses} play={play === "1"} onPath={path === "1"} />;
+  return <CourseView key={`${course.slug} ${lesson ?? ""}`} course={course} courses={courses} shared={lesson} play={play === "1"} onPath={path === "1"} />;
 }
 
 /** A lesson's thumbnail in the list, with a tick once it's watched or read; the plain icon for a course without thumbnails. */
@@ -67,14 +70,14 @@ function YourProgress({ course }: { course: Course }) {
   );
 }
 
-function CourseView({ course, courses, play, onPath }: { course: Course; courses: Course[]; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
+function CourseView({ course, courses, shared, play, onPath }: { course: Course; courses: Course[]; /** The lesson a shared link names: shown first, wherever this member left off. */ shared?: string; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
   const watched = useWatched();
   const markWatched = useCareerStore((s) => s.markLessonWatched);
   const last = useLastLessons()[course.slug];
   const opened = useCareerStore((s) => s.openedLesson);
   const progress = courseProgress(course, watched);
   // The lesson opened; until one is, where they left off (or the first, once all are done).
-  const [chosen, setChosen] = useState<CourseLesson>();
+  const [chosen, setChosen] = useState<CourseLesson | undefined>(() => lessonsOf(course).find((l) => l.id === shared));
   const [playing, setPlaying] = useState(play);
   const [ending, setEnding] = useState(false);
   const [replay, setReplay] = useState(0);
@@ -91,6 +94,12 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${onPath ? "?path=1" : ""}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the lesson it opened with
   }, []);
+  // Once they start it or move on, a reload opens where they left off, not the shared lesson again.
+  const moved = playing || chosen?.id !== shared;
+  useEffect(() => {
+    if (shared && moved) window.history.replaceState(window.history.state, "", `${window.location.pathname}${onPath ? "?path=1" : ""}`);
+  }, [shared, moved, onPath]);
+  usePostAbout(course.limited ? null : { page: courseShare(course).url, title: course.title, module: SKILL_UP_SHARE });
   const open = (l: CourseLesson) => {
     setEnding(false);
     if (playing && l.id === current.id) setReplay((n) => n + 1);
@@ -122,7 +131,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
   const more = courses.filter((c) => c.slug !== course.slug && c.area === course.area);
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader back={BACK} title={course.title} description={course.summary} className="mb-3 md:mb-4" />
+      <PageHeader back={BACK} title={course.title} description={course.summary} actions={!course.limited && <ListingShare {...courseShare(course)} text="Share course" />} className="mb-3 md:mb-4" />
       <p className="mb-4 text-[13px] text-ink-3">
         <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min{isWritten(course) ? " to read" : " · English captions"}
       </p>
@@ -154,10 +163,15 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
             />
           )}
           {onPath && <PathStrip course={course} courses={courses} ended={ending} />}
-          <h2 className="mt-3 text-[17px] font-semibold text-ink">
-            {current.id} {current.title}
-          </h2>
-          <p className="text-[14px] text-ink-3">{current.goal}</p>
+          <div className="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
+            <div className="min-w-0">
+              <h2 className="text-[17px] font-semibold text-ink">
+                {current.id} {current.title}
+              </h2>
+              <p className="text-[14px] text-ink-3">{current.goal}</p>
+            </div>
+            {!course.limited && <ListingShare key={current.id} {...courseShare(course, current)} text={current.written ? "Share lesson" : "Share video"} className="shrink-0" />}
+          </div>
           {current.written && (
             <LessonReading
               key={current.id}

@@ -7,7 +7,7 @@ import { audienceOf, networkApi, type NetComment, type NetQuoted, type NetUpdate
 import { AUDIENCE_LABEL, AUDIENCE_SEEN } from "./audience";
 import { ListingCard } from "./ListingCard";
 import { relativeTime } from "@/lib/format";
-import { moduleById } from "@/modules/registry";
+import { attachedLabel } from "@/modules/registry";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/common/Avatar";
 import { Button } from "@/components/common/Button";
@@ -50,7 +50,7 @@ function Photos({ ids }: { ids: string[] }) {
 
 function Body({ u, quoted }: { u: Pick<NetQuoted, "kind" | "text" | "href" | "about" | "module" | "member" | "media">; quoted?: boolean }) {
   const post = isPost(u.kind);
-  const moduleLabel = moduleById(u.module)?.label ?? "";
+  const moduleLabel = attachedLabel(u.module);
   if (!u.text && !(post && u.href) && !u.media?.length) return null;
   return (
     <>
@@ -354,7 +354,7 @@ export function FeedCard({ u: initial, onDelete, onReport, onReshared, highlight
   const [resharing, setResharing] = useState(false);
   const post = isPost(u.kind);
   const shared = u.kind === "shared";
-  const moduleLabel = moduleById(u.module)?.label ?? "";
+  const moduleLabel = attachedLabel(u.module);
   const pick = async (r: Reaction | null) => {
     const before = u;
     const had = !!u.myReaction;
