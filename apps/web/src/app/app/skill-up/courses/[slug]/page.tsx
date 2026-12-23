@@ -3,7 +3,7 @@ import { use, useEffect, useState } from "react";
 import { BookOpen, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
 import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
-import { resumeLesson } from "@/domain/skills/learningPath";
+import { pathProgress, resumeLesson } from "@/domain/skills/learningPath";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
 import { PathButton } from "@/components/skillup/PathButton";
@@ -43,6 +43,25 @@ function LessonThumb({ course, lesson, seen, on }: { course: string; lesson: Cou
       <img src={picture} alt="" width={640} height={360} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" />
       {seen && <span className="absolute bottom-0.5 right-0.5 rounded-full bg-white">{tick}</span>}
     </span>
+  );
+}
+
+/** How far this member has got, above the lesson: the share done, the lessons behind it, and the time left. */
+function YourProgress({ course }: { course: Course }) {
+  const { watched: done, total, minutesLeft } = pathProgress([course], useWatched());
+  const share = Math.round((done / total) * 100);
+  return (
+    <section aria-label="Your progress" className="mb-4 max-w-xl">
+      <p className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px] text-ink-3">
+        <span>
+          <span className="font-semibold text-ink">Your progress</span> · {done === total ? "Completed" : `${done} of ${total} ${isWritten(course) ? "read" : "watched"} · ${minutesLeft} min left`}
+        </span>
+        <span className="font-semibold tabular-nums text-brand-700">{share}%</span>
+      </p>
+      <span className="block h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+        <span className={cn("block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", done === total ? "bg-success-600" : "bg-brand-600")} style={{ width: `${share}%` }} />
+      </span>
+    </section>
   );
 }
 
@@ -104,6 +123,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
       <p className="mb-4 text-[13px] text-ink-3">
         <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min{isWritten(course) ? " to read" : " · English captions"}
       </p>
+      <YourProgress course={course} />
       <PathButton course={course} className="mb-4" />
       {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
@@ -151,14 +171,6 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
         <section aria-label="Course content" className="overflow-hidden rounded-[18px] border border-line bg-surface lg:sticky lg:top-5 lg:row-span-2 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto">
           <div className="border-b border-line px-4 py-3">
             <h2 className="text-[15px] font-semibold text-ink">Course content</h2>
-            {progress.watched > 0 && (
-              <div className="mt-1.5 flex items-center gap-2 text-[12px] text-ink-3">
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
-                  <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((progress.watched / progress.total) * 100)}%` }} />
-                </span>
-                {progress.watched} of {progress.total} {isWritten(course) ? "read" : "watched"}
-              </div>
-            )}
           </div>
           {course.modules.map((m, i) => (
             <section key={m.title} aria-labelledby={`module-${i}`}>
