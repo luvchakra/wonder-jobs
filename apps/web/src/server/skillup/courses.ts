@@ -1942,6 +1942,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "project-management-basics",
+    title: "Project Management Basics",
+    area: "Management",
+    summary: "Plan, schedule, track and close a project: scope, estimates, risks, status reports and change.",
+    level: "beginner",
+    interests: ["management", "operations"],
+    skills: ["Project Management", "Project Planning", "Project Coordination", "Scheduling", "PMP"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan the work",
+        lessons: [
+          { id: "1.1", title: "What a project is", goal: "Tell a project from routine work, and explain the life cycle, the project manager's job and the three limits.", seconds: 108, file: "1-1-what-a-project-is" },
+          { id: "1.2", title: "Goals and scope", goal: "Write a one-page project brief with measurable goals, a clear scope and a named approver.", seconds: 108, file: "1-2-goals-and-scope" },
+          { id: "1.3", title: "Break the work down and estimate", goal: "Break a project into tasks, estimate them with ranges, and give every task one owner.", seconds: 105, file: "1-3-break-the-work-down-and-estimate" },
+          { id: "1.4", title: "Schedule and dependencies", goal: "Put tasks in order, find the critical path of a small project, and set milestones.", seconds: 104, file: "1-4-schedule-and-dependencies" },
+        ],
+      },
+      {
+        title: "Deliver the work",
+        lessons: [
+          { id: "2.1", title: "Risks and issues", goal: "Tell a risk from an issue, keep a simple risk list with owners, and run an issue log.", seconds: 102, file: "2-1-risks-and-issues" },
+          { id: "2.2", title: "Track and report progress", goal: "Compare planned and actual progress, and write an honest one-page status report.", seconds: 103, file: "2-2-track-and-report-progress" },
+          { id: "2.3", title: "Manage change", goal: "Handle a change request, show its effect on time and cost, and get a decision from the right person.", seconds: 112, file: "2-3-manage-change" },
+          { id: "2.4", title: "Close and learn", goal: "Hand over the result, get formal acceptance, run a lessons-learned review, and release the team.", seconds: 102, file: "2-4-close-and-learn" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "agile-and-scrum-basics",
     title: "Agile and Scrum Basics",
     area: "Management",
@@ -2177,6 +2207,96 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Your own questions", goal: "Ask questions that help you judge the job, and read the answers you receive.", seconds: 92, file: "2-2-your-own-questions" },
           { id: "2.3", title: "The salary conversation", goal: "Prepare a salary range, state it clearly at the right time, and compare the whole offer.", seconds: 100, file: "2-3-the-salary-conversation" },
           { id: "2.4", title: "After the interview", goal: "Send a thank-you note, follow up, respond to an offer or a rejection, and improve for next time.", seconds: 90, file: "2-4-after-the-interview" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "english-for-work",
+    title: "English for Work",
+    area: "Communication",
+    summary: "Useful English for work: polite requests, calls, emails, numbers, grammar that matters and speaking up.",
+    level: "beginner",
+    interests: ["communication"],
+    skills: ["Business English", "English", "Spoken English", "Communication"],
+    status: "live",
+    modules: [
+      {
+        title: "Everyday conversations",
+        lessons: [
+          { id: "1.1", title: "Introductions and small talk", goal: "Introduce yourself and your role, make small talk on safe topics, and end a conversation politely.", seconds: 97, file: "1-1-introductions-and-small-talk" },
+          { id: "1.2", title: "Polite requests", goal: "Ask for what you need in a way that is polite, clear and complete.", seconds: 95, file: "1-2-polite-requests" },
+          { id: "1.3", title: "Phone and video calls", goal: "Open a call, check understanding, ask someone to repeat, and close with next steps.", seconds: 84, file: "1-3-phone-and-video-calls" },
+          { id: "1.4", title: "Explain a problem", goal: "Explain a problem in three parts: what happened, the effect, and what you need.", seconds: 95, file: "1-4-explain-a-problem" },
+        ],
+      },
+      {
+        title: "Accuracy and confidence",
+        lessons: [
+          { id: "2.1", title: "Common grammar mistakes", goal: "Avoid four grammar mistakes that can change your meaning at work.", seconds: 104, file: "2-1-common-grammar-mistakes" },
+          { id: "2.2", title: "Words for emails", goal: "Open and close an email, and use plain phrases to attach, ask, remind and thank.", seconds: 92, file: "2-2-words-for-emails" },
+          { id: "2.3", title: "Numbers, dates and data", goal: "Say large numbers, write amounts and dates that international readers cannot misread, and describe a rise or a fall.", seconds: 103, file: "2-3-numbers-dates-and-data" },
+          { id: "2.4", title: "Speak up in meetings", goal: "Give an opinion, agree and disagree politely, interrupt, and ask for time to think.", seconds: 88, file: "2-4-speak-up-in-meetings" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "meetings-and-difficult-conversations",
+    title: "Meetings and Difficult Conversations",
+    area: "Communication",
+    summary: "Run meetings that reach decisions, and prepare, hold and follow up difficult conversations.",
+    level: "intermediate",
+    interests: ["communication", "management"],
+    skills: ["Meeting Facilitation", "Conflict Resolution", "Interpersonal Communication", "Active Listening", "Communication"],
+    status: "live",
+    modules: [
+      {
+        title: "Meetings that work",
+        lessons: [
+          { id: "1.1", title: "Decide whether to meet", goal: "Decide whether a meeting is needed, state its purpose, and invite only the people it needs.", seconds: 100, file: "1-1-decide-whether-to-meet" },
+          { id: "1.2", title: "Write an agenda", goal: "Write an agenda that gives each item an outcome, an owner and a time, with a short pre-read.", seconds: 95, file: "1-2-write-an-agenda" },
+          { id: "1.3", title: "Run the meeting", goal: "Open a meeting with its purpose, keep it to time, and balance who speaks.", seconds: 87, file: "1-3-run-the-meeting" },
+          { id: "1.4", title: "Minutes and follow-up", goal: "Record decisions and actions, send them the same day, and follow up until the actions are done.", seconds: 99, file: "1-4-minutes-and-follow-up" },
+        ],
+      },
+      {
+        title: "Difficult conversations",
+        lessons: [
+          { id: "2.1", title: "Prepare a difficult conversation", goal: "Prepare the facts, your aim, the setting and your opening sentence before a hard conversation.", seconds: 99, file: "2-1-prepare-a-difficult-conversation" },
+          { id: "2.2", title: "Listen well", goal: "Use open questions, pauses and reflection to understand the other person, and stay calm when emotions rise.", seconds: 96, file: "2-2-listen-well" },
+          { id: "2.3", title: "Disagree with respect", goal: "State a disagreement about the problem, not the person, including to someone senior.", seconds: 99, file: "2-3-disagree-with-respect" },
+          { id: "2.4", title: "Reach agreement and follow up", goal: "Agree options and a clear next step, confirm it in writing, and check in afterwards.", seconds: 94, file: "2-4-reach-agreement-and-follow-up" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "negotiation-basics",
+    title: "Negotiation Basics",
+    area: "Communication",
+    summary: "Prepare, open, trade concessions, handle pressure and close a fair deal, in person or in writing.",
+    level: "intermediate",
+    interests: ["communication", "sales"],
+    skills: ["Negotiation", "Contract Negotiation", "Vendor Management", "Persuasion", "Communication"],
+    status: "live",
+    modules: [
+      {
+        title: "Prepare and open",
+        lessons: [
+          { id: "1.1", title: "Interests and positions", goal: "Separate what each side says from what it needs, and find the interests you can trade.", seconds: 101, file: "1-1-interests-and-positions" },
+          { id: "1.2", title: "Prepare", goal: "Set your goal and your walk-away point from your best alternative, and note what you know about the other side.", seconds: 103, file: "1-2-prepare" },
+          { id: "1.3", title: "Open well", goal: "Decide who makes the first offer, anchor it with a reason, and word your opening clearly.", seconds: 94, file: "1-3-open-well" },
+          { id: "1.4", title: "Trade concessions", goal: "Move in small steps, get something for everything you give, and trade what costs you little.", seconds: 98, file: "1-4-trade-concessions" },
+        ],
+      },
+      {
+        title: "Close well",
+        lessons: [
+          { id: "2.1", title: "Handle pressure", goal: "Respond calmly to deadlines, ultimatums and silence, and take a break when you need one.", seconds: 101, file: "2-1-handle-pressure" },
+          { id: "2.2", title: "Negotiate in writing", goal: "Write exact terms, summarise every call, and keep a tone that helps the deal.", seconds: 100, file: "2-2-negotiate-in-writing" },
+          { id: "2.3", title: "Salary and internal negotiations", goal: "Ask for a raise or for resources with evidence, and keep the working relationship strong.", seconds: 104, file: "2-3-salary-and-internal-negotiations" },
+          { id: "2.4", title: "Close and record", goal: "Check that both sides understand the same deal, write it down, and keep it fair enough to last.", seconds: 102, file: "2-4-close-and-record" },
         ],
       },
     ],
