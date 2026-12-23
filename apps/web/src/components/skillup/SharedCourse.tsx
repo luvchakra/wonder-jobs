@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import { clock, isWritten, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { CourseCover } from "@/components/skillup/CourseCard";
+import { Price } from "@/components/skillup/Price";
 import { courseShare, sharedHref, sharedPicture } from "@/components/skillup/share";
 import { present } from "@/wonderworks/listing/SharedListingView";
 import { cn } from "@/lib/cn";
@@ -14,6 +15,9 @@ export function SharedCourse({ course, lesson }: { course: Course; lesson?: Cour
   const share = courseShare(course, lesson);
   const next = encodeURIComponent(sharedHref(course, lesson));
   const picture = sharedPicture(course, lesson);
+  const paid = course.offer;
+  /** Something of it plays without paying: this lesson, or for the course any lesson. */
+  const free = !paid || (lesson ? paid.free.includes(lesson.id) : paid.free.length > 0);
   const verb = (lesson ? lesson.written : isWritten(course)) ? "Read" : "Watch";
   return (
     <article className="overflow-hidden rounded-[20px] border border-line bg-surface">
@@ -33,15 +37,16 @@ export function SharedCourse({ course, lesson }: { course: Course; lesson?: Cour
         <h1 className="mt-2 text-[26px] font-semibold leading-tight text-ink">{share.title}</h1>
         <p className="mt-2 text-[15px] text-ink-2">{present(share.facts).join(" · ")}</p>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{share.details}</p>
+        {paid && <Price offer={paid} large className="mt-4" />}
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <Link href={`/sign-up?next=${next}`} className="wj-gradient-bg wj-press inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-6 text-[15px] font-semibold text-white shadow-brand hover:brightness-105">
-            {verb} free <ArrowRight className="size-4" aria-hidden />
+            {!paid ? `${verb} free` : free ? (lesson ? `${verb} free` : "Try it free") : "See the course"} <ArrowRight className="size-4" aria-hidden />
           </Link>
           <Link href={`/sign-in?next=${next}`} className="inline-flex h-12 items-center justify-center rounded-[12px] border border-line px-5 text-[14px] font-medium text-ink hover:bg-bg-soft">
             I have an account
           </Link>
         </div>
-        <p className="mt-3 text-[12px] text-ink-4">You need a free WonderWorks account to {verb.toLowerCase()} it.</p>
+        <p className="mt-3 text-[12px] text-ink-4">{paid ? "You need a free WonderWorks account. Pay once and keep the course." : `You need a free WonderWorks account to ${verb.toLowerCase()} it.`}</p>
         <h2 className="mt-7 text-[16px] font-semibold text-ink">{lesson ? `More in ${course.title}` : "What's in it"}</h2>
         {course.modules.map((m, i) => m.lessons.length > 0 && (
           <section key={m.title} className="mt-4">

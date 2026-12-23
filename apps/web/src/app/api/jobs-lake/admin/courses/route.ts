@@ -7,6 +7,7 @@ import { badJson, json, readJson } from "@/server/jobslake/http";
 import { adminControl, CourseControlError, saveAccess, saveCourse, saveOrder } from "@/server/skillup/catalogue";
 import { mediaKeys } from "@/server/skillup/courseMedia";
 import { COURSES } from "@/server/skillup/courses";
+import { paymentsMode, purchasesReady } from "@/server/skillup/purchases";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,8 +16,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
-  const [control, keys, { plans }] = await Promise.all([adminControl(), mediaKeys(), getPlansConfig()]);
-  return json({ courses: COURSES, control, videosReady: !!keys, plans: { pro: plans.pro.label, max: plans.max.label } });
+  const [control, keys, { plans }, payments] = await Promise.all([adminControl(), mediaKeys(), getPlansConfig(), paymentsMode()]);
+  return json({ courses: COURSES, control, videosReady: !!keys, plans: { pro: plans.pro.label, max: plans.max.label }, payments });
 }
 
 /**
@@ -30,14 +31,16 @@ export async function PUT(req: Request) {
   if (!b) return badJson();
   try {
     let control: CourseControl;
+    // Never put a price on a course while a purchase couldn't be kept.
+    if ((b.setting as { access?: unknown } | undefined)?.access === "buy" && !(await purchasesReady())) return jlError("INVALID_REQUEST", "Prices can't be used yet: the database update for purchases hasn't been run.", 409);
     if (b.do === "course") {
       control = await saveCourse(b.slug, b.setting);
       const { people, ...rest } = control.courses[b.slug as string] ?? {};
       await audit(a.actor, "skillup.course", undefined, { course: b.slug, ...rest, ...(people ? { people: people.length } : {}) });
     } else if (b.do === "access") {
       control = await saveAccess(b.slugs, b.setting);
-      const { access, plan, people } = control.courses[(b.slugs as string[])[0]];
-      await audit(a.actor, "skillup.access", undefined, { courses: b.slugs, access, ...(plan ? { plan } : {}), ...(people ? { people: people.length } : {}) });
+      const { access, plan, people, pricing } = control.courses[(b.slugs as string[])[0]];
+      await audit(a.actor, "skillup.access", undefined, { courses: b.slugs, access, ...(plan ? { plan } : {}), ...(pricing ? { pricing } : {}), ...(people ? { people: people.length } : {}) });
     } else if (b.do === "order") {
       control = await saveOrder(b.slugs);
       await audit(a.actor, "skillup.order");

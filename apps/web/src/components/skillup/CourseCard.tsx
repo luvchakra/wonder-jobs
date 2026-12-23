@@ -5,6 +5,7 @@ import { Atom, BadgeCheck, Banknote, Bot, BrainCircuit, ChevronLeft, ChevronRigh
 import { courseMinutes, courseProgress, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { courseHref, useWatched } from "@/components/skillup/Courses";
+import { Price } from "@/components/skillup/Price";
 import { PathButton } from "@/components/skillup/PathButton";
 import { cn } from "@/lib/cn";
 
@@ -71,6 +72,7 @@ export function CourseCard({ course, why, lessons }: { course: Course; /** Why i
           <span className="mt-auto pr-9 pt-1 text-[12px] text-ink-3">
             <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {lessonsOf(course).length} lessons · {courseMinutes(course)} min
           </span>
+          {course.offer && !course.bought && <Price offer={course.offer} className="pr-9" />}
           {p.watched > 0 ? (
             <span className="flex items-center gap-2 pr-9 text-[12px] font-medium text-brand-700">
               {done ? (

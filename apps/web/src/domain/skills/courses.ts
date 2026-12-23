@@ -1,3 +1,5 @@
+import type { CourseOffer } from "./coursePrice";
+
 /** WonderWorks' own courses in Skill Up (owner, 2026-12-22): the shape the course pages read, and which skills a course teaches. */
 export interface CourseLesson {
   /** "1.1": module and place in it. */
@@ -35,6 +37,12 @@ export interface Course {
   plainCover?: true;
   /** Not open to every member (a plan's, chosen people's, not open yet or hidden): it can't be shared. */
   limited?: true;
+  /** For sale one by one: its price, and which lessons are free. */
+  offer?: CourseOffer;
+  /** This member hasn't paid for it: only its free lessons open. */
+  locked?: true;
+  /** This member has bought it. */
+  bought?: true;
   /** Sent only to a platform admin: who sees this course, when that isn't everyone. */
   note?: string;
 }

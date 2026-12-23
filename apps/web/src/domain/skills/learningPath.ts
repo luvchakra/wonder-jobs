@@ -38,10 +38,10 @@ export function myLearning(courses: readonly Course[], o: { path: readonly strin
   return { taking, done, path, next: nextOnPath(path, o) };
 }
 
-/** The first course on the path that isn't finished or paused; after a course, the next such one, then any skipped before it. */
+/** The first course on the path that isn't finished, paused or still to be bought; after a course, the next such one, then any skipped before it. */
 export function nextOnPath(path: readonly Course[], o: { watched: readonly string[]; paused?: readonly string[] }, after?: string): Course | undefined {
   const at = path.findIndex((c) => c.slug === after) + 1;
-  return [...path.slice(at), ...path.slice(0, at)].find((c) => c.slug !== after && !o.paused?.includes(c.slug) && courseProgress(c, o.watched).next);
+  return [...path.slice(at), ...path.slice(0, at)].find((c) => c.slug !== after && !c.locked && !o.paused?.includes(c.slug) && courseProgress(c, o.watched).next);
 }
 
 /** How far through the whole path: lessons done, of how many, and the minutes left. */

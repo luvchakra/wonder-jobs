@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
-import { lessonsOf } from "@/domain/skills/courses";
-import { coursesOpenTo } from "@/server/skillup/catalogue";
+import { lessonOpenTo } from "@/server/skillup/catalogue";
 import { lessonFilm, mediaKeys } from "@/server/skillup/courseMedia";
 import { soundOf } from "@/server/skillup/lessonAudio";
 
@@ -10,7 +9,7 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 const headers = { "cache-control": "no-store" };
 
-/** GET ?course=<slug>&lesson=<id>: one lesson's sound without its picture, for a member who may open that course. */
+/** GET ?course=<slug>&lesson=<id>: one lesson's sound without its picture, for a member who may open that lesson. */
 export async function GET(req: Request) {
   const session = await requireSession();
   if (session instanceof NextResponse) return session;
@@ -18,8 +17,7 @@ export async function GET(req: Request) {
   if (!rl.ok) return NextResponse.json({ error: "Too many requests. Give it a minute." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
   const q = new URL(req.url).searchParams;
   const keys = await mediaKeys();
-  const course = (await coursesOpenTo(session))?.find((c) => c.slug === q.get("course"));
-  const lesson = course && lessonsOf(course).find((l) => l.id === q.get("lesson"));
+  const { course, lesson } = (await lessonOpenTo(session, q.get("course"), q.get("lesson"))) ?? {};
   if (!course || !lesson?.file || !keys) return NextResponse.json({ error: "That lesson isn't available." }, { status: 404, headers });
   const film = await lessonFilm(keys, `${course.slug}/${lesson.file}`);
   const sound = film && soundOf(film);

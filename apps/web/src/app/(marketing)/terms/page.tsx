@@ -9,7 +9,7 @@ export default function TermsPage() {
       eyebrow="Legal"
       title="Terms of service"
       intro="Short and readable. By creating an account you agree to these terms."
-      updated="October 2026"
+      updated="December 2026"
       sections={[
         { id: "service", title: "The service", body: <p>WonderWorks finds job postings from public sources, scores them against the profile you provide, and drafts application material for you to review. Job data comes from third parties and may be incomplete, out of date or withdrawn; always confirm on the employer&apos;s site before relying on it.</p> },
         {
@@ -33,6 +33,7 @@ export default function TermsPage() {
             <>
               <p>WonderWorks is free to use. Where a Pro subscription is offered, its price, currency and billing period are shown before you pay, exactly as set in our payment provider. Payments are taken by Razorpay or Stripe on their own pages; WonderWorks never sees your card, UPI or bank details.</p>
               <p>A subscription renews each period until you cancel. You can cancel any time — from Plan &amp; billing (Razorpay) or Stripe&apos;s billing portal — and it ends at the close of the period you&apos;ve paid for, with no further charge. Anything you&apos;ve stored stays yours to export or delete.</p>
+              <p>Some Skill Up courses are sold on their own. You see the price before you pay, pay once, and keep the course for as long as you have your account and we offer Skill Up. You can ask for a refund on the course&apos;s page within 30 days of buying. We may decline a request where much of the course has already been used or refunds are being misused. An agreed refund goes back to how you paid, and the course closes. This doesn&apos;t limit any refund the law gives you.</p>
             </>
           ),
         },

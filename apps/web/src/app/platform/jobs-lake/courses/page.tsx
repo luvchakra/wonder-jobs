@@ -6,7 +6,7 @@ import { COURSE_ACCESS, accessNote, accessOf, inOrder, withSetting, type CourseA
 import { courseFacts, levelLabel, searchCourses } from "@/domain/skills/courseCatalogue";
 import { isWritten, type Course } from "@/domain/skills/courses";
 import type { PaidPlanId } from "@/domain/billing/plans";
-import { AccessFields, accessProblem, accessSetting, type AccessDraft } from "@/components/admin/courses/AccessFields";
+import { accessDraft, AccessFields, accessProblem, accessSetting, type AccessDraft } from "@/components/admin/courses/AccessFields";
 import { CourseEditor } from "@/components/admin/courses/CourseEditor";
 import { StatusPill, type Tone } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
@@ -15,9 +15,9 @@ import { Modal } from "@/components/common/Modal";
 import { CourseCover } from "@/components/skillup/CourseCard";
 import { LoadError, Loading, Note, PageTitle, Panel, adminFetch, useAdmin } from "@/components/jobslake/ui";
 
-type Data = { courses: Course[]; control: CourseControl; videosReady: boolean; plans: Record<PaidPlanId, string> };
+type Data = { courses: Course[]; control: CourseControl; videosReady: boolean; plans: Record<PaidPlanId, string>; payments: "live" | "test" | null };
 
-const TONE: Record<CourseAccess, Tone> = { everyone: "success", plan: "brand", people: "info", hidden: "neutral" };
+const TONE: Record<CourseAccess, Tone> = { everyone: "success", buy: "warning", plan: "brand", people: "info", hidden: "neutral" };
 
 /** Admin → Courses (owner, 2026-12-23: "add section for managing courses, give me full control on these courses and their accessibility to the users"). */
 export default function CoursesAdminPage() {
@@ -174,11 +174,12 @@ function Manager({ data }: { data: Data }) {
           )}
         </div>
       )}
-      {course && <CourseEditor key={course.slug} course={course} setting={control.courses[course.slug]} areas={areas} plans={plans} onClose={() => setEditing(undefined)} onSave={(setting: CourseSetting) => put({ do: "course", slug: course.slug, setting }, "Saved for everyone.")} />}
+      {course && <CourseEditor key={course.slug} course={course} setting={control.courses[course.slug]} areas={areas} plans={plans} payments={data.payments} onClose={() => setEditing(undefined)} onSave={(setting: CourseSetting) => put({ do: "course", slug: course.slug, setting }, "Saved for everyone.")} />}
       {bulk && (
         <BulkAccess
           count={picked.size}
           plans={plans}
+          payments={data.payments}
           onClose={() => setBulk(false)}
           onSave={async (setting) => {
             const problem = await put({ do: "access", slugs: [...picked], setting }, `Access changed for ${picked.size} ${picked.size === 1 ? "course" : "courses"}.`);
@@ -191,8 +192,8 @@ function Manager({ data }: { data: Data }) {
   );
 }
 
-function BulkAccess({ count, plans, onClose, onSave }: { count: number; plans: Record<PaidPlanId, string>; onClose: () => void; onSave: (s: CourseSetting) => Promise<string | null> }) {
-  const [draft, setDraft] = useState<AccessDraft>({ access: "everyone", plan: "max", people: "" });
+function BulkAccess({ count, plans, payments, onClose, onSave }: { count: number; plans: Record<PaidPlanId, string>; payments: Data["payments"]; onClose: () => void; onSave: (s: CourseSetting) => Promise<string | null> }) {
+  const [draft, setDraft] = useState<AccessDraft>(() => accessDraft("everyone"));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const save = async () => {
@@ -215,7 +216,7 @@ function BulkAccess({ count, plans, onClose, onSave }: { count: number; plans: R
         </Button>
       }
     >
-      <AccessFields value={draft} plans={plans} onChange={(d) => { setProblem(null); setDraft(d); }} />
+      <AccessFields value={draft} plans={plans} payments={payments} onChange={(d) => { setProblem(null); setDraft(d); }} />
       {problem && <p role="alert" className="mt-3 text-[13px] text-danger-600">{problem}</p>}
     </Modal>
   );

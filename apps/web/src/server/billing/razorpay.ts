@@ -13,11 +13,11 @@ const API = "https://api.razorpay.com/v1";
 const TIMEOUT_MS = 15_000;
 
 /** One Razorpay API call; its own error text is logged server-side only. */
-export async function razorpayCall<T>(cfg: Pick<RazorpayConfig, "keyId" | "keySecret">, method: "GET" | "POST", path: string, body?: Record<string, unknown>): Promise<T> {
+export async function razorpayCall<T>(cfg: Pick<RazorpayConfig, "keyId" | "keySecret">, method: "GET" | "POST", path: string, body?: Record<string, unknown>, extra: Record<string, string> = {}): Promise<T> {
   const auth = Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString("base64");
   const res = await fetch(`${API}${path}`, {
     method,
-    headers: { authorization: `Basic ${auth}`, ...(body ? { "content-type": "application/json" } : {}) },
+    headers: { authorization: `Basic ${auth}`, ...(body ? { "content-type": "application/json" } : {}), ...extra },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
@@ -138,6 +138,24 @@ export interface RazorpayOrder {
 export async function razorpayOrder(cfg: Pick<RazorpayConfig, "keyId" | "keySecret">, orderId: string): Promise<RazorpayOrder> {
   const o = await razorpayCall<{ id: string; status: string; amount: number; amount_paid?: number; currency: string; notes?: Record<string, string> | unknown[]; created_at?: number }>(cfg, "GET", `/orders/${encodeURIComponent(orderId)}`);
   return { id: o.id, status: o.status, amount: o.amount, amountPaid: o.amount_paid ?? 0, currency: (o.currency ?? "").toUpperCase(), notes: o.notes && !Array.isArray(o.notes) ? (o.notes as Record<string, string>) : {}, createdAt: o.created_at };
+}
+
+/** The payment that paid an order; undefined when none was captured. */
+export async function razorpayOrderPayment(cfg: Pick<RazorpayConfig, "keyId" | "keySecret">, orderId: string): Promise<string | undefined> {
+  const r = await razorpayCall<{ items?: { id: string; status: string }[] }>(cfg, "GET", `/orders/${encodeURIComponent(orderId)}/payments`);
+  return r.items?.find((p) => p.status === "captured" || p.status === "refunded")?.id;
+}
+
+/** How much of a payment has been given back so far. */
+export async function razorpayRefunded(cfg: Pick<RazorpayConfig, "keyId" | "keySecret">, paymentId: string): Promise<number> {
+  return (await razorpayCall<{ amount_refunded?: number }>(cfg, "GET", `/payments/${encodeURIComponent(paymentId)}`)).amount_refunded ?? 0;
+}
+
+/** Gives a payment back in full. The same `key` never refunds twice, however often it is sent. */
+export async function razorpayRefund(cfg: Pick<RazorpayConfig, "keyId" | "keySecret">, input: { paymentId: string; amount: number; key: string }): Promise<{ id: string }> {
+  const r = await razorpayCall<{ id?: string }>(cfg, "POST", `/payments/${encodeURIComponent(input.paymentId)}/refund`, { amount: input.amount, speed: "normal" }, { "x-refund-idempotency": input.key });
+  if (!r.id) throw new ProviderError("Razorpay returned no refund id", 502);
+  return { id: r.id };
 }
 
 /** Standard Checkout's signature for an order: hex HMAC-SHA256 of `<order id>|<payment id>` with the Key secret. */

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { coursesForSearch, type CourseBrief } from "@/domain/skills/courseCatalogue";
+import { rupees } from "@/domain/skills/coursePrice";
 import { CourseCover } from "@/components/skillup/CourseCard";
 import { readUserCookie } from "@/lib/auth/browser";
 import { courseHref, useLastLessons, usePath, useWatched } from "@/components/skillup/Courses";
@@ -57,7 +58,7 @@ export function CourseHints({ query, skills = NO_SKILLS, noun }: { query: string
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold leading-5 text-ink">{c.title}</span>
-                <span className="block truncate text-[12px] leading-4 text-ink-3">{asked ? `${asked.listings} ${noun} ask for ${asked.skill}` : `${c.lessons} lessons · ${c.minutes} min`}</span>
+                <span className="block truncate text-[12px] leading-4 text-ink-3">{c.offer ? `${rupees(c.offer.amount)} · ` : ""}{asked ? `${asked.listings} ${noun} ask for ${asked.skill}` : `${c.lessons} lessons · ${c.minutes} min`}</span>
               </span>
             </Link>
           ))}

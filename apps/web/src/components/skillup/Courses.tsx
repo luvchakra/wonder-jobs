@@ -9,17 +9,27 @@ import { useCareerStore } from "@/store/career";
 const NONE: string[] = [];
 const NO_LAST: LastLessons = {};
 
-/** WonderWorks' own courses this member may open: undefined while loading, null when they couldn't be read. */
+const CHANGED = "wj-courses-changed";
+/** Asks for the list again wherever it's shown: a course was just bought. */
+export const reloadCourses = () => window.dispatchEvent(new Event(CHANGED));
+
+/** WonderWorks' own courses this member sees, those for sale included: undefined while loading, null when they couldn't be read. */
 export function useCourses(): Course[] | null | undefined {
   const [courses, setCourses] = useState<Course[] | null>();
   useEffect(() => {
     let off = false;
-    fetch("/api/skill-up/courses")
-      .then((r) => (r.ok ? (r.json() as Promise<{ courses: Course[] }>) : null))
-      .then((d) => !off && setCourses(d?.courses ?? null))
-      .catch(() => !off && setCourses(null));
+    const load = (again: boolean) =>
+      fetch("/api/skill-up/courses")
+        .then((r) => (r.ok ? (r.json() as Promise<{ courses: Course[] }>) : null))
+        .catch(() => null)
+        // A list already shown isn't lost to a failed reload.
+        .then((d) => !off && (d || !again) && setCourses(d?.courses ?? null));
+    void load(false);
+    const changed = () => void load(true);
+    window.addEventListener(CHANGED, changed);
     return () => {
       off = true;
+      window.removeEventListener(CHANGED, changed);
     };
   }, []);
   return courses;

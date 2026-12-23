@@ -73,7 +73,7 @@ function Step({ course, n, onMore }: { course: Course; n: number; onMore: (c: Co
           <span className="block truncate text-[12px] text-ink-3">{done ? "Completed" : paused ? `Paused · ${p.watched} of ${p.total} lessons done` : started ? `${p.watched} of ${p.total} lessons done` : courseFacts(course)}</span>
         </span>
       </Link>
-      {!done && (
+      {!done && !course.locked && (
         <Link href={playHref(course, true)} aria-label={`Play ${course.title}`} className={cn(round, "text-brand-700")}>
           <Play className="size-5" fill="currentColor" aria-hidden />
         </Link>
@@ -174,7 +174,7 @@ function PlayPath({ path, next, main }: { path: Course[]; next: Course | undefin
           <span className="truncate">Play my path</span>
         </Button>
       ) : (
-        <p className="text-[13px] font-medium text-ink-2">{p.minutesLeft ? "Every course left is paused. Press play on one to go on." : "You've finished your path."}</p>
+        <p className="text-[13px] font-medium text-ink-2">{p.minutesLeft ? path.some((c) => c.locked) ? "What's left is paused or still to be bought. Open one to go on." : "Every course left is paused. Press play on one to go on." : "You've finished your path."}</p>
       )}
     </div>
   );

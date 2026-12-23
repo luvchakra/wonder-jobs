@@ -12,6 +12,7 @@ import { eraseSent, exportSent } from "../sentAccount";
 import { eraseMarketplace, exportMarketplace } from "../marketplace/account";
 import { eraseNetwork, exportNetwork } from "../network/account";
 import { eraseCourseInvites, exportCourseInvites } from "../skillup/catalogue";
+import { erasePurchases, exportPurchases } from "../skillup/purchaseStore";
 import { eraseCommunities, exportCommunities } from "../network/communities";
 
 export interface AccountData {
@@ -45,4 +46,6 @@ export const ACCOUNT_DATA: AccountData[] = [
   { key: "sent", export: exportSent, erase: eraseSent },
   // Skill Up courses an admin opened to chosen people, by email.
   { key: "courseInvites", export: exportCourseInvites, erase: eraseCourseInvites },
+  // Skill Up courses bought. The payments themselves stay in the billing ledger, as the law asks.
+  { key: "coursePurchases", export: exportPurchases, erase: erasePurchases },
 ];

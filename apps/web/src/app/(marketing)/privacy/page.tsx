@@ -62,7 +62,7 @@ export default function PrivacyPage() {
               <li>Résumé files, if you upload your own: the PDF or Word file itself, encrypted (AES-256-GCM) before storage and bound to your account, with its name, size and upload date. It&apos;s attached to an application only when you choose it, and deleted when you delete it or your account. A résumé you import only to fill in your Career Profile is read once and not kept.</li>
               <li>Activity: saved and dismissed jobs, drafted applications, submission records, follow-ups, interviews, search history and settings. In Skill Up: the lessons you open and finish, the time you spend on them and your test results.</li>
               <li>Provider keys: if you bring your own AI key it is encrypted (AES-256-GCM) before storage and decrypted only on the server, for the request that uses it.</li>
-              <li>Billing, if you subscribe: your subscription status and a ledger of payment events (amounts, currency, dates, provider reference ids). Card, UPI and bank details are entered on the payment provider&apos;s own page and never reach us.</li>
+              <li>Billing, if you pay for a plan or a course: your subscription status, the courses you bought, any refund you ask for, and a ledger of payment events (amounts, currency, dates, provider reference ids). Card, UPI and bank details are entered on the payment provider&apos;s own page and never reach us.</li>
               <li>Records of this notice being accepted, and of any export or erasure you request.</li>
               <li>Contact messages: name, email, topic and message when you write to us.</li>
             </ul>

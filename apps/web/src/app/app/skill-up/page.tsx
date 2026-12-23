@@ -38,7 +38,7 @@ function SkillUp() {
   if (courses === null) return <ErrorState page title="Couldn't open the courses" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }]} />;
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Skill Up" description="Free courses, in short lessons." />
+      <PageHeader title="Skill Up" description={courses.some((c) => c.offer) ? "Courses in short lessons." : "Free courses, in short lessons."} />
       {courses.length ? <Catalogue courses={courses} /> : <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="No courses open yet" body="WonderWorks' own courses will be listed here." />}
       <MyCertificates />
       <Link href="/app/skill-up/skills" className="mt-8 flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 hover:bg-bg-soft">

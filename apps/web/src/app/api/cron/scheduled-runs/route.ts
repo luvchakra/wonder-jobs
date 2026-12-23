@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { bearerMatches } from "@/server/crypto";
 import { reconcileSubscriptions, type ReconcileReport } from "@/server/billing/service";
 import { reportApiUsage, type ApiUsageReport } from "@/server/jobslake/apiBilling";
+import { reconcileCourseOrders } from "@/server/skillup/purchaseStore";
 import { purgeExpired } from "@/server/privacy/retention";
 import { listTenantsWithDueSchedules } from "@/server/workflow/dueTenants";
 import { runReminderPass } from "@/server/workflow/reminderPass";
@@ -140,6 +141,12 @@ export async function GET(req: Request) {
   } catch (e) {
     failures.push({ tenantId: "*", error: `billing reconciliation: ${e instanceof Error ? e.message : String(e)}` });
   }
+  let courseOrders: Awaited<ReturnType<typeof reconcileCourseOrders>> | null = null;
+  try {
+    courseOrders = await reconcileCourseOrders();
+  } catch (e) {
+    failures.push({ tenantId: "*", error: `course orders: ${e instanceof Error ? e.message : String(e)}` });
+  }
   // WorksLake API pay-as-you-go: re-read each subscription from Stripe and report yesterday's overage (once per day, idempotent).
   let apiUsage: ApiUsageReport | null = null;
   try {
@@ -164,6 +171,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     ok: true,
     billing,
+    courseOrders,
     apiUsage,
     purged,
     at: now.toISOString(),
