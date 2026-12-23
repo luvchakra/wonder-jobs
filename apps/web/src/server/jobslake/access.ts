@@ -32,6 +32,8 @@ function adminEmails(): Set<string> {
   );
 }
 
+export const isAdminEmail = (email: string) => adminEmails().has(email.toLowerCase());
+
 export function isAdminSession(s: Session): boolean {
   if (!authConfigured()) return process.env.JOBSLAKE_LOCAL_ADMIN === "1";
   return !!s.email && adminEmails().has(s.email.toLowerCase());

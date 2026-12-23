@@ -69,6 +69,7 @@ export function VideoPlayer({
   onNext,
   onLoaded,
   onPlaying,
+  onRunning,
   onError,
   onEnded,
 }: {
@@ -96,6 +97,8 @@ export function VideoPlayer({
   onNext?: () => void;
   onLoaded: (v: HTMLVideoElement) => void;
   onPlaying: () => void;
+  /** Whether the lesson is moving, by its video or its sound: not while paused or loading. */
+  onRunning: (running: boolean) => void;
   /** The video stopped loading, this many seconds in. */
   onError: (at: number) => void;
   onEnded: (advance: boolean) => void;
@@ -607,6 +610,12 @@ export function VideoPlayer({
 
   // The sound is here whole, so once it leads there's nothing to wait for.
   const loading = !leading && ((waiting && !over) || audioOnly);
+  const running = !paused && !over && (leading || (!busy && !loading));
+  const tell = useEffectEvent((on: boolean) => onRunning(on));
+  useEffect(() => {
+    tell(running);
+    return () => tell(false);
+  }, [running]);
   const PlayIcon = over ? RotateCcw : paused ? Play : Pause;
   const playLabel = over ? "Watch again" : paused ? "Play" : "Pause";
   const playIcon = <PlayIcon fill={over ? "none" : "currentColor"} aria-hidden />;

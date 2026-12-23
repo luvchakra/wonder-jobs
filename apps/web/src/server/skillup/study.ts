@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import type { Course } from "@/domain/skills/courses";
-import { answered, certificateName, cleanRules, draw, examStanding, GRACE_SECONDS, markPaper, minutesFor, passMark, shuffled, testOn, type Certificate, type Response, type ReviewedQuestion, type StudyPack, type StudyQuestion, type StudyView, type TestId, type TestMark, type TestPaper, type TestRules, type TestStanding } from "@/domain/skills/study";
+import { answered, certificateName, cleanRules, draw, examStanding, GRACE_SECONDS, markPaper, minutesFor, passMark, shuffled, testOn, type Certificate, type TestEntry, type Response, type ReviewedQuestion, type StudyPack, type StudyQuestion, type StudyView, type TestId, type TestMark, type TestPaper, type TestRules, type TestStanding } from "@/domain/skills/study";
 import { PLATFORM_TENANT } from "../billing/plansConfig";
 import { derivedKey } from "../secrets";
 import { stateStore } from "../state";
@@ -67,8 +67,14 @@ interface Doc {
   examTries: Record<string, string[]>;
   assignments: Record<string, { text: string; at: string }>;
   certificates: (Omit<Certificate, "code"> & { id: string })[];
+  /** Each test handed in, oldest first. */
+  log: TestEntry[];
+  /** For each question met, by "<course>/<test>/<question>": times asked, and times fully right. */
+  asked: Record<string, [asked: number, right: number]>;
 }
-const load = async (tenantId: string): Promise<Doc> => ({ open: [], results: {}, examTries: {}, assignments: {}, certificates: [], ...((await stateStore.get(tenantId, STORE))?.state as Partial<Doc> | undefined) });
+const MAX_LOG = 300;
+const MAX_ASKED = 4000;
+const load = async (tenantId: string): Promise<Doc> => ({ open: [], results: {}, examTries: {}, assignments: {}, certificates: [], log: [], asked: {}, ...((await stateStore.get(tenantId, STORE))?.state as Partial<Doc> | undefined) });
 const save = (tenantId: string, doc: Doc) => stateStore.put(tenantId, STORE, doc);
 
 export class StudyError extends Error {
@@ -147,6 +153,14 @@ function settle(tenantId: string, doc: Doc, course: Pick<Course, "slug" | "title
   doc.open = doc.open.filter((x) => x.id !== a.id);
   const before = doc.results[course.slug]?.[a.test];
   doc.results[course.slug] = { ...doc.results[course.slug], [a.test]: { best: Math.max(before?.best ?? 0, m.percent), passed: !!before?.passed || m.passed, tries: (before?.tries ?? 0) + 1 } };
+  // Handed in when its time ran out, not when it was next looked at.
+  const at = a.endsAt && a.endsAt < now.toISOString() ? a.endsAt : now.toISOString();
+  doc.log = [...doc.log, { slug: course.slug, test: a.test, percent: m.percent, passed: m.passed, at, seconds: Math.max(0, Math.round((Date.parse(at) - Date.parse(a.startedAt)) / 1000)) }].slice(-MAX_LOG);
+  items.forEach(({ q }, i) => {
+    const key = `${course.slug}/${a.test}/${q.id}`;
+    const [n, right] = doc.asked[key] ?? [0, 0];
+    if (n || Object.keys(doc.asked).length < MAX_ASKED) doc.asked[key] = [n + 1, right + (marks[i] === 1 ? 1 : 0)];
+  });
   let certificate: Certificate | undefined;
   if (a.test === "exam" && m.passed) {
     doc.examTries[course.slug] = [];

@@ -12,6 +12,7 @@ import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { PathStrip } from "@/components/skillup/PathStrip";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
 import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
+import { finishedLearning } from "@/components/skillup/learnTime";
 import { useStudy } from "@/components/skillup/study/useStudy";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { useCareerStore } from "@/store/career";
@@ -103,6 +104,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
   const next = lessons[place + 1];
   const ended = (advance: boolean) => {
     markWatched(lessonKey(course, current));
+    finishedLearning(course.slug, current.id);
     const then = advance && next ? next : current;
     setChosen(then);
     opened(course.slug, then.id);

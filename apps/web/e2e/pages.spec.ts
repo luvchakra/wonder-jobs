@@ -50,6 +50,7 @@ const EXAMPLES: Record<string, string[]> = {
   "/careers/[slug]/status": ["/careers/nope/status"],
   "/certificate/[code]": ["/certificate/nope"],
   "/j/[id]": ["/j/nope"],
+  "/platform/jobs-lake/learning-analytics/[slug]": [`/platform/jobs-lake/learning-analytics/${COURSE}`, "/platform/jobs-lake/learning-analytics/nope"],
   "/platform/jobs-lake/sources/[id]": ["/platform/jobs-lake/sources/greenhouse", "/platform/jobs-lake/sources/nope"],
   "/s/[module]/[id]": ["/s/events/nope"],
 };
