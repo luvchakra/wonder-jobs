@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
-import { courseBrief, coursesForFind, coursesForSearch, INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
+import { courseBrief, coursesForFind, coursesForSearch, coursesPicked, INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
 import { lessonKey, lessonsOf, thumbnailOf, THUMBNAILS } from "./courses";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
@@ -120,5 +120,22 @@ describe("Find's row, whatever is searched", () => {
     expect(got({ query: "sofa", interests: ["quantum"] }).every((c) => c.interests.includes("quantum"))).toBe(true);
     expect(got({ query: "sofa", max: 2 }).map((c) => c.slug)).toEqual(all.slice(0, 2).map((c) => c.slug));
     expect(got({ query: "sofa", skip: all.map((c) => c.slug) })).toEqual([]);
+  });
+});
+
+describe("a model's picks on Find", () => {
+  const all = COURSES.map(courseBrief);
+  const got = (slugs: string[], o: Partial<Parameters<typeof coursesPicked>[2]> = {}) => coursesPicked(all, slugs, { query: "reinsurance", ...o });
+
+  it("keeps its order and the real count, and drops what isn't listed or is to skip", () => {
+    const skills = [["Excel"], ["Excel"]];
+    const row = got(["ai-for-finance", "made-up", "spreadsheet-skills", "statistics-for-work"], { skills, skip: ["statistics-for-work"] });
+    expect(row.map((x) => x.course.slug)).toEqual(["ai-for-finance", "spreadsheet-skills"]);
+    expect(row[1].asked).toMatchObject({ listings: 2 });
+    expect(row[0].asked).toBeUndefined();
+  });
+
+  it("shows the member's interests when it says none fits, not a match by words", () => {
+    expect(got([], { interests: ["quantum"] }).every((x) => x.course.interests.includes("quantum"))).toBe(true);
   });
 });

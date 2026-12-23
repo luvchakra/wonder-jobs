@@ -166,7 +166,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
   const asked = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.skills ?? [])), [savedOnly, folding, few, results, jobs]);
   const titles = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.title ?? "")), [savedOnly, folding, few, results, jobs]);
   // On Find in every state, a running search included; never on Saved.
-  const hints = !savedOnly && <CourseHints query={effective.query.trim() || searched?.query || ""} skills={asked} titles={titles} noun="jobs" module="jobs" />;
+  const hints = !savedOnly && <CourseHints query={effective.query.trim() || searched?.query || ""} skills={asked} titles={titles} noun="jobs" module="jobs" settled={!header && !searching} />;
   // Size and H-1B filings for the companies on screen, one request per page of new ones.
   const alsoShown = useMemo(() => also?.ids.slice(0, ALSO_SHOWN) ?? [], [also]);
   const briefs = useCompanyBriefs(useMemo(() => [...visible, ...alsoShown].flatMap((id) => (jobs[id] ? [jobs[id]] : [])), [visible, alsoShown, jobs]));

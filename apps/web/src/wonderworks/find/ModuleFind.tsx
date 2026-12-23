@@ -71,6 +71,11 @@ export interface ModuleFindProps<L extends { id: string }> {
   global?: boolean;
   /** What this module is about, in Skill Up's words ("Teaching"): the courses suggested when the search itself names none. */
   coursesAbout?: string;
+  /**
+   * What a model may read to pick the courses and community (`usePicks`): the words and the listings' titles; only the
+   * words where listings are people (Co-founders); nothing where a search says something about someone's health (Therapists).
+   */
+  aiReads?: "search" | "words" | "nothing";
   /** The skills a listing asks for, so a course can say how many of the results ask for what it teaches. Keep it stable. */
   skillsOf?: (l: L) => string[];
 }
@@ -94,7 +99,7 @@ const NONE: string[] = [];
 const NO_VALUES: FacetValues = {};
 const set = (v: FacetValues) => Object.values(v).filter((x) => x !== undefined && x !== "").length;
 
-export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks, coursesAbout, skillsOf }: ModuleFindProps<L>) {
+export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks, coursesAbout, skillsOf, aiReads = "search" }: ModuleFindProps<L>) {
   const store = moduleStore(module);
   const recent = store((s) => s.recentSearches);
   const forget = store((s) => s.forgetSearch);
@@ -209,8 +214,8 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
   }, [refine, run, values, sort, isOwn]);
   const visible = kept.slice(0, limit);
   const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
-  const titles = useMemo(() => (skillsOf ? kept.map((l) => (l as { title?: string }).title ?? "") : undefined), [kept, skillsOf]);
-  const hints = <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} />;
+  const titles = useMemo(() => (aiReads === "search" ? kept.map((l) => (l as { title?: string }).title ?? "") : NONE), [kept, aiReads]);
+  const hints = <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} settled={!busy && aiReads !== "nothing"} />;
   const pills = facets.filter((f): f is Extract<FacetSpec, { kind: "chips" }> => f.kind === "chips" && !!f.pill).slice(0, 2);
   const corner = facets.find((f): f is Extract<FacetSpec, { kind: "check" }> => f.kind === "check" && !!f.corner);
   const shownValues = more ? editing : values;

@@ -45,6 +45,7 @@ export function TherapistsFind() {
       Card={TherapistCard}
       idle={{ title: "Find a practitioner", body: "Type a language, a way of working or a name, add a city under Refine for in-person sessions, and press Search." }}
       needWords="Type a language, a way of working or a name."
+      aiReads="nothing"
       dictateHint="Listening — say a language or approach, e.g. “Hindi, CBT”."
     />
   );

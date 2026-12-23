@@ -1,4 +1,5 @@
 import { courseFor, courseMinutes, courseProgress, lessonsOf, type Course, type CourseLesson, type CourseLevel, type InterestId } from "./courses";
+import type { RelatedCommunity } from "@/domain/network/topics";
 
 /**
  * Finding a course in Skill Up (owner, 2026-12-23: "users can basically choose based on their work experience and
@@ -202,4 +203,23 @@ export function coursesForFind(courses: readonly CourseBrief[], o: Parameters<ty
   const open = courses.filter((c) => !o.skip?.includes(c.slug));
   const mine = open.filter((c) => c.interests.some((i) => o.interests?.includes(i)));
   return (mine.length ? mine : open).slice(0, o.max ?? 3).map((course) => ({ course }));
+}
+
+/** What a model picked for a search on Find (`server/skillup/suggest.ts`): ids of courses this member is shown, best first, and a community. */
+export interface FindPicks {
+  courses: string[];
+  community?: RelatedCommunity;
+}
+
+/**
+ * The model's picks as Find's row shows them: only courses still listed and not to skip, with the count of listings that
+ * ask for what they teach. When it says none fits, word matching isn't trusted either: the member's interests show.
+ */
+export function coursesPicked(courses: readonly CourseBrief[], slugs: readonly string[], o: Parameters<typeof coursesForFind>[1]): ReturnType<typeof coursesForSearch> {
+  const counted = new Map(coursesForSearch(courses, { ...o, max: courses.length }).map((x) => [x.course.slug, x]));
+  const picked = slugs.flatMap((slug) => {
+    const course = o.skip?.includes(slug) ? undefined : courses.find((c) => c.slug === slug);
+    return course ? [counted.get(slug) ?? { course }] : [];
+  });
+  return picked.length ? picked.slice(0, o.max ?? 3) : coursesForFind(courses, { query: "", about: o.about, interests: o.interests, skip: o.skip, max: o.max });
 }
