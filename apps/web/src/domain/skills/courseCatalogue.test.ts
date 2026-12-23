@@ -1,7 +1,8 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
 import { INTERESTS, myCourses, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
-import { lessonKey, lessonsOf } from "./courses";
+import { lessonKey, lessonsOf, thumbnailOf, THUMBNAILS } from "./courses";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
 const slugs = (q: string) => searchCourses(COURSES, q).map((h) => h.course.slug);
@@ -13,6 +14,14 @@ describe("course catalogue", () => {
       expect(["beginner", "intermediate", "advanced"]).toContain(c.level);
       expect(c.interests.length).toBeGreaterThan(0);
       for (const i of c.interests) expect(INTERESTS.map((x) => x.id)).toContain(i);
+    }
+  });
+
+  it("names only thumbnails that exist, for courses that exist", () => {
+    for (const slug of THUMBNAILS) {
+      expect(by(slug), slug).toBeDefined();
+      expect(existsSync(`public${thumbnailOf(slug)}`), slug).toBe(true);
+      for (const l of lessonsOf(by(slug))) expect(existsSync(`public${thumbnailOf(slug, l.id)}`), `${slug} ${l.id}`).toBe(true);
     }
   });
 

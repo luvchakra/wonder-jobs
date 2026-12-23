@@ -1,7 +1,7 @@
 "use client";
 import { use, useState } from "react";
 import { Check, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
-import { clock, courseMinutes, courseProgress, lessonKey, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { clock, courseMinutes, courseProgress, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { useCourses, useWatched } from "@/components/skillup/Courses";
@@ -22,6 +22,20 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
   const course = courses.find((c) => c.slug === slug);
   if (!course) return <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
   return <CourseView key={course.slug} course={course} courses={courses} />;
+}
+
+/** A lesson's thumbnail in the list, with a tick once it's watched; the plain icon for a course without thumbnails. */
+function LessonThumb({ course, lesson, seen, on }: { course: string; lesson: string; seen: boolean; on: boolean }) {
+  const picture = thumbnailOf(course, lesson);
+  const tick = <CircleCheck className="size-5 shrink-0 text-success-600" aria-label="Watched" />;
+  if (!picture) return seen ? tick : <PlayCircle className={cn("size-5 shrink-0", on ? "text-brand-600" : "text-ink-4")} aria-hidden />;
+  return (
+    <span className={cn("relative w-[92px] shrink-0 overflow-hidden rounded-[8px]", on && "ring-2 ring-brand-500")}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={picture} alt="" width={640} height={360} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" />
+      {seen && <span className="absolute bottom-0.5 right-0.5 rounded-full bg-white">{tick}</span>}
+    </span>
+  );
 }
 
 function CourseView({ course, courses }: { course: Course; courses: Course[] }) {
@@ -96,8 +110,8 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
                   const seen = watched.includes(lessonKey(course, l));
                   return (
                     <li key={l.id} className="border-t border-line">
-                      <button type="button" aria-current={current.id === l.id || undefined} onClick={() => open(l)} className={cn("flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left hover:bg-bg-soft", current.id === l.id && "bg-brand-50")}>
-                        {seen ? <CircleCheck className="size-5 shrink-0 text-success-600" aria-label="Watched" /> : <PlayCircle className={cn("size-5 shrink-0", current.id === l.id ? "text-brand-600" : "text-ink-4")} aria-hidden />}
+                      <button type="button" aria-current={current.id === l.id || undefined} onClick={() => open(l)} className={cn("flex min-h-[64px] w-full items-center gap-3 px-3 py-1.5 text-left hover:bg-bg-soft", current.id === l.id && "bg-brand-50")}>
+                        <LessonThumb course={course.slug} lesson={l.id} seen={seen} on={current.id === l.id} />
                         <span className="min-w-0 flex-1 text-[14px] font-medium leading-snug text-ink">
                           {l.id} {l.title}
                         </span>

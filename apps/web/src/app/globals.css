@@ -1247,7 +1247,7 @@ html[data-ui="3"],
 }
 /* Where the browser can't blur, the bars are nearly solid, so what scrolls under them never shows through the words. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-ui="3"] :is([data-top-bar], [data-module-bar], [data-bottom-bar]) {
+  [data-ui="3"] :is([data-top-bar], [data-module-bar], [data-bottom-bar]:not([data-notch])) {
     background: rgba(255, 255, 255, 0.96);
   }
 }
@@ -1258,7 +1258,7 @@ html[data-ui="3"],
 [data-ui="3"] [data-top-bar] .wj-top-avatar[aria-expanded="true"] {
   box-shadow: 0 0 0 2px var(--wj-surface), 0 0 0 4px var(--wj-brand-500);
 }
-[data-ui="3"] [data-bottom-bar] {
+[data-ui="3"] [data-bottom-bar]:not([data-notch]) {
   background: var(--wj-glass);
   border-color: rgba(255, 255, 255, 0.7);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, var(--wj-shadow-lg);
@@ -1266,12 +1266,12 @@ html[data-ui="3"],
   backdrop-filter: blur(24px) saturate(180%);
 }
 /* The place you are in: the gradient, with white on it. */
-[data-ui="3"] [data-bottom-bar] a[aria-current="page"] {
+[data-ui="3"] [data-bottom-bar]:not([data-notch]) a[aria-current="page"] {
   background: var(--wj-gradient-brand);
   color: #fff;
   box-shadow: var(--wj-shadow-brand);
 }
-[data-ui="3"] [data-bottom-bar] a[aria-current="page"] svg {
+[data-ui="3"] [data-bottom-bar]:not([data-notch]) a[aria-current="page"] svg {
   color: #fff;
 }
 /* The module row: white discs on a soft shadow; the selected one is the gradient inside its ring. */
