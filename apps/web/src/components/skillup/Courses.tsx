@@ -34,7 +34,12 @@ export const usePath = () => useCareerStore((s) => s.learningPath ?? NONE);
 /** The lesson last opened in each course. */
 export const useLastLessons = () => useCareerStore((s) => s.courseLastLessons ?? NO_LAST);
 
+/** Courses on the path set aside for now. */
+export const usePaused = () => useCareerStore((s) => s.coursesPaused ?? NONE);
+
 export const courseHref = (c: Pick<Course, "slug">) => `/app/skill-up/courses/${c.slug}`;
+/** Opens a course already playing where it was left; `path`: as part of the learning path, which goes on to its next course. */
+export const playHref = (c: Pick<Course, "slug">, path = false) => `${courseHref(c)}?play=1${path ? "&path=1" : ""}`;
 
 /** One course, as a row that opens it, with how far this member has got. */
 export function CourseLink({ course }: { course: Course }) {

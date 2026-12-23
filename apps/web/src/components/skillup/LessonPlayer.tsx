@@ -27,6 +27,7 @@ export function LessonPlayer({
   onPlay,
   onPrevious,
   onNext,
+  onPlaying,
   onEnded,
 }: {
   course: string;
@@ -39,6 +40,8 @@ export function LessonPlayer({
   onPlay: () => void;
   onPrevious?: () => void;
   onNext?: () => void;
+  /** The video is running, also after Watch again. */
+  onPlaying: () => void;
   /** Watched to the end; `advance` when the next lesson should start. */
   onEnded: (advance: boolean) => void;
 }) {
@@ -128,6 +131,7 @@ export function LessonPlayer({
           }}
           onPlaying={() => {
             renewed.current = false;
+            onPlaying();
           }}
           onError={failed}
           onEnded={onEnded}
