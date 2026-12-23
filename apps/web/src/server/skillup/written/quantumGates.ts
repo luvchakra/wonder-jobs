@@ -7,9 +7,9 @@ export const QUANTUM_GATES: WrittenCourse = {
   area: "Quantum computing",
   summary: "Choose the right gate, keep circuits short, and build and recognise entangled pairs.",
   level: "intermediate",
-  interests: ["development"],
+  interests: ["quantum", "development"],
   skills: ["Quantum Gates", "Quantum Circuit Design", "Quantum Entanglement"],
-  status: "draft",
+  status: "live",
   modules: [
     {
       title: "One qubit in depth",

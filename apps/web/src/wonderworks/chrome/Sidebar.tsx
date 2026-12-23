@@ -134,7 +134,7 @@ function SkillUpLink({ item, pathname, collapsed }: { item: NavItem; pathname: s
       {!collapsed && (
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-[14px] font-semibold">{item.label}</span>
-          <span className={cn("block truncate text-[12px]", active ? "text-brand-600" : "text-ink-3")}>Free video courses</span>
+          <span className={cn("block truncate text-[12px]", active ? "text-brand-600" : "text-ink-3")}>Free courses</span>
         </span>
       )}
     </Link>

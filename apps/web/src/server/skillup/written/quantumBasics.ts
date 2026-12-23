@@ -7,9 +7,9 @@ export const QUANTUM_BASICS: WrittenCourse = {
   area: "Quantum computing",
   summary: "Qubits, measurement, phase and interference, explained in plain words. No physics needed.",
   level: "beginner",
-  interests: ["development"],
+  interests: ["quantum", "development"],
   skills: ["Quantum Computing", "Quantum Information", "Quantum Information Science"],
-  status: "draft",
+  status: "live",
   modules: [
     {
       title: "Qubits and chances",
