@@ -10,6 +10,7 @@ describe("one set of five tabs for every module (docs/WONDERWORKS_PLATFORM.md §
       ["Find", "/app/jobs"],
       ["Saved", "/app/saved"],
       ["Network", "/app/network"],
+      ["Skill Up", "/app/skill-up"],
       ["Pipeline", "/app/applications"],
       ["You", "/app/you"],
     ]);
@@ -21,6 +22,7 @@ describe("one set of five tabs for every module (docs/WONDERWORKS_PLATFORM.md §
       ["Find", "/app/m/internships"],
       ["Saved", "/app/m/internships/saved"],
       ["Network", "/app/network"],
+      ["Skill Up", "/app/skill-up"],
       ["Applications", "/app/m/internships/pipeline"],
       ["You", "/app/m/internships/you"],
     ]);

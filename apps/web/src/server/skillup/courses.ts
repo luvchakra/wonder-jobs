@@ -15,6 +15,8 @@ export const COURSES: readonly Course[] = [
     title: "IAM Season 1",
     area: "Identity",
     summary: "Foundations of identity and access management: identities, the access lifecycle and governance.",
+    level: "beginner",
+    interests: ["identity", "cybersecurity"],
     skills: ["IAM", "Identity and Access Management", "Identity & Access Management", "Identity Management", "Access Management", "Identity Governance", "Identity Governance and Administration", "IGA", "Access Governance", "RBAC", "Role-Based Access Control", "MFA", "Multi-Factor Authentication"],
     status: "live",
     modules: [
@@ -52,6 +54,8 @@ export const COURSES: readonly Course[] = [
     title: "IAM Season 2",
     area: "Identity",
     summary: "Intermediate: single sign-on, sessions, connecting applications, conditional access and passkeys.",
+    level: "intermediate",
+    interests: ["identity", "cybersecurity"],
     skills: ["SSO", "Single Sign-On", "SAML", "OAuth", "OAuth 2.0", "OpenID Connect", "OIDC", "SCIM", "Conditional Access", "Active Directory", "Microsoft Entra ID", "Azure Active Directory"],
     status: "live",
     modules: [
@@ -80,6 +84,8 @@ export const COURSES: readonly Course[] = [
     title: "IAM Season 3",
     area: "Identity",
     summary: "Advanced: privileged access, machine identities, central policy, identity attacks and recovery.",
+    level: "advanced",
+    interests: ["identity", "cybersecurity"],
     skills: ["PAM", "Privileged Access Management", "Privileged Access", "Zero Trust", "Identity Security", "Policy as Code", "Secrets Management"],
     status: "live",
     modules: [
@@ -108,6 +114,8 @@ export const COURSES: readonly Course[] = [
     title: "Identity for AI Agents",
     area: "Identity",
     summary: "Give AI agents their own identity, access for one task, and a way to stop them.",
+    level: "intermediate",
+    interests: ["identity", "cybersecurity", "ai"],
     skills: ["AI Agent Security"],
     status: "draft",
     modules: [
@@ -136,6 +144,8 @@ export const COURSES: readonly Course[] = [
     title: "AI Automation Season 1",
     area: "AI at work",
     summary: "Build workflows with AI steps, without code: map, build, test and launch.",
+    level: "beginner",
+    interests: ["ai", "operations"],
     skills: ["Workflow Automation", "Process Automation", "Business Process Automation", "No-Code", "Low-Code", "AI Automation"],
     status: "live",
     modules: [
@@ -164,6 +174,8 @@ export const COURSES: readonly Course[] = [
     title: "AI Governance Foundations",
     area: "AI at work",
     summary: "Know what AI a company uses, sort it by risk and stay answerable for it.",
+    level: "beginner",
+    interests: ["ai", "privacy"],
     skills: ["AI Governance", "Responsible AI", "AI Risk Management", "AI Ethics"],
     status: "draft",
     modules: [
@@ -192,6 +204,8 @@ export const COURSES: readonly Course[] = [
     title: "AI for Marketing",
     area: "AI at work",
     summary: "Use AI in marketing work, with checks before anything is published.",
+    level: "beginner",
+    interests: ["ai", "marketing"],
     skills: ["AI Marketing", "AI in Marketing"],
     status: "draft",
     modules: [
@@ -220,6 +234,8 @@ export const COURSES: readonly Course[] = [
     title: "AI for HR",
     area: "AI at work",
     summary: "Use AI in hiring and HR fairly, with a person making each decision.",
+    level: "beginner",
+    interests: ["ai", "hr"],
     skills: ["AI in HR", "HR Technology"],
     status: "draft",
     modules: [
@@ -248,6 +264,8 @@ export const COURSES: readonly Course[] = [
     title: "AI for Finance",
     area: "AI at work",
     summary: "Use AI in finance work, with controls on numbers and confidential figures.",
+    level: "beginner",
+    interests: ["ai", "finance"],
     skills: ["AI in Finance"],
     status: "draft",
     modules: [
@@ -276,6 +294,8 @@ export const COURSES: readonly Course[] = [
     title: "AI for Sales",
     area: "AI at work",
     summary: "Use AI for research, preparation, follow-ups and proposals.",
+    level: "beginner",
+    interests: ["ai", "sales"],
     skills: ["AI in Sales"],
     status: "draft",
     modules: [
@@ -304,6 +324,8 @@ export const COURSES: readonly Course[] = [
     title: "AI App Security",
     area: "Security",
     summary: "Protect applications built on AI: prompt injection, private data and testing.",
+    level: "intermediate",
+    interests: ["cybersecurity", "ai", "development"],
     skills: ["AI Security", "LLM Security", "Prompt Injection"],
     status: "draft",
     modules: [
@@ -332,6 +354,8 @@ export const COURSES: readonly Course[] = [
     title: "Cloud Security Foundations",
     area: "Security",
     summary: "Secure cloud accounts, settings, data and logs.",
+    level: "beginner",
+    interests: ["cloud", "cybersecurity"],
     skills: ["Cloud Security", "AWS Security", "Azure Security"],
     status: "draft",
     modules: [
@@ -360,6 +384,8 @@ export const COURSES: readonly Course[] = [
     title: "Security Operations Basics",
     area: "Security",
     summary: "Read logs, handle alerts, investigate and contain an attack.",
+    level: "beginner",
+    interests: ["cybersecurity"],
     skills: ["SOC", "Security Operations", "Incident Response", "SIEM", "Security Monitoring"],
     status: "draft",
     modules: [
@@ -388,6 +414,8 @@ export const COURSES: readonly Course[] = [
     title: "DPDP for IT Teams",
     area: "Security",
     summary: "What India’s data protection act asks of IT teams, and how to prepare.",
+    level: "beginner",
+    interests: ["privacy", "cybersecurity"],
     skills: ["DPDP", "DPDP Act", "Data Privacy", "Data Protection"],
     status: "draft",
     modules: [
@@ -416,6 +444,8 @@ export const COURSES: readonly Course[] = [
     title: "Application Security Basics",
     area: "Security",
     summary: "Build, test and release software that is harder to attack.",
+    level: "intermediate",
+    interests: ["development", "cybersecurity"],
     skills: ["Application Security", "AppSec", "OWASP", "OWASP Top 10", "Secure Coding", "DevSecOps"],
     status: "draft",
     modules: [

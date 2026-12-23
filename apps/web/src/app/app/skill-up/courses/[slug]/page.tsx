@@ -1,15 +1,17 @@
 "use client";
 import { use, useState } from "react";
-import { CircleCheck, GraduationCap } from "lucide-react";
+import { Check, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
 import { clock, courseMinutes, courseProgress, lessonKey, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { useCourses, useWatched } from "@/components/skillup/Courses";
+import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { cn } from "@/lib/cn";
 
-const BACK = { href: "/app/skill-up/courses", label: "Courses" };
+const BACK = { href: "/app/skill-up", label: "Skill Up" };
 
 /** A WonderWorks course: the lesson being watched, then every lesson by module. */
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -19,10 +21,10 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
   if (courses === null) return <ErrorState title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
   if (!course) return <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
-  return <CourseView course={course} />;
+  return <CourseView key={course.slug} course={course} courses={courses} />;
 }
 
-function CourseView({ course }: { course: Course }) {
+function CourseView({ course, courses }: { course: Course; courses: Course[] }) {
   const watched = useWatched();
   const markWatched = useCareerStore((s) => s.markLessonWatched);
   const progress = courseProgress(course, watched);
@@ -45,54 +47,92 @@ function CourseView({ course }: { course: Course }) {
       setPlaying(false);
     }
   };
+  const more = courses.filter((c) => c.slug !== course.slug && c.area === course.area);
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader back={BACK} title={course.title} description={course.summary} />
-      {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
-      <section id="lesson" aria-label={`Lesson ${current.id}`} className="mb-6 scroll-mt-20">
-        <LessonPlayer
-          key={current.id}
-          course={course.slug}
-          lesson={current}
-          autoPlay={playing}
-          onPlay={() => {
-            setChosen(current);
-            setPlaying(true);
-          }}
-          onEnded={ended}
-        />
-        <h2 className="mt-3 text-[17px] font-semibold text-ink">
-          {current.id} {current.title}
-        </h2>
-        <p className="text-[14px] text-ink-3">{current.goal}</p>
-      </section>
-      <p className="mb-3 text-[13px] text-ink-3">
-        {progress.watched ? `${progress.watched} of ${progress.total} lessons watched` : `${progress.total} lessons`} · {courseMinutes(course)} min
+    <div className="mx-auto max-w-6xl">
+      <PageHeader back={BACK} title={course.title} description={course.summary} className="mb-3 md:mb-4" />
+      <p className="mb-4 text-[13px] text-ink-3">
+        <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min · English captions
       </p>
-      <div className="flex flex-col gap-5">
-        {course.modules.map((m, i) => (
-          <section key={m.title} aria-labelledby={`module-${i}`}>
-            <h2 id={`module-${i}`} className="mb-2 text-[15px] font-semibold text-ink">
-              {i + 1}. {m.title}
-            </h2>
-            <ol className="overflow-hidden rounded-[16px] border border-line bg-surface">
-              {m.lessons.map((l) => {
-                const seen = watched.includes(lessonKey(course, l));
-                return (
-                  <li key={l.id} className="border-b border-line last:border-b-0">
-                    <button type="button" aria-current={current.id === l.id || undefined} onClick={() => open(l)} className={cn("flex min-h-[56px] w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-surface-2", current.id === l.id && "bg-brand-50")}>
-                      <span className="w-7 shrink-0 text-[13px] font-semibold tabular-nums text-brand-600">{l.id}</span>
-                      <span className="min-w-0 flex-1 text-[14px] font-medium text-ink">{l.title}</span>
-                      {seen && <CircleCheck className="size-4 shrink-0 text-success-600" aria-label="Watched" />}
-                      <span className="shrink-0 text-[12px] tabular-nums text-ink-3">{clock(l.seconds)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        ))}
+      {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
+      {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <section id="lesson" aria-label={`Lesson ${current.id}`} className="scroll-mt-20">
+          <LessonPlayer
+            key={current.id}
+            course={course.slug}
+            lesson={current}
+            autoPlay={playing}
+            onPlay={() => {
+              setChosen(current);
+              setPlaying(true);
+            }}
+            onEnded={ended}
+          />
+          <h2 className="mt-3 text-[17px] font-semibold text-ink">
+            {current.id} {current.title}
+          </h2>
+          <p className="text-[14px] text-ink-3">{current.goal}</p>
+        </section>
+        <section aria-label="Course content" className="overflow-hidden rounded-[18px] border border-line bg-surface lg:sticky lg:top-5 lg:row-span-2 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto">
+          <div className="border-b border-line px-4 py-3">
+            <h2 className="text-[15px] font-semibold text-ink">Course content</h2>
+            {progress.watched > 0 && (
+              <div className="mt-1.5 flex items-center gap-2 text-[12px] text-ink-3">
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+                  <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((progress.watched / progress.total) * 100)}%` }} />
+                </span>
+                {progress.watched} of {progress.total} watched
+              </div>
+            )}
+          </div>
+          {course.modules.map((m, i) => (
+            <section key={m.title} aria-labelledby={`module-${i}`}>
+              <h3 id={`module-${i}`} className="bg-bg-soft px-4 py-2 text-[13px] font-semibold text-ink-2">
+                {i + 1}. {m.title}
+              </h3>
+              <ol>
+                {m.lessons.map((l) => {
+                  const seen = watched.includes(lessonKey(course, l));
+                  return (
+                    <li key={l.id} className="border-t border-line">
+                      <button type="button" aria-current={current.id === l.id || undefined} onClick={() => open(l)} className={cn("flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left hover:bg-bg-soft", current.id === l.id && "bg-brand-50")}>
+                        {seen ? <CircleCheck className="size-5 shrink-0 text-success-600" aria-label="Watched" /> : <PlayCircle className={cn("size-5 shrink-0", current.id === l.id ? "text-brand-600" : "text-ink-4")} aria-hidden />}
+                        <span className="min-w-0 flex-1 text-[14px] font-medium leading-snug text-ink">
+                          {l.id} {l.title}
+                        </span>
+                        <span className="shrink-0 text-[12px] tabular-nums text-ink-3">{clock(l.seconds)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+        </section>
+        <section aria-labelledby="learn" className="rounded-[18px] border border-line bg-surface p-4 md:p-5">
+          <h2 id="learn" className="text-[17px] font-semibold text-ink">
+            What you&apos;ll learn
+          </h2>
+          <ul className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+            {lessons.map((l) => (
+              <li key={l.id} className="flex gap-2 text-[14px] leading-snug text-ink-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
+                {l.goal}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
+      {more.length > 0 && (
+        <div className="mt-8">
+          <CourseRail title={`More in ${course.area}`}>
+            {more.map((c) => (
+              <CourseCard key={c.slug} course={c} />
+            ))}
+          </CourseRail>
+        </div>
+      )}
     </div>
   );
 }

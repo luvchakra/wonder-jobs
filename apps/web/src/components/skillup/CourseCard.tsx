@@ -1,0 +1,131 @@
+"use client";
+import { useId, useRef } from "react";
+import Link from "next/link";
+import { BadgeCheck, Banknote, Bot, BrainCircuit, ChevronLeft, ChevronRight, Cloud, CodeXml, FileLock2, KeyRound, Landmark, Megaphone, Radar, ShieldCheck, TrendingUp, Users, Workflow, type LucideIcon } from "lucide-react";
+import { courseMinutes, courseProgress, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { levelLabel } from "@/domain/skills/courseCatalogue";
+import { courseHref, useWatched } from "@/components/skillup/Courses";
+import { cn } from "@/lib/cn";
+
+/** A cover's colours, by the course's area: deep enough at every point for white text (WCAG AA). */
+const COVERS: Record<string, string> = {
+  Identity: "from-[#5b21b6] via-[#6d28d9] to-[#86198f]",
+  Security: "from-[#0f3d63] via-[#075985] to-[#0f766e]",
+  "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
+};
+const icon = (I: LucideIcon) => <I className="size-8" strokeWidth={1.7} />;
+const ICONS: [RegExp, React.ReactNode][] = [
+  [/^iam/, icon(KeyRound)],
+  [/agents/, icon(Bot)],
+  [/automation/, icon(Workflow)],
+  [/governance/, icon(Landmark)],
+  [/marketing/, icon(Megaphone)],
+  [/-hr$/, icon(Users)],
+  [/finance/, icon(Banknote)],
+  [/sales/, icon(TrendingUp)],
+  [/^ai-app/, icon(BrainCircuit)],
+  [/cloud/, icon(Cloud)],
+  [/operations/, icon(Radar)],
+  [/dpdp/, icon(FileLock2)],
+  [/application/, icon(CodeXml)],
+];
+const iconOf = (slug: string) => ICONS.find(([r]) => r.test(slug))?.[1] ?? icon(ShieldCheck);
+
+/** The course's own cover, drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
+export function CourseCover({ course }: { course: Course }) {
+  const season = /Season \d+$/.exec(course.title)?.[0];
+  return (
+    <span aria-hidden className={cn("relative grid aspect-[16/8] w-full place-items-center overflow-hidden bg-gradient-to-br text-white", COVERS[course.area] ?? COVERS.Security)}>
+      <span className="absolute -right-6 -top-8 size-32 rounded-full bg-white/10" />
+      <span className="absolute -bottom-14 -left-4 size-32 rounded-full bg-white/[0.07]" />
+      <span className="relative grid size-16 place-items-center rounded-[20px] bg-white/15 ring-1 ring-white/20">{iconOf(course.slug)}</span>
+      {season && <span className="absolute left-3 top-3 rounded-full bg-black/25 px-2.5 py-1 text-[11.5px] font-semibold">{season}</span>}
+    </span>
+  );
+}
+
+/** One course as a card: its cover, what it covers, its level and length, how far this member has got. */
+export function CourseCard({ course, why, lessons }: { course: Course; /** Why it's suggested. */ why?: string; /** Lessons a search found. */ lessons?: CourseLesson[] }) {
+  const p = courseProgress(course, useWatched());
+  const done = !p.next;
+  return (
+    <Link href={courseHref(course)} className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-line bg-surface transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-500">
+      <CourseCover course={course} />
+      <span className="flex flex-1 flex-col gap-1.5 p-3.5">
+        <span className="text-[15px] font-semibold leading-snug text-ink group-hover:text-brand-700">{course.title}</span>
+        <span className="line-clamp-2 text-[13px] leading-snug text-ink-3">{course.summary}</span>
+        {lessons?.map((l) => (
+          <span key={l.id} className="truncate text-[12px] text-ink-2">
+            Lesson {l.id}: {l.title}
+          </span>
+        ))}
+        <span className="mt-auto pt-1 text-[12px] text-ink-3">
+          <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {lessonsOf(course).length} lessons · {courseMinutes(course)} min
+        </span>
+        {p.watched > 0 ? (
+          <span className="flex items-center gap-2 text-[12px] font-medium text-brand-700">
+            {done ? (
+              <>
+                <BadgeCheck className="size-4 text-success-600" aria-hidden /> Completed
+              </>
+            ) : (
+              <>
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+                  <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((p.watched / p.total) * 100)}%` }} />
+                </span>
+                {p.watched} of {p.total}
+              </>
+            )}
+          </span>
+        ) : why ? (
+          <span className="truncate text-[12px] font-medium text-brand-700">{why}</span>
+        ) : null}
+        {course.status === "draft" && <span className="self-start rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-600">Draft, only admins see this</span>}
+      </span>
+    </Link>
+  );
+}
+
+/** A heading over a row of cards that scrolls sideways: by touch on a phone (the next card peeks in), with arrows from 768px. */
+export function CourseRail({ title, hint, action, children }: { title: string; hint?: string; action?: { label: string; onClick: () => void }; children: React.ReactNode[] }) {
+  const id = useId();
+  const row = useRef<HTMLUListElement>(null);
+  const move = (d: 1 | -1) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.9, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  const arrow = "hidden size-9 place-items-center rounded-full border border-line bg-surface text-ink-2 hover:bg-bg-soft md:grid";
+  return (
+    <section aria-labelledby={id}>
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id={id} className="text-[18px] font-semibold leading-tight tracking-tight text-ink">
+            {title}
+          </h2>
+          {hint && <p className="mt-0.5 text-[13px] text-ink-3">{hint}</p>}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {action && (
+            <button type="button" onClick={action.onClick} className="min-h-11 text-[13px] font-semibold text-brand-600 hover:underline">
+              {action.label}
+            </button>
+          )}
+          {children.length > 4 && (
+            <>
+              <button type="button" aria-label={`${title}: back`} onClick={() => move(-1)} className={arrow}>
+                <ChevronLeft className="size-4" aria-hidden />
+              </button>
+              <button type="button" aria-label={`${title}: more`} onClick={() => move(1)} className={arrow}>
+                <ChevronRight className="size-4" aria-hidden />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      <ul ref={row} className="wj-scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 md:mx-0 md:scroll-px-0 md:gap-4 md:px-0">
+        {children.map((c, i) => (
+          <li key={i} className="w-[76%] max-w-[300px] shrink-0 snap-start md:w-[calc((100%-2rem)/3)] md:max-w-none xl:w-[calc((100%-3rem)/4)]">
+            {c}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

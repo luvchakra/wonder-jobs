@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { courseFor, courseMinutes, courseProgress, lessonsOf, topCourses, type Course } from "@/domain/skills/courses";
+import { courseFor, courseMinutes, courseProgress, lessonsOf, type Course } from "@/domain/skills/courses";
 import { COURSES, coursesFor } from "./courses";
 
 const lesson = (id: string) => ({ id, title: `L${id}`, goal: "G", seconds: 90, file: `${id.replace(".", "-")}-l` });
-const course = (slug: string, status: Course["status"] = "live", skills = ["IAM", "Identity & Access Management"]): Course => ({ slug, title: slug, area: "A", summary: "S", skills, status, modules: [{ title: "M", lessons: [lesson("1.1"), lesson("1.2")] }] });
+const course = (slug: string, status: Course["status"] = "live", skills = ["IAM", "Identity & Access Management"]): Course => ({ slug, title: slug, area: "A", summary: "S", level: "beginner", interests: ["identity"], skills, status, modules: [{ title: "M", lessons: [lesson("1.1"), lesson("1.2")] }] });
 
 describe("WonderWorks courses", () => {
   it("shows a draft only to a platform admin", () => {
@@ -31,13 +31,6 @@ describe("WonderWorks courses", () => {
     expect(courseProgress(c, ["b/1.1"])).toMatchObject({ watched: 0, total: 2, next: { id: "1.1" } });
     expect(courseProgress(c, ["a/1.1"])).toMatchObject({ watched: 1, next: { id: "1.2" } });
     expect(courseProgress(c, ["a/1.1", "a/1.2"]).next).toBeUndefined();
-  });
-
-  it("puts a started course first, then one teaching a skill to build, and a finished one last", () => {
-    const all = [course("done", "live", ["X"]), course("other", "live", ["Y"]), course("gap", "live", ["Kafka"]), course("started", "live", ["Z"])];
-    const watched = ["done/1.1", "done/1.2", "started/1.1"];
-    expect(topCourses(all, watched, ["kafka"], 4).map((c) => c.slug)).toEqual(["started", "gap", "other", "done"]);
-    expect(topCourses(all, watched, ["kafka"])).toHaveLength(3);
   });
 
   it("has well-formed courses: unique, with a bucket-safe name and a length for every lesson", () => {

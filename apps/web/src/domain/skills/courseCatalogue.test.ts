@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { COURSES } from "@/server/skillup/courses";
+import { INTERESTS, myCourses, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
+import { lessonKey, lessonsOf } from "./courses";
+
+const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
+const slugs = (q: string) => searchCourses(COURSES, q).map((h) => h.course.slug);
+const none = { interests: [] };
+
+describe("course catalogue", () => {
+  it("every course names a level and known interests", () => {
+    for (const c of COURSES) {
+      expect(["beginner", "intermediate", "advanced"]).toContain(c.level);
+      expect(c.interests.length).toBeGreaterThan(0);
+      for (const i of c.interests) expect(INTERESTS.map((x) => x.id)).toContain(i);
+    }
+  });
+
+  it("finds a course by title, by skill and by the start of a word", () => {
+    expect(slugs("iam season 2")[0]).toBe("iam-season-2");
+    expect(slugs("SAML")).toEqual(["iam-season-2"]);
+    expect(slugs("market")[0]).toBe("ai-for-marketing");
+    expect(slugs("hr")[0]).toBe("ai-for-hr");
+  });
+
+  it("finds a course by a lesson, and says which", () => {
+    const hit = searchCourses(COURSES, "injection").find((h) => h.course.slug === "application-security-basics");
+    expect(hit?.lessons.map((l) => l.title)).toContain("Injection");
+  });
+
+  it("needs every word, and lists everything for no words", () => {
+    expect(slugs("saml pickle")).toEqual([]);
+    expect(slugs("  ")).toHaveLength(COURSES.length);
+  });
+
+  it("reads experience and interests from the profile, whole words only", () => {
+    const p = { yearsExperience: 12, headline: "IAM Lead", careerGoal: "", skills: [{ name: "Saviynt" }], growthAreas: [] };
+    expect(prefsFromProfile(p)).toEqual({ experience: "senior", interests: ["identity"] });
+    // "Chair" holds "hr"-like letters and "Maintenance" holds "ai": neither is an interest.
+    expect(prefsFromProfile({ ...p, yearsExperience: 0, headline: "Maintenance chair", skills: [] })).toEqual(none);
+  });
+
+  it("suggests what jobs ask for first, then interests at the right level, each with its reason", () => {
+    const s = suggestCourses(COURSES, { prefs: { experience: "senior", interests: ["identity"] }, gaps: ["SIEM"], watched: [] });
+    expect(s[0]).toMatchObject({ course: { slug: "security-operations-basics" }, why: "Your jobs ask for SIEM" });
+    expect(s[1]).toMatchObject({ course: { slug: "iam-season-3" }, why: "Your interest: Identity and access" });
+    expect(s.some((x) => x.course.slug === "ai-for-sales")).toBe(false);
+  });
+
+  it("suggests nothing to someone who has said nothing, and never a course already started", () => {
+    expect(suggestCourses(COURSES, { prefs: none, gaps: [], watched: [] })).toEqual([]);
+    const iam = by("iam-season-1");
+    const watched = [lessonKey(iam, lessonsOf(iam)[0])];
+    expect(suggestCourses(COURSES, { prefs: { interests: ["identity"] }, gaps: [], watched }).map((x) => x.course.slug)).not.toContain("iam-season-1");
+    expect(myCourses(COURSES, watched).going).toEqual([iam]);
+  });
+
+  it("offers only topics that have a course", () => {
+    expect(topicsOf([by("ai-for-hr")]).map((t) => t.id)).toEqual(["ai", "hr"]);
+  });
+});

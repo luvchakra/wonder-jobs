@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { useMediaQuery } from "@/lib/motion";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { TINTS } from "@/wonderworks/brand/tiles";
-import { NETWORK_HREF, isActivePath, type NavItem } from "./nav";
+import { NETWORK_HREF, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
 import { useModuleNav } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { TopBar } from "./TopBar";
@@ -110,6 +110,38 @@ function NetworkLink({ item, pathname, collapsed }: { item: NavItem; pathname: s
 }
 
 /**
+ * Skill Up, just below Network (owner, 2026-12-23): the same two-line card, with its cap on a square tile in the brand's
+ * soft tint, so the two shared places read as a pair and Network stays the social one.
+ */
+function SkillUpLink({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
+  const active = isActivePath(pathname, item);
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      title={collapsed ? item.label : undefined}
+      className={cn(
+        "group flex items-center gap-3 rounded-[14px] border transition-colors duration-200",
+        collapsed ? "size-11 justify-center self-center border-transparent" : "h-12 px-2.5",
+        !collapsed && (active ? "border-brand-200 bg-brand-50 text-brand-700" : "border-line text-ink hover:border-brand-200 hover:bg-brand-50/60"),
+      )}
+    >
+      <span className={cn("grid shrink-0 place-items-center rounded-[10px]", collapsed ? "size-10" : "size-8", active ? "bg-brand-600 text-white" : "bg-brand-100 text-brand-700")}>
+        <Icon className="size-[17px]" aria-hidden />
+      </span>
+      {!collapsed && (
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block truncate text-[14px] font-semibold">{item.label}</span>
+          <span className={cn("block truncate text-[12px]", active ? "text-brand-600" : "text-ink-3")}>Free video courses</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/**
  * Sidebar from 768px. Tablets (768–1023px): icons only, the module's four places. Desktops (owner, 2026-11-06: "get
  * different kind of menus in the sidebar as it has enough space now"): the four places and the Modules list (in place
  * of the top bar's menu), the bell beside the logo, and at its foot the avatar and name (the top bar is gone from 1024px). Analytics and the settings (Notifications, Automation, AI provider, Help) left the sidebar
@@ -121,7 +153,8 @@ export function Sidebar() {
   const collapsed = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
   const all = useModuleNav();
   const network = all.find((i) => i.href === NETWORK_HREF);
-  const nav = all.filter((i) => i !== network);
+  const skillUp = all.find((i) => i.href === SKILL_UP_HREF);
+  const nav = all.filter((i) => i !== network && i !== skillUp);
   return (
     <aside className={cn("hidden md:flex h-dvh sticky top-0 shrink-0 flex-col border-r border-line bg-surface", collapsed ? "w-[72px] px-3" : "w-[232px] overflow-y-auto px-4 [scrollbar-width:thin]")} aria-label="Sidebar">
       <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "justify-between gap-2 pr-1")}>
@@ -130,9 +163,10 @@ export function Sidebar() {
         {!collapsed && <NotificationBell compact />}
       </div>
       <nav aria-label="Primary" className={cn("flex shrink-0 flex-col gap-0.5", collapsed ? "mt-4" : "mt-1")}>
-        {network && (
-          <div className={cn("flex flex-col border-b border-line", collapsed ? "mb-2 pb-2" : "mb-1.5 pb-2")}>
-            <NetworkLink item={network} pathname={pathname} collapsed={collapsed} />
+        {(network || skillUp) && (
+          <div className={cn("flex flex-col border-b border-line", collapsed ? "mb-2 gap-1 pb-2" : "mb-1.5 gap-1.5 pb-2")}>
+            {network && <NetworkLink item={network} pathname={pathname} collapsed={collapsed} />}
+            {skillUp && <SkillUpLink item={skillUp} pathname={pathname} collapsed={collapsed} />}
           </div>
         )}
         {nav.map((item) => (
