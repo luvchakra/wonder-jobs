@@ -161,7 +161,11 @@ export function VideoPlayer({
   const miniPlayer = async () => {
     try {
       if (document.pictureInPictureElement) await document.exitPictureInPicture();
-      else await video.current?.requestPictureInPicture();
+      else {
+        await video.current?.requestPictureInPicture();
+        // The mini player floats over the page, so an empty full screen mustn't stay behind it.
+        if (document.fullscreenElement) await document.exitFullscreen();
+      }
     } catch {
       // The browser refused; nothing changes.
     }
@@ -662,6 +666,7 @@ export function VideoPlayer({
           onSleep={setSleep}
           onMini={compact && canMini ? () => void miniPlayer() : undefined}
           onLock={touch ? () => setLocked(true) : undefined}
+          tall={touch}
           onClose={() => {
             setMenu(false);
             wake();
