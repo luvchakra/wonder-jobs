@@ -99,8 +99,8 @@ export function ModuleRow() {
     // The bar's place in the page never changes size: only the sheet inside it (data-module-bar) shrinks, over the page,
     // and the page scrolls on under the space it leaves. Were the page to move up as the row collapsed, the browser would
     // scroll back to hold its place, the row would open again, and the two would flicker (2026-12-06).
-    <nav aria-label="Modules" style={{ top: "calc(var(--wj-top-h) - var(--wj-top-hidden, 0px))" }} className="pointer-events-none sticky z-20 h-[6.5rem] lg:hidden">
-      <div data-module-bar className={cn("pointer-events-auto absolute inset-x-0 top-0 overflow-hidden border-b border-line bg-surface/90 backdrop-blur transition-[height] duration-200 ease-out motion-reduce:transition-none", compact ? "h-[3.25rem]" : "h-[6.5rem]")}>
+    <nav aria-label="Modules" style={{ top: "calc(var(--wj-top-h) - var(--wj-top-hidden, 0px))" }} className={cn("pointer-events-none sticky z-20 lg:hidden", notched ? "h-28" : "h-[6.5rem]")}>
+      <div data-module-bar className={cn("pointer-events-auto absolute inset-x-0 top-0 overflow-hidden border-b border-line bg-surface/90 backdrop-blur transition-[height] duration-200 ease-out motion-reduce:transition-none", compact ? "h-[3.25rem]" : notched ? "h-28" : "h-[6.5rem]")}>
         {/* The third UI, scrolled: the pills' own sheet. Open, the sheet is drawn by NotchRow. */}
         {notched && <span aria-hidden className={cn("absolute inset-0 rounded-b-[26px] bg-surface", !compact && "hidden")} />}
         {/* The two rows cross-fade; only the one showing can be reached. The icons go quickly, so their names are never cut. */}
@@ -123,13 +123,16 @@ export function ModuleRow() {
           </ul>
           )}
         </div>
+        {/* A hairline between the title's row and the modules, fading out at both ends (owner, 2026-12-23: "add a small
+            divider here to separate the two sections"). Scrolled, the title's row slides away and the line goes with it. */}
+        {notched && !compact && <span aria-hidden className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent md:inset-x-6" />}
         {/* More to the right: a tap moves the row along (the row itself scrolls by touch and keyboard, so this is for the pointer only). */}
         <button
           type="button"
           tabIndex={-1}
           aria-hidden
           onClick={() => icons.current?.scrollBy({ left: 228, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
-          className={cn("absolute right-0 top-0 flex w-9 justify-end bg-gradient-to-l from-surface from-55% to-transparent pr-1 text-ink-3 transition-opacity duration-150", notched ? "h-[78px] items-start rounded-br-[26px] pt-3" : "h-[4.25rem] items-center", more && !compact ? "opacity-100" : "pointer-events-none opacity-0")}
+          className={cn("absolute right-0 top-0 flex w-9 justify-end bg-gradient-to-l from-surface from-55% to-transparent pr-1 text-ink-3 transition-opacity duration-150", notched ? "top-px h-[85px] items-start rounded-br-[26px] pt-[19px]" : "h-[4.25rem] items-center", more && !compact ? "opacity-100" : "pointer-events-none opacity-0")}
         >
           <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
         </button>
@@ -176,7 +179,7 @@ function NotchRow({ items }: { items: { id: string; label: string; icon: LucideI
       <ul className="relative flex w-max" style={{ paddingInline: EDGE }}>
         {items.map((m) => (
           <li key={m.id} data-module={m.id} className="shrink-0 snap-center" style={{ width: CELL }}>
-            <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("group relative flex h-[6.5rem] w-full flex-col items-center px-0.5 text-[11.5px] leading-[1.2]", m.on ? "font-semibold text-brand-700" : "gap-1.5 pt-2.5 font-medium text-ink-3")}>
+            <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("group relative flex h-28 w-full flex-col items-center px-0.5 text-[11.5px] leading-[1.2]", m.on ? "pt-2 font-semibold text-brand-700" : "gap-1.5 pt-[18px] font-medium text-ink-3")}>
               {m.on ? (
                 <>
                   <span className="flex h-[30px] w-[88px] items-center justify-center text-center">
