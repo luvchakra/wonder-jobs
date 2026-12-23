@@ -323,8 +323,8 @@ test.describe("Golden journey — search", () => {
     await expect(page.locator("#main").getByText(/^Showing \d+ jobs? for “designer”/)).toBeVisible({ timeout: 20_000 });
     // The best results are real matches for the typed text, not a fixed set. (WorksLake also lists what it saw in
     // other searches this week that fit the words more loosely, further down.)
-    // (Top-level results only: each card carries its own "why" lists, which are list items too.)
-    const items = await results.locator(":scope > li").all();
+    // (Top-level results only: each card carries its own "why" lists, which are list items too. The row of Skill Up courses among them isn't a result.)
+    const items = await results.locator(":scope > li").filter({ has: page.locator("article") }).all();
     expect(items.length).toBeGreaterThan(0);
     for (const item of items.slice(0, 10)) await expect(item).toContainText(/design/i);
   });

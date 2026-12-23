@@ -36,7 +36,7 @@ const ICONS: [RegExp, React.ReactNode][] = [
 const iconOf = (slug: string) => ICONS.find(([r]) => r.test(slug))?.[1] ?? icon(ShieldCheck);
 
 /** The course's thumbnail, or a cover drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
-export function CourseCover({ course, small }: { course: Course; /** At a thumbnail's size: the season is left to the title beside it. */ small?: boolean }) {
+export function CourseCover({ course, small }: { course: Pick<Course, "slug" | "title" | "area" | "plainCover">; /** At a thumbnail's size: the season is left to the title beside it. */ small?: boolean }) {
   const picture = thumbnailOf(course.slug);
   // The thumbnail's words are the card's own, so it's decoration to a screen reader.
   // eslint-disable-next-line @next/next/no-img-element

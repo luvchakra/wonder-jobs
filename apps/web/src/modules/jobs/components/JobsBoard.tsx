@@ -14,6 +14,7 @@ import { Button } from "@/components/common/Button";
 import { ResultsGrid, ResultsLine, ShowMore } from "@/wonderworks/find/parts";
 import { JobCard } from "@/modules/jobs/components/JobCard";
 import { EASY_APPLY_SOURCE, JobFiltersBar, SortMenu, type SourceSearch } from "@/modules/jobs/components/JobFilters";
+import { CourseHints } from "@/components/skillup/CourseHints";
 import { savedTextMatches } from "@/domain/jobs/savedText";
 import { FilteredBreakdown, CLEAR_FILTERS_PATCH } from "@/modules/jobs/components/FilteredBreakdown";
 import { applyJobFilters } from "@/domain/jobs/filterExplain";
@@ -161,6 +162,8 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
   const folding = !!few && unfoldedFor !== foldKey;
   const shownIds = folding ? few!.kept : results;
   const visible = shownIds.slice(0, limit);
+  // What the jobs listed ask for, so a course can say how many of them want what it teaches.
+  const asked = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.skills ?? [])), [savedOnly, folding, few, results, jobs]);
   // Size and H-1B filings for the companies on screen, one request per page of new ones.
   const alsoShown = useMemo(() => also?.ids.slice(0, ALSO_SHOWN) ?? [], [also]);
   const briefs = useCompanyBriefs(useMemo(() => [...visible, ...alsoShown].flatMap((id) => (jobs[id] ? [jobs[id]] : [])), [visible, alsoShown, jobs]));
@@ -298,7 +301,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
           <h2 className="wj-sr-only">Job results</h2>
           {/* How many, from where — and the order they're in. */}
           {(summary || !savedOnly) && <ResultsLine summary={summary} sort={!savedOnly && <SortMenu />} pinned={!savedOnly} />}
-          <ResultsGrid label="Job results">
+          <ResultsGrid label="Job results" between={!savedOnly && !header && !isSearching && <CourseHints query={effective.query.trim() || searched?.query || ""} skills={asked} noun="jobs" />}>
             {visible.map((id) => (
               <li key={id}>
                 <JobResult
