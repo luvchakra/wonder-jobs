@@ -49,3 +49,11 @@ describe("sharing a course or a video", () => {
     expect(mine).toEqual({ received: ["iam/1.2"], sent: [{ item: "iam/1.2", opened: 2 }, { item: "iam", opened: 0 }] });
   });
 });
+
+describe("a course that costs something", () => {
+  it("is never called free when it's shared", () => {
+    const course = { slug: "x", title: "X", summary: "About X.", modules: [{ title: "m", lessons: [{ id: "1.1", title: "L", goal: "G", seconds: 60 }] }] } as unknown as Course;
+    expect(shareMessage(course)).toContain("free course");
+    expect(shareMessage({ ...course, charged: true })).not.toMatch(/free/i);
+  });
+});

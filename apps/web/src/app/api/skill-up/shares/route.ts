@@ -5,7 +5,7 @@ import { requireSession } from "@/server/auth";
 import { readJson } from "@/server/jobslake/http";
 import { isErased } from "@/server/privacy/records";
 import { rateLimit } from "@/server/rateLimit";
-import { coursesOpenTo } from "@/server/skillup/catalogue";
+import { coursesListedFor } from "@/server/skillup/catalogue";
 import { recordShare, sharingFor } from "@/server/skillup/sharing";
 
 export const runtime = "nodejs";
@@ -30,14 +30,14 @@ export async function GET() {
   }
 }
 
-/** POST { do: "share" | "open", code, course, lesson? }: this member made a link, or opened someone's. Only for a course they may open; a link is made only for one open to everyone. */
+/** POST { do: "share" | "open", code, course, lesson? }: this member made a link, or opened someone's. Only for a course they see listed (one for sale included); a link is made only for one open to everyone. */
 export async function POST(req: Request) {
   const session = await member();
   if (session instanceof NextResponse) return session;
   const b = (await readJson(req, 1000)) as Record<string, unknown> | null;
   const code = readShareCode(b?.code);
   if (!b || !code || (b.do !== "share" && b.do !== "open")) return say("Something was wrong with that request.", 400);
-  const course = (await coursesOpenTo(session))?.find((c) => c.slug === b.course);
+  const course = (await coursesListedFor(session))?.find((c) => c.slug === b.course);
   const lesson = course && lessonsOf(course).find((l) => l.id === b.lesson);
   if (!course || (b.lesson !== undefined && !lesson) || (b.do === "share" && course.limited)) return say("That isn't available.", 404);
   // A device still signed in after the account was deleted must not write it back into existence.

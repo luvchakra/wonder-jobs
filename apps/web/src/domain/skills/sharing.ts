@@ -8,7 +8,7 @@ export const MESSAGE_MAX = 1000;
 
 /** What the message starts as; the sender changes it as they like. */
 export function shareMessage(course: Course, lesson?: CourseLesson): string {
-  if (!lesson) return `Thought you'd like this free course: “${course.title}”. ${course.summary}`;
+  if (!lesson) return `Thought you'd like this ${course.charged ? "" : "free "}course: “${course.title}”. ${course.summary}`;
   const minutes = Math.max(1, Math.round(lesson.seconds / 60));
   return `Thought you'd find this useful: “${lesson.title}”, a ${minutes}-minute ${lesson.written ? "read" : "video"} from ${course.title}. ${lesson.goal}`;
 }
@@ -40,7 +40,7 @@ export const shareQuery = (start: number, code?: string) => {
 
 /** One line under a shared link's title in a chat: what it teaches, its length and where it starts. */
 export function previewText(course: Course, lesson?: CourseLesson, start = 0): string {
-  if (!lesson) return `${course.summary} ${lessonsOf(course).length} ${isWritten(course) ? "lessons to read" : "video lessons"}, free.`;
+  if (!lesson) return `${course.summary} ${lessonsOf(course).length} ${isWritten(course) ? "lessons to read" : "video lessons"}${course.charged ? "" : ", free"}.`;
   return [lesson.goal, `${clock(lesson.seconds)} min${start ? `, starts at ${clock(start)}` : ""}`].join(" ");
 }
 

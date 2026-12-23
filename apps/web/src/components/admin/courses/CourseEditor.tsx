@@ -8,20 +8,14 @@ import { Button } from "@/components/common/Button";
 import { Fold } from "@/components/common/Fold";
 import { Chip, Field, Input, Select, Switch, Textarea } from "@/components/common/Input";
 import { Modal } from "@/components/common/Modal";
-import { AccessFields, accessProblem, accessSetting, type AccessDraft } from "./AccessFields";
-
-/** An ISO time as a date-and-time field shows it, in this device's time zone. */
-const local = (iso: string) => {
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
+import { accessDraft, AccessFields, accessProblem, accessSetting, localTime, type AccessDraft } from "./AccessFields";
 
 /** Everything an admin sets for one course: who opens it and from when, then its details and its lessons, folded. */
-export function CourseEditor({ course, setting, areas, plans, onClose, onSave }: { /** As published. */ course: Course; setting: CourseSetting | undefined; areas: string[]; plans: Record<PaidPlanId, string>; onClose: () => void; /** Null once saved, else what went wrong. */ onSave: (s: CourseSetting) => Promise<string | null> }) {
+export function CourseEditor({ course, setting, areas, plans, payments, onClose, onSave }: { /** As published. */ course: Course; setting: CourseSetting | undefined; areas: string[]; plans: Record<PaidPlanId, string>; payments: "live" | "test" | null; onClose: () => void; /** Null once saved, else what went wrong. */ onSave: (s: CourseSetting) => Promise<string | null> }) {
   const id = useId();
   const now = withSetting(course, setting);
-  const [access, setAccess] = useState<AccessDraft>({ access: accessOf(course, setting), plan: setting?.plan ?? "max", people: setting?.people?.join("\n") ?? "" });
-  const [opensAt, setOpensAt] = useState(setting?.opensAt ? local(setting.opensAt) : "");
+  const [access, setAccess] = useState<AccessDraft>(() => accessDraft(accessOf(course, setting), setting));
+  const [opensAt, setOpensAt] = useState(setting?.opensAt ? localTime(setting.opensAt) : "");
   const words = (c: Course) => ({ title: c.title, summary: c.summary, area: c.area, level: c.level, interests: c.interests, skills: c.skills.join(", ") });
   const [text, setText] = useState(() => words(now));
   const [off, setOff] = useState<ReadonlySet<string>>(new Set(setting?.lessonsOff));
@@ -77,6 +71,7 @@ export function CourseEditor({ course, setting, areas, plans, onClose, onSave }:
         <AccessFields
           value={access}
           plans={plans}
+          payments={payments}
           onChange={(d) => {
             setProblem(null);
             setAccess(d);

@@ -128,11 +128,11 @@ export function topicsOf(courses: readonly Course[]): { id: InterestId; label: s
 export const courseFacts = (c: Course) => `${lessonsOf(c).length} lessons · ${courseMinutes(c)} min`;
 
 /** A course as Find needs it: enough to match it to a search and show it in one line, without its lessons. */
-export interface CourseBrief extends Pick<Course, "slug" | "title" | "area" | "interests" | "skills" | "plainCover"> {
+export interface CourseBrief extends Pick<Course, "slug" | "title" | "area" | "interests" | "skills" | "plainCover" | "charged" | "offer"> {
   lessons: number;
   minutes: number;
 }
-export const courseBrief = (c: Course): CourseBrief => ({ slug: c.slug, title: c.title, area: c.area, interests: c.interests, skills: c.skills, ...(c.plainCover ? { plainCover: true as const } : {}), lessons: lessonsOf(c).length, minutes: courseMinutes(c) });
+export const courseBrief = (c: Course): CourseBrief => ({ slug: c.slug, title: c.title, area: c.area, interests: c.interests, skills: c.skills, ...(c.plainCover ? { plainCover: true as const } : {}), ...(c.charged ? { charged: true as const } : {}), ...(c.locked && c.offer ? { offer: c.offer } : {}), lessons: lessonsOf(c).length, minutes: courseMinutes(c) });
 
 /** Interest words that also mean other work ("civil engineer", "security guard"): alone they count only when the listings found ask for that field's skills. */
 const LOOSE = new Set(["engineer", "security", "process", "admin", "operations", "risk", "content", "brand", "legal", "audit", "talent acquisition", "identity", "accounts"]);

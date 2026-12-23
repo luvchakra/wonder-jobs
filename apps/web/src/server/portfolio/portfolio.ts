@@ -95,7 +95,7 @@ async function finishedCourses(tenant: string, watched: readonly string[]): Prom
     const c = cert.get(slug);
     return c ? { url: `/certificate/${c.code}`, linkLabel: "Certificate", verified: true as const, when: day(c.at) } : {};
   };
-  const items: SourceItem[] = done.map((c) => ({ key: `course:${c.slug}`, title: c.title, sub: "WonderWorks Skill Up", text: `${lessonsOf(c).length} lessons, ${courseMinutes(c)} minutes`, tags: c.skills.slice(0, 5), ...(!c.plainCover && thumbnailOf(c.slug) ? { image: thumbnailOf(c.slug)! } : {}), ...proof(c.slug), auto: true }));
+  const items: SourceItem[] = done.map((c) => ({ key: `course:${c.slug}`, title: c.title, sub: "WonderWorks Skill Up", text: `${lessonsOf(c).length} lessons, ${courseMinutes(c)} minutes`, tags: c.skills.slice(0, 5), ...(!c.plainCover && !c.charged && thumbnailOf(c.slug) ? { image: thumbnailOf(c.slug)! } : {}), ...proof(c.slug), auto: true }));
   // A certificate stands even if its course has since closed.
   for (const c of certs) if (!done.some((d) => d.slug === c.slug)) items.push({ key: `course:${c.slug}`, title: c.course, sub: "WonderWorks Skill Up", ...proof(c.slug), auto: true });
   return { items, learning: [...new Set(done.flatMap((c) => c.interests.slice(0, 1)).map(interestLabel))] };

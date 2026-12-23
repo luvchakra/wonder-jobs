@@ -4,7 +4,7 @@ vi.mock("../supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async
 vi.mock("../push/subscriptions", () => ({ notifyTenant: vi.fn(async () => ({ sent: 0 })) }));
 vi.mock("../notifications/deliver", () => ({ deliver: vi.fn(async () => ({ pushed: 0, emailed: false })) }));
 const open = vi.hoisted(() => ({ slugs: ["quantum-computing-basics"] }));
-vi.mock("../skillup/catalogue", () => ({ coursesOpenTo: async () => open.slugs.map((slug) => ({ slug, modules: [{ title: "m", lessons: [{ id: "1.2" }] }] })) }));
+vi.mock("../skillup/catalogue", () => ({ coursesListedFor: async () => open.slugs.map((slug) => ({ slug, modules: [{ title: "m", lessons: [{ id: "1.2" }] }] })) }));
 
 import type { Session } from "../auth";
 import { resetTablesForTests, table } from "../db/table";

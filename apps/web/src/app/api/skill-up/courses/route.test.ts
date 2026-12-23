@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ open: vi.fn() }));
 vi.mock("@/server/auth", () => ({ requireSession: async () => ({ userId: "u", tenantId: "t" }) }));
-vi.mock("@/server/skillup/catalogue", () => ({ coursesOpenTo: m.open }));
+vi.mock("@/server/skillup/catalogue", () => ({ coursesListedFor: m.open }));
 import { COURSES } from "@/server/skillup/courses";
 import { lessonsOf } from "@/domain/skills/courses";
 import { GET } from "./route";

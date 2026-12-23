@@ -13,10 +13,11 @@ export async function studyPost<T>(body: Record<string, unknown>, keepalive = fa
   }
 }
 
-/** A course's quizzes, assignments, exam and downloads: undefined while loading, null when it has none, a message when they couldn't be read. */
-export function useStudy(slug: string) {
+/** A course's quizzes, assignments, exam and downloads (none asked for with a null slug): undefined while loading, null when it has none, a message when they couldn't be read. */
+export function useStudy(slug: string | null) {
   const [study, setStudy] = useState<StudyView | null | string>();
   const load = useCallback(async (): Promise<StudyView | null | string> => {
+    if (slug === null) return null;
     try {
       const r = await fetch(`/api/skill-up/study?course=${encodeURIComponent(slug)}`);
       const d = (await r.json().catch(() => ({}))) as { study?: StudyView | null; error?: string };

@@ -6,16 +6,16 @@
 import { communityFit, type Looking, type Related } from "@/domain/network/topics";
 import type { Session } from "../auth";
 import { lessonsOf } from "@/domain/skills/courses";
-import { coursesOpenTo } from "../skillup/catalogue";
+import { coursesListedFor } from "../skillup/catalogue";
 import { hiddenFrom } from "../modules/safety";
 import { NETWORK, now, profiles } from "./network";
 import { cmembers, communities, photoUrl, threads } from "./communities";
 
 const SHOWN = 3;
 
-/** The pages a discussion about a course may carry: the course's own, and each lesson's (`/s/skillup/<slug>--1-2`). None for a course this person may not open. */
+/** The pages a discussion about a course may carry: the course's own, and each lesson's (`/s/skillup/<slug>--1-2`). None for a course this person doesn't see listed. */
 async function pagesOf(s: Session, slug: string): Promise<string[]> {
-  const c = (await coursesOpenTo(s).catch(() => null))?.find((x) => x.slug === slug);
+  const c = (await coursesListedFor(s).catch(() => null))?.find((x) => x.slug === slug);
   return c ? [`/s/skillup/${c.slug}`, ...lessonsOf(c).map((l) => `/s/skillup/${c.slug}--${l.id.replace(".", "-")}`)] : [];
 }
 

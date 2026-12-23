@@ -48,7 +48,7 @@ export type CheckoutOutcome = { kind: "paid"; paid: Paid } | { kind: "closed" } 
  * Opens Razorpay's window for a subscription or (Standard Checkout) an order the server created; resolves when the
  * candidate pays, closes it, or it can't open. The amount comes from the server's order, never from this page.
  */
-export async function openRazorpayCheckout(input: { keyId: string; planLabel: string; email?: string | null } & ({ subscriptionId: string } | { orderId: string; amount: number; currency: string })): Promise<CheckoutOutcome> {
+export async function openRazorpayCheckout(input: { keyId: string; planLabel: string; /** What is being paid for, when it isn't a plan. */ description?: string; email?: string | null } & ({ subscriptionId: string } | { orderId: string; amount: number; currency: string })): Promise<CheckoutOutcome> {
   const Razorpay = await loadScript();
   if (!Razorpay) return { kind: "unavailable" };
   return new Promise((resolve) => {
@@ -65,7 +65,7 @@ export async function openRazorpayCheckout(input: { keyId: string; planLabel: st
         key: input.keyId,
         ...("orderId" in input ? { order_id: input.orderId, amount: input.amount, currency: input.currency } : { subscription_id: input.subscriptionId }),
         name: "WonderWorks",
-        description: "orderId" in input ? `${input.planLabel} · one month` : `${input.planLabel} · monthly`,
+        description: input.description ?? ("orderId" in input ? `${input.planLabel} · one month` : `${input.planLabel} · monthly`),
         prefill: input.email ? { email: input.email } : undefined,
         theme: { color: "#6D3FE0" },
         handler: (r: RazorpayResponse) =>

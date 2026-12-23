@@ -1,14 +1,15 @@
 "use client";
 import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, CircleCheck, GraduationCap, PlayCircle, Share2 } from "lucide-react";
+import { BookOpen, CircleCheck, GraduationCap, Lock, PlayCircle, Share2 } from "lucide-react";
 import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { pathProgress, resumeLesson } from "@/domain/skills/learningPath";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
 import { PathButton } from "@/components/skillup/PathButton";
-import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
+import { BuyCourse, MyCoursePurchase } from "@/components/skillup/BuyCourse";
+import { CourseCard, CourseCover, CourseRail } from "@/components/skillup/CourseCard";
 import { PathStrip } from "@/components/skillup/PathStrip";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
 import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
@@ -29,15 +30,15 @@ import { cn } from "@/lib/cn";
 const BACK = { href: "/app/skill-up", label: "Skill Up" };
 
 /** A WonderWorks course: the lesson being watched or read, then every lesson by module. */
-export default function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ play?: string; path?: string; lesson?: string; t?: string; r?: string }> }) {
+export default function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ play?: string; path?: string; lesson?: string; t?: string; r?: string; coupon?: string }> }) {
   const { slug } = use(params);
-  const { play, path, lesson, t, r } = use(searchParams);
+  const { play, path, lesson, t, r, coupon } = use(searchParams);
   const courses = useCourses();
   if (courses === undefined) return <PageLoading label="Opening the course…" />;
   if (courses === null) return <ErrorState page title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
   if (!course) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
-  return <CourseView key={`${course.slug} ${lesson ?? ""}`} course={course} courses={courses} shared={lesson} from={t} code={readShareCode(r)} play={play === "1"} onPath={path === "1"} />;
+  return <CourseView key={`${course.slug} ${lesson ?? ""}`} course={course} courses={courses} shared={lesson} from={t} code={readShareCode(r)} play={play === "1"} coupon={coupon} onPath={path === "1"} />;
 }
 
 /** A lesson's thumbnail in the list, with a tick once it's watched or read; the plain icon for a course without thumbnails. */
@@ -86,15 +87,18 @@ const ShareAction = ({ onClick, children }: { onClick: () => void; children: str
   </Button>
 );
 
-function CourseView({ course, courses, shared, from, code, play, onPath }: { /** The second a shared link starts its lesson at. */ from?: string; /** A shared link's code. */ code?: string; course: Course; courses: Course[]; /** The lesson a shared link names: shown first, wherever this member left off. */ shared?: string; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
+function CourseView({ course, courses, shared, from, code, play, coupon, onPath }: { /** A coupon that came with the link. */ coupon?: string; /** The second a shared link starts its lesson at. */ from?: string; /** A shared link's code. */ code?: string; course: Course; courses: Course[]; /** The lesson a shared link names: shown first, wherever this member left off. */ shared?: string; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
   const watched = useWatched();
   const markWatched = useCareerStore((s) => s.markLessonWatched);
   const last = useLastLessons()[course.slug];
   const opened = useCareerStore((s) => s.openedLesson);
   const progress = courseProgress(course, watched);
   // The lesson opened; until one is, where they left off (or the first, once all are done).
-  const [chosen, setChosen] = useState<CourseLesson | undefined>(() => lessonsOf(course).find((l) => l.id === shared));
-  const [playing, setPlaying] = useState(play);
+  // Until it's bought, only its free lessons open.
+  const closed = (l: CourseLesson) => !!course.locked && !course.offer?.free.includes(l.id);
+  const [chosen, setChosen] = useState<CourseLesson | undefined>(() => lessonsOf(course).find((l) => l.id === shared && !closed(l)));
+  const lessons = lessonsOf(course).filter((l) => !closed(l));
+  const [playing, setPlaying] = useState(play && lessons.length > 0);
   const [ending, setEnding] = useState(false);
   const [replay, setReplay] = useState(0);
   const [wide, setWide] = useState(false);
@@ -107,13 +111,13 @@ function CourseView({ course, courses, shared, from, code, play, onPath }: { /**
     const at = startOf(from, lesson);
     return lesson && at ? { lesson: lesson.id, at } : undefined;
   });
-  const { study: loaded } = useStudy(course.slug);
+  const { study: loaded } = useStudy(course.locked ? null : course.slug);
   // The lessons never wait for the quizzes, or fail with them.
   const study = loaded && typeof loaded === "object" ? loaded : null;
-  const lessons = lessonsOf(course);
-  const current = chosen ?? resumeLesson(course, last, watched) ?? lessons[0];
+  const resume = resumeLesson(course, last, watched);
+  const current = chosen ?? (resume && !closed(resume) ? resume : undefined) ?? lessons[0] ?? lessonsOf(course)[0];
   useEffect(() => {
-    if (!play) return;
+    if (!play || !lessons.length) return;
     opened(course.slug, current.id);
     // Reloading the page mustn't start the video again.
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${onPath ? "?path=1" : ""}`);
@@ -165,13 +169,19 @@ function CourseView({ course, courses, shared, from, code, play, onPath }: { /**
       <p className="mb-4 text-[13px] text-ink-3">
         <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min{isWritten(course) ? " to read" : " · English captions"}
       </p>
-      <YourProgress course={course} />
+      {course.offer && !course.bought && <BuyCourse course={course} offer={course.offer} code={coupon} />}
+      {!course.locked && <YourProgress course={course} />}
       <PathButton course={course} className="mb-4" />
       {course.note && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Who sees this: {course.note.startsWith("Hidden") ? "only admins" : course.note}. Change it in <Link href="/platform/jobs-lake/courses" className="font-semibold underline">Admin → Courses</Link>.</p>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("min-w-0 scroll-mt-20", wide && !current.written && "lg:col-span-2")}>
-          {!current.written && (
+          {!lessons.length && (
+            <span className="block overflow-hidden rounded-[16px]">
+              <CourseCover course={course} />
+            </span>
+          )}
+          {lessons.length > 0 && !current.written && (
             <LessonPlayer
               course={course.slug}
               lesson={current}
@@ -205,7 +215,7 @@ function CourseView({ course, courses, shared, from, code, play, onPath }: { /**
             </div>
             {!course.limited && <ShareAction onClick={() => share(current)}>{current.written ? "Share lesson" : "Share video"}</ShareAction>}
           </div>
-          {current.written && (
+          {lessons.length > 0 && current.written && (
             <LessonReading
               key={current.id}
               course={course.slug}
@@ -233,10 +243,11 @@ function CourseView({ course, courses, shared, from, code, play, onPath }: { /**
                   const seen = watched.includes(lessonKey(course, l));
                   return (
                     <li key={l.id} className="border-t border-line">
-                      <button type="button" aria-current={current.id === l.id || undefined} onClick={() => open(l)} className={cn("flex min-h-[64px] w-full items-center gap-3 px-3 py-1.5 text-left hover:bg-bg-soft", current.id === l.id && "bg-brand-50")}>
-                        <LessonThumb course={course.slug} lesson={l} seen={seen} on={current.id === l.id} />
+                      <button type="button" aria-current={current.id === l.id || undefined} onClick={() => (closed(l) ? document.getElementById("buy")?.scrollIntoView({ block: "center" }) : open(l))} className={cn("flex min-h-[64px] w-full items-center gap-3 px-3 py-1.5 text-left hover:bg-bg-soft", current.id === l.id && "bg-brand-50")}>
+                        {closed(l) ? <Lock className="size-5 shrink-0 text-ink-4" aria-label="Opens when you buy the course" /> : <LessonThumb course={course.slug} lesson={l} seen={seen} on={current.id === l.id} />}
                         <span className="min-w-0 flex-1 text-[14px] font-medium leading-snug text-ink">
                           {l.id} {l.title}
+                          {course.locked && !closed(l) && <span className="ml-1.5 text-[12px] font-semibold text-success-600">Free</span>}
                         </span>
                         <span className="shrink-0 text-[12px] tabular-nums text-ink-3">{clock(l.seconds)}</span>
                       </button>
@@ -252,7 +263,8 @@ function CourseView({ course, courses, shared, from, code, play, onPath }: { /**
         </section>
         <div className="flex min-w-0 flex-col gap-6">
           {study && <CourseResources course={course} study={study} />}
-          <CourseAids course={course} study={study} />
+          {!course.locked && <CourseAids course={course} study={study} />}
+          {course.bought && <MyCoursePurchase slug={course.slug} />}
           <CourseCommunity course={course} attach={course.limited ? undefined : { page: courseShare(course).url, title: course.title }} />
         </div>
       </div>

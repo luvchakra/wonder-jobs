@@ -15,6 +15,7 @@ import { automaticDiscount, hasActivePromotionCode } from "./live";
 import { razorpayCancelAtCycleEnd, razorpayCancelNow, razorpayCreateOrder, razorpayOrder, razorpayPlan, razorpaySubscribe, razorpaySubscriptionStatus, verifyRazorpayCheckout, verifyRazorpayOrder, verifyRazorpaySignature } from "./razorpay";
 import { addMonth, isPrepaid, prepaidRef, prepaidStart } from "@/domain/billing/prepaid";
 import { billingStore, currentSubscription } from "./store";
+import { settleCourseOrder } from "../skillup/purchaseStore";
 import { ProviderError, describeProviderError, stripeCheckout, stripePortal, stripePrice, stripeSubscriptionStatus, verifyStripeSignature } from "./stripe";
 
 /**
@@ -261,7 +262,11 @@ export async function handleWebhook(provider: BillingProviderId, rawBody: string
     // Razorpay's `x-razorpay-event-id` header is NOT covered by its signature, so it can't be the
     // idempotency key: a captured body replayed under a fresh header id would count as new. The signed
     // body's hash is the key instead — a genuine redelivery carries the identical body.
-    event = fromRazorpayEvent(safeJson(rawBody), `body:${sha256Hex(rawBody)}`);
+    const body = safeJson(rawBody);
+    // A Skill Up course's order isn't a subscription: Razorpay is asked about it, and its purchase is settled from that.
+    const course = courseOrderOf(body);
+    if (course) return { status: 200, body: { received: true, outcome: await settleCourseOrder(course) } };
+    event = fromRazorpayEvent(body, `body:${sha256Hex(rawBody)}`);
   }
   if (!event.eventId) return { status: 400, body: { received: false, error: "Event has no id" } };
   return ingest(event, sha256Hex(rawBody));
@@ -273,6 +278,13 @@ function safeJson(s: string): unknown {
   } catch {
     return {};
   }
+}
+
+/** The order id of an `order.paid` event for a Skill Up course. */
+function courseOrderOf(body: unknown): string | undefined {
+  const b = body as { event?: unknown; payload?: { order?: { entity?: { id?: unknown; notes?: { course?: unknown } } } } } | null;
+  const order = b?.event === "order.paid" ? b.payload?.order?.entity : undefined;
+  return typeof order?.id === "string" && typeof order.notes?.course === "string" ? order.id : undefined;
 }
 
 /** Ledger first, then apply. Re-applying a duplicate is harmless and repairs a crash between the two writes. */

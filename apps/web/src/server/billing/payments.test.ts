@@ -7,6 +7,8 @@ import { missingBillingEnv, razorpayConfig, razorpayMode } from "./config";
 import { __resetBillingKeys, billingKeyStatus, setBillingKeys } from "./credentials";
 import { clearRazorpaySubscriptionsCache, verifyRazorpayCheckout, verifyRazorpayOrder } from "./razorpay";
 import { handleWebhook, reconcileSubscriptions } from "./service";
+import { resetTablesForTests } from "../db/table";
+import { purchases } from "../skillup/purchaseStore";
 import { entitlementFor } from "@/domain/billing/subscription";
 import { addMonth, prepaidStart } from "@/domain/billing/prepaid";
 import { BillingError, clearPriceCacheForTests, confirmRazorpayCheckout, entitlement, paymentsLive, providerAvailability, startCheckout } from "./service";
@@ -257,5 +259,27 @@ describe("Standard Checkout: a paid month through an order", () => {
     expect(report.corrected).toBe(2);
     expect((await entitlement("tenant-r1")).plan).toBe("pro");
     expect(await store.subscription("razorpay", "order_2")).toMatchObject({ status: "canceled" });
+  });
+});
+
+describe("a Skill Up course's order", () => {
+  const event = JSON.stringify({ event: "order.paid", created_at: 1, payload: { order: { entity: { id: "order_c1", notes: { tenant_id: "t1", course: "iam-season-1" } } } } });
+  const signed = () => new Headers({ "x-razorpay-signature": hmacSha256Hex(KEYS.RAZORPAY_WEBHOOK_SECRET, event) });
+
+  it("opens the course from what Razorpay says of the order, once, and is never taken for a plan", async () => {
+    resetTablesForTests();
+    await setBillingKeys(KEYS);
+    await purchases().insert({ order_id: "order_c1", tenant_id: "t1", course: "iam-season-1", list_amount: 49_900, amount: 49_900, currency: "INR", coupon: null, test: true, status: "created", payment_id: null, refund_id: null, refund_reason: null, lessons_opened: null, lessons_total: null, created_at: new Date().toISOString(), paid_at: null, refund_requested_at: null, refunded_at: null });
+    let paid = false;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith("/payments") ? { items: [{ id: "pay_c1", status: "captured" }] } : { id: "order_c1", status: paid ? "paid" : "created", amount: 49_900, amount_paid: paid ? 49_900 : 0, currency: "INR", notes: { tenant_id: "t1", course: "iam-season-1" } }))));
+    expect((await handleWebhook("razorpay", event, new Headers({ "x-razorpay-signature": "0".repeat(64) }))).status).toBe(401);
+    // A signed event isn't enough: Razorpay's own record of the order decides.
+    expect((await handleWebhook("razorpay", event, signed())).body.outcome).toBe("unpaid");
+    paid = true;
+    expect((await handleWebhook("razorpay", event, signed())).body.outcome).toBe("paid");
+    await handleWebhook("razorpay", event, signed());
+    expect(await purchases().one({ order_id: "order_c1" })).toMatchObject({ status: "paid", payment_id: "pay_c1" });
+    expect(await store.ledgerForTenant("t1")).toHaveLength(1);
+    expect(await store.subscriptionsForTenant("t1")).toEqual([]);
   });
 });
