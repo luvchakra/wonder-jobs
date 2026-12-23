@@ -164,6 +164,9 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
   const visible = shownIds.slice(0, limit);
   // What the jobs listed ask for, so a course can say how many of them want what it teaches.
   const asked = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.skills ?? [])), [savedOnly, folding, few, results, jobs]);
+  const titles = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.title ?? "")), [savedOnly, folding, few, results, jobs]);
+  // On Find in every state, a running search included; never on Saved.
+  const hints = !savedOnly && <CourseHints query={effective.query.trim() || searched?.query || ""} skills={asked} titles={titles} noun="jobs" module="jobs" />;
   // Size and H-1B filings for the companies on screen, one request per page of new ones.
   const alsoShown = useMemo(() => also?.ids.slice(0, ALSO_SHOWN) ?? [], [also]);
   const briefs = useCompanyBriefs(useMemo(() => [...visible, ...alsoShown].flatMap((id) => (jobs[id] ? [jobs[id]] : [])), [visible, alsoShown, jobs]));
@@ -301,7 +304,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
           <h2 className="wj-sr-only">Job results</h2>
           {/* How many, from where — and the order they're in. */}
           {(summary || !savedOnly) && <ResultsLine summary={summary} sort={!savedOnly && <SortMenu />} pinned={!savedOnly} />}
-          <ResultsGrid label="Job results" between={!savedOnly && !header && !isSearching && <CourseHints query={effective.query.trim() || searched?.query || ""} skills={asked} noun="jobs" />}>
+          <ResultsGrid label="Job results" between={hints}>
             {visible.map((id) => (
               <li key={id}>
                 <JobResult
@@ -347,6 +350,8 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
           )}
         </>
       )}
+      {/* No jobs to sit among: the same row under what the page says. */}
+      {hints && (results.length === 0 || partTimeIdle || !!switchedTo) && <ul className="mt-4">{hints}</ul>}
       {showAlso && !switchedTo && (
         <section className="mt-6" aria-label={alsoCopy!.divider}>
           <div className="mb-3 flex items-center gap-3">

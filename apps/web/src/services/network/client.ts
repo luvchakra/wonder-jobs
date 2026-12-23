@@ -143,7 +143,7 @@ export type MemberAction = "approve" | "decline" | "remove" | "ban" | "unban" | 
 export const communityApi = {
   list: (q = "", module = "") => call<{ mine: Community[]; discover: Community[] }>(`/api/network/communities?q=${encodeURIComponent(q)}${module ? `&module=${encodeURIComponent(module)}` : ""}`),
   /** Communities that fit a search or a course, and the discussions about it. */
-  related: (l: { q?: string; topics?: readonly string[]; course?: string }) => call<Related>(`/api/network/communities/related?${new URLSearchParams({ q: l.q ?? "", topics: (l.topics ?? []).join(","), course: l.course ?? "" })}`),
+  related: (l: { q?: string; topics?: readonly string[]; course?: string; module?: string }) => call<Related>(`/api/network/communities/related?${new URLSearchParams({ q: l.q ?? "", topics: (l.topics ?? []).join(","), course: l.course ?? "", module: l.module ?? "" })}`),
   create: (input: CommunityInput) => call<{ community: Community }>("/api/network/communities", { method: "POST", json: { ...input, confirmed: true } }),
   get: (id: string, sort: ThreadSort = "active") => call<{ community: Community; discussions: Discussion[] }>(`${cm(id)}?sort=${sort}`),
   update: (id: string, input: Partial<CommunityInput>) => call<{ community: Community }>(cm(id), { method: "PATCH", json: input }),

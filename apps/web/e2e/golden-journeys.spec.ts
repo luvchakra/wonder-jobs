@@ -331,7 +331,7 @@ test.describe("Golden journey — search", () => {
 
   test("GJ-021 Saved's box filters the saved jobs as you type — no source search, no Search button, no Refine", async ({ page }) => {
     await openApp(page, "/app/jobs");
-    const cards = page.getByRole("list", { name: "Job results" }).locator(":scope > li");
+    const cards = page.getByRole("list", { name: "Job results" }).locator(":scope > li").filter({ has: page.locator("article") });
     await expect(cards.first()).toBeVisible({ timeout: 20_000 });
     // Save two jobs from different companies.
     const companies: string[] = [];
@@ -353,7 +353,7 @@ test.describe("Golden journey — search", () => {
     await expect(box).toBeVisible();
     // A plain text box: no second, browser-drawn ×.
     expect(await box.getAttribute("type")).not.toBe("search");
-    const saved = page.getByRole("list", { name: "Job results" }).locator(":scope > li");
+    const saved = page.getByRole("list", { name: "Job results" }).locator(":scope > li").filter({ has: page.locator("article") });
     // The sample candidate comes with saved jobs of its own; these two are among them.
     await expect(saved.first()).toBeVisible();
     const all = await saved.count();

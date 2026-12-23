@@ -48,7 +48,6 @@ export function MarketplaceFind() {
       Card={MarketCard}
       idle={{ title: "Find handicrafts and pre-loved items", body: "Type what you're looking for, add your area under Refine, and press Search." }}
       needWords="Type what you're looking for — for example study table, bicycle or guitar."
-      courses={false}
       dictateHint="Listening — say what you want, e.g. “study table”."
     />
   );

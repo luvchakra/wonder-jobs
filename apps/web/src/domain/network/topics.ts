@@ -40,6 +40,8 @@ export interface Looking {
   q?: string;
   /** Topics already known (a course's). */
   topics?: readonly string[];
+  /** The module being searched: a community its owner put under it fits, after those on the words. */
+  module?: string;
 }
 
 const SKIP = new Set(["and", "the", "for", "with", "job", "jobs", "senior", "junior", "lead", "manager", "remote"]);
@@ -51,7 +53,7 @@ export function communityFit(c: About, l: Looking): number {
   const said = words.length > 0 && words.every((w) => text.includes(` ${w} `));
   const want = [...(l.topics ?? []), ...topicsIn(l.q ?? "")];
   const at = communityTopics(c).some((t) => want.includes(t));
-  return (said ? 4 : 0) + (at ? 3 : 0);
+  return (said ? 4 : 0) + (at ? 3 : 0) + (l.module && c.module === l.module ? 2 : 0);
 }
 
 /** A community that fits, as a line on a course or in Find. Never who is in it. */
