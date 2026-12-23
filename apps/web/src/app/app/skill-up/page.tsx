@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, PageLoading } from "@/components/common/States"
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
 import { MyLearning } from "@/components/skillup/MyLearning";
+import { MyCertificates } from "@/components/skillup/study/MyCertificates";
 import { useCourses, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
 import { useSkillGaps } from "@/components/skillup/useSkillGaps";
 import { useCareerStore } from "@/store/career";
@@ -39,6 +40,7 @@ function SkillUp() {
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Skill Up" description="Free courses, in short lessons." />
       {courses.length ? <Catalogue courses={courses} /> : <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="No courses open yet" body="WonderWorks' own courses will be listed here." />}
+      <MyCertificates />
       <Link href="/app/skill-up/skills" className="mt-8 flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 hover:bg-bg-soft">
         <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand-100 text-brand-700">
           <Target className="size-5" aria-hidden />
