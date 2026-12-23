@@ -12,7 +12,7 @@ import { adminFetch, LoadError, Loading, Panel, useAdmin } from "@/components/jo
  * The keys set on the platform instead of in the hosting dashboard (owner, 2026-11-01), as sections. Encrypted on the
  * server and shown only masked; a deployment variable of the same name, if any, still wins. Two pages show them
  * (owner, 2026-11-06: "keep these keys in separate section to differentiate from data source keys"): Settings →
- * Platform keys (email, AI, push, the collection runner) and Sources → Keys (the data sources' keys).
+ * Platform keys (email, AI, push, the collection runner, course videos) and Sources → Keys (the data sources' keys).
  */
 export type KeyGroup = NonNullable<PlatformKeyStatus["group"]>;
 const GROUPS: { id: KeyGroup; title: string; hint: string }[] = [
@@ -20,9 +20,10 @@ const GROUPS: { id: KeyGroup; title: string; hint: string }[] = [
   { id: "ai", title: "WonderWorks AI", hint: "The platform-billed model behind WonderWorks AI drafts and Ask Wonder." },
   { id: "push", title: "Push notifications", hint: "The key pair browsers use to receive WonderWorks notifications." },
   { id: "runner", title: "Collection runner", hint: "Lets Import now start the collection on GitHub Actions instead of the site." },
+  { id: "courses", title: "Course videos", hint: "Lets Skill Up play WonderWorks' own courses from their private storage." },
   { id: "sources", title: "Source keys", hint: "The API keys the data sources need." },
 ];
-export const PLATFORM_GROUPS: KeyGroup[] = ["email", "ai", "push", "runner"];
+export const PLATFORM_GROUPS: KeyGroup[] = ["email", "ai", "push", "runner", "courses"];
 
 /** The sections for `groups`, in order, each with its keys and any action (Send a test email, Generate a key pair). */
 export function KeyGroups({ groups }: { groups: KeyGroup[] }) {

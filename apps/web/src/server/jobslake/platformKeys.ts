@@ -16,7 +16,7 @@ export interface PlatformKeySpec {
   name: string;
   label: string;
   /** Admin → Keys' section: a source's key, or one of the platform's own settings (owner, 2026-11-06: "decommission vercel environment variables as much as possible"). */
-  group?: "sources" | "email" | "ai" | "push" | "runner";
+  group?: "sources" | "email" | "ai" | "push" | "runner" | "courses";
   /** Not a secret (a host, a port, an address list, a model name): shown in full, never masked. */
   plain?: boolean;
   /** Shortest accepted value (default 4; a port is shorter). */
@@ -83,6 +83,8 @@ export const PLATFORM_KEYS: PlatformKeySpec[] = [
   { group: "push", name: "VAPID_PRIVATE_KEY", label: "Push private key", usedBy: "With the push public key", signup: "/platform/jobs-lake/platform-keys", free: true },
   { group: "push", name: "VAPID_SUBJECT", plain: true, label: "Push contact (optional)", usedBy: "mailto: address push services can reach; defaults to support@wonderjobs.app", signup: "https://datatracker.ietf.org/doc/html/rfc8292", free: true },
   { group: "runner", name: "GITHUB_DISPATCH_TOKEN", label: "GitHub token for the collection runner", usedBy: "Lets Import now and Import this module start the collection on GitHub Actions. A fine-grained token with Actions: read and write on this repository, nothing else", signup: "https://github.com/settings/personal-access-tokens/new", free: true },
+  { group: "courses", name: "COURSE_MEDIA_KEY_ID", label: "R2 access key ID", usedBy: "Playing Skill Up's course videos from the private Cloudflare bucket skillup-courses-media-apac. Create an R2 API token with Object Read only, for that bucket alone", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
+  { group: "courses", name: "COURSE_MEDIA_SECRET", label: "R2 secret access key", usedBy: "With the R2 access key ID. Members see the live courses once both are set", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
 ];
 
 const NAMES = new Set(PLATFORM_KEYS.map((k) => k.name));
