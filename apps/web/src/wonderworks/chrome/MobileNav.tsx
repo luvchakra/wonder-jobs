@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUp, ChevronUp, MessageSquarePlus, MoreHorizontal, Plus, Undo2, Users } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { cn } from "@/lib/cn";
-import { NETWORK_HREF, NETWORK_TAB, isActivePath, rememberAppPath } from "./nav";
+import { NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, rememberAppPath, type NavItem } from "./nav";
 import { Modal } from "@/components/common/Modal";
 import { getClientMode } from "@/lib/mode";
 import { useHydration } from "@/store/hydration";
@@ -19,7 +19,7 @@ import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
 import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
-import { useSecondLayout } from "@/lib/ui";
+import { useSecondLayout, useUi } from "@/lib/ui";
 
 /** The bottom bar: the module's four places with Skill Up between them, nothing else. Each place's own pages are tabs at its top (or rows
  * on You); help, account and sign-out are in the account menu (the top-bar avatar, or ⋯ in the quick actions). Above the
@@ -72,6 +72,8 @@ export function MobileNav() {
   const away = useLeaveNetwork();
   // The second UI's bar floats: a pill off the screen's edge (domain/platform/ui.ts). Same places, same links.
   const floating = useSecondLayout();
+  // The third UI has its own bar (NotchBar).
+  const notched = useUi() === 3;
   // The quick actions are open on the page they were opened on; going to another page folds them away.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -223,7 +225,8 @@ export function MobileNav() {
       {create === "message" && <NewMessageSheet onClose={() => setCreate(null)} />}
       {/* The bottom bar (owner, 2026-11-22: "make the bottom bar little more modern"): the places share one look, a
           soft pill behind the current one's icon. In network mode it isn't there at all. */}
-      {!onNetwork && floating && (
+      {!onNetwork && notched && <NotchBar places={places} pathname={pathname} />}
+      {!onNetwork && floating && !notched && (
         <nav aria-label="Primary" data-bottom-bar style={{ transform: "translateY(calc(var(--wj-bottom-hidden, 0px) * 2))", bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }} className="fixed inset-x-3 z-40 mx-auto max-w-md rounded-full border border-line/80 bg-surface/85 shadow-lg backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">
           <ul className="grid grid-flow-col auto-cols-fr items-center p-1.5">
             {places.map((item, i) => {
@@ -263,6 +266,61 @@ export function MobileNav() {
         </nav>
       )}
     </>
+  );
+}
+
+/**
+ * The third UI's bottom bar (owner, 2026-12-23, from a design he attached): a white bar with rounded shoulders, a curved
+ * notch in the middle holding a raised round button, and two places on either side. The current place is a filled, dark
+ * icon. The round button is Skill Up, the place in the middle of the five; making something new stays the + in the top bar.
+ */
+function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string }) {
+  const middle = places.find((p) => p.href === SKILL_UP_HREF);
+  const sides = places.filter((p) => p !== middle);
+  const half = Math.ceil(sides.length / 2);
+  const side = (item: NavItem) => {
+    const active = isActivePath(pathname, item);
+    const Icon = item.icon;
+    return (
+      <li key={item.href} className="min-w-0 flex-1">
+        <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("flex h-[68px] flex-col items-center justify-center gap-1.5 text-[11.5px] leading-none transition-colors", active ? "font-semibold text-ink" : "font-medium text-ink-3")}>
+          {/* A magnifier has nothing to fill, so Find's gets a heavier line. */}
+          <Icon className="size-6" strokeWidth={active && item.label === "Find" ? 2.8 : 1.8} fill={active && item.label !== "Find" ? "currentColor" : "none"} aria-hidden />
+          <span className="max-w-full truncate">{item.label}</span>
+        </Link>
+      </li>
+    );
+  };
+  const on = !!middle && isActivePath(pathname, middle);
+  const Middle = middle?.icon;
+  return (
+    <nav aria-label="Primary" data-bottom-bar data-notch style={{ transform: "translateY(calc(var(--wj-bottom-hidden, 0px) * 1.5))" }} className="fixed inset-x-0 bottom-0 z-40 transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">
+      {/* The bar's own shape: two plain sides and the notch between them, one piece, with one shadow. */}
+      <div aria-hidden className="absolute inset-0 flex drop-shadow-[0_-5px_14px_rgba(36,16,107,0.13)]">
+        <span className="-mr-px flex-1 rounded-tl-[26px] bg-surface" />
+        <span className="flex w-[124px] shrink-0 flex-col">
+          <svg viewBox="0 0 124 56" className="block h-14 w-full text-surface">
+            <path fill="currentColor" d="M0 0H4C17 0 22 7 25 18C30 37 44 48 62 48C80 48 94 37 99 18C102 7 107 0 120 0H124V56H0Z" />
+          </svg>
+          <span className="-mt-px flex-1 bg-surface" />
+        </span>
+        <span className="-ml-px flex-1 rounded-tr-[26px] bg-surface" />
+      </div>
+      <ul className="relative mx-auto flex max-w-lg pb-[env(safe-area-inset-bottom,0px)]">
+        {sides.slice(0, half).map(side)}
+        {middle && Middle && (
+          <li className="w-[124px] shrink-0">
+            <Link href={middle.href} aria-current={on ? "page" : undefined} className="group flex h-[68px] flex-col items-center justify-between pb-[7px]">
+              <span className={cn("-mt-[22px] grid size-[58px] place-items-center rounded-full bg-brand-600 text-white shadow-brand transition-transform group-active:scale-95", on && "ring-[3px] ring-brand-300")}>
+                <Middle className="size-7" strokeWidth={2} fill={on ? "currentColor" : "none"} aria-hidden />
+              </span>
+              <span className={cn("text-[11.5px] leading-none", on ? "font-semibold text-brand-700" : "font-medium text-ink-3")}>{middle.label}</span>
+            </Link>
+          </li>
+        )}
+        {sides.slice(half).map(side)}
+      </ul>
+    </nav>
   );
 }
 

@@ -43,6 +43,14 @@ export const lessonsOf = (c: Pick<Course, "modules">) => c.modules.flatMap((m) =
 export const courseMinutes = (c: Pick<Course, "modules">) => Math.max(1, Math.round(lessonsOf(c).reduce((n, l) => n + l.seconds, 0) / 60));
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 
+/**
+ * Courses with thumbnails: one for the course at `public/courses/<slug>.webp` and one for each lesson at
+ * `public/courses/lessons/<slug>--<1-1>.webp` (16:9). Each family of courses has its own colour and all share the title
+ * bar, so a series reads as one. A course without them gets a drawn cover.
+ */
+export const THUMBNAILS: readonly string[] = ["iam-season-1", "iam-season-2", "iam-season-3", "identity-for-ai-agents", "ai-automation-season-1", "ai-governance-foundations", "ai-for-marketing", "ai-for-hr", "ai-for-finance", "ai-for-sales", "ai-app-security", "cloud-security-foundations", "security-operations-basics", "dpdp-for-it-teams", "application-security-basics"];
+export const thumbnailOf = (slug: string, lesson?: string) => (!THUMBNAILS.includes(slug) ? null : lesson ? `/courses/lessons/${slug}--${lesson.replace(".", "-")}.webp` : `/courses/${slug}.webp`);
+
 /** How a watched lesson is remembered in the member's Skill Up progress. */
 export const lessonKey = (course: Pick<Course, "slug">, lesson: Pick<CourseLesson, "id">) => `${course.slug}/${lesson.id}`;
 
