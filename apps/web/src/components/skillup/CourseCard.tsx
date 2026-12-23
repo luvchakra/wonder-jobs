@@ -2,7 +2,7 @@
 import { useId, useRef } from "react";
 import Link from "next/link";
 import { Atom, BadgeCheck, Banknote, Bot, BrainCircuit, ChevronLeft, ChevronRight, Cloud, CodeXml, FileLock2, KeyRound, Landmark, Megaphone, Radar, ShieldCheck, TrendingUp, Users, Workflow, type LucideIcon } from "lucide-react";
-import { courseMinutes, courseProgress, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { courseMinutes, courseProgress, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { courseHref, useWatched } from "@/components/skillup/Courses";
 import { cn } from "@/lib/cn";
@@ -12,6 +12,7 @@ const COVERS: Record<string, string> = {
   Identity: "from-[#5b21b6] via-[#6d28d9] to-[#86198f]",
   Security: "from-[#0f3d63] via-[#075985] to-[#0f766e]",
   "Quantum computing": "from-[#1e3a8a] via-[#4338ca] to-[#6d28d9]",
+  Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };
 const icon = (I: LucideIcon) => <I className="size-8" strokeWidth={1.7} />;
@@ -33,11 +34,15 @@ const ICONS: [RegExp, React.ReactNode][] = [
 ];
 const iconOf = (slug: string) => ICONS.find(([r]) => r.test(slug))?.[1] ?? icon(ShieldCheck);
 
-/** The course's own cover, drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
+/** The course's thumbnail, or a cover drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
 export function CourseCover({ course }: { course: Course }) {
+  const picture = thumbnailOf(course.slug);
+  // The thumbnail's words are the card's own, so it's decoration to a screen reader.
+  // eslint-disable-next-line @next/next/no-img-element
+  if (picture) return <img src={picture} alt="" width={960} height={540} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" />;
   const season = /Season \d+$/.exec(course.title)?.[0];
   return (
-    <span aria-hidden className={cn("relative grid aspect-[16/8] w-full place-items-center overflow-hidden bg-gradient-to-br text-white", COVERS[course.area] ?? COVERS.Security)}>
+    <span aria-hidden className={cn("relative grid aspect-video w-full place-items-center overflow-hidden bg-gradient-to-br text-white", COVERS[course.area] ?? COVERS.Security)}>
       <span className="absolute -right-6 -top-8 size-32 rounded-full bg-white/10" />
       <span className="absolute -bottom-14 -left-4 size-32 rounded-full bg-white/[0.07]" />
       <span className="relative grid size-16 place-items-center rounded-[20px] bg-white/15 ring-1 ring-white/20">{iconOf(course.slug)}</span>

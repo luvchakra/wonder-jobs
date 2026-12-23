@@ -16,6 +16,8 @@ export const INTERESTS: { id: InterestId; label: string; /** Words in a headline
   { id: "hr", label: "HR and recruitment", words: ["hr", "human resources", "recruiter", "recruitment", "recruiting", "talent acquisition", "people operations"] },
   { id: "finance", label: "Finance", words: ["finance", "accounting", "accountant", "accounts", "financial", "fp&a", "chartered accountant"] },
   { id: "sales", label: "Sales", words: ["sales", "business development", "account executive", "account manager"] },
+  { id: "data", label: "Data and analysis", words: ["data", "sql", "analytics", "analyst", "analysis", "excel", "spreadsheet", "power bi", "tableau", "reporting"] },
+  { id: "support", label: "Customer support", words: ["customer support", "customer service", "help desk", "service desk", "customer success"] },
   { id: "operations", label: "Business operations", words: ["operations", "process", "admin", "project management", "business analyst"] },
 ];
 const INTEREST = new Map(INTERESTS.map((i) => [i.id, i]));

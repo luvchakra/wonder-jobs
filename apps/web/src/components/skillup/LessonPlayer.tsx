@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Play } from "lucide-react";
-import type { CourseLesson } from "@/domain/skills/courses";
+import { thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
 
 interface Media {
@@ -16,6 +16,7 @@ interface Media {
  */
 export function LessonPlayer({ course, lesson, autoPlay, onPlay, onEnded }: { course: string; lesson: CourseLesson; autoPlay: boolean; onPlay: () => void; onEnded: () => void }) {
   const [media, setMedia] = useState<Media | null>(null);
+  const picture = thumbnailOf(course, lesson.id);
   const [error, setError] = useState("");
   const video = useRef<HTMLVideoElement>(null);
   const resumeAt = useRef(0);
@@ -98,11 +99,19 @@ export function LessonPlayer({ course, lesson, autoPlay, onPlay, onEnded }: { co
           <Loader2 className="size-5 animate-spin" aria-hidden /> Opening the lesson…
         </p>
       ) : (
-        <button type="button" onClick={onPlay} className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
-          <span className="flex size-14 items-center justify-center rounded-full bg-brand-600">
-            <Play className="size-6" fill="currentColor" aria-hidden />
+        <button type="button" onClick={onPlay} className="group absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
+          {picture && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={picture} alt="" className="absolute inset-0 size-full object-cover" />
+              <span className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-transparent" aria-hidden />
+            </>
+          )}
+          <span className="relative flex size-16 items-center justify-center rounded-full bg-brand-600 shadow-lg ring-4 ring-white/30 transition-transform group-hover:scale-105">
+            <Play className="size-7 translate-x-0.5" fill="currentColor" aria-hidden />
           </span>
-          <span className="text-[15px] font-semibold">Play lesson {lesson.id}</span>
+          {/* The thumbnail already names the lesson. */}
+          <span className={cn("relative text-[15px] font-semibold", picture && "sr-only")}>Play lesson {lesson.id}</span>
         </button>
       )}
     </div>
