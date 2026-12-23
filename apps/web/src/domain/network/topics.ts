@@ -1,4 +1,4 @@
-import { INTERESTS, interestLabel } from "@/domain/skills/courseCatalogue";
+import { INTERESTS, fieldsIn, interestLabel } from "@/domain/skills/courseCatalogue";
 import type { InterestId } from "@/domain/skills/courses";
 
 /**
@@ -9,14 +9,13 @@ import type { InterestId } from "@/domain/skills/courses";
 const TOPIC = new Set<string>(INTERESTS.map((i) => i.id));
 export const isTopic = (x: unknown): x is InterestId => typeof x === "string" && TOPIC.has(x);
 
-/** Words that show an interest on a profile but say too little alone in a search: "civil engineer" isn't software. */
-const LOOSE = new Set(["engineer", "content", "brand", "process", "admin", "reporting", "analysis", "analyst", "risk", "audit", "react", "campaign", "operations", "accounts"]);
 const plain = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}&]+/gu, " ").trim()} `;
 
-/** The topics some words are about, in Skill Up's order; none when they name none. */
+/** The topics some words are about; a word that also means other work ("security guard") names none alone (`fieldsIn`). */
 export function topicsIn(text: string): InterestId[] {
   const t = plain(text);
-  return INTERESTS.filter((i) => t.includes(plain(i.label)) || i.words.some((w) => !LOOSE.has(w) && t.includes(plain(w)))).map((i) => i.id);
+  const sure = new Set(fieldsIn(text).filter((f) => f.sure).map((f) => f.id));
+  return INTERESTS.filter((i) => sure.has(i.id) || t.includes(plain(i.label))).map((i) => i.id);
 }
 
 /** What to type in Find for a topic. */
@@ -41,8 +40,6 @@ export interface Looking {
   q?: string;
   /** Topics already known (a course's). */
   topics?: readonly string[];
-  /** The module looked in; Jobs' own communities count for any job search. */
-  module?: string;
 }
 
 const SKIP = new Set(["and", "the", "for", "with", "job", "jobs", "senior", "junior", "lead", "manager", "remote"]);
@@ -54,8 +51,7 @@ export function communityFit(c: About, l: Looking): number {
   const said = words.length > 0 && words.every((w) => text.includes(` ${w} `));
   const want = [...(l.topics ?? []), ...topicsIn(l.q ?? "")];
   const at = communityTopics(c).some((t) => want.includes(t));
-  const here = !!l.module && c.module === l.module;
-  return (said ? 4 : 0) + (at ? 3 : 0) + (here ? 1 : 0);
+  return (said ? 4 : 0) + (at ? 3 : 0);
 }
 
 /** A community that fits, as a line on a course or in Find. Never who is in it. */

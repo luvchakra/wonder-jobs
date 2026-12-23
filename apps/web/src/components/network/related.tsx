@@ -2,7 +2,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { BookOpen, ChevronRight, MessageCircle, Plus, Search, UsersRound } from "lucide-react";
+import { BookOpen, ChevronRight, MessageCircle, Plus, Search } from "lucide-react";
 import type { Community } from "@/domain/network/communities";
 import { communityTopics, isTopic, topicSearch, type Related } from "@/domain/network/topics";
 import { interestLabel } from "@/domain/skills/courseCatalogue";
@@ -126,29 +126,6 @@ function TopicCourses({ topic }: { topic: Course["interests"][number] }) {
   return (
     <Link href={`/app/skill-up?topic=${topic}`} className={CHIP}>
       <BookOpen className="size-3.5" aria-hidden /> {n} {n === 1 ? "course" : "courses"} on {interestLabel(topic)}
-    </Link>
-  );
-}
-
-/** In Find, beside the suggested courses: the community that best fits the words searched, as one chip. */
-export function CommunityChip({ q, module }: { q: string; module: string }) {
-  const [found, setFound] = useState<{ key: string; c?: Related["communities"][number] }>();
-  const key = `${module}|${q.trim().toLowerCase()}`;
-  useEffect(() => {
-    if (!q.trim()) return;
-    let live = true;
-    communityApi.related({ q, module }).then((x) => live && setFound({ key, c: x.communities[0] }), () => undefined);
-    return () => {
-      live = false;
-    };
-  }, [key, q, module]);
-  const c = q.trim() && found?.key === key ? found.c : undefined;
-  if (!c) return null;
-  return (
-    <Link href={href(c.id)} className={CHIP} title={`${c.name}, a community on your network`}>
-      <UsersRound className="size-3.5 shrink-0" aria-hidden />
-      <span className="max-w-[180px] truncate">{c.name}</span>
-      <span className="font-normal text-ink-3">{people(c.members)}</span>
     </Link>
   );
 }

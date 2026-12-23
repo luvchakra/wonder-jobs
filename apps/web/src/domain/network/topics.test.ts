@@ -12,6 +12,7 @@ describe("a community's topics", () => {
   });
   it("a loose word alone names no topic", () => {
     expect(topicsIn("civil engineer")).toEqual([]);
+    expect(topicsIn("security guard")).toEqual([]);
     expect(topicsIn("Python developer")).toContain("development");
   });
 });
@@ -24,9 +25,5 @@ describe("how well a community fits", () => {
     expect(communityFit(iam, { topics: ["identity"] })).toBeGreaterThan(0);
     expect(communityFit(iam, { q: "pastry chef" })).toBe(0);
     expect(communityFit(iam, {})).toBe(0);
-  });
-  it("a search's module counts only for a community about that module", () => {
-    expect(communityFit(c("Physics tutors", "", "teaching"), { module: "teaching" })).toBeGreaterThan(0);
-    expect(communityFit(c("Physics tutors"), { module: "teaching" })).toBe(0);
   });
 });
