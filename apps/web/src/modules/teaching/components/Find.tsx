@@ -50,6 +50,7 @@ export function TeachingFind() {
       Card={TeachingCard}
       idle={{ title: "Search for a teaching job", body: "Type the subject you teach — for example Physics or English — and press Search." }}
       needWords="Type the subject you teach — for example Physics or English."
+      coursesAbout="Teaching"
       dictateHint="Listening — say the subject and where, e.g. “maths teacher in Pune”."
     />
   );

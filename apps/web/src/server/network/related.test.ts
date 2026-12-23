@@ -49,6 +49,15 @@ describe("communities beside Find and courses", () => {
     expect((await relatedTo(kunal, { q: "quantum" })).communities).toEqual([]);
   });
 
+  it("offers one under the module being searched, after those on the words", async () => {
+    await join(asha, "Asha Rao");
+    const under = await C.createCommunity(asha, { name: "Bargain hunters", module: "marketplace" }, true);
+    expect((await relatedTo(asha, { q: "sofa", module: "marketplace" })).communities.map((c) => c.id)).toEqual([under.id]);
+    expect((await relatedTo(asha, { q: "sofa", module: "events" })).communities).toEqual([]);
+    const sofas = await C.createCommunity(asha, { name: "Sofa makers" }, true);
+    expect((await relatedTo(asha, { q: "sofa", module: "marketplace" })).communities.map((c) => c.id)).toEqual([sofas.id, under.id]);
+  });
+
   it("lists the discussions about a course and its lessons, only those the viewer may read", async () => {
     await join(asha, "Asha Rao");
     await join(kunal, "Kunal Chakraborty");

@@ -380,7 +380,7 @@ export function ResultsLine({ summary, sort, pinned = true }: { summary: React.R
 
 /**
  * The results, one column on a phone and up to three on a wide screen. `between`: a full-width list item after the
- * third result (after the last when there are fewer); in two columns the fourth moves up beside the third, so it leaves no gap.
+ * first result, so it's on a phone's first screen; in two or three columns the next results move up beside the first, so it sits under the first row.
  */
 export function ResultsGrid({ label, children, between }: { label: string; children: React.ReactNode; between?: React.ReactNode }) {
   const items = between ? Children.toArray(children) : null;
@@ -388,9 +388,9 @@ export function ResultsGrid({ label, children, between }: { label: string; child
     <ul className="wj-stagger grid grid-flow-row-dense grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 [&>li]:flex [&>li>*]:min-w-0 [&>li>*]:flex-1" aria-label={label}>
       {items ? (
         <>
-          {items.slice(0, 3)}
+          {items.slice(0, 1)}
           {between}
-          {items.slice(3)}
+          {items.slice(1)}
         </>
       ) : (
         children

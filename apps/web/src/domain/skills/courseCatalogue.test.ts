@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
-import { courseBrief, coursesForSearch, INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
+import { courseBrief, coursesForFind, coursesForSearch, INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
 import { lessonKey, lessonsOf, thumbnailOf, THUMBNAILS } from "./courses";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
@@ -98,5 +98,27 @@ describe("courses for a search on Find", () => {
 
   it("leaves out the courses to skip", () => {
     expect(got("IAM director", undefined, ["iam-season-1"])).not.toContain("iam-season-1");
+  });
+});
+
+describe("Find's row, whatever is searched", () => {
+  const all = COURSES.map(courseBrief);
+  const got = (o: Parameters<typeof coursesForFind>[1]) => coursesForFind(all, o).map((h) => h.course);
+
+  it("reads insurance work as finance", () => {
+    expect(got({ query: "reinsurance" })[0].interests).toContain("finance");
+  });
+
+  it("takes the field from the listings' titles when the words name none", () => {
+    const titles = ["Accounting lead", "Data analyst", "Senior data engineer", "Clerk"];
+    expect(coursesForSearch(all, { query: "zurich", titles })[0].course.interests).toContain("data");
+    expect(coursesForSearch(all, { query: "zurich", titles: ["Data analyst", "Clerk", "Cook"] })).toEqual([]);
+  });
+
+  it("else what the place is about, else the member's interests, else the catalogue's first, never one to skip", () => {
+    expect(got({ query: "", about: "Teaching" })[0].slug).toBe("ai-for-teachers");
+    expect(got({ query: "sofa", interests: ["quantum"] }).every((c) => c.interests.includes("quantum"))).toBe(true);
+    expect(got({ query: "sofa", max: 2 }).map((c) => c.slug)).toEqual(all.slice(0, 2).map((c) => c.slug));
+    expect(got({ query: "sofa", skip: all.map((c) => c.slug) })).toEqual([]);
   });
 });

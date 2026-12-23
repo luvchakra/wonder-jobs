@@ -14,7 +14,7 @@ export const INTERESTS: { id: InterestId; label: string; /** Words in a headline
   { id: "privacy", label: "Privacy and compliance", words: ["privacy", "compliance", "audit", "risk", "governance", "grc", "gdpr", "dpdp", "legal"] },
   { id: "marketing", label: "Marketing", words: ["marketing", "brand", "seo", "content", "social media", "campaign"] },
   { id: "hr", label: "HR and recruitment", words: ["hr", "human resources", "recruiter", "recruitment", "recruiting", "talent acquisition", "people operations"] },
-  { id: "finance", label: "Finance", words: ["finance", "accounting", "accountant", "accounts", "financial", "fp&a", "chartered accountant"] },
+  { id: "finance", label: "Finance", words: ["finance", "accounting", "accountant", "accounts", "financial", "fp&a", "chartered accountant", "insurance", "reinsurance", "underwriter", "underwriting", "actuary", "actuarial", "banking", "investment", "taxation", "bookkeeping"] },
   { id: "sales", label: "Sales", words: ["sales", "business development", "account executive", "account manager"] },
   { id: "data", label: "Data and analysis", words: ["data", "sql", "analytics", "analyst", "analysis", "excel", "spreadsheet", "power bi", "tableau", "reporting"] },
   { id: "support", label: "Customer support", words: ["customer support", "customer service", "help desk", "service desk", "customer success"] },
@@ -148,13 +148,17 @@ export function fieldsIn(query: string): { id: InterestId; sure: boolean }[] {
 
 /**
  * Courses that go with a search on Find: those teaching a skill the words name, those in the words' field, and those
- * teaching a skill at least two of the listings found ask for. `why` is given only for the last, with the count. None
+ * teaching a skill at least two of the listings found ask for, or in a field a quarter of them name (never fewer than
+ * two). `asked` is given only with a count. None
  * when nothing fits: a search for a sofa suggests no course.
  */
-export function coursesForSearch(courses: readonly CourseBrief[], o: { query: string; /** What each listing found asks for. */ skills?: readonly (readonly string[])[]; skip?: readonly string[]; max?: number }): { course: CourseBrief; asked?: { skill: string; listings: number } }[] {
+export function coursesForSearch(courses: readonly CourseBrief[], o: { query: string; /** What each listing found asks for. */ skills?: readonly (readonly string[])[]; /** Their titles, for the fields they are in. */ titles?: readonly string[]; skip?: readonly string[]; max?: number }): { course: CourseBrief; asked?: { skill: string; listings: number } }[] {
   const text = words(o.query);
   const listings = (o.skills ?? []).map((s) => new Set(s.map(words)));
-  const count = (skill: string) => listings.filter((l) => l.has(words(skill))).length;
+  const count = (skill: string) => {
+    const s = words(skill);
+    return listings.reduce((n, l) => n + (l.has(s) ? 1 : 0), 0);
+  };
   const asked = new Map(
     courses.map((c) => {
       const best = c.skills.map((skill) => ({ skill, listings: count(skill) })).sort((a, b) => b.listings - a.listings)[0];
@@ -163,18 +167,39 @@ export function coursesForSearch(courses: readonly CourseBrief[], o: { query: st
   );
   const said = fieldsIn(o.query);
   const fields = said.filter((f) => f.sure || courses.some((c) => c.interests.includes(f.id) && asked.get(c.slug))).map((f) => f.id);
+  const total = o.titles?.length ?? 0;
+  const seen = new Map<InterestId, number>();
+  o.titles?.forEach((t, i) => fieldsIn([t, ...(o.skills?.[i] ?? [])].join(" | ")).forEach((f) => f.sure && seen.set(f.id, (seen.get(f.id) ?? 0) + 1)));
+  /** How much of the list is in a field, 0 to 1; 0 when too little is to say so. */
+  const share = (id: InterestId) => ((seen.get(id) ?? 0) >= Math.max(2, total / 4) ? seen.get(id)! / total : 0);
   return courses
     .map((course, i) => {
       if (o.skip?.includes(course.slug)) return null;
       const named = course.skills.some((s) => text.includes(words(s)));
       const at = course.interests.findIndex((x) => fields.includes(x));
       const a = asked.get(course.slug);
-      if (!named && at < 0 && !a) return null;
-      const score = (named ? 10 : 0) + (at < 0 ? 0 : 4 - Math.min(at, 2)) + (a ? 2 + (6 * a.listings) / listings.length : 0);
+      const listed = Math.max(0, ...course.interests.map(share));
+      if (!named && at < 0 && !a && !listed) return null;
+      const score = (named ? 10 : 0) + (at < 0 ? 0 : 4 - Math.min(at, 2)) + (a ? 2 + (6 * a.listings) / listings.length : 0) + 2 * listed;
       return { course, asked: a, score, i };
     })
     .filter((x) => x !== null)
     .sort((a, b) => b.score - a.score || a.i - b.i)
     .slice(0, o.max ?? 3)
     .map(({ course, asked: a }) => (a ? { course, asked: a } : { course }));
+}
+
+/**
+ * The courses Find's row shows, whatever was searched (owner, 2026-12-23: "add the suggestions in every category of
+ * find"): those that go with the search, else those on what the place is about, else those in the member's interests,
+ * else the catalogue's first. Only the first kind has a count from the listings.
+ */
+export function coursesForFind(courses: readonly CourseBrief[], o: Parameters<typeof coursesForSearch>[1] & { /** What this kind of listing is about, when the search says nothing. */ about?: string; interests?: readonly InterestId[] }): ReturnType<typeof coursesForSearch> {
+  const fit = coursesForSearch(courses, o);
+  if (fit.length) return fit;
+  const near = o.about ? coursesForSearch(courses, { query: o.about, skip: o.skip, max: o.max }) : [];
+  if (near.length) return near;
+  const open = courses.filter((c) => !o.skip?.includes(c.slug));
+  const mine = open.filter((c) => c.interests.some((i) => o.interests?.includes(i)));
+  return (mine.length ? mine : open).slice(0, o.max ?? 3).map((course) => ({ course }));
 }
