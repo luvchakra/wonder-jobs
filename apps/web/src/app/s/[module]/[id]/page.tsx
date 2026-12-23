@@ -11,6 +11,9 @@ import { ModuleIconTile } from "@/wonderworks/brand/tiles";
 import { distinctText, excerpt } from "@/wonderworks/listing/share";
 import { SharedListingView, present } from "@/wonderworks/listing/SharedListingView";
 import { sharedListing } from "@/server/share/listing";
+import { SharedCourse } from "@/components/skillup/SharedCourse";
+import { SKILL_UP_SHARE } from "@/components/skillup/share";
+import { sharedCourse } from "@/server/skillup/share";
 
 
 export const runtime = "nodejs";
@@ -47,6 +50,7 @@ export default async function SharedListingPage({ params }: Props) {
   // Someone signed in sees it inside the app instead, without the sign-up asks (owner, 2026-11-23).
   if (authConfigured() && (await getSession().then(() => true, () => false))) redirect(`/app/network/listing/${encodeURIComponent(module)}/${encodeURIComponent(id)}`);
   const l = await sharedListing(module, id);
+  const taught = module === SKILL_UP_SHARE ? await sharedCourse(id).catch(() => null) : null;
   const m = l ? MODULES.find((x) => x.id === l.module) : undefined;
   const action = l ? (ACTION[l.module] ?? "Open") : "";
   const next = l ? encodeURIComponent(`/app/m/${l.module}`) : "";
@@ -54,7 +58,9 @@ export default async function SharedListingPage({ params }: Props) {
     <div className="bg-white text-ink">
       <MarketingNav />
       <main id="main" className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:px-6">
-        {l ? (
+        {taught ? (
+          <SharedCourse course={taught.course} lesson={taught.lesson} />
+        ) : l ? (
           <>
             <SharedListingView l={l} tile={m && <ModuleIconTile m={m} />}>
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">

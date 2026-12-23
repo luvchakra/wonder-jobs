@@ -38,4 +38,7 @@ export function moduleById(id: string): ModuleManifest | undefined {
   return isModuleId(id) ? BY_ID.get(id) : undefined;
 }
 
+/** The name over a post's attached page: its module's, or Skill Up's for a course (`/s/skillup/…`), which is no module. */
+export const attachedLabel = (id: string): string => (id === "skillup" ? "Skill Up" : (moduleById(id)?.label ?? ""));
+
 

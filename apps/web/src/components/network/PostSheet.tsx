@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
-import { moduleById } from "@/modules/registry";
+import { attachedLabel } from "@/modules/registry";
 import { ListingCard } from "./ListingCard";
 import { communityApi, networkApi, type PostAudience } from "@/services/network/client";
 import { usePathname, useRouter } from "next/navigation";
@@ -203,7 +203,7 @@ export function PostSheet({ attach, onClose }: { /** A listing to attach instead
           </div>
           {about && (
             <div className="relative">
-              <ListingCard page={about.page} fallback={about.title} moduleLabel={moduleById(about.module)?.label ?? ""} link={false} />
+              <ListingCard page={about.page} fallback={about.title} moduleLabel={attachedLabel(about.module)} link={false} />
               <button type="button" aria-label={about?.page.startsWith("/app/network/communities/") ? "Remove the attached community" : "Remove the attached listing"} onClick={() => setAbout(null)} className="absolute right-2 top-4 grid size-8 place-items-center rounded-full bg-black/60 text-white hover:bg-black/75">
                 <X className="size-4" aria-hidden />
               </button>
