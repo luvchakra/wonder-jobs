@@ -8,11 +8,12 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn("wj-skeleton h-4 w-full", className)} aria-hidden />;
 }
 
-export function EmptyState({ icon, title, body, action, className }: { icon?: ReactNode; title: string; body?: string; action?: { label: string; href?: string; onClick?: () => void }; className?: string }) {
+export function EmptyState({ icon, title, body, action, className, page }: { icon?: ReactNode; title: string; body?: string; action?: { label: string; href?: string; onClick?: () => void }; className?: string; /** It is the whole page, so its title is the page's heading. */ page?: boolean }) {
+  const Heading = page ? "h1" : "h2";
   return (
     <div className={cn("wj-empty flex flex-col items-center justify-center rounded-[20px] border border-dashed border-line-strong bg-gradient-to-b from-surface/70 to-transparent px-6 py-12 text-center", className)}>
       <div className="wj-empty-icon mb-4 flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-8 ring-brand-50/50">{icon ?? <Inbox className="size-5" aria-hidden />}</div>
-      <h2 className="text-base font-semibold text-ink">{title}</h2>
+      <Heading className="text-base font-semibold text-ink">{title}</Heading>
       {body && <p className="mt-1 max-w-sm text-sm text-ink-3">{body}</p>}
       {action && (
         <Button className="wj-empty-action mt-5" size="sm" href={action.href} onClick={action.onClick}>
@@ -23,13 +24,14 @@ export function EmptyState({ icon, title, body, action, className }: { icon?: Re
   );
 }
 
-export function ErrorState({ title, body, actions, className }: { title: string; body?: string; actions?: { label: string; onClick?: () => void; href?: string; variant?: "primary" | "outline" | "ghost" }[]; className?: string }) {
+export function ErrorState({ title, body, actions, className, page }: { title: string; body?: string; actions?: { label: string; onClick?: () => void; href?: string; variant?: "primary" | "outline" | "ghost" }[]; className?: string; /** It is the whole page, so its title is the page's heading. */ page?: boolean }) {
+  const Heading = page ? "h1" : "h3";
   return (
     <div role="alert" className={cn("rounded-[20px] border border-danger-600/20 bg-danger-100/50 p-5", className)}>
       <div className="flex gap-3">
         <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger-600" aria-hidden />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-ink">{title}</h3>
+          <Heading className="text-sm font-semibold text-ink">{title}</Heading>
           {body && <p className="mt-1 text-sm text-ink-2">{body}</p>}
           {actions?.length ? (
             <div className="mt-3 flex flex-wrap gap-2">

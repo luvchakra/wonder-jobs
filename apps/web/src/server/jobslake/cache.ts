@@ -18,6 +18,14 @@ export function answerKey(src: Pick<SourceRecord, "id" | "updatedAt">, depth: De
   return createHash("sha256").update(`${src.id}|${src.updatedAt}|${depth}|${search}`).digest("hex").slice(0, 40);
 }
 
+/**
+ * Listings people post on WonderWorks are read from our own database, so they're always read now, never from the cache:
+ * a cached "nothing found" hid a listing its owner had just opened for up to six hours (WJ-1074).
+ */
+export function isCacheable(src: Pick<SourceRecord, "provider" | "builtin">): boolean {
+  return !(src.builtin && src.provider === "WonderWorks");
+}
+
 export interface CacheLookup {
   /** The newest fresh answer per source, if any. */
   fresh: Map<string, CachedAnswer>;

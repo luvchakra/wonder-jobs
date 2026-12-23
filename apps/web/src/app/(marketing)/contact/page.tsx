@@ -11,6 +11,7 @@ export default function ContactPage() {
     <div className="bg-white text-ink">
       <MarketingNav />
       <main id="main" className="pt-16">
+        <h1 className="sr-only">Contact WonderWorks</h1>
         <ContactSection />
       </main>
       <MarketingFooter />

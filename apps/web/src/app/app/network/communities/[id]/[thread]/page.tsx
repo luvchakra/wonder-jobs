@@ -89,7 +89,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
   }, [laid, folded, replies]);
   const newIds = useMemo(() => laid.filter((l) => l.reply.isNew).map((l) => l.reply.id), [laid]);
 
-  if (failed) return <EmptyState icon={<MessageCircle className="size-6" aria-hidden />} title="Discussion not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
+  if (failed) return <EmptyState page icon={<MessageCircle className="size-6" aria-hidden />} title="Discussion not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
   if (!community || !d || !replies) return <PageLoading />;
   const role = community.me?.status === "member" ? community.me.role : undefined;
   const member = !!role;

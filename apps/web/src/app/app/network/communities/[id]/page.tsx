@@ -52,7 +52,7 @@ function CommunityPage({ id }: { id: string }) {
   }, [id, sort]);
   useEffect(load, [load]);
 
-  if (failed) return <EmptyState icon={<UsersRound className="size-6" aria-hidden />} title="Community not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
+  if (failed) return <EmptyState page icon={<UsersRound className="size-6" aria-hidden />} title="Community not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
   if (!c || !list) return <PageLoading />;
   const role = c.me?.status === "member" ? c.me.role : undefined;
   // What the viewer may do here (owner, 2026-11-23: moderators "similar to reddit").

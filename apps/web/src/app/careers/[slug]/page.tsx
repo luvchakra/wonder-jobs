@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { formatSalaryRange } from "@/lib/format";
 import { hostedSite, siteJobsList } from "@/server/careers";
@@ -25,7 +26,9 @@ export default async function HostedCareersPage({ params }: Props) {
   const { slug } = await params;
   // /careers/<job id>: one of WonderJobs' own open positions, read from the careers API.
   if (!SLUG_PATTERN.test(slug)) return <CareerJobPage id={decodeURIComponent(slug)} />;
-  const site = (await hostedSite(slug))!;
+  const site = await hostedSite(slug);
+  // The layout answers "not found" too, but both render at once: without this the page itself failed first.
+  if (!site) notFound();
   const jobs = await siteJobsList(site);
   return (
     <>

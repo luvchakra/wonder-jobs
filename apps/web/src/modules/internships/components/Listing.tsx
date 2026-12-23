@@ -1,4 +1,5 @@
 "use client";
+import { needsConfirm } from "@/wonderworks/pipeline/Act";
 import { memo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Upload, Zap } from "lucide-react";
@@ -96,7 +97,7 @@ export const InternshipCard = memo(function InternshipCard({ item: l, onOpen }: 
   );
 });
 
-type Sheet = { profile: StudentProfile; name: string; fileId: string | null; decision: "run" | "ask" };
+type Sheet = { profile: StudentProfile; name: string; fileId: string | null };
 
 /**
  * Apply. On a WonderWorks internship: the student's press sends their Internships profile and résumé to the company —
@@ -157,10 +158,11 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
 
   if (applied) return card ? null : <Button size={size} full={full} variant="outline" href="/app/m/internships/pipeline">Applied</Button>;
 
-  const send = async (s: Sheet) => {
+  /** `confirmed`: they saw everything that goes and pressed Send (the sheet). One tap sends without it, and the server may ask for the sheet. */
+  const send = async (s: Sheet, confirmed: boolean) => {
     if (!s.fileId) throw new Error("Choose your résumé.");
     try {
-      await call<{ id: string }>("/api/m/internships/apply", { body: { postingId: l.postingId, name: s.name, profile: s.profile, skills, resumeFileId: s.fileId, consent: true, confirmed: s.decision === "ask" } });
+      await call<{ id: string }>("/api/m/internships/apply", { body: { postingId: l.postingId, name: s.name, profile: s.profile, skills, resumeFileId: s.fileId, consent: true, confirmed } });
       remember("applied");
       setSheet(null);
       toast.success(`Application sent to ${l.company}`, "Track it in Pipeline.");
@@ -171,6 +173,8 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
         toast.info("You've already applied", `${l.company} has your application.`);
         return;
       }
+      // The server's copy of the setting says Ask me (or it has none yet): show what goes, then Send.
+      if (needsConfirm(e) && !confirmed) return setSheet(s);
       throw e;
     }
   };
@@ -185,9 +189,9 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
     try {
       await useResumeFilesStore.getState().load();
       const files = useResumeFilesStore.getState().files;
-      const s: Sheet = { profile: profile ?? { college: "", course: "" }, name: dnaName?.trim() ?? "", fileId: files[0]?.id ?? null, decision };
+      const s: Sheet = { profile: profile ?? { college: "", course: "" }, name: dnaName?.trim() ?? "", fileId: files[0]?.id ?? null };
       // One tap: everything the company needs is there and the student chose Automatic.
-      if (decision === "run" && s.name && s.fileId && missingProfile(s.profile).length === 0) await send(s);
+      if (decision === "run" && s.name && s.fileId && missingProfile(s.profile).length === 0) await send(s, false);
       else setSheet(s);
     } catch (e) {
       toast.error("Couldn't send it", (e as Error).message);
@@ -208,7 +212,7 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
           Apply
         </Button>
       )}
-      {sheet && <ApplySheet listing={l} sheet={sheet} onClose={() => setSheet(null)} onSend={send} onSaveProfile={(p) => useInternshipsStore.getState().setPersona({ ...p, from: "student" })} />}
+      {sheet && <ApplySheet listing={l} sheet={sheet} onClose={() => setSheet(null)} onSend={(s) => send(s, true)} onSaveProfile={(p) => useInternshipsStore.getState().setPersona({ ...p, from: "student" })} />}
     </>
   );
 }

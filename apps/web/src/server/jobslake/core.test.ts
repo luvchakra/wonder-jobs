@@ -69,6 +69,40 @@ describe("WorksLake core search", () => {
     expect(response.results).toHaveLength(2);
   });
 
+  it("a search out of time stops asking, gives up on a source still answering, and ends with what it found", async () => {
+    let first = "";
+    connector.mockImplementation(async (src: { id: string }) => {
+      first ||= src.id;
+      return src.id === first ? { jobs: [job({})], warnings: [] } : new Promise(() => undefined); // the rest never answer
+    });
+    const events: import("@/domain/jobslake/protocol").SearchEvent[] = [];
+    const started = Date.now();
+    const { response } = await search(req(), { trigger: "search", budgetMs: 3_200, emit: (e) => events.push(e) });
+    expect(Date.now() - started).toBeLessThan(6_000);
+    expect(response.results).toHaveLength(1);
+    expect(events.at(-1)?.type).toBe("search_completed");
+    expect(response.sources.some((s) => s.outcome === "timeout")).toBe(true);
+    const skipped = response.sources.filter((s) => s.outcome === "skipped" && /took all the time/.test(s.message ?? ""));
+    expect(skipped.length).toBeGreaterThan(0);
+    // Each planned source has exactly one status.
+    expect(new Set(response.sources.map((s) => s.sourceId)).size).toBe(response.sources.length);
+  }, 10_000);
+
+  it("a slow write never holds back the answer of a search with a time limit", async () => {
+    const slow = new __MemoryStore();
+    slow.upsertOpportunities = () => new Promise(() => undefined);
+    __setJobsLakeStore(slow);
+    connector.mockImplementation(async (src: { id: string }) => (src.id === "greenhouse" ? { jobs: [job({})], warnings: [] } : { jobs: [], warnings: [] }));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      const done = search(req(), { trigger: "search", budgetMs: 38_000 });
+      await vi.advanceTimersByTimeAsync(47_000);
+      expect((await done).response.results).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reads the warm pool once for searches close together, and keeps what each search wrote", async () => {
     const store = new __MemoryStore();
     __setJobsLakeStore(store);
@@ -249,14 +283,16 @@ describe("WorksLake search cache — the next similar search reuses each source'
     connector.mockImplementation(only("greenhouse", [job({})]));
     const first = await search(req({ query: { text: "Identity Security", locations: ["Bangalore"] } }), { trigger: "search" });
     expect(first.response.metadata.cached).toBe(0);
-    const calls = connector.mock.calls.length;
-    const runs = (await jobsLakeStore().listRuns()).length;
+    connector.mockClear();
+    const outsideRuns = async () => (await jobsLakeStore().listRuns()).filter((r) => r.sourceId !== "employers").length;
+    const runs = await outsideRuns();
     const upsert = vi.spyOn(jobsLakeStore(), "upsertOpportunities");
     const prune = vi.spyOn(jobsLakeStore(), "pruneCachedAnswers");
     const health = vi.spyOn(jobsLakeStore(), "listRuns");
 
     const second = await search(req({ query: { text: "security, identity", locations: ["Bengaluru, Karnataka"] } }), { trigger: "search" });
-    expect(connector.mock.calls.length).toBe(calls); // no source was asked again
+    // No outside source was asked again; WonderWorks' own listings are read from our database every time.
+    expect([...new Set(connector.mock.calls.map(([src]) => (src as { id: string }).id))]).toEqual(["employers"]);
     expect(upsert).not.toHaveBeenCalled(); // nothing new was fetched, so nothing is stored again
     expect(prune).not.toHaveBeenCalled(); // old answers are dropped after the response, never while a search waits
     // The first search asked a source, so this one reads the week's runs again for planning; a third, with nothing new
@@ -265,7 +301,7 @@ describe("WorksLake search cache — the next similar search reuses each source'
     expect(planningReads()).toBe(1);
     await search(req({ query: { text: "Identity Security", locations: ["Bangalore"] } }), { trigger: "search" });
     expect(planningReads()).toBe(1);
-    expect((await jobsLakeStore().listRuns()).length).toBe(runs);
+    expect(await outsideRuns()).toBe(runs);
     expect(second.response.results).toHaveLength(1);
     const gh = second.response.sources.find((s) => s.sourceId === "greenhouse")!;
     expect(gh).toMatchObject({ outcome: "ok", retrieved: 1, cacheUse: "fresh" });
@@ -351,7 +387,17 @@ describe("WorksLake search cache — the next similar search reuses each source'
     const { response } = await search(therapists, { trigger: "search" });
     expect(response.sources.find((s) => s.sourceId === "thp_osm")).toMatchObject({ outcome: "ok", retrieved: 1 });
     expect(response.sources.find((s) => s.sourceId === "thp_osm")?.cacheUse).toBeUndefined();
-    expect(response.sources.find((s) => s.sourceId === "thp_wonderworks")?.cacheUse).toBe("fresh"); // not gateway-fed: still cached
+  });
+
+  it("a listing posted on WonderWorks shows in the next search, though the same search found nothing a moment ago (WJ-1074)", async () => {
+    const therapists = req({ query: { text: "counselling", locations: [] }, module: "therapists" });
+    connector.mockImplementation(async () => ({ jobs: [], warnings: [] }));
+    expect((await search(therapists, { trigger: "search" })).response.results).toHaveLength(0);
+    const own = job({ id: "ws_1", sourceId: "thp_wonderworks", externalId: "p1", title: "Counselling for students", company: "Asha Rao", applyUrl: "https://example.com/s/therapists/p1" });
+    connector.mockImplementation(async (src: { id: string }) => ({ jobs: src.id === "thp_wonderworks" ? [own] : [], warnings: [] }));
+    const { response } = await search(therapists, { trigger: "search" });
+    expect(response.results.map((o) => o.title)).toEqual(["Counselling for students"]);
+    expect(response.sources.find((s) => s.sourceId === "thp_wonderworks")?.cacheUse).toBeUndefined();
   });
 
   it("another module's live results answer the search's words (2026-11-02: \"flute\" showed graphic designers)", async () => {

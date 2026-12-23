@@ -23,7 +23,7 @@ import { useJobsStore } from "@/store/jobs";
 import { useApplicationsStore } from "@/store/applications";
 import { track } from "@/lib/analytics";
 import { getClientMode } from "@/lib/mode";
-import type { SearchEvent, SearchResponse, SourceSearchStatus } from "@/domain/jobslake/protocol";
+import { PROTOCOL_VERSION, type SearchEvent, type SearchResponse, type SourceSearchStatus } from "@/domain/jobslake/protocol";
 import { breadthEvidence, contributionBySource, phrasingEvidence, searchRequestFor, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderjobs";
 import { MAX_VARIANTS, ruleVariants } from "@/domain/jobs/variants";
 import { historyOf } from "@/domain/career/history";
@@ -126,8 +126,12 @@ export function createExecutors(deps: ExecutorDeps): Record<StageKey, StageExecu
 
     dedupe: async (ctx) => {
       const lake = lakeCache.get(ctx.run.id);
-      // The search results live in memory only; a reload between stages loses them, so this says so instead of continuing with nothing.
-      if (!lake) return ctx.fail({ category: "recoverable", message: "The search results were lost when the page reloaded. Search again.", actions: ["retry", "stop"] });
+      // No results: the search itself failed (say why), or they were lost with the page. Either ends the run: carrying on
+      // with nothing would report "none matched" and clear the jobs already on screen (2026-12-21).
+      if (!lake) {
+        const why = ctx.run.stages?.find((s) => s.key === "search")?.error?.message;
+        return ctx.fail({ category: "user_action_required", message: why ?? "The search results were lost when the page reloaded. Search again.", actions: ["retry", "stop"] });
+      }
       // WorksLake already merged cross-posted duplicates (by apply URL, identity and content), keeping every sighting.
       const m = lake.response.metadata;
       canonicalCache.set(ctx.run.id, lake.jobs);
@@ -586,6 +590,11 @@ async function searchWithJobsLake(ctx: StageContext, sourceIds: string[]): Promi
   ctx.stopSignal.addEventListener("abort", onStop, { once: true });
   let control: unknown = null;
   let shown = 0;
+  // What has arrived, so a search cut off part-way (the host ended it, the connection dropped) keeps what it found.
+  let requestId = "";
+  let retrieved = 0;
+  const arrived: SearchResponse["results"] = [];
+  const answered: SourceSearchStatus[] = [];
   const onEvent = async (e: SearchEvent) => {
     try {
       await ctx.checkpoint();
@@ -595,6 +604,7 @@ async function searchWithJobsLake(ctx: StageContext, sourceIds: string[]): Promi
       throw sig;
     }
     if (e.type === "search_started") {
+      requestId = e.requestId;
       ctx.addEvidence({ label: "Searched with", value: req.latest ? "WorksLake · latest stored jobs" : `WorksLake · ${e.plannedSources.length} sources planned`, tone: "info" });
       // Only once WorksLake is searching them: the direct fallback path searches the candidate's words alone.
       const said = phrasingEvidence(phrasings.variants, phrasings.fromAi);
@@ -603,10 +613,13 @@ async function searchWithJobsLake(ctx: StageContext, sourceIds: string[]): Promi
     else if (e.type === "results_preview") {
       showArriving(ctx, e.results.map(toCanonicalJob), shown === 0);
       shown += e.results.length;
+      arrived.push(...e.results);
     } else if (e.type === "jobs_retrieved") {
+      retrieved = e.totalRetrieved;
       ctx.setProgress(e.totalRetrieved, null);
       ctx.setCounts({ discovered: e.totalRetrieved });
     } else if (e.type === "source_completed") {
+      answered.push(e.status);
       const ev = sourceEvidence(e.status);
       if (ev) ctx.addEvidence(ev);
       warnFor(ctx, e.status);
@@ -638,6 +651,21 @@ async function searchWithJobsLake(ctx: StageContext, sourceIds: string[]): Promi
       throw new StopSignal();
     }
     if (e instanceof StopSignal || e instanceof RestartSignal) throw e;
+    ctx.stopSignal.removeEventListener("abort", onStop);
+    if (arrived.length) {
+      ctx.addEvidence({ label: "Search cut short", value: `Kept the ${arrived.length.toLocaleString("en-IN")} jobs found before it stopped`, tone: "warning" });
+      ctx.warn("The search was cut short, so it lists only the jobs found before it stopped. Search again for the rest.");
+      const count = (outcomes: SourceSearchStatus["outcome"][]) => answered.filter((x) => outcomes.includes(x.outcome)).length;
+      const partial: SearchResponse = {
+        requestId,
+        protocolVersion: PROTOCOL_VERSION,
+        searchMode: req.searchMode,
+        results: arrived,
+        sources: answered,
+        metadata: { retrieved, normalized: retrieved, duplicates: 0, unique: arrived.length, sourcesPlanned: answered.length, sourcesSucceeded: count(["ok", "empty"]), sourcesFailed: count(["timeout", "unavailable", "needs_setup"]), warm: 0, live: arrived.length },
+      };
+      return { response: partial, jobs: arrived.map(toCanonicalJob) };
+    }
     const disabled = e instanceof JobsLakeError && e.body?.code === "FEATURE_DISABLED";
     if (disabled) setJobsLakeCapability({ search: false });
     ctx.addEvidence({ label: "WorksLake", value: disabled ? "Off" : "Didn't answer", tone: "warning" });

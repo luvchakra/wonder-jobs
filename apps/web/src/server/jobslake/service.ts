@@ -9,7 +9,7 @@ import { z } from "zod";
 import type { CanonicalOpportunity, ErrorBody, SearchEvent, SearchRequest, SearchResponse } from "@/domain/jobslake/protocol";
 import { rateLimit } from "@/server/rateLimit";
 import type { Caller } from "./access";
-import { publicStatus, refreshOpportunity, search, type SearchOptions } from "./core";
+import { publicStatus, refreshOpportunity, search, SEARCH_BUDGET_MS, type SearchOptions } from "./core";
 import { jobsLakeFlags } from "./flags";
 import { apiSourceIds, chargeUnits, developerSources, forDeveloper } from "./developer";
 import { loadApiPlan } from "./apiPlanSettings";
@@ -141,7 +141,7 @@ export async function runSearch(caller: Caller, req: SearchRequest, opts: Omit<S
   }
   const trigger = caller.kind === "admin" ? "playground" : caller.kind === "developer" ? "api" : "search";
   try {
-    const { response } = await search(req, { signal: opts.signal, trigger, onlySources: admitted.onlySources, emit: opts.emit ? (e) => opts.emit!(shapeEvent(caller, e)) : undefined });
+    const { response } = await search(req, { signal: opts.signal, trigger, budgetMs: opts.budgetMs ?? SEARCH_BUDGET_MS, onlySources: admitted.onlySources, emit: opts.emit ? (e) => opts.emit!(shapeEvent(caller, e)) : undefined });
     return { ok: true, value: shapeResponse(caller, response) };
   } catch (e) {
     // A search that failed outright isn't charged.

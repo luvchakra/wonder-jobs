@@ -8,6 +8,7 @@ import { JobsBoard } from "@/modules/jobs/components/JobsBoard";
 export default function SavedPage() {
   return (
     <Suspense fallback={<PageLoading />}>
+      <h1 className="wj-sr-only">Saved jobs</h1>
       <JobsBoard savedOnly empty={<EmptyState title="Nothing saved yet" body="Tap the bookmark on a job to keep it here." action={{ label: "Find jobs", href: "/app/jobs" }} />} />
     </Suspense>
   );

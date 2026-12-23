@@ -126,7 +126,7 @@ function NetworkPage() {
     }
   };
 
-  if (failed) return <EmptyState icon={<Users className="size-6" aria-hidden />} title="Network is unavailable" body={failed} />;
+  if (failed) return <EmptyState page icon={<Users className="size-6" aria-hidden />} title="Network is unavailable" body={failed} />;
   if (me === undefined) return <PageLoading />;
   if (me === null)
     return (

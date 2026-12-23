@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { applicationStatus, hostedSite } from "@/server/careers";
 import { PRIVATE_PAGE } from "@/lib/robots";
 import { HostedWithdraw } from "./HostedWithdraw";
@@ -17,7 +18,9 @@ const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "
 /** An applicant's own status, from the link in their emails. Shows only the status, never notes or history. */
 export default async function HostedStatusPage({ params, searchParams }: Props) {
   const [{ slug }, { t = "" }] = await Promise.all([params, searchParams]);
-  const site = (await hostedSite(slug))!;
+  const site = await hostedSite(slug);
+  // The layout answers "not found" too, but both render at once: without this the page itself failed first.
+  if (!site) notFound();
   const a = await applicationStatus(site, t).catch(() => null);
   return (
     <div className="max-w-xl">

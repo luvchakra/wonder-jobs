@@ -291,7 +291,7 @@ function EventForm({ orgId, posting: p, onClose, onSaved }: { orgId: string; pos
         <Field label="Ends (India time)" htmlFor="ef-ends" hint="Optional">
           <Input id="ef-ends" type="datetime-local" value={ends} onChange={(e) => setEnds(e.target.value)} />
         </Field>
-        <Field label="Where" required>
+        <Field label="Where" htmlFor={online ? undefined : "ef-place"} required>
           <div className="mb-2 flex gap-2">
             <Chip active={!online} onClick={() => setOnline(false)}>
               At a place
@@ -300,7 +300,7 @@ function EventForm({ orgId, posting: p, onClose, onSaved }: { orgId: string; pos
               Online
             </Chip>
           </div>
-          {!online && <PlaceField value={place} onChange={setPlace} placeholder="Koregaon Park, Pune" required />}
+          {!online && <PlaceField id="ef-place" value={place} onChange={setPlace} placeholder="Koregaon Park, Pune" required />}
         </Field>
         <Field label="Seats" htmlFor="ef-cap" hint="Empty means no limit. Raising it moves people up from the waitlist">
           <Input id="ef-cap" inputMode="numeric" value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="12" />

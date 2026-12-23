@@ -44,7 +44,7 @@ export default function ThreadPage({ params }: { params: Promise<{ id: string }>
     end.current?.scrollIntoView({ block: "end" });
   }, [list?.length]);
 
-  if (error) return <EmptyState title="Conversation not available" body={error} action={{ label: "Messages", href: "/app/network/messages" }} />;
+  if (error) return <EmptyState page title="Conversation not available" body={error} action={{ label: "Messages", href: "/app/network/messages" }} />;
   if (!who || !list) return <PageLoading />;
 
   const send = async () => {
