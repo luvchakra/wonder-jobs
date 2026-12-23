@@ -544,7 +544,7 @@
   /* ------------------------------------------------------ JobsApply session */
 
   // Inside WonderWorks' cloud browser (a server-hosted page behind the message shim) the helper never
-  // submits: final submission happens only in the candidate's own browser (CLAUDE.md, WJ-249).
+  // submits: final submission happens only in the candidate's own browser (WJ-249).
   const IN_CLOUD = !!(window.chrome && window.chrome.runtime && window.chrome.runtime.__wonder);
   const state = { offDestination: false, sessionId: null, view: null, busy: false, minimized: false, submitted: false, detected: false, lastSig: "", lastUrl: location.href, stopped: false, advance: false, submit: false, keepGoing: false, advances: 0, notice: null, challenge: false };
 

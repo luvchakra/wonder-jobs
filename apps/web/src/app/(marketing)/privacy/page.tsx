@@ -41,7 +41,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy notice"
       intro="What WonderWorks collects, why, who else processes it, how long it is kept, and how to exercise your rights under the EU/UK GDPR and India's Digital Personal Data Protection Act, 2023. It describes how the product actually works today."
-      updated={`8 October 2026 · version ${PRIVACY_NOTICE_VERSION}`}
+      updated={`23 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
       sections={[
         {
           id: "who",
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
               <li>Résumé files, if you upload your own: the PDF or Word file itself, encrypted (AES-256-GCM) before storage and bound to your account, with its name, size and upload date. It&apos;s attached to an application only when you choose it, and deleted when you delete it or your account. A résumé you import only to fill in your Career Profile is read once and not kept.</li>
               <li>Activity: saved and dismissed jobs, drafted applications, submission records, follow-ups, interviews, search history and settings.</li>
               <li>Provider keys: if you bring your own AI key it is encrypted (AES-256-GCM) before storage and decrypted only on the server, for the request that uses it.</li>
-              <li>Billing, if you subscribe: your subscription status and a ledger of payment events (amounts, currency, dates, provider reference ids). Card, UPI and bank details are entered on Razorpay&apos;s or Stripe&apos;s own page and never reach us.</li>
+              <li>Billing, if you subscribe: your subscription status and a ledger of payment events (amounts, currency, dates, provider reference ids). Card, UPI and bank details are entered on the payment provider&apos;s own page and never reach us.</li>
               <li>Records of this notice being accepted, and of any export or erasure you request.</li>
               <li>Contact messages: name, email, topic and message when you write to us.</li>
             </ul>
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
         {
           id: "transfers",
           title: "Transfers outside India and the EU",
-          body: <p>Some of these services process data outside India and the EU/UK — for example AI providers and Stripe in the United States. Data goes only to the services listed above, under their data processing terms, and only what each one needs. The DPDP Act allows such transfers except to countries the Government of India restricts; we will stop any transfer that becomes restricted.</p>,
+          body: <p>Some of these services process data outside India and the EU/UK — for example AI and payment providers in the United States. Data goes only to the services listed above, under their data processing terms, and only what each one needs. The DPDP Act allows such transfers except to countries the Government of India restricts; we will stop any transfer that becomes restricted.</p>,
         },
         {
           id: "retention",
