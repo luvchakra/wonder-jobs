@@ -33,6 +33,20 @@ export function inline(text: string): { text: string; as?: "b" | "code" }[] {
     .map((t) => (/^\*\*[^*]+\*\*$/.test(t) ? { text: t.slice(2, -2), as: "b" as const } : /^`[^`]+`$/.test(t) ? { text: t.slice(1, -1), as: "code" as const } : { text: t }));
 }
 
+/** Which layer each step of a circuit goes in, from 0: as far left as its wires allow, so gates on different wires share one. */
+export function layersOf(steps: readonly CircuitStep[]): number[] {
+  const free: number[] = [];
+  return steps.map((s) => {
+    const ends = "gate" in s ? [s.on] : "cnot" in s ? s.cnot : [s.measure];
+    const [from, to] = [Math.min(...ends), Math.max(...ends)];
+    // A link crosses every wire between its two ends.
+    const wires = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    const at = Math.max(...wires.map((w) => free[w] ?? 0));
+    for (const w of wires) free[w] = at + 1;
+    return at;
+  });
+}
+
 const textOf = (b: ReadingBlock): string =>
   typeof b === "string" ? b : "h" in b ? b.h : "list" in b ? b.list.join(" ") : "formula" in b ? b.formula : "code" in b ? `${b.code} ${b.out ?? ""}` : "table" in b ? b.table.flat().join(" ") : b.caption;
 

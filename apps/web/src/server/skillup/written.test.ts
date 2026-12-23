@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inline, type ReadingBlock } from "@/domain/skills/reading";
+import { inline, layersOf, type ReadingBlock } from "@/domain/skills/reading";
 import { isWritten, lessonsOf } from "@/domain/skills/courses";
 import { COURSES } from "./courses";
 import { listed, readingOf } from "./written";
@@ -35,6 +35,11 @@ describe("written courses", () => {
       if (has(b, "bars")) expect(b.bars.reduce((n, [, c]) => n + c, 0), at).toBeCloseTo(1);
       if (has(b, "circuit")) for (const s of b.circuit.steps) for (const w of "gate" in s ? [s.on] : "cnot" in s ? s.cnot : [s.measure]) expect(b.circuit.wires[w], at).toBeDefined();
     }
+  });
+
+  it("draws gates that can run together in one layer, and makes a two-qubit gate wait for both", () => {
+    expect(layersOf([{ gate: "H", on: 0 }, { gate: "X", on: 1 }, { cnot: [0, 1] }, { gate: "Z", on: 0 }])).toEqual([0, 0, 1, 2]);
+    expect(layersOf([{ cnot: [2, 0] }, { measure: 1 }])).toEqual([0, 1]);
   });
 
   it("splits **bold** and `code`, and leaves a formula's signs alone", () => {

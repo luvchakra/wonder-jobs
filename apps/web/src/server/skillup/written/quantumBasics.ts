@@ -193,6 +193,31 @@ export const QUANTUM_BASICS: WrittenCourse = {
         },
         {
           id: "2.4",
+          title: "Gates as matrices",
+          goal: "Read a gate's matrix, and say why every gate can be undone.",
+          reading: {
+            blocks: [
+              "On paper, a gate on one qubit is a 2 × 2 grid of numbers, a **matrix**. You don't need much matrix maths to read one. The first column says where |0⟩ goes, and the second says where |1⟩ goes.",
+              { table: [["Gate", "First column: |0⟩ becomes", "Second column: |1⟩ becomes"], ["X", "[0, 1], which is |1⟩", "[1, 0], which is |0⟩"], ["Z", "[1, 0], which is |0⟩", "[0, −1], which is −|1⟩"], ["H", "[0.707, 0.707], which is |+⟩", "[0.707, −0.707], which is |−⟩"]] },
+              { h: "Apply one by hand" },
+              "For any other state, mix the columns: α times the first plus β times the second. Take Z on α = 0.6, β = 0.8. That is 0.6 × [1, 0] + 0.8 × [0, −1] = [0.6, −0.8]. The sign has flipped, and the chances are still 36% and 64%.",
+              { code: "import numpy as np\n\nX = np.array([[0, 1], [1, 0]])\nH = np.array([[1, 1], [1, -1]]) / np.sqrt(2)\nstate = np.array([0.6, 0.8])\n\nprint(X @ state)              # swaps the two amplitudes\nprint((H @ state).round(2))\nprint(np.allclose(H @ H, np.eye(2)))   # H twice changes nothing", out: "[0.8 0.6]\n[ 0.99 -0.14]\nTrue" },
+              { h: "Every gate can be undone" },
+              "The chances must still add up to 1 after a gate. A matrix that always guarantees this is called **unitary**, and it always has an undo gate: flip the grid along its diagonal and turn each i into −i.",
+              "Ordinary logic isn't like that. AND gives 0 for three different inputs, so from a 0 you can't tell what went in. A quantum gate never loses its input that way. Measuring does, which is why a measurement is not a gate.",
+              "The same rule means that no gate can copy an unknown state. This is the **no-cloning theorem**.",
+              { h: "The matrix is the same on any machine" },
+              "The hardware decides how a gate is carried out, not what it does. On a superconducting chip, X and H are short microwave pulses. With single particles of light, they are thin crystal plates turned to set angles. The maths you write stays the same.",
+            ],
+            checks: [
+              { q: "A gate has the columns [0, 1] and [1, 0]. Which gate is it?", a: "X. It sends |0⟩ to |1⟩ and |1⟩ to |0⟩." },
+              { q: "Could there be a gate that turns both |0⟩ and |1⟩ into |0⟩?", a: "No. You couldn't undo it, because the input is lost. Real machines do reset qubits to |0⟩, but that is not a gate." },
+              { q: "Is the matrix with columns [1, 0] and [1, 0] unitary?", a: "No. It's the case above: both inputs give the same output." },
+            ],
+          },
+        },
+        {
+          id: "2.5",
           title: "What quantum computers can do",
           goal: "Correct the common myths, and describe the shape of a quantum program.",
           reading: {
