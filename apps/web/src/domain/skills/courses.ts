@@ -52,7 +52,7 @@ export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(
  * `public/courses/lessons/<slug>--<1-1>.webp` (16:9). Each family of courses has its own colour and all share the title
  * bar, so a series reads as one. A course without them gets a drawn cover.
  */
-export const THUMBNAILS: readonly string[] = ["iam-season-1", "iam-season-2", "iam-season-3", "identity-for-ai-agents", "ai-automation-season-1", "ai-governance-foundations", "ai-for-marketing", "ai-for-hr", "ai-for-finance", "ai-for-sales", "ai-app-security", "cloud-security-foundations", "security-operations-basics", "dpdp-for-it-teams", "application-security-basics", "ai-automation-season-2", "ai-automation-season-3"];
+export const THUMBNAILS: readonly string[] = ["iam-season-1", "iam-season-2", "iam-season-3", "identity-for-ai-agents", "ai-automation-season-1", "ai-governance-foundations", "ai-for-marketing", "ai-for-hr", "ai-for-finance", "ai-for-sales", "ai-app-security", "cloud-security-foundations", "security-operations-basics", "dpdp-for-it-teams", "application-security-basics", "ai-automation-season-2", "ai-automation-season-3", "sql-for-data-analysis-season-1", "prompt-writing-for-work"];
 export const thumbnailOf = (slug: string, lesson?: string) => (!THUMBNAILS.includes(slug) ? null : lesson ? `/courses/lessons/${slug}--${lesson.replace(".", "-")}.webp` : `/courses/${slug}.webp`);
 
 /** How a watched lesson is remembered in the member's Skill Up progress. */

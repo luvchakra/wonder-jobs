@@ -382,6 +382,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "prompt-writing-for-work",
+    title: "Prompt Writing for Work",
+    area: "AI at work",
+    summary: "Write clear requests to AI tools, improve the answers and reuse what works.",
+    level: "beginner",
+    interests: ["ai"],
+    skills: ["Prompt Engineering", "Prompt Writing", "Generative AI", "ChatGPT"],
+    status: "live",
+    modules: [
+      {
+        title: "Write a clear prompt",
+        lessons: [
+          { id: "1.1", title: "What a prompt is, and why wording matters", goal: "Explain what a prompt is, and turn a vague request into a specific one.", seconds: 90, file: "1-1-what-a-prompt-is-and-why-wording-matters" },
+          { id: "1.2", title: "The five parts of a clear prompt", goal: "Write a prompt with a role, a task, context, a format and limits.", seconds: 95, file: "1-2-the-five-parts-of-a-clear-prompt" },
+          { id: "1.3", title: "Give useful context and examples", goal: "Select the context that a tool needs, and use examples to show the result you want.", seconds: 97, file: "1-3-give-useful-context-and-examples" },
+          { id: "1.4", title: "Ask for the right format and length", goal: "Request a layout, a length and a tone that suit the reader.", seconds: 93, file: "1-4-ask-for-the-right-format-and-length" },
+        ],
+      },
+      {
+        title: "Improve and reuse",
+        lessons: [
+          { id: "2.1", title: "Break a complex task into steps", goal: "Divide a large task into smaller prompts, and check each result before you continue.", seconds: 91, file: "2-1-break-a-complex-task-into-steps" },
+          { id: "2.2", title: "Improve an answer with feedback", goal: "Give precise feedback that corrects a draft without losing its good parts.", seconds: 93, file: "2-2-improve-an-answer-with-feedback" },
+          { id: "2.3", title: "Check answers and protect private data", goal: "Find errors and invented facts in an answer, and keep private data out of your prompts.", seconds: 104, file: "2-3-check-answers-and-protect-private-data" },
+          { id: "2.4", title: "Build a reusable prompt library", goal: "Turn your best prompts into tested templates that you and your team can reuse.", seconds: 97, file: "2-4-build-a-reusable-prompt-library" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
@@ -527,6 +557,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Safe APIs", goal: "Protect the interfaces that applications use to communicate.", seconds: 90, file: "2-2-safe-apis" },
           { id: "2.3", title: "Security in the pipeline", goal: "Add quick, useful checks to the way code is delivered.", seconds: 84, file: "2-3-security-in-the-pipeline" },
           { id: "2.4", title: "Fail safely and fix fast", goal: "Handle errors, record what matters, and respond to reports.", seconds: 87, file: "2-4-fail-safely-and-fix-fast" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "sql-for-data-analysis-season-1",
+    title: "SQL for Data Analysis Season 1",
+    area: "Data",
+    summary: "Read and summarise data with SQL, from your first query to a business answer.",
+    level: "beginner",
+    interests: ["data"],
+    skills: ["SQL", "MySQL", "PostgreSQL", "Data Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Read data",
+        lessons: [
+          { id: "1.1", title: "Databases and tables", goal: "Explain what a database and a table are, and read the columns and rows of a table.", seconds: 99, file: "1-1-databases-and-tables" },
+          { id: "1.2", title: "Select columns with SELECT and FROM", goal: "Write a query that returns the columns you need from a table.", seconds: 98, file: "1-2-select-columns-with-select-and-from" },
+          { id: "1.3", title: "Filter rows with WHERE", goal: "Return only the rows that meet a condition on text, numbers or dates.", seconds: 100, file: "1-3-filter-rows-with-where" },
+          { id: "1.4", title: "Sort and limit results", goal: "Put results in a useful order, and return only the first few rows.", seconds: 101, file: "1-4-sort-and-limit-results" },
+        ],
+      },
+      {
+        title: "Summarise data",
+        lessons: [
+          { id: "2.1", title: "Combine conditions, patterns and missing values", goal: "Filter with several conditions, search for part of a text, and find missing values.", seconds: 98, file: "2-1-combine-conditions-patterns-and-missing-values" },
+          { id: "2.2", title: "Count, sum and average", goal: "Calculate counts, totals and averages, and explain how missing values affect them.", seconds: 102, file: "2-2-count-sum-and-average" },
+          { id: "2.3", title: "Group results with GROUP BY and HAVING", goal: "Calculate a total for each group, and keep only the groups that meet a condition.", seconds: 102, file: "2-3-group-results-with-group-by-and-having" },
+          { id: "2.4", title: "Answer a business question from start to finish", goal: "Turn a business question into a query, check the result, and report it clearly.", seconds: 103, file: "2-4-answer-a-business-question-from-start-to-finish" },
         ],
       },
     ],
