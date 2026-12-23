@@ -98,13 +98,13 @@ export interface Suggestion {
 
 /**
  * The courses that suit a member: those teaching a skill their jobs ask for, then those in their interests, best at
- * their level. A course already started or finished isn't suggested again, nor one that shares nothing with them.
+ * their level. A course already started or finished, or one in `skip`, isn't suggested again, nor one that shares nothing with them.
  */
-export function suggestCourses(courses: readonly Course[], o: { prefs: CoursePrefs; gaps: readonly string[]; watched: readonly string[]; max?: number }): Suggestion[] {
+export function suggestCourses(courses: readonly Course[], o: { prefs: CoursePrefs; gaps: readonly string[]; watched: readonly string[]; skip?: readonly string[]; max?: number }): Suggestion[] {
   const levels = EXPERIENCE.find((e) => e.id === o.prefs.experience)?.levels;
   return courses
     .map((course, i) => {
-      if (courseProgress(course, o.watched).watched) return null;
+      if (courseProgress(course, o.watched).watched || o.skip?.includes(course.slug)) return null;
       const gap = o.gaps.find((g) => courseFor([course], g));
       const at = course.interests.findIndex((x) => o.prefs.interests.includes(x));
       if (!gap && at < 0) return null;
@@ -122,12 +122,6 @@ export function suggestCourses(courses: readonly Course[], o: { prefs: CoursePre
 /** The interests at least one of these courses serves, in the catalogue's order, each with how many. */
 export function topicsOf(courses: readonly Course[]): { id: InterestId; label: string; count: number }[] {
   return INTERESTS.map((i) => ({ id: i.id, label: i.label, count: courses.filter((c) => c.interests.includes(i.id)).length })).filter((t) => t.count > 0);
-}
-
-/** Started, then finished: what the member has been watching. */
-export function myCourses(courses: readonly Course[], watched: readonly string[]): { going: Course[]; done: Course[] } {
-  const p = courses.map((c) => ({ c, p: courseProgress(c, watched) }));
-  return { going: p.filter((x) => x.p.watched && x.p.next).map((x) => x.c), done: p.filter((x) => !x.p.next).map((x) => x.c) };
 }
 
 export const courseFacts = (c: Course) => `${lessonsOf(c).length} lessons · ${courseMinutes(c)} min`;

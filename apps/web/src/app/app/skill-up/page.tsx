@@ -3,12 +3,14 @@ import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react"
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, GraduationCap, Search, SlidersHorizontal, Target, X } from "lucide-react";
-import { EXPERIENCE, LEVELS, interestLabel, myCourses, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "@/domain/skills/courseCatalogue";
+import { EXPERIENCE, LEVELS, interestLabel, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "@/domain/skills/courseCatalogue";
+import { myLearning } from "@/domain/skills/learningPath";
 import type { Course, CourseLevel, InterestId } from "@/domain/skills/courses";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
-import { useCourses, useWatched } from "@/components/skillup/Courses";
+import { MyLearning } from "@/components/skillup/MyLearning";
+import { useCourses, useLastLessons, usePath, useWatched } from "@/components/skillup/Courses";
 import { useSkillGaps } from "@/components/skillup/useSkillGaps";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -79,14 +81,17 @@ function Catalogue({ courses }: { courses: Course[] }) {
   const savePrefs = useCareerStore((s) => s.setCoursePrefs);
   const prefs = useMemo(() => chosen ?? prefsFromProfile(dna), [chosen, dna]);
   const { report } = useSkillGaps();
-  const suggested = useMemo(() => suggestCourses(courses, { prefs, gaps: report.gaps.map((g) => g.skill), watched }), [courses, prefs, report, watched]);
-  const mine = useMemo(() => myCourses(courses, watched), [courses, watched]);
+  const path = usePath();
+  const last = useLastLessons();
+  const learning = useMemo(() => myLearning(courses, { path, last, watched }), [courses, path, last, watched]);
+  /** Taking, on the path, then finished: what My courses lists. */
+  const mine = useMemo(() => [...new Set([...learning.taking, ...learning.path, ...learning.done])], [learning]);
+  const suggested = useMemo(() => suggestCourses(courses, { prefs, gaps: report.gaps.map((g) => g.skill), watched, skip: mine.map((c) => c.slug) }), [courses, prefs, report, watched, mine]);
   const areas = useMemo(() => [...new Set(courses.map((c) => c.area))], [courses]);
 
   const browsing = !typed.trim() && !topic && !level;
   const hits = useMemo(() => {
-    const started = [...mine.going, ...mine.done];
-    return searchCourses(topic === "mine" ? started : courses, typed).filter(({ course: c }) => (!topic || topic === "mine" || c.interests.includes(topic)) && (!level || c.level === level));
+    return searchCourses(topic === "mine" ? mine : courses, typed).filter(({ course: c }) => (!topic || topic === "mine" || c.interests.includes(topic)) && (!level || c.level === level));
   }, [courses, mine, typed, topic, level]);
   const clear = () => {
     setQuery("");
@@ -98,6 +103,8 @@ function Catalogue({ courses }: { courses: Course[] }) {
 
   return (
     <>
+      {/* A search or a topic puts its results straight under the box. */}
+      {browsing && <MyLearning learning={learning} courses={courses} suggested={suggested} />}
       <div className="flex flex-col gap-3">
         <div className="flex gap-2">
           <label className="relative flex h-12 min-w-0 flex-1 items-center rounded-full border border-line bg-surface shadow-xs focus-within:border-brand-400">
@@ -132,7 +139,7 @@ function Catalogue({ courses }: { courses: Course[] }) {
           <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)} className={chip(!topic)}>
             All
           </button>
-          {mine.going.length + mine.done.length > 0 && (
+          {mine.length > 0 && (
             <button type="button" aria-pressed={topic === "mine"} onClick={() => setTopic(topic === "mine" ? null : "mine")} className={chip(topic === "mine")}>
               My courses
             </button>
@@ -147,13 +154,6 @@ function Catalogue({ courses }: { courses: Course[] }) {
 
       {browsing ? (
         <div className="mt-6 flex flex-col gap-8">
-          {mine.going.length > 0 && (
-            <CourseRail title="Continue learning">
-              {mine.going.map((c) => (
-                <CourseCard key={c.slug} course={c} />
-              ))}
-            </CourseRail>
-          )}
           {suggested.length > 0 ? (
             <CourseRail title="Recommended for you" hint={said.length ? `For: ${said.slice(0, 4).join(", ")}${said.length > 4 ? ` and ${said.length - 4} more` : ""}` : undefined} action={{ label: "Change", onClick: () => setChoosing(true) }}>
               {suggested.map((s) => (

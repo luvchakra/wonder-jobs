@@ -5,6 +5,7 @@ import { Atom, BadgeCheck, Banknote, Bot, BrainCircuit, ChevronLeft, ChevronRigh
 import { courseMinutes, courseProgress, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { courseHref, useWatched } from "@/components/skillup/Courses";
+import { PathButton } from "@/components/skillup/PathButton";
 import { cn } from "@/lib/cn";
 
 /** A cover's colours, by the course's area: deep enough at every point for white text (WCAG AA). */
@@ -35,7 +36,7 @@ const ICONS: [RegExp, React.ReactNode][] = [
 const iconOf = (slug: string) => ICONS.find(([r]) => r.test(slug))?.[1] ?? icon(ShieldCheck);
 
 /** The course's thumbnail, or a cover drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
-export function CourseCover({ course }: { course: Course }) {
+export function CourseCover({ course, small }: { course: Course; /** At a thumbnail's size: the season is left to the title beside it. */ small?: boolean }) {
   const picture = thumbnailOf(course.slug);
   // The thumbnail's words are the card's own, so it's decoration to a screen reader.
   // eslint-disable-next-line @next/next/no-img-element
@@ -45,51 +46,54 @@ export function CourseCover({ course }: { course: Course }) {
     <span aria-hidden className={cn("relative grid aspect-video w-full place-items-center overflow-hidden bg-gradient-to-br text-white", COVERS[course.area] ?? COVERS.Security)}>
       <span className="absolute -right-6 -top-8 size-32 rounded-full bg-white/10" />
       <span className="absolute -bottom-14 -left-4 size-32 rounded-full bg-white/[0.07]" />
-      <span className="relative grid size-16 place-items-center rounded-[20px] bg-white/15 ring-1 ring-white/20">{iconOf(course.slug)}</span>
-      {season && <span className="absolute left-3 top-3 rounded-full bg-black/25 px-2.5 py-1 text-[11.5px] font-semibold">{season}</span>}
+      <span className={cn("relative grid place-items-center rounded-[20px]", small ? "size-12" : "size-16", "bg-white/15 ring-1 ring-white/20")}>{iconOf(course.slug)}</span>
+      {season && !small && <span className="absolute left-3 top-3 rounded-full bg-black/25 px-2.5 py-1 text-[11.5px] font-semibold">{season}</span>}
     </span>
   );
 }
 
-/** One course as a card: its cover, what it covers, its level and length, how far this member has got. */
+/** One course as a card: its cover, what it covers, its level and length, how far this member has got, and + for their learning path. */
 export function CourseCard({ course, why, lessons }: { course: Course; /** Why it's suggested. */ why?: string; /** Lessons a search found. */ lessons?: CourseLesson[] }) {
   const p = courseProgress(course, useWatched());
   const done = !p.next;
   return (
-    <Link href={courseHref(course)} className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-line bg-surface transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-500">
-      <CourseCover course={course} />
-      <span className="flex flex-1 flex-col gap-1.5 p-3.5">
-        <span className="text-[15px] font-semibold leading-snug text-ink group-hover:text-brand-700">{course.title}</span>
-        <span className="line-clamp-2 text-[13px] leading-snug text-ink-3">{course.summary}</span>
-        {lessons?.map((l) => (
-          <span key={l.id} className="truncate text-[12px] text-ink-2">
-            Lesson {l.id}: {l.title}
+    <div className="relative h-full">
+      <Link href={courseHref(course)} className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-line bg-surface transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-500">
+        <CourseCover course={course} />
+        <span className="flex flex-1 flex-col gap-1.5 p-3.5">
+          <span className="text-[15px] font-semibold leading-snug text-ink group-hover:text-brand-700">{course.title}</span>
+          <span className="line-clamp-2 text-[13px] leading-snug text-ink-3">{course.summary}</span>
+          {lessons?.map((l) => (
+            <span key={l.id} className="truncate text-[12px] text-ink-2">
+              Lesson {l.id}: {l.title}
+            </span>
+          ))}
+          <span className="mt-auto pr-9 pt-1 text-[12px] text-ink-3">
+            <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {lessonsOf(course).length} lessons · {courseMinutes(course)} min
           </span>
-        ))}
-        <span className="mt-auto pt-1 text-[12px] text-ink-3">
-          <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {lessonsOf(course).length} lessons · {courseMinutes(course)} min
+          {p.watched > 0 ? (
+            <span className="flex items-center gap-2 pr-9 text-[12px] font-medium text-brand-700">
+              {done ? (
+                <>
+                  <BadgeCheck className="size-4 text-success-600" aria-hidden /> Completed
+                </>
+              ) : (
+                <>
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+                    <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((p.watched / p.total) * 100)}%` }} />
+                  </span>
+                  {p.watched} of {p.total}
+                </>
+              )}
+            </span>
+          ) : why ? (
+            <span className="truncate pr-9 text-[12px] font-medium text-brand-700">{why}</span>
+          ) : null}
+          {course.status === "draft" && <span className="self-start rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-600">Draft, only admins see this</span>}
         </span>
-        {p.watched > 0 ? (
-          <span className="flex items-center gap-2 text-[12px] font-medium text-brand-700">
-            {done ? (
-              <>
-                <BadgeCheck className="size-4 text-success-600" aria-hidden /> Completed
-              </>
-            ) : (
-              <>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
-                  <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((p.watched / p.total) * 100)}%` }} />
-                </span>
-                {p.watched} of {p.total}
-              </>
-            )}
-          </span>
-        ) : why ? (
-          <span className="truncate text-[12px] font-medium text-brand-700">{why}</span>
-        ) : null}
-        {course.status === "draft" && <span className="self-start rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-600">Draft, only admins see this</span>}
-      </span>
-    </Link>
+      </Link>
+      <PathButton course={course} round className="absolute bottom-1.5 right-1.5" />
+    </div>
   );
 }
 
