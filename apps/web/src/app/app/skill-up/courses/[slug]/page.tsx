@@ -56,6 +56,8 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
   const [chosen, setChosen] = useState<CourseLesson>();
   const [playing, setPlaying] = useState(play);
   const [ending, setEnding] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const [wide, setWide] = useState(false);
   const { study: loaded } = useStudy(course.slug);
   // The lessons never wait for the quizzes, or fail with them.
   const study = loaded && typeof loaded === "object" ? loaded : null;
@@ -70,23 +72,31 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
   }, []);
   const open = (l: CourseLesson) => {
     setEnding(false);
+    if (playing && l.id === current.id) setReplay((n) => n + 1);
     setChosen(l);
     opened(course.slug, l.id);
     setPlaying(true);
     document.getElementById("lesson")?.scrollIntoView({ block: "start" });
   };
-  const ended = () => {
+  const place = lessons.findIndex((l) => l.id === current.id);
+  const previous = lessons[place - 1];
+  const next = lessons[place + 1];
+  const ended = (advance: boolean) => {
     markWatched(lessonKey(course, current));
-    const next = lessons[lessons.findIndex((l) => l.id === current.id) + 1];
-    if (next) {
-      setChosen(next);
-      opened(course.slug, next.id);
-    } else {
-      setChosen(current);
-      setPlaying(false);
-      setEnding(true);
-    }
+    const then = advance && next ? next : current;
+    setChosen(then);
+    opened(course.slug, then.id);
+    // The learning path's next course follows only when the learner lets lessons follow on.
+    setEnding(advance && !next);
   };
+  const go = (l: CourseLesson | undefined) =>
+    l &&
+    (() => {
+      setEnding(false);
+      setChosen(l);
+      opened(course.slug, l.id);
+      setPlaying(true);
+    });
   const more = courses.filter((c) => c.slug !== course.slug && c.area === course.area);
   return (
     <div className="mx-auto max-w-6xl">
@@ -98,19 +108,24 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
       {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <section id="lesson" aria-label={`Lesson ${current.id}`} className="min-w-0 scroll-mt-20">
+        <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("min-w-0 scroll-mt-20", wide && !current.written && "lg:col-span-2")}>
           {!current.written && (
             <LessonPlayer
-              key={current.id}
               course={course.slug}
               lesson={current}
               autoPlay={playing}
+              replay={replay}
+              wide={wide}
+              onWide={() => setWide((w) => !w)}
+              onPrevious={go(previous)}
+              onNext={go(next)}
               onPlay={() => {
                 setEnding(false);
                 setChosen(current);
                 opened(course.slug, current.id);
                 setPlaying(true);
               }}
+              onPlaying={() => setEnding(false)}
               onEnded={ended}
             />
           )}
@@ -127,7 +142,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
               done={watched.includes(lessonKey(course, current))}
               last={current.id === lessons[lessons.length - 1].id}
               onDone={() => {
-                ended();
+                ended(true);
                 document.getElementById("lesson")?.scrollIntoView({ block: "start" });
               }}
             />
