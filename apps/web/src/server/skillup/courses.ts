@@ -172,6 +172,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-automation-season-2",
+    title: "AI Automation Season 2",
+    area: "AI at work",
+    summary: "Build an AI agent without code: instructions, tools, knowledge, testing and approval.",
+    level: "intermediate",
+    interests: ["ai", "operations"],
+    skills: ["AI Agents", "Agentic AI", "AI Agent Development"],
+    status: "live",
+    modules: [
+      {
+        title: "Build an agent",
+        lessons: [
+          { id: "1.1", title: "What an AI agent is", goal: "Explain what an AI agent is, and decide when to use one instead of a workflow.", seconds: 94, file: "1-1-what-an-ai-agent-is" },
+          { id: "1.2", title: "Write an agent's instructions", goal: "Write clear instructions that define an agent's role, rules and limits.", seconds: 104, file: "1-2-write-an-agents-instructions" },
+          { id: "1.3", title: "Connect tools and data", goal: "Give an agent the tools it needs, with the minimum access.", seconds: 84, file: "1-3-connect-tools-and-data" },
+          { id: "1.4", title: "Give an agent reliable knowledge", goal: "Prepare the documents that an agent uses, and require it to show its sources.", seconds: 90, file: "1-4-give-an-agent-reliable-knowledge" },
+        ],
+      },
+      {
+        title: "Control and launch",
+        lessons: [
+          { id: "2.1", title: "Require human approval", goal: "Add approval steps that allow a person to make a real decision.", seconds: 85, file: "2-1-require-human-approval" },
+          { id: "2.2", title: "Test and evaluate an agent", goal: "Create a test set, score the results, and decide whether an agent is ready.", seconds: 85, file: "2-2-test-and-evaluate-an-agent" },
+          { id: "2.3", title: "Protect an agent from misuse", goal: "Identify how an agent can be manipulated, and limit the possible damage.", seconds: 88, file: "2-3-protect-an-agent-from-misuse" },
+          { id: "2.4", title: "Launch and supervise an agent", goal: "Introduce an agent in stages, monitor it, and know when to stop it.", seconds: 92, file: "2-4-launch-and-supervise-an-agent" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-automation-season-3",
+    title: "AI Automation Season 3",
+    area: "AI at work",
+    summary: "Run automation across a company: choose projects, monitor, secure and govern them.",
+    level: "advanced",
+    interests: ["ai", "operations"],
+    skills: ["Intelligent Automation", "Automation Strategy", "Intelligent Document Processing"],
+    status: "live",
+    modules: [
+      {
+        title: "Automate real work",
+        lessons: [
+          { id: "1.1", title: "Choose what to automate", goal: "Collect ideas, score them, and select the best automation projects for a company.", seconds: 85, file: "1-1-choose-what-to-automate" },
+          { id: "1.2", title: "Process documents and invoices", goal: "Extract data from documents, check it, and send exceptions to a person.", seconds: 89, file: "1-2-process-documents-and-invoices" },
+          { id: "1.3", title: "Automate customer support", goal: "Classify enquiries, answer simple ones, and transfer the others to a person.", seconds: 94, file: "1-3-automate-customer-support" },
+          { id: "1.4", title: "Workflows with several agents", goal: "Divide a complex task between agents, with clear roles and controls.", seconds: 88, file: "1-4-workflows-with-several-agents" },
+        ],
+      },
+      {
+        title: "Manage it in a company",
+        lessons: [
+          { id: "2.1", title: "Monitor quality and cost", goal: "Track the performance of every automation, and act when a measure changes.", seconds: 84, file: "2-1-monitor-quality-and-cost" },
+          { id: "2.2", title: "Security and access control", goal: "Protect the accounts, data and connections that automations use.", seconds: 83, file: "2-2-security-and-access-control" },
+          { id: "2.3", title: "Ownership and governance", goal: "Define who owns each automation, and which rules apply.", seconds: 87, file: "2-3-ownership-and-governance" },
+          { id: "2.4", title: "Lead an automation programme", goal: "Plan, communicate and measure automation across a company.", seconds: 95, file: "2-4-lead-an-automation-programme" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-governance-foundations",
     title: "AI Governance Foundations",
     area: "AI at work",
