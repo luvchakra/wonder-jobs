@@ -1102,6 +1102,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "network-security-basics",
+    title: "Network Security Basics",
+    area: "Security",
+    summary: "How networks work, and how to protect them: firewalls, segments, VPN, Wi-Fi and monitoring.",
+    level: "beginner",
+    interests: ["cybersecurity", "cloud"],
+    skills: ["Network Security", "Firewalls", "VPN", "DNS", "TCP/IP"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand the network",
+        lessons: [
+          { id: "1.1", title: "How a network works", goal: "Explain what addresses, ports and protocols do, and list what is open on your network.", seconds: 110, file: "1-1-how-a-network-works" },
+          { id: "1.2", title: "DNS, HTTPS and certificates", goal: "Describe what happens when you open a website, and respond correctly to a certificate warning.", seconds: 111, file: "1-2-dns-https-and-certificates" },
+          { id: "1.3", title: "Firewalls and rules", goal: "Read a firewall rule table, and write rules that allow only what is needed.", seconds: 108, file: "1-3-firewalls-and-rules" },
+          { id: "1.4", title: "Divide a network into segments", goal: "Plan separate segments, and decide which traffic may pass between them.", seconds: 109, file: "1-4-divide-a-network-into-segments" },
+        ],
+      },
+      {
+        title: "Protect and monitor",
+        lessons: [
+          { id: "2.1", title: "VPN and zero-trust access", goal: "Compare a VPN with zero-trust access, and choose secure settings for remote staff.", seconds: 115, file: "2-1-vpn-and-zero-trust-access" },
+          { id: "2.2", title: "Secure Wi-Fi at home and at work", goal: "Set up a home router safely, and choose suitable Wi-Fi for staff and guests.", seconds: 110, file: "2-2-secure-wi-fi-at-home-and-at-work" },
+          { id: "2.3", title: "Common attacks and defences", goal: "Recognise scanning, interception and denial of service, and prepare a defence for each.", seconds: 120, file: "2-3-common-attacks-and-defences" },
+          { id: "2.4", title: "Monitor a network and respond", goal: "Collect the right logs, identify unusual traffic, and respond in the correct order.", seconds: 107, file: "2-4-monitor-a-network-and-respond" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "risk-and-iso-27001-basics",
+    title: "Risk and ISO 27001 Basics",
+    area: "Security",
+    summary: "Find, score and treat risks, and understand what ISO 27001 asks a company to do.",
+    level: "beginner",
+    interests: ["privacy", "cybersecurity"],
+    skills: ["ISO 27001", "GRC", "Risk Management", "Risk Assessment", "Information Security Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Manage risk",
+        lessons: [
+          { id: "1.1", title: "Governance, risk and compliance", goal: "Explain what governance, risk and compliance each do, and how they work together.", seconds: 104, file: "1-1-governance-risk-and-compliance" },
+          { id: "1.2", title: "Find and score a risk", goal: "Write a clear risk statement, and calculate its score from likelihood and impact.", seconds: 101, file: "1-2-find-and-score-a-risk" },
+          { id: "1.3", title: "Treat a risk", goal: "Choose between reducing, transferring, avoiding and accepting a risk.", seconds: 96, file: "1-3-treat-a-risk" },
+          { id: "1.4", title: "What ISO 27001 asks for", goal: "Describe the main requirements of the 2022 edition, and what certification means.", seconds: 121, file: "1-4-what-iso-27001-asks-for" },
+        ],
+      },
+      {
+        title: "Prepare for ISO 27001",
+        lessons: [
+          { id: "2.1", title: "Scope and Statement of Applicability", goal: "Define what your system covers, and explain which controls you selected.", seconds: 107, file: "2-1-scope-and-statement-of-applicability" },
+          { id: "2.2", title: "Policies people follow", goal: "Write a short policy that people can understand, follow and check.", seconds: 98, file: "2-2-policies-people-follow" },
+          { id: "2.3", title: "Evidence and audits", goal: "Collect dated evidence, test a sample, and prepare calmly for an audit.", seconds: 105, file: "2-3-evidence-and-audits" },
+          { id: "2.4", title: "Suppliers and improvement", goal: "Check suppliers according to risk, and correct the cause of each problem.", seconds: 111, file: "2-4-suppliers-and-improvement" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "sql-for-data-analysis-season-1",
     title: "SQL for Data Analysis Season 1",
     area: "Data",
@@ -1217,6 +1277,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Select, filter and sort", goal: "Choose the columns and rows that you need, and put them in a useful order.", seconds: 103, file: "2-2-select-filter-and-sort" },
           { id: "2.3", title: "Group and summarise", goal: "Calculate totals and averages, and compare the results for each group.", seconds: 102, file: "2-3-group-and-summarise" },
           { id: "2.4", title: "From file to answer: a complete analysis", goal: "Answer a business question with Python, check the result, and report it clearly.", seconds: 105, file: "2-4-from-file-to-answer-a-complete-analysis" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "python-for-data-analysis-season-2",
+    title: "Python for Data Analysis Season 2",
+    area: "Data",
+    summary: "Clean and join tables, reshape data, draw charts and automate a monthly report.",
+    level: "intermediate",
+    interests: ["data", "development"],
+    skills: ["Data Cleaning", "Data Automation", "Matplotlib"],
+    status: "live",
+    modules: [
+      {
+        title: "Prepare the data",
+        lessons: [
+          { id: "1.1", title: "Clean text, numbers and dates", goal: "Convert untidy text into consistent names, real numbers and real dates.", seconds: 96, file: "1-1-clean-text-numbers-and-dates" },
+          { id: "1.2", title: "Handle missing values and duplicates", goal: "Count missing values and repeated rows, and decide what to do with each one.", seconds: 101, file: "1-2-handle-missing-values-and-duplicates" },
+          { id: "1.3", title: "Join two tables with merge", goal: "Add columns from a second table, and check that no row is lost or repeated.", seconds: 105, file: "1-3-join-two-tables-with-merge" },
+          { id: "1.4", title: "Reshape a table: pivot and melt", goal: "Turn a long table into a grid, and turn a grid back into a long table.", seconds: 103, file: "1-4-reshape-a-table-pivot-and-melt" },
+        ],
+      },
+      {
+        title: "Analyse and automate",
+        lessons: [
+          { id: "2.1", title: "Work with dates and monthly totals", goal: "Take the month from a date, calculate monthly totals, and find periods with no orders.", seconds: 104, file: "2-1-work-with-dates-and-monthly-totals" },
+          { id: "2.2", title: "Draw a clear chart", goal: "Draw, label and save a bar chart with Python, and describe the result accurately.", seconds: 107, file: "2-2-draw-a-clear-chart" },
+          { id: "2.3", title: "Write reusable functions and check them", goal: "Put a repeated step in a function, and test it with assert.", seconds: 99, file: "2-3-write-reusable-functions-and-check-them" },
+          { id: "2.4", title: "Automate a monthly report", goal: "Combine loading, checks and totals in one script that you can run every month.", seconds: 97, file: "2-4-automate-a-monthly-report" },
         ],
       },
     ],
@@ -1367,6 +1457,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Summarise with a pivot table", goal: "Build a pivot table that groups, totals and compares your data without formulas.", seconds: 101, file: "2-2-summarise-with-a-pivot-table" },
           { id: "2.3", title: "IF logic and error checks", goal: "Use IF to label results, and find errors before a reader does.", seconds: 99, file: "2-3-if-logic-and-error-checks" },
           { id: "2.4", title: "Build a reliable monthly report", goal: "Create a report that updates when you change one date, and check it before you share it.", seconds: 95, file: "2-4-build-a-reliable-monthly-report" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "spreadsheet-skills-season-2",
+    title: "Spreadsheet Skills Season 2",
+    area: "Data",
+    summary: "Dynamic lists, two-way lookups, what-if tables, budgets, protection and interactive summaries.",
+    level: "intermediate",
+    interests: ["data", "finance", "operations"],
+    skills: ["Advanced Excel", "Financial Modeling", "Power Query"],
+    status: "live",
+    modules: [
+      {
+        title: "Stronger formulas",
+        lessons: [
+          { id: "1.1", title: "Build dynamic lists", goal: "Use FILTER, SORT and UNIQUE to create lists that update when the data changes.", seconds: 121, file: "1-1-build-dynamic-lists" },
+          { id: "1.2", title: "Look up with two conditions", goal: "Find the correct value when one column isn't enough to identify it.", seconds: 108, file: "1-2-look-up-with-two-conditions" },
+          { id: "1.3", title: "Dates, working days and ageing", goal: "Calculate deadlines and working days, and group unpaid invoices by age.", seconds: 114, file: "1-3-dates-working-days-and-ageing" },
+          { id: "1.4", title: "Combine files with a repeatable import", goal: "Import, clean and combine several files in steps that you can run again.", seconds: 113, file: "1-4-combine-files-with-a-repeatable-import" },
+        ],
+      },
+      {
+        title: "Models and reports",
+        lessons: [
+          { id: "2.1", title: "Scenarios and what-if tables", goal: "Compare possible results by changing the inputs, without rewriting any formulas.", seconds: 116, file: "2-1-scenarios-and-what-if-tables" },
+          { id: "2.2", title: "Compare a budget with actual results", goal: "Build a model that calculates variances correctly and shows which ones need an explanation.", seconds: 125, file: "2-2-compare-a-budget-with-actual-results" },
+          { id: "2.3", title: "Protect, document and audit a workbook", goal: "Prevent accidental changes, explain how a workbook works, and find hidden errors.", seconds: 111, file: "2-3-protect-document-and-audit-a-workbook" },
+          { id: "2.4", title: "Build an interactive summary", goal: "Create a summary that readers control with drop-down lists, and test that it's correct.", seconds: 117, file: "2-4-build-an-interactive-summary" },
         ],
       },
     ],
