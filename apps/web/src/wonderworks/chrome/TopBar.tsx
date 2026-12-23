@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Bell, Bot, ChartNoAxesColumn, Database, Download, KeyRound, LifeBuoy, LogOut, Puzzle, Sparkles, User } from "lucide-react";
+import { Bell, Bot, ChartNoAxesColumn, Database, Download, KeyRound, LifeBuoy, LogOut, MessageSquarePlus, Puzzle, Sparkles, User } from "lucide-react";
 import { EXTENSION_STORE_URL } from "@/content/extensionRelease";
 import { useExtensionInstalled } from "@/lib/useExtensionInstalled";
 import { cn } from "@/lib/cn";
@@ -144,6 +144,8 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
             // The WonderWorks helper (owner, 2026-11-28: "for the extension, create quick link to install in menu").
             { id: "helper", href: "/extension", label: "Install browser helper", icon: Puzzle },
             { id: "help", href: "/help", label: "Get Help", icon: LifeBuoy },
+            // About WonderWorks itself (owner, 2026-12-23); it carries the page they were on.
+            { id: "feedback", href: pathname.startsWith("/app/feedback") ? "/app/feedback" : `/app/feedback?from=${encodeURIComponent(pathname)}`, label: "Send feedback", icon: MessageSquarePlus },
           ],
           // The order and hidden items a platform admin set for everyone (Admin → Settings → App menus).
           menuConfig,

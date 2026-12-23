@@ -23,6 +23,7 @@ export const MENUS = {
       { id: "analytics", label: "Analytics" },
       { id: "helper", label: "Browser helper" },
       { id: "help", label: "Get Help" },
+      { id: "feedback", label: "Send feedback" },
     ],
     alwaysShown: ["account"],
   },

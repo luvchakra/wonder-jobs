@@ -476,8 +476,8 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: "troubleshooting",
     title: "When something goes wrong",
     summary: "What to check first for the most common problems, and how to reach us.",
-    keywords: ["problem", "error", "not working", "doesn't work", "broken", "stuck", "help", "fail", "failed", "can't", "cannot", "no jobs", "no results", "nothing found", "didn't finish", "upload", "wrong", "contact", "support", "reach", "bug", "report", "unavailable", "needs setup", "not installed", "blocked", "link"],
-    updated: "2026-10-29",
+    keywords: ["problem", "error", "not working", "doesn't work", "broken", "stuck", "help", "fail", "failed", "can't", "cannot", "no jobs", "no results", "nothing found", "didn't finish", "upload", "wrong", "contact", "support", "reach", "bug", "report", "feedback", "idea", "suggestion", "unavailable", "needs setup", "not installed", "blocked", "link"],
+    updated: "2026-12-23",
     body: [
       "Most problems have a message on the screen that says what to do. If yours doesn't, start here — and if it's still stuck, use the contact form (see the end of this section).",
       "- Find shows no jobs, or only weak ones: read the line under the jobs for what was searched, then Details for each source's count — a source marked Needs setup or Unavailable wasn't searched. Wonder already retries wider once and says what it let go. Then check Career Profile: name your field in Role you want (“identity and access management director”, not only “director”), add the specific skills you use, pick your places in Refine's Location (and Remote in Work mode, if it suits), and turn on the sources you want under Job sources.",
@@ -492,6 +492,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       "- Sign-in or email link problems: see Account, security and privacy — a link opened in another browser can't finish there. “That email and password don't match” — try again or use a magic link; passwords need 8 characters or more; too many attempts need a minute's wait.",
       "- An AI provider key is rejected: Wonder tests a key once before keeping it and removes one that doesn't answer. Check you pasted the whole key and that your provider account has credit, or carry on with WonderWorks AI.",
       "- A payment you made isn't showing: the plan changes when the provider confirms it, usually within seconds. If it hasn't, nothing is charged twice; check Plan & billing again shortly.",
+      "Send feedback (avatar menu) tells the team about a feature, how something works, an idea, an issue or a comment. It goes with your name, email, browser version and the page you came from. What you sent stays listed under the form: Received, then Handled once the team has dealt with it.",
       "To reach the team, use Contact us at the end of the WonderWorks home page (the Still stuck? box below also links to it). Say which page you were on and what you expected; a screenshot helps. For a question or complaint about your data, use the contact shown under Your data.",
     ],
   },
