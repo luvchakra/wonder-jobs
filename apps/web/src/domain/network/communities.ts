@@ -19,7 +19,7 @@ export interface CommunityInput {
   rules: string;
   visibility: Visibility;
   joinPolicy: JoinPolicy;
-  /** The module it's about (owner, 2026-11-22: modules in communities), or "" for none. */
+  /** What it's about: a module (owner, 2026-11-22: modules in communities) or one of Skill Up's topics (`topics.ts`), or "" for none. */
   module?: string;
 }
 
