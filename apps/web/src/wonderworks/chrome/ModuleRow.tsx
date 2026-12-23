@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useSecondLayout } from "@/lib/ui";
+import { useSecondLayout, useUi } from "@/lib/ui";
 import { useHydration } from "@/store/hydration";
 import { useChromeSlots } from "./slots";
 import { useModuleNav } from "./useModuleNav";
@@ -12,6 +12,10 @@ import { useNetworkMode } from "./networkMode";
 /** Past this much scroll the icon row gives way to the chips; back above the lower mark, it opens again. */
 const COLLAPSE_AT = 28;
 const EXPAND_AT = 8;
+/** The third UI's row (NotchRow), in px: a module's width, the space before the first (so the notch clears the rounded corner), and half the notch. */
+const CELL = 76;
+const EDGE = 34;
+const NOTCH = 56;
 
 /**
  * The second UI's module row (domain/platform/ui.ts), under the header on a module's Find page: the modules that are
@@ -23,6 +27,8 @@ const EXPAND_AT = 8;
  */
 export function ModuleRow() {
   const second = useSecondLayout();
+  // The third UI's row is the bottom bar's shape the other way up (NotchRow).
+  const notched = useUi() === 3;
   const pathname = usePathname();
   const hydrated = useHydration((s) => s.hydrated);
   const onNetwork = useNetworkMode();
@@ -51,7 +57,7 @@ export function ModuleRow() {
   }, [show]);
   // The selected module sits in the row's middle where the row can scroll that far (owner, 2026-11-28: "whatever is
   // selected, try to keep it in middle as much as possible"): on arrival at once, after a pick smoothly.
-  const icons = useRef<HTMLUListElement>(null);
+  const icons = useRef<HTMLDivElement>(null);
   const pills = useRef<HTMLUListElement>(null);
   const placed = useRef(false);
   const onId = items.find((m) => m.on)?.id;
@@ -95,8 +101,14 @@ export function ModuleRow() {
     // scroll back to hold its place, the row would open again, and the two would flicker (2026-12-06).
     <nav aria-label="Modules" style={{ top: "calc(var(--wj-top-h) - var(--wj-top-hidden, 0px))" }} className="pointer-events-none sticky z-20 h-[6.5rem] lg:hidden">
       <div data-module-bar className={cn("pointer-events-auto absolute inset-x-0 top-0 overflow-hidden border-b border-line bg-surface/90 backdrop-blur transition-[height] duration-200 ease-out motion-reduce:transition-none", compact ? "h-[3.25rem]" : "h-[6.5rem]")}>
+        {/* The third UI, scrolled: the pills' own sheet. Open, the sheet is drawn by NotchRow. */}
+        {notched && <span aria-hidden className={cn("absolute inset-0 rounded-b-[26px] bg-surface", !compact && "hidden")} />}
         {/* The two rows cross-fade; only the one showing can be reached. The icons go quickly, so their names are never cut. */}
-        <ul ref={icons} inert={compact} aria-hidden={compact} className={cn("wj-scrollbar-none absolute inset-x-0 top-0 flex snap-x overflow-x-auto px-2.5 pb-2 transition-opacity motion-reduce:transition-none", compact ? "opacity-0 duration-100" : "opacity-100 duration-200")}>
+        <div ref={icons} inert={compact} aria-hidden={compact} className={cn("wj-scrollbar-none absolute inset-x-0 top-0 snap-x overflow-x-auto transition-opacity motion-reduce:transition-none", notched && "wj-notch-row h-full", compact ? "opacity-0 duration-100" : "opacity-100 duration-200")}>
+          {notched ? (
+            <NotchRow items={items} />
+          ) : (
+          <ul className="flex w-max px-2.5 pb-2">
           {items.map((m) => (
             <li key={m.id} data-module={m.id} className="shrink-0 snap-center">
               <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("group flex w-[4.75rem] flex-col items-center gap-1.5 px-0.5 pt-1.5 text-[12px] leading-[1.2] text-ink transition-colors duration-150", m.on ? "font-semibold" : "font-normal")}>
@@ -108,14 +120,16 @@ export function ModuleRow() {
               </button>
             </li>
           ))}
-        </ul>
+          </ul>
+          )}
+        </div>
         {/* More to the right: a tap moves the row along (the row itself scrolls by touch and keyboard, so this is for the pointer only). */}
         <button
           type="button"
           tabIndex={-1}
           aria-hidden
           onClick={() => icons.current?.scrollBy({ left: 228, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
-          className={cn("absolute right-0 top-0 flex h-[4.25rem] w-9 items-center justify-end bg-gradient-to-l from-surface from-55% to-transparent pr-1 text-ink-3 transition-opacity duration-150", more && !compact ? "opacity-100" : "pointer-events-none opacity-0")}
+          className={cn("absolute right-0 top-0 flex w-9 justify-end bg-gradient-to-l from-surface from-55% to-transparent pr-1 text-ink-3 transition-opacity duration-150", notched ? "h-[78px] items-start rounded-br-[26px] pt-3" : "h-[4.25rem] items-center", more && !compact ? "opacity-100" : "pointer-events-none opacity-0")}
         >
           <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
         </button>
@@ -131,5 +145,57 @@ export function ModuleRow() {
         </ul>
       </div>
     </nav>
+  );
+}
+
+/**
+ * The third UI's modules (owner, 2026-12-23: "update the top bar to match the design of bottom bar"): the bottom bar
+ * (NotchBar in MobileNav.tsx) the other way up. A white sheet with a curved notch in its lower edge holding the selected
+ * module's raised round button; the others are plain icons over their names. The notch is part of what scrolls, so it
+ * stays with its button; the sheet's rounded corners belong to the row itself (`wj-notch-row` in globals.css).
+ */
+function NotchRow({ items }: { items: { id: string; label: string; icon: LucideIcon; on: boolean; select: () => void }[] }) {
+  const on = items.findIndex((m) => m.on);
+  const at = EDGE + (on + 0.5) * CELL;
+  return (
+    <div className="relative w-max min-w-full">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[var(--wj-notch-sheet)]">
+        {on < 0 ? (
+          <span className="absolute inset-0 bg-surface" />
+        ) : (
+          <>
+            <span className="absolute inset-y-0 left-0 bg-surface" style={{ width: at - NOTCH + 1 }} />
+            <span className="absolute top-0 bg-surface" style={{ left: at - NOTCH, width: NOTCH * 2, bottom: 49 }} />
+            <svg viewBox="0 0 124 56" preserveAspectRatio="none" className="absolute bottom-0 h-[50px] text-surface" style={{ left: at - NOTCH, width: NOTCH * 2 }}>
+              <path fill="currentColor" d="M0 56H4C17 56 22 49 25 38C30 19 44 8 62 8C80 8 94 19 99 38C102 49 107 56 120 56H124V0H0Z" />
+            </svg>
+            <span className="absolute inset-y-0 right-0 bg-surface" style={{ left: at + NOTCH - 1 }} />
+          </>
+        )}
+      </div>
+      <ul className="relative flex w-max" style={{ paddingInline: EDGE }}>
+        {items.map((m) => (
+          <li key={m.id} data-module={m.id} className="shrink-0 snap-center" style={{ width: CELL }}>
+            <button type="button" aria-pressed={m.on} onClick={m.select} className={cn("group relative flex h-[6.5rem] w-full flex-col items-center px-0.5 text-[11.5px] leading-[1.2]", m.on ? "font-semibold text-brand-700" : "gap-1.5 pt-2.5 font-medium text-ink-3")}>
+              {m.on ? (
+                <>
+                  <span className="flex h-[30px] w-[88px] items-center justify-center text-center">
+                    <span className="line-clamp-2">{m.label}</span>
+                  </span>
+                  <span className="absolute left-1/2 top-[calc(var(--wj-notch-sheet)-32px)] grid size-[52px] -translate-x-1/2 place-items-center rounded-full bg-brand-600 text-white ring-[3px] ring-brand-300 transition-transform group-active:scale-95">
+                    <m.icon aria-hidden className="size-6" strokeWidth={2} />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <m.icon aria-hidden className="size-6 shrink-0" strokeWidth={1.8} />
+                  <span className="line-clamp-2 max-w-full text-center">{m.label}</span>
+                </>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
