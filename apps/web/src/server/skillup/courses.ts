@@ -1702,6 +1702,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "linux-command-line-basics",
+    title: "Linux Command Line Basics",
+    area: "Cloud and DevOps",
+    summary: "Work in a terminal: files, text, permissions, services, remote servers and a first shell script.",
+    level: "beginner",
+    interests: ["cloud", "development"],
+    skills: ["Linux", "Bash", "Shell Scripting", "Command Line", "Unix", "SSH"],
+    status: "live",
+    modules: [
+      {
+        title: "Find your way",
+        lessons: [
+          { id: "1.1", title: "What the command line is for", goal: "Explain what a shell is, read the prompt, and run a command with options and arguments.", seconds: 98, file: "1-1-what-the-command-line-is-for" },
+          { id: "1.2", title: "Files and folders", goal: "Move around the file system, and create, copy, move and delete files safely.", seconds: 104, file: "1-2-files-and-folders" },
+          { id: "1.3", title: "Read, search and filter text", goal: "Read a log file, find the lines you need, and join commands with pipes.", seconds: 103, file: "1-3-read-search-and-filter-text" },
+          { id: "1.4", title: "Permissions and ownership", goal: "Read a file's permissions, change them, and explain why you shouldn't work as root.", seconds: 103, file: "1-4-permissions-and-ownership" },
+        ],
+      },
+      {
+        title: "Run a server",
+        lessons: [
+          { id: "2.1", title: "Processes and services", goal: "List and stop processes, and check a service's status and logs.", seconds: 106, file: "2-1-processes-and-services" },
+          { id: "2.2", title: "Install software with a package manager", goal: "Install, update and remove software from trusted repositories.", seconds: 108, file: "2-2-install-software-with-a-package-manager" },
+          { id: "2.3", title: "Connect securely to a remote server", goal: "Connect to a server with SSH and a key pair, and copy files to it.", seconds: 103, file: "2-3-connect-securely-to-a-remote-server" },
+          { id: "2.4", title: "Write a small shell script", goal: "Write a script with a variable, a condition and a loop, check its exit code, and schedule it.", seconds: 97, file: "2-4-write-a-small-shell-script" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "git-and-version-control",
     title: "Git and Version Control",
     area: "Cloud and DevOps",
@@ -1787,6 +1817,96 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Pods, deployments and services", goal: "Write a minimal deployment and a service, and explain how labels connect them.", seconds: 107, file: "2-2-pods-deployments-and-services" },
           { id: "2.3", title: "Roll out and roll back", goal: "Release a new version without downtime, add health probes, and return to the previous version.", seconds: 108, file: "2-3-roll-out-and-roll-back" },
           { id: "2.4", title: "Keep a cluster tidy and healthy", goal: "Organise a cluster with namespaces and limits, and find out why a pod fails.", seconds: 108, file: "2-4-keep-a-cluster-tidy-and-healthy" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "build-and-release-pipelines",
+    title: "Build and Release Pipelines",
+    area: "Cloud and DevOps",
+    summary: "CI/CD from commit to production: automated tests, artefacts, environments, release strategies and delivery metrics.",
+    level: "intermediate",
+    interests: ["cloud", "development"],
+    skills: ["CI/CD", "Continuous Integration", "Continuous Delivery", "DevOps", "Jenkins", "GitHub Actions", "Release Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Build and test",
+        lessons: [
+          { id: "1.1", title: "What a pipeline does", goal: "Describe how a pipeline takes a change from commit to production, and name its parts.", seconds: 107, file: "1-1-what-a-pipeline-does" },
+          { id: "1.2", title: "Build and test on every change", goal: "Set up a build and test stage that gives fast feedback and stops a bad change.", seconds: 100, file: "1-2-build-and-test-on-every-change" },
+          { id: "1.3", title: "Package and store artefacts", goal: "Build an artefact once, give it a version, and promote the same artefact from a registry.", seconds: 107, file: "1-3-package-and-store-artefacts" },
+          { id: "1.4", title: "Environments, configuration and secrets", goal: "Run one artefact in every environment by keeping configuration and secrets outside it.", seconds: 110, file: "1-4-environments-configuration-and-secrets" },
+        ],
+      },
+      {
+        title: "Release",
+        lessons: [
+          { id: "2.1", title: "Deploy with confidence", goal: "Automate a deployment with approvals, smoke tests and safe database changes.", seconds: 108, file: "2-1-deploy-with-confidence" },
+          { id: "2.2", title: "Release strategies", goal: "Choose between rolling, blue-green, canary and feature-flag releases, and plan the rollback.", seconds: 104, file: "2-2-release-strategies" },
+          { id: "2.3", title: "Keep the pipeline fast and reliable", goal: "Speed up a pipeline with caching and parallel jobs, deal with flaky tests, and keep main green.", seconds: 99, file: "2-3-keep-the-pipeline-fast-and-reliable" },
+          { id: "2.4", title: "Measure delivery", goal: "Collect the five DORA software delivery metrics, and decide what to improve first.", seconds: 109, file: "2-4-measure-delivery" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "infrastructure-as-code",
+    title: "Infrastructure as Code",
+    area: "Cloud and DevOps",
+    summary: "Describe infrastructure in files: plan and apply, state, modules, environments, reviews and drift.",
+    level: "intermediate",
+    interests: ["cloud", "development"],
+    skills: ["Infrastructure as Code", "Terraform", "OpenTofu", "IaC", "Cloud Automation", "DevOps"],
+    status: "live",
+    modules: [
+      {
+        title: "Describe and apply",
+        lessons: [
+          { id: "1.1", title: "Why define infrastructure in code", goal: "Explain why teams describe infrastructure in files, and what \"declarative\" means.", seconds: 104, file: "1-1-why-define-infrastructure-in-code" },
+          { id: "1.2", title: "Resources, variables and outputs", goal: "Write a small configuration with two linked resources, an input variable and an output.", seconds: 102, file: "1-2-resources-variables-and-outputs" },
+          { id: "1.3", title: "Plan, then apply", goal: "Follow the write, init, plan, apply workflow, and read a plan before you approve it.", seconds: 111, file: "1-3-plan-then-apply" },
+          { id: "1.4", title: "State and where to keep it", goal: "Explain what state is, and keep it in shared, locked storage.", seconds: 105, file: "1-4-state-and-where-to-keep-it" },
+        ],
+      },
+      {
+        title: "Work as a team",
+        lessons: [
+          { id: "2.1", title: "Reusable modules", goal: "Call a module with inputs and a pinned version, and decide when a module is worth writing.", seconds: 101, file: "2-1-reusable-modules" },
+          { id: "2.2", title: "Several environments from one code base", goal: "Build dev, staging and production from the same files, with a variable file and a separate state for each.", seconds: 103, file: "2-2-several-environments-from-one-code-base" },
+          { id: "2.3", title: "Review and test changes", goal: "Review a plan in a pull request, and add format, validation and policy checks to the pipeline.", seconds: 104, file: "2-3-review-and-test-changes" },
+          { id: "2.4", title: "Detect and fix drift", goal: "Find differences between the code and the real infrastructure, and bring them back into line.", seconds: 104, file: "2-4-detect-and-fix-drift" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "site-reliability-and-monitoring",
+    title: "Site Reliability and Monitoring",
+    area: "Cloud and DevOps",
+    summary: "Set reliability targets, measure them, alert well, handle incidents and reduce toil.",
+    level: "advanced",
+    interests: ["cloud", "operations"],
+    skills: ["Site Reliability Engineering", "SRE", "Monitoring", "Observability", "Incident Management", "SLO"],
+    status: "live",
+    modules: [
+      {
+        title: "Define and measure",
+        lessons: [
+          { id: "1.1", title: "Reliability as a target", goal: "Explain why 100 per cent is the wrong goal, and convert an availability target into minutes of downtime.", seconds: 109, file: "1-1-reliability-as-a-target" },
+          { id: "1.2", title: "Indicators, objectives and error budgets", goal: "Define an SLI and an SLO for a service, and calculate its error budget.", seconds: 116, file: "1-2-indicators-objectives-and-error-budgets" },
+          { id: "1.3", title: "Metrics, logs and traces", goal: "Choose the right signal for a question, and read the four golden signals of a service.", seconds: 114, file: "1-3-metrics-logs-and-traces" },
+          { id: "1.4", title: "Alerts worth waking someone for", goal: "Design alerts on user symptoms and budget burn rate, each with a runbook.", seconds: 98, file: "1-4-alerts-worth-waking-someone-for" },
+        ],
+      },
+      {
+        title: "Respond and improve",
+        lessons: [
+          { id: "2.1", title: "On call and incident response", goal: "Run an on-call rota, grade an incident by severity, and mitigate before you investigate.", seconds: 99, file: "2-1-on-call-and-incident-response" },
+          { id: "2.2", title: "Reviews without blame", goal: "Run a post-incident review that produces a timeline, contributing causes and owned actions.", seconds: 98, file: "2-2-reviews-without-blame" },
+          { id: "2.3", title: "Capacity and load testing", goal: "Forecast peak demand, find a service's limit with a load test, and plan headroom.", seconds: 102, file: "2-3-capacity-and-load-testing" },
+          { id: "2.4", title: "Reduce toil and release safely", goal: "Measure toil, decide what to automate, and use the error budget to set the pace of releases.", seconds: 104, file: "2-4-reduce-toil-and-release-safely" },
         ],
       },
     ],
