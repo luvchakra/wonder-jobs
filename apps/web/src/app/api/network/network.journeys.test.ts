@@ -32,6 +32,7 @@ import * as mediaItem from "./media/[id]/route";
 import * as previewRoute from "./preview/route";
 import * as contactRoute from "./threads/[id]/contact/route";
 import * as communitiesRoute from "./communities/route";
+import * as communitiesRelatedRoute from "./communities/related/route";
 import * as communityRoute from "./communities/[id]/route";
 import * as communityMembersRoute from "./communities/[id]/members/route";
 import * as communityModRoute from "./communities/[id]/mod/route";
@@ -151,7 +152,7 @@ describe("signed out", () => {
       [previewRoute.GET, "GET"],
       [listingRoute.GET, "GET"],
       [contactRoute.GET, "GET"], [contactRoute.POST, "POST"], [contactRoute.DELETE, "DELETE"],
-      [communitiesRoute.GET, "GET"], [communitiesRoute.POST, "POST"],
+      [communitiesRoute.GET, "GET"], [communitiesRoute.POST, "POST"], [communitiesRelatedRoute.GET, "GET"],
       [communityRoute.GET, "GET"], [communityRoute.POST, "POST"], [communityRoute.PATCH, "PATCH"], [communityRoute.DELETE, "DELETE"],
       [communityMembersRoute.GET, "GET"],
       [communityModRoute.GET, "GET"],
@@ -171,7 +172,7 @@ describe("signed out", () => {
     const { join: path } = await import("node:path");
     const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path(dir, e.name)) : e.name === "route.ts" ? [path(dir, e.name)] : []));
     const found = walk(__dirname).map((f) => f.slice(__dirname.length + 1).replace(/\\/g, "/")).sort();
-    expect(found).toEqual(["communities/[id]/members/route.ts", "communities/[id]/mod/route.ts", "communities/[id]/photo/route.ts", "communities/[id]/route.ts", "communities/route.ts", "connections/[id]/route.ts", "connections/route.ts", "discussions/[id]/route.ts", "listing/route.ts", "me/route.ts", "media/[id]/route.ts", "media/route.ts", "people/[id]/photo/route.ts", "people/[id]/route.ts", "people/route.ts", "preview/route.ts", "threads/[id]/contact/route.ts", "threads/[id]/route.ts", "threads/route.ts", "updates/[id]/route.ts", "updates/route.ts"]);
+    expect(found).toEqual(["communities/[id]/members/route.ts", "communities/[id]/mod/route.ts", "communities/[id]/photo/route.ts", "communities/[id]/route.ts", "communities/related/route.ts", "communities/route.ts", "connections/[id]/route.ts", "connections/route.ts", "discussions/[id]/route.ts", "listing/route.ts", "me/route.ts", "media/[id]/route.ts", "media/route.ts", "people/[id]/photo/route.ts", "people/[id]/route.ts", "people/route.ts", "preview/route.ts", "threads/[id]/contact/route.ts", "threads/[id]/route.ts", "threads/route.ts", "updates/[id]/route.ts", "updates/route.ts"]);
   });
 });
 
