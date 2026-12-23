@@ -37,7 +37,7 @@ describe("My Saved Skills", () => {
 });
 
 describe("my learning path", () => {
-  beforeEach(() => useCareerStore.setState({ learningPath: [], courseLastLessons: {} }));
+  beforeEach(() => useCareerStore.setState({ learningPath: [], courseLastLessons: {}, coursesPaused: [], courseLessonsWatched: [] }));
 
   it("adds, removes and reorders courses, each once", () => {
     const s = useCareerStore.getState();
@@ -47,6 +47,29 @@ describe("my learning path", () => {
     expect(useCareerStore.getState().learningPath).toEqual(["b", "a"]);
     s.toggleLearningPath("b");
     expect(useCareerStore.getState().learningPath).toEqual(["a"]);
+  });
+
+  it("pauses a course until it's resumed, opened or taken off the path", () => {
+    const s = useCareerStore.getState();
+    const paused = () => useCareerStore.getState().coursesPaused;
+    s.toggleLearningPath("a");
+    s.pauseCourse("a", true);
+    s.pauseCourse("a", true);
+    expect(paused()).toEqual(["a"]);
+    s.openedLesson("a", "1.1");
+    expect(paused()).toEqual([]);
+    s.pauseCourse("a", true);
+    s.toggleLearningPath("a");
+    expect(paused()).toEqual([]);
+  });
+
+  it("starts one course over, and puts it back, without touching another", () => {
+    useCareerStore.setState({ courseLessonsWatched: ["a/1.1", "ab/1.1"], courseLastLessons: { a: { lesson: "1.2", at: "2026-12-22" } } });
+    const s = useCareerStore.getState();
+    s.setCourseLessons("a", []);
+    expect(useCareerStore.getState()).toMatchObject({ courseLessonsWatched: ["ab/1.1"], courseLastLessons: {} });
+    s.setCourseLessons("a", ["a/1.1"], { lesson: "1.2", at: "2026-12-22" });
+    expect(useCareerStore.getState()).toMatchObject({ courseLessonsWatched: ["ab/1.1", "a/1.1"], courseLastLessons: { a: { lesson: "1.2" } } });
   });
 
   it("remembers the last lesson of each course, for the hundred opened latest", () => {
