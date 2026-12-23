@@ -1,17 +1,19 @@
 "use client";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { coursesForFind, prefsFromProfile, type CourseBrief } from "@/domain/skills/courseCatalogue";
+import { coursesForFind, coursesPicked, prefsFromProfile, type CourseBrief } from "@/domain/skills/courseCatalogue";
 import { rupees } from "@/domain/skills/coursePrice";
 import { CourseCover } from "@/components/skillup/CourseCard";
 import { CommunitiesHint, CommunityHint, useCommunityFor } from "@/components/network/CommunityHint";
 import { readUserCookie } from "@/lib/auth/browser";
 import { useCareerStore } from "@/store/career";
+import { usePicks } from "@/components/skillup/usePicks";
 import { courseHref, useLastLessons, usePath, useWatched } from "@/components/skillup/Courses";
 
 const KEEP_MS = 5 * 60_000;
 const CARD = "flex min-h-[52px] w-[72%] max-w-[320px] shrink-0 snap-start items-center gap-2.5 rounded-[12px] border border-line bg-surface p-1.5 pr-3 hover:bg-bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 md:w-auto md:min-w-0 md:max-w-none md:flex-1 md:shrink md:basis-0";
 const NONE: string[][] = [];
+const NO_TITLES: string[] = [];
 /** The courses this member may open, asked for once and kept a few minutes: going back and forth on Find asks nothing again. */
 let kept: { at: number; user: string | null; courses: Promise<CourseBrief[]> } | null = null;
 function openCourses(): Promise<CourseBrief[]> {
@@ -33,10 +35,10 @@ function openCourses(): Promise<CourseBrief[]> {
 /**
  * Skill Up courses and a community, as one slim row among Find's results in every module (owner, 2026-12-23: "start
  * suggesting relevant courses, keep it compact", "add the suggestions in every category of find"): what fits the search
- * first (`coursesForFind`), and the way to all communities when none fits. A list item for `ResultsGrid`'s `between`.
+ * first, by its words at once (`coursesForFind`) and then as a model picks (`usePicks`), and the way to all communities when none fits. A list item for `ResultsGrid`'s `between`.
  * A course already started, finished or on the learning path isn't suggested.
  */
-export function CourseHints({ query, skills = NONE, titles, noun, module, about }: { query: string; /** What each listing found asks for; keep the array stable. */ skills?: string[][]; /** Their titles, in the same order. */ titles?: string[]; /** "jobs" */ noun: string; module: string; /** What the module is about, when the search says nothing. */ about?: string }) {
+export function CourseHints({ query, skills = NONE, titles, noun, module, about, settled }: { query: string; /** What each listing found asks for; keep the array stable. */ skills?: string[][]; /** Their titles, in the same order. */ titles: string[]; /** "jobs" */ noun: string; module: string; /** What the module is about, when the search says nothing. */ about?: string; /** No search is running, so the listings are all here and a model may be asked. */ settled: boolean }) {
   const [courses, setCourses] = useState<CourseBrief[]>();
   useEffect(() => {
     let off = false;
@@ -54,8 +56,14 @@ export function CourseHints({ query, skills = NONE, titles, noun, module, about 
   // While a search runs its listings keep arriving: the cards come first, this row catches up.
   const found = useDeferredValue(skills);
   const named = useDeferredValue(titles);
-  const hints = useMemo(() => coursesForFind(courses ?? [], { query, skills: found, titles: named, about, interests, max: 2, skip: [...path, ...Object.keys(last), ...watched.map((k) => k.split("/")[0])] }), [courses, query, found, named, about, interests, path, last, watched]);
-  const community = useCommunityFor(query, module);
+  const picks = usePicks({ query, module, titles, skills, settled });
+  const hints = useMemo(() => {
+    // Titles say a listing's field only where listings name skills: a sofa's title or a pro's says nothing to learn.
+    const o = { query, skills: found, titles: found.length ? named : NO_TITLES, about, interests, max: 2, skip: [...path, ...Object.keys(last), ...watched.map((k) => k.split("/")[0])] };
+    return picks ? coursesPicked(courses ?? [], picks.courses, o) : coursesForFind(courses ?? [], o);
+  }, [courses, picks, query, found, named, about, interests, path, last, watched]);
+  const fitting = useCommunityFor(query, module);
+  const community = picks?.community ?? fitting;
   if (!courses) return null;
   const card = ({ course: c, asked }: (typeof hints)[number]) => (
     <Link key={c.slug} href={courseHref(c)} className={CARD}>
@@ -74,7 +82,7 @@ export function CourseHints({ query, skills = NONE, titles, noun, module, about 
   return (
     <li className="col-span-full">
       <div role="group" aria-label="Learn and connect" className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3">
-        <p className="shrink-0 text-[12px] font-semibold text-ink-3">Learn and connect</p>
+        <p className="shrink-0 text-[12px] font-semibold text-ink-3">Learn and connect{picks && <span className="font-normal"> · Picked by AI</span>}</p>
         {/* The community comes second, so on a phone it shows beside the first course before any swipe. */}
         <div className="wj-scrollbar-none -mx-4 flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto scroll-px-4 px-4 md:mx-0 md:scroll-px-0 md:px-0">
           {hints.slice(0, 1).map(card)}

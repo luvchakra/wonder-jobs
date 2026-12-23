@@ -47,6 +47,7 @@ export function CofoundersFind() {
       idle={{ title: "Find someone to build with", body: "Type a skill, an idea or an industry, add a city under Refine, and press Search. People and teams show only what they chose to show everyone; posts are public requests on other sites; New startups are companies from public directories." }}
       needWords="Type a skill, an idea or an industry — for example fintech or sales."
       coursesAbout="Entrepreneurship"
+      aiReads="words"
       dictateHint="Listening — say a skill or an idea, e.g. “fintech sales”."
     />
   );
