@@ -86,7 +86,7 @@ function Sales({ data }: { data: Data }) {
         </Note>
       )}
       {!report ? (
-        <Note tone="danger">Purchases can&apos;t be read. The database update for them (0065_course_purchases) may not have been run yet; until it is, no course can have a price.</Note>
+        <Note tone="danger">Purchases can&apos;t be read. The database update for them (0066_course_purchases) may not have been run yet; until it is, no course can have a price.</Note>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">

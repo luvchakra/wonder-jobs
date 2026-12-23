@@ -15,6 +15,7 @@ import { LessonPlayer } from "@/components/skillup/LessonPlayer";
 import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
 import { finishedLearning } from "@/components/skillup/learnTime";
 import { useStudy } from "@/components/skillup/study/useStudy";
+import { CourseCommunity } from "@/components/network/related";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { courseShare, SKILL_UP_SHARE } from "@/components/skillup/share";
 import { ListingShare } from "@/wonderworks/listing/ShareButton";
@@ -232,6 +233,7 @@ function CourseView({ course, courses, shared, play, coupon, onPath }: { course:
           {study && <CourseResources course={course} study={study} />}
           {!course.locked && <CourseAids course={course} study={study} />}
           {course.bought && <MyCoursePurchase slug={course.slug} />}
+          <CourseCommunity course={course} attach={course.limited ? undefined : { page: courseShare(course).url, title: course.title }} />
         </div>
       </div>
       {more.length > 0 && (

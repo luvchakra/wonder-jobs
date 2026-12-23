@@ -16,7 +16,7 @@ export function readShareId(id: string): { slug: string; lesson?: string } {
 export const sharedHref = (course: Pick<Course, "slug">, lesson?: Pick<CourseLesson, "id">) => `/app/skill-up/courses/${encodeURIComponent(course.slug)}${lesson ? `?lesson=${lesson.id}` : ""}`;
 
 /** The picture that goes with it; none for a course without thumbnails, or renamed since its picture was made. */
-export const sharedPicture = (course: Course, lesson?: CourseLesson) => (course.plainCover ? null : thumbnailOf(course.slug, lesson?.id));
+export const sharedPicture = (course: Course, lesson?: CourseLesson) => (course.plainCover || (course.charged && !lesson) ? null : thumbnailOf(course.slug, lesson?.id));
 
 /** What Share says about a course or one of its lessons: the catalogue's own words, nothing of the member's (progress, scores, path). */
 export function courseShare(course: Course, lesson?: CourseLesson): ListingShareInput & { module: string } {

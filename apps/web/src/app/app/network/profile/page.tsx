@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronRight, IdCard } from "lucide-react";
 import { DEFAULT_TIERS, FIND_BY, NET_PARTS, NET_STATUSES, REQUESTS_FROM, TIERS, TIER_LABEL, networkProfileFrom, shortName, type FindBy, type NetPart, type NetStatus, type NetworkProfile, type RequestsFrom, type Tier } from "@/domain/network/network";
 import { networkApi } from "@/services/network/client";
 import { useCareerStore } from "@/store/career";
@@ -111,6 +112,15 @@ export default function NetworkProfilePage() {
           </p>
         )}
       </Card>
+
+      <Link href="/app/network/portfolio" className="mb-4 flex items-center gap-3 rounded-[16px] border border-line bg-surface p-4 hover:bg-surface-2">
+        <IdCard className="size-5 shrink-0 text-brand-600" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14.5px] font-semibold text-ink">My portfolio</span>
+          <span className="block text-[12.5px] text-ink-3">A page with your résumé, work and courses to share with anyone</span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
+      </Link>
 
       <Card className="mb-4">
         <h2 className="text-[14px] font-semibold text-ink">Who can find you</h2>

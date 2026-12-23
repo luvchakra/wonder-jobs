@@ -78,7 +78,9 @@ describe("the certification exam", () => {
     expect(code).not.toContain(who);
     expect(await certificateByCode(code)).toMatchObject({ name: "Asha Rao" });
     expect(await certificatesOf(who)).toHaveLength(1);
-    for (const bad of ["x", `${code.slice(0, -2)}AA`, certificateCode("someone-else", "zz")]) expect(await certificateByCode(bad)).toBeNull();
+    // Always one character off: a fixed ending could, by chance, be the code's own.
+    const tampered = `${code[0] === "A" ? "B" : "A"}${code.slice(1)}`;
+    for (const bad of ["x", tampered, certificateCode("someone-else", "zz")]) expect(await certificateByCode(bad)).toBeNull();
     await expect(startTest(who, course, pack, "exam", "Asha Rao")).rejects.toThrow(/already passed/);
     // Deleting the account removes the document, and the link with it.
     await stateStore.remove(who, "wj.study");

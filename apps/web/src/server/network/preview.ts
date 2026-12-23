@@ -8,6 +8,7 @@ import { shareFacts } from "@/domain/jobs/share";
 import { distinctText, excerpt } from "@/wonderworks/listing/share";
 import { lookupJobs } from "../jobs/recover";
 import { sharedListing } from "../share/listing";
+import { viewPortfolio } from "../portfolio/portfolio";
 import { communityCard } from "./communities";
 
 export interface ListingPreview {
@@ -25,6 +26,9 @@ export interface ListingPreview {
 /** A community's page in the app: what a post sharing a community carries (owner, 2026-11-23). */
 export const COMMUNITY_PAGE = /^\/app\/network\/communities\/(cm_[A-Za-z0-9_-]{6,40})$/;
 
+/** A portfolio's public page: what a post sharing one carries (owner, 2026-12-23). */
+export const PORTFOLIO_PAGE = /^\/p\/([a-z0-9-]{3,40})$/;
+
 const JOB = /^\/j\/([A-Za-z0-9_.~%-]{1,160})$/;
 const LISTING = /^\/s\/([a-z]{2,20})\/([A-Za-z0-9_.~%-]{1,160})$/;
 
@@ -35,6 +39,14 @@ export async function listingPreview(page: string): Promise<ListingPreview | nul
     if (!c) return null;
     const facts = [c.visibility === "private" ? "Private" : "Public", `${c.members} member${c.members === 1 ? "" : "s"}`, ...(c.visibility === "public" ? [`${c.discussions} discussion${c.discussions === 1 ? "" : "s"}`] : [])];
     return { page, module: c.module, title: c.name, by: "Community", facts: facts.join(" · "), summary: excerpt(c.about, 280), image: "" };
+  }
+  const p = PORTFOLIO_PAGE.exec(page);
+  if (p) {
+    // As someone not signed in sees it, so a page for fewer people gives nothing away here.
+    const v = await viewPortfolio(p[1], null).catch(() => null);
+    if (v?.state !== "open") return null;
+    const about = v.content.sections.find((s) => s.id === "about")?.text;
+    return { page, module: "", title: v.content.name, by: "Portfolio", facts: v.content.headline, summary: excerpt(about, 280), image: `${page}/opengraph-image` };
   }
   const j = JOB.exec(page);
   if (j) {

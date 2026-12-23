@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Globe2, Lock } from "lucide-react";
 import { MODULES, isLive, moduleById } from "@/modules/registry";
 import { communityInitial, communityTone, LIMITS, type Community, type CommunityInput } from "@/domain/network/communities";
+import { isTopic } from "@/domain/network/topics";
+import { INTERESTS, interestLabel } from "@/domain/skills/courseCatalogue";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/common/Button";
 import { Field, Input, Select, Textarea } from "@/components/common/Input";
@@ -27,11 +29,11 @@ export function CommunityAvatar({ c, size = 44, className }: { c: Pick<Community
   );
 }
 
-/** The module a community or discussion is about, as a small chip; nothing when it names none. */
+/** The module or Skill Up topic a community or discussion is about, as a small chip; nothing when it names none. */
 export function ModuleChip({ module, className }: { module?: string; className?: string }) {
-  const m = module ? moduleById(module) : undefined;
-  if (!m) return null;
-  return <span className={cn("inline-flex items-center rounded-full bg-brand-50 px-2 py-px text-[10.5px] font-semibold text-brand-700", className)}>{m.label}</span>;
+  const label = module ? (moduleById(module)?.label ?? (isTopic(module) ? interestLabel(module) : "")) : "";
+  if (!label) return null;
+  return <span className={cn("inline-flex items-center rounded-full bg-brand-50 px-2 py-px text-[10.5px] font-semibold text-brand-700", className)}>{label}</span>;
 }
 
 export function PrivacyChip({ c }: { c: Pick<Community, "visibility" | "joinPolicy"> }) {
@@ -46,8 +48,8 @@ export function PrivacyChip({ c }: { c: Pick<Community, "visibility" | "joinPoli
 }
 
 /** Start or edit a community: name, about, rules, who can read it and how people join. The button is the confirmation. */
-export function CommunitySheet({ start, onClose, save }: { start?: CommunityInput; onClose: () => void; save: (c: CommunityInput) => Promise<void> }) {
-  const [c, setC] = useState<CommunityInput>(start ?? { name: "", about: "", rules: "", visibility: "public", joinPolicy: "open", module: "" });
+export function CommunitySheet({ start, topic = "", onClose, save }: { start?: CommunityInput; /** The topic a new one starts with (from a course). */ topic?: string; onClose: () => void; save: (c: CommunityInput) => Promise<void> }) {
+  const [c, setC] = useState<CommunityInput>(start ?? { name: "", about: "", rules: "", visibility: "public", joinPolicy: "open", module: topic });
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof CommunityInput>(k: K, v: CommunityInput[K]) => setC((x) => ({ ...x, [k]: v }));
   return (
@@ -90,14 +92,23 @@ export function CommunitySheet({ start, onClose, save }: { start?: CommunityInpu
         <Field label="Rules (optional)" htmlFor="cm-rules">
           <Textarea id="cm-rules" rows={3} maxLength={LIMITS.rules} value={c.rules} onChange={(e) => set("rules", e.target.value)} placeholder={"Be kind\nNo recruiting spam"} />
         </Field>
-        <Field label="Topic (optional)" htmlFor="cm-topic">
+        <Field label="Topic (optional)" htmlFor="cm-topic" hint="Shows it beside matching searches and courses">
           <Select id="cm-topic" value={c.module ?? ""} onChange={(e) => set("module", e.target.value)}>
-            <option value="">No particular module</option>
-            {MODULES.filter(isLive).map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
+            <option value="">No particular topic</option>
+            <optgroup label="Subjects">
+              {INTERESTS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Places in WonderWorks">
+              {MODULES.filter(isLive).map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </optgroup>
           </Select>
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">

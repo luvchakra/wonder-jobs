@@ -37,11 +37,18 @@ const ICONS: [RegExp, React.ReactNode][] = [
 const iconOf = (slug: string) => ICONS.find(([r]) => r.test(slug))?.[1] ?? icon(ShieldCheck);
 
 /** The course's thumbnail, or a cover drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
-export function CourseCover({ course, small }: { course: Pick<Course, "slug" | "title" | "area" | "plainCover">; /** At a thumbnail's size: the season is left to the title beside it. */ small?: boolean }) {
+export function CourseCover({ course, small }: { course: Pick<Course, "slug" | "title" | "area" | "plainCover" | "charged">; /** At a thumbnail's size: the season is left to the title beside it. */ small?: boolean }) {
   const picture = thumbnailOf(course.slug);
   // The thumbnail's words are the card's own, so it's decoration to a screen reader.
-  // eslint-disable-next-line @next/next/no-img-element
-  if (picture && !course.plainCover) return <img src={picture} alt="" width={960} height={540} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" />;
+  if (picture && !course.plainCover)
+    return (
+      <span aria-hidden className="@container relative block">
+        {/* eslint-disable-next-line @next/next/no-img-element -- our own static thumbnail */}
+        <img src={picture} alt="" width={960} height={540} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" />
+        {/* Every thumbnail has FREE drawn at this spot. */}
+        {course.charged && <span className="absolute left-[3.8%] top-[83.8%] grid h-[11.2%] w-[9.6%] place-items-center rounded-[0.8cqw] bg-amber-400 text-[2.3cqw] font-extrabold leading-none text-black">PAID</span>}
+      </span>
+    );
   const season = /Season \d+$/.exec(course.title)?.[0];
   return (
     <span aria-hidden className={cn("relative grid aspect-video w-full place-items-center overflow-hidden bg-gradient-to-br text-white", COVERS[course.area] ?? COVERS.Security)}>

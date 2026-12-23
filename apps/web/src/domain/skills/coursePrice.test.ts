@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cleanCoupons, cleanPricing, couponProblem, freeLessons, percentOff, priceNow, priceWith, rupees } from "./coursePrice";
-import { accessOf, cleanSetting, mayOpen } from "./courseControl";
+import { accessOf, cleanSetting, mayOpen, withSetting } from "./courseControl";
 import type { Course } from "./courses";
 
 const now = new Date("2026-12-23T10:00:00Z");
@@ -49,5 +49,13 @@ describe("a course's price", () => {
     expect(mayOpen(course, set, { plans: ["pro", "max"] })).toBe(true);
     // Bought is kept, whatever is set for it later.
     expect(mayOpen(course, { access: "hidden" }, { plans: [], bought: new Set(["c"]) })).toBe(true);
+  });
+});
+
+describe("the FREE drawn on a course's thumbnail", () => {
+  it("is marked to be covered when the course is for sale or on a paid plan, and only then", () => {
+    const course = { slug: "x", title: "X", modules: [] } as unknown as Course;
+    for (const access of ["buy", "plan"] as const) expect(withSetting(course, { access }).charged).toBe(true);
+    for (const access of ["everyone", "people", "hidden"] as const) expect(withSetting(course, { access }).charged).toBeUndefined();
   });
 });

@@ -115,6 +115,7 @@ export function withSetting(course: Course, s: CourseSetting | undefined): Cours
     modules: off.size ? course.modules.map((m) => ({ ...m, lessons: m.lessons.filter((l) => !off.has(l.id)) })) : course.modules,
     // Its picture has the first title written on it.
     ...(s.title && s.title !== course.title ? { plainCover: true as const } : {}),
+    ...(s.access === "buy" || s.access === "plan" ? { charged: true as const } : {}),
   };
 }
 

@@ -35,6 +35,8 @@ export interface Course {
   status: "draft" | "live";
   /** Renamed by an admin: its thumbnail has the first title on it, so the drawn cover is used. */
   plainCover?: true;
+  /** For sale, or only on a paid plan: its thumbnail says FREE, so that is covered or the picture isn't used. */
+  charged?: true;
   /** Not open to every member (a plan's, chosen people's, not open yet or hidden): it can't be shared. */
   limited?: true;
   /** For sale one by one: its price, and which lessons are free. */
