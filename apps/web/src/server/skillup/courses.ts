@@ -532,6 +532,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-for-job-seekers",
+    title: "AI for Job Seekers",
+    area: "AI at work",
+    summary: "Use AI honestly to read job posts, improve your resume, prepare for interviews and avoid scams.",
+    level: "beginner",
+    interests: ["ai"],
+    skills: ["Resume Writing", "Interview Skills", "Job Search"],
+    status: "live",
+    modules: [
+      {
+        title: "Apply well",
+        lessons: [
+          { id: "1.1", title: "Where AI helps in a job search", goal: "Choose the job-search tasks that suit AI, and keep the ones that need you.", seconds: 89, file: "1-1-where-ai-helps-in-a-job-search" },
+          { id: "1.2", title: "Read a job description properly", goal: "Identify what a job requires, and compare it honestly with your experience.", seconds: 91, file: "1-2-read-a-job-description-properly" },
+          { id: "1.3", title: "Improve your resume truthfully", goal: "Use AI to make a resume clearer and more relevant without changing the facts.", seconds: 93, file: "1-3-improve-your-resume-truthfully" },
+          { id: "1.4", title: "Write a short, specific cover letter", goal: "Write a cover letter or message that connects your real experience to one job.", seconds: 94, file: "1-4-write-a-short-specific-cover-letter" },
+        ],
+      },
+      {
+        title: "Interview and stay safe",
+        lessons: [
+          { id: "2.1", title: "Research a company before the interview", goal: "Prepare a one-page company summary, and write useful questions to ask.", seconds: 88, file: "2-1-research-a-company-before-the-interview" },
+          { id: "2.2", title: "Practise your interview answers", goal: "Structure true answers in four parts, and use AI as a practice interviewer.", seconds: 95, file: "2-2-practise-your-interview-answers" },
+          { id: "2.3", title: "Protect your data and spot fake offers", goal: "Limit the personal data you share, and check a job offer before you respond.", seconds: 105, file: "2-3-protect-your-data-and-spot-fake-offers" },
+          { id: "2.4", title: "A weekly routine and salary preparation", goal: "Plan a manageable job-search week, and prepare for a salary discussion.", seconds: 105, file: "2-4-a-weekly-routine-and-salary-preparation" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-for-software-developers",
+    title: "AI for Software Developers",
+    area: "AI at work",
+    summary: "Use AI coding tools with clear tasks, tests, careful review and safe team rules.",
+    level: "intermediate",
+    interests: ["development", "ai"],
+    skills: ["AI-Assisted Development", "AI Coding Tools", "Code Review"],
+    status: "live",
+    modules: [
+      {
+        title: "Work with AI",
+        lessons: [
+          { id: "1.1", title: "What AI coding tools do well and badly", goal: "Decide which coding tasks to give to an AI tool, and which to keep under close control.", seconds: 94, file: "1-1-what-ai-coding-tools-do-well-and-badly" },
+          { id: "1.2", title: "Write a clear coding task", goal: "Give an AI tool the context, constraints and acceptance criteria for a coding task.", seconds: 98, file: "1-2-write-a-clear-coding-task" },
+          { id: "1.3", title: "Understand unfamiliar code with AI", goal: "Use an AI tool to explore code that you don't know, and verify each explanation.", seconds: 99, file: "1-3-understand-unfamiliar-code-with-ai" },
+          { id: "1.4", title: "Write tests first", goal: "Write tests before the AI writes code, and use them to check the result.", seconds: 101, file: "1-4-write-tests-first" },
+        ],
+      },
+      {
+        title: "Review and control",
+        lessons: [
+          { id: "2.1", title: "Debug with evidence", goal: "Find the cause of a bug with an AI tool, using evidence instead of guesses.", seconds: 96, file: "2-1-debug-with-evidence" },
+          { id: "2.2", title: "Review AI-written code", goal: "Review AI-written code for correctness, security, licences and invented packages.", seconds: 107, file: "2-2-review-ai-written-code" },
+          { id: "2.3", title: "Work with coding agents", goal: "Supervise a coding agent with small tasks, version control and limited permissions.", seconds: 102, file: "2-3-work-with-coding-agents" },
+          { id: "2.4", title: "Team rules, secrets and results", goal: "Agree team rules for AI coding tools, protect secrets, and measure whether the tools help.", seconds: 102, file: "2-4-team-rules-secrets-and-results" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
@@ -832,6 +892,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "python-for-data-analysis-season-1",
+    title: "Python for Data Analysis Season 1",
+    area: "Data",
+    summary: "Learn Python from zero, then load, filter and summarise a table with pandas.",
+    level: "beginner",
+    interests: ["data", "development"],
+    skills: ["Python", "Pandas", "Data Analysis with Python"],
+    status: "live",
+    modules: [
+      {
+        title: "Python basics",
+        lessons: [
+          { id: "1.1", title: "What Python is, and your first lines", goal: "Explain what Python is used for, and run your first lines of code.", seconds: 101, file: "1-1-what-python-is-and-your-first-lines" },
+          { id: "1.2", title: "Variables, numbers and text", goal: "Store values in variables, and work correctly with numbers and text.", seconds: 100, file: "1-2-variables-numbers-and-text" },
+          { id: "1.3", title: "Lists and loops", goal: "Store several values in a list, and repeat an action for each one.", seconds: 97, file: "1-3-lists-and-loops" },
+          { id: "1.4", title: "Conditions and functions", goal: "Make a decision with if and else, and write a function that you can use again.", seconds: 95, file: "1-4-conditions-and-functions" },
+        ],
+      },
+      {
+        title: "Analyse a table",
+        lessons: [
+          { id: "2.1", title: "Load a table with pandas", goal: "Load a CSV file into Python, and check its size, its columns and its missing values.", seconds: 98, file: "2-1-load-a-table-with-pandas" },
+          { id: "2.2", title: "Select, filter and sort", goal: "Choose the columns and rows that you need, and put them in a useful order.", seconds: 103, file: "2-2-select-filter-and-sort" },
+          { id: "2.3", title: "Group and summarise", goal: "Calculate totals and averages, and compare the results for each group.", seconds: 102, file: "2-3-group-and-summarise" },
+          { id: "2.4", title: "From file to answer: a complete analysis", goal: "Answer a business question with Python, check the result, and report it clearly.", seconds: 105, file: "2-4-from-file-to-answer-a-complete-analysis" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "data-storytelling",
     title: "Data Storytelling",
     area: "Data",
@@ -857,6 +947,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Avoid misleading charts", goal: "Recognise problems with axes, selected data and cause, and correct them.", seconds: 102, file: "2-2-avoid-misleading-charts" },
           { id: "2.3", title: "Structure a short presentation", goal: "Organise a presentation as finding, evidence and action.", seconds: 95, file: "2-3-structure-a-short-presentation" },
           { id: "2.4", title: "Present to decision-makers", goal: "Present figures clearly, answer questions honestly, and agree the next step.", seconds: 94, file: "2-4-present-to-decision-makers" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "statistics-for-work",
+    title: "Statistics for Work",
+    area: "Data",
+    summary: "Averages, spread, samples, uncertainty, A/B tests and simple forecasts, in plain words.",
+    level: "beginner",
+    interests: ["data"],
+    skills: ["Statistics", "A/B Testing", "Forecasting"],
+    status: "live",
+    modules: [
+      {
+        title: "Describe data",
+        lessons: [
+          { id: "1.1", title: "Average and median", goal: "Choose the mean or the median, and explain when each one misleads.", seconds: 100, file: "1-1-average-and-median" },
+          { id: "1.2", title: "Spread: range and standard deviation", goal: "Describe how much values vary, and explain why it matters.", seconds: 103, file: "1-2-spread-range-and-standard-deviation" },
+          { id: "1.3", title: "Percentages, points and growth", goal: "Calculate percentage change, use percentage points, and combine growth correctly.", seconds: 102, file: "1-3-percentages-points-and-growth" },
+          { id: "1.4", title: "Samples: who was asked, and how many", goal: "Judge whether a sample represents the whole group, and whether it's large enough.", seconds: 101, file: "1-4-samples-who-was-asked-and-how-many" },
+        ],
+      },
+      {
+        title: "Draw conclusions",
+        lessons: [
+          { id: "2.1", title: "Margin of error", goal: "Read a margin of error, estimate one, and describe a result honestly.", seconds: 102, file: "2-1-margin-of-error" },
+          { id: "2.2", title: "Correlation is not cause", goal: "Find other explanations for a relationship before you claim a cause.", seconds: 100, file: "2-2-correlation-is-not-cause" },
+          { id: "2.3", title: "A/B tests: fair comparison and chance", goal: "Plan a fair A/B test, and decide whether chance could explain the result.", seconds: 98, file: "2-3-a-b-tests-fair-comparison-and-chance" },
+          { id: "2.4", title: "Forecast simply, and state the uncertainty", goal: "Make a simple forecast, measure past errors, and give a range.", seconds: 102, file: "2-4-forecast-simply-and-state-the-uncertainty" },
         ],
       },
     ],
