@@ -1,12 +1,12 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import { Loader2, Play } from "lucide-react";
 import { thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
 import { silence, useLessonAudio } from "./player/useLessonAudio";
 import { usePlayerPrefs } from "./player/usePlayerPrefs";
 import { useLearnTime } from "./learnTime";
-import { VideoPlayer } from "./player/VideoPlayer";
+import { VideoPlayer, type PlayerControl } from "./player/VideoPlayer";
 
 interface Media {
   lesson: string;
@@ -42,6 +42,9 @@ export function LessonPlayer({
   next,
   onPlaying,
   onEnded,
+  start,
+  control,
+  onShare,
 }: {
   course: string;
   lesson: CourseLesson;
@@ -59,6 +62,11 @@ export function LessonPlayer({
   onPlaying: () => void;
   /** Watched to the end; `advance` when the next lesson should start. */
   onEnded: (advance: boolean) => void;
+  /** Where a shared link starts its lesson, the first time it plays. */
+  start?: { lesson: string; at: number };
+  control?: Ref<PlayerControl>;
+  /** Absent where the lesson can't be shared. */
+  onShare?: () => void;
 }) {
   const [media, setMedia] = useState<Media | null>(null);
   const picture = thumbnailOf(course, lesson.id);
@@ -80,6 +88,7 @@ export function LessonPlayer({
     void a.play().catch(() => {});
   };
   const resumeAt = useRef(0);
+  const first = useRef(start);
   const renewed = useRef(false);
   const error = failure?.lesson === lesson.id ? failure.text : "";
   const ready = media?.lesson === lesson.id;
@@ -110,7 +119,7 @@ export function LessonPlayer({
   useEffect(() => {
     wanted.current = lesson.id;
     renewed.current = false;
-    resumeAt.current = 0;
+    resumeAt.current = first.current?.lesson === lesson.id ? first.current.at : 0;
     if (!autoPlay) return;
     let off = false;
     const open = () => {
@@ -173,15 +182,19 @@ export function LessonPlayer({
           onNext={onNext}
           onLoaded={(v) => {
             if (resumeAt.current) v.currentTime = resumeAt.current;
-            resumeAt.current = 0;
           }}
           onPlaying={() => {
             renewed.current = false;
+            resumeAt.current = 0;
+            first.current = undefined;
             onPlaying();
           }}
           onRunning={setRunning}
           onError={failed}
           onEnded={onEnded}
+          startAt={() => resumeAt.current}
+          control={control}
+          onShare={onShare}
         />
       )}
       {error ? (

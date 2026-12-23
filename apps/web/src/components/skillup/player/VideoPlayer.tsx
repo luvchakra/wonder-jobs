@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { Captions, CaptionsOff, Cast, ChevronsLeft, ChevronsRight, Headphones, Loader2, LockOpen, Maximize, Minimize, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, Settings, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { Captions, CaptionsOff, Cast, ChevronsLeft, ChevronsRight, Headphones, Loader2, LockOpen, Maximize, Minimize, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, Settings, Share2, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
 import { clock } from "@/domain/skills/courses";
 import { cueAt, keyAction, parseCues, speedLabel, stepSpeed, type PlayerAction, type PlayerPrefs } from "@/domain/skills/player";
 import { cn } from "@/lib/cn";
@@ -20,6 +20,12 @@ const DOUBLE_TAP = 300;
 const HOLD = 500;
 const FAST = 2;
 const CAPTION_TEXT = { small: "text-[clamp(11px,2.2cqw,20px)]", medium: "text-[clamp(13px,3cqw,28px)]", large: "text-[clamp(16px,4cqw,38px)]" } as const;
+
+/** What the page around the player may ask of it. */
+export interface PlayerControl {
+  /** Pauses it, and says where it is and how to go on: `resume` does nothing if it wasn't playing. */
+  hold: () => { at: number; resume: () => void };
+}
 
 interface Flash {
   text: string;
@@ -72,6 +78,9 @@ export function VideoPlayer({
   onRunning,
   onError,
   onEnded,
+  startAt,
+  control,
+  onShare,
 }: {
   /** The box that goes full screen; it outlives each lesson, so the next one stays full screen. */
   shell: RefObject<HTMLDivElement | null>;
@@ -102,6 +111,11 @@ export function VideoPlayer({
   /** The video stopped loading, this many seconds in. */
   onError: (at: number) => void;
   onEnded: (advance: boolean) => void;
+  /** The second to start this lesson at. */
+  startAt: () => number;
+  control?: Ref<PlayerControl>;
+  /** Absent where the lesson can't be shared. */
+  onShare?: () => void;
 }) {
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -176,6 +190,7 @@ export function VideoPlayer({
     if (!a || !soundUrl || leading) return;
     const carry = v && holds.current;
     if (carry) put(a, { currentTime: v.currentTime });
+    else if (startAt()) put(a, { currentTime: startAt() });
     let allowed = true;
     // Paused by the learner, it stays so; a video only about to start counts as playing.
     if (!carry || !v.paused || !v.played.length) await a.play().catch(() => (allowed = false));
@@ -220,6 +235,14 @@ export function VideoPlayer({
     else v.pause();
     wake();
   };
+  useImperativeHandle(control, () => ({
+    hold: () => {
+      const m = main();
+      const playing = !!m && !m.paused;
+      m?.pause();
+      return { at: m && !over ? m.currentTime : 0, resume: () => void (playing && m.play().catch(() => {})) };
+    },
+  }));
   const seekTo = (t: number) => {
     const v = main();
     if (!v || !Number.isFinite(v.duration)) return;
@@ -645,6 +668,11 @@ export function VideoPlayer({
       <Headphones aria-hidden />
     </Press>
   );
+  const shareButton = onShare && (
+    <Press label="Share this lesson" onClick={onShare}>
+      <Share2 aria-hidden />
+    </Press>
+  );
   const gear = (
     <Press label="Settings" onClick={() => setMenu((x) => !x)}>
       <Settings aria-hidden />
@@ -789,6 +817,7 @@ export function VideoPlayer({
               )}
               {listen}
               {captionButton}
+              {shareButton}
               {gear}
             </div>
             <div className="absolute inset-0 flex items-center justify-center gap-8">
@@ -834,6 +863,7 @@ export function VideoPlayer({
               {autoplay}
               {listen}
               {captionButton}
+              {shareButton}
               {gear}
               {castable && !audioOnly && (
                 <Press label="Play on TV" onClick={cast}>
@@ -856,7 +886,13 @@ export function VideoPlayer({
         )}
       </div>
 
-      {prefs.captions && cue && !scrubbing && (
+      {over && !busy && onShare && !menu && !locked && (
+        <button type="button" onClick={onShare} className={cn("absolute left-1/2 flex min-h-[44px] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-semibold text-ink", compact ? "top-[calc(50%+36px)]" : "top-1/2 -translate-y-1/2")}>
+          <Share2 className="size-4" aria-hidden /> Share this lesson
+        </button>
+      )}
+
+      {prefs.captions && cue && !scrubbing && !over && (
         <p className={cn("pointer-events-none absolute inset-x-4 text-center transition-[bottom]", visible ? (compact ? full ? "bottom-[72px]" : "bottom-[58px]" : "bottom-20") : "bottom-[5%]")}>
           <span className={cn("whitespace-pre-line rounded-[4px] bg-black/75 box-decoration-clone px-2 py-0.5 leading-[1.5] text-white", CAPTION_TEXT[prefs.captionSize])}>{cue}</span>
         </p>

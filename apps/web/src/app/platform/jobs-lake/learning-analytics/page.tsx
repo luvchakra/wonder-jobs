@@ -80,7 +80,7 @@ function View({ v }: { v: SkillUpAnalytics }) {
       <Courses rows={v.courses} />
       <Compare groups={v.groups} />
 
-      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:items-start">
         <Panel title="Skills members want, with no course">
           <BarList rows={v.wanted} empty="None saved by two or more members yet" />
         </Panel>
@@ -108,6 +108,12 @@ function View({ v }: { v: SkillUpAnalytics }) {
           </dl>
           <p className="mt-2 text-[11px] text-ink-4">Of the period&apos;s learning time.</p>
         </Panel>
+        <Panel title="Sharing">
+          <p className="mb-3 text-[13px] text-ink-2">
+            <span className="font-semibold text-ink">{num(v.sharing.shared)}</span> shared · <span className="font-semibold text-ink">{num(v.sharing.opened)}</span> opened
+          </p>
+          <BarList rows={v.sharing.top} empty="Nothing shared in this period" />
+        </Panel>
       </div>
 
       <Fold title="How these are counted">
@@ -116,6 +122,7 @@ function View({ v }: { v: SkillUpAnalytics }) {
           <li>Time counts while a lesson plays or is being read, not while it&apos;s paused.</li>
           <li>A lesson is finished when it&apos;s watched or read to the end, or the member marks the course as done.</li>
           <li>Working well: at least {ENOUGH} learners, and half of them finish. Needs work: fewer than one in five finish, or most fail its assessment or exam.</li>
+          <li>A share counts when a member opens the share sheet, and an open when another signed-in member opens the link.</li>
           <li>Days are India time.</li>
         </ul>
       </Fold>

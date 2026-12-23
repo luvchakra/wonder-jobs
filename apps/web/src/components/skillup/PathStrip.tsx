@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 const WAIT = 10;
 
 /** Under the player while the learning path is playing: where this course is on it, the courses either side, and what follows when it ends. */
-export function PathStrip({ course, courses, ended }: { course: Course; courses: Course[]; /** The course's last lesson has just finished. */ ended: boolean }) {
+export function PathStrip({ course, courses, ended, hold }: { course: Course; courses: Course[]; /** The learner is busy (sharing): the next course doesn't start by itself. */ hold: boolean; /** The course's last lesson has just finished. */ ended: boolean }) {
   const slugs = usePath();
   const watched = useWatched();
   const paused = usePaused();
@@ -43,15 +43,17 @@ export function PathStrip({ course, courses, ended }: { course: Course; courses:
           </Link>
         )}
       </div>
-      {ended && next && <UpNext course={next} />}
+      {ended && next && <UpNext course={next} hold={hold} />}
     </div>
   );
 }
 
-function UpNext({ course }: { course: Course }) {
+function UpNext({ course, hold }: { course: Course; hold: boolean }) {
   const router = useRouter();
   const [left, setLeft] = useState(WAIT);
   const [staying, setStaying] = useState(false);
+  // Once held, it stays: the learner starts the next course when they want it.
+  if (hold && !staying) setStaying(true);
   const href = playHref(course, true);
   useEffect(() => {
     if (staying) return;

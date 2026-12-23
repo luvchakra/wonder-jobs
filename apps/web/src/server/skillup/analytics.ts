@@ -1,8 +1,9 @@
 import { courseAnalytics, NOTHING_LEARNED, skillUpAnalytics, type CourseAnalytics, type ListedCourse, type MemberLearning, type Period, type SkillUpAnalytics } from "@/domain/skills/analytics";
+import { readShareLog } from "@/domain/skills/sharing";
 import { accessOf, hasLessons, inOrder, withSetting } from "@/domain/skills/courseControl";
 import { isAdminEmail } from "../jobslake/access";
-import { stateStore, type AnyStoreName } from "../state";
 import { getSupabaseAdmin } from "../supabase";
+import { parts, type Doc } from "./across";
 import { adminControl } from "./catalogue";
 import { mediaKeys } from "./courseMedia";
 import { COURSES } from "./courses";
@@ -24,28 +25,6 @@ let kept: { at: number; everyone: Everyone } | null = null;
 export const forgetAnalyticsForTests = () => {
   kept = null;
 };
-
-type Doc = Record<string, unknown>;
-/** For each member with this document, only the parts named (a path inside it, by the name it gets here). */
-async function parts(store: AnyStoreName, want: Record<string, string[]>): Promise<Map<string, Doc>> {
-  const out = new Map<string, Doc>();
-  const sb = getSupabaseAdmin();
-  if (!sb) {
-    for (const t of await stateStore.listTenants(store, Number.MAX_SAFE_INTEGER)) {
-      const state = (await stateStore.get(t, store))?.state;
-      out.set(t, Object.fromEntries(Object.entries(want).map(([k, path]) => [k, path.reduce<unknown>((v, p) => (v as Doc | undefined)?.[p], state)])));
-    }
-    return out;
-  }
-  const columns = ["tenant_id", ...Object.entries(want).map(([k, path]) => `${k}:state->${path.join("->")}`)].join(", ");
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await sb.from("app_state").select(columns).eq("store", store).order("tenant_id").range(from, from + PAGE - 1);
-    if (error) throw new Error(`Could not read ${store}: ${error.message}`);
-    const rows = (data ?? []) as unknown as ({ tenant_id: string } & Doc)[];
-    for (const { tenant_id, ...rest } of rows) out.set(tenant_id, rest);
-    if (rows.length < PAGE) return out;
-  }
-}
 
 /** Every account, and which are ours: platform admins and the automatic tests'. */
 async function accounts(): Promise<{ all: Set<string>; staff: Set<string> } | null> {
@@ -72,13 +51,14 @@ const dated = (x: unknown): x is { slug: string; at: string } => text((x as Doc 
 
 async function everyone(): Promise<Everyone> {
   if (kept && Date.now() - kept.at < KEEP_MS) return kept.everyone;
-  const [career, study, log, who] = await Promise.all([
+  const [career, study, log, shares, who] = await Promise.all([
     parts("wj.career", { watched: ["state", "courseLessonsWatched"], last: ["state", "courseLastLessons"], path: ["state", "learningPath"], paused: ["state", "coursesPaused"], saved: ["state", "skillUpSaved"], interests: ["state", "coursePrefs", "interests"] }),
     parts("wj.study", { results: ["results"], log: ["log"], asked: ["asked"], certificates: ["certificates"] }),
     parts("wj.learnlog", { days: ["days"] }),
+    parts("wj.courseshares", { sent: ["sent"], got: ["got"] }),
     accounts(),
   ]);
-  const ids = [...new Set([...career.keys(), ...study.keys(), ...log.keys()])].filter((id) => !who || who.all.has(id));
+  const ids = [...new Set([...career.keys(), ...study.keys(), ...log.keys(), ...shares.keys()])].filter((id) => !who || who.all.has(id));
   const members = ids.map((id) => {
     const c = career.get(id) ?? {};
     const s = study.get(id) ?? {};
@@ -95,6 +75,7 @@ async function everyone(): Promise<Everyone> {
       asked: record(s.asked),
       certificates: list(s.certificates, dated).map(({ slug, at }) => ({ slug, at })),
       days: record(log.get(id)?.days),
+      shares: readShareLog(shares.get(id)),
     };
     return { learning, staff: !!who?.staff.has(id) };
   });
