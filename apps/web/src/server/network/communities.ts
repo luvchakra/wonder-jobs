@@ -42,7 +42,7 @@ export const modlog = () => table<LogRow>("network_mod_log");
 type PhotoRow = { community_id: string; mime: string; data: string; created_at: string };
 export const cphotos = () => table<PhotoRow>("network_community_photos");
 /** Where a community's photo is read, with when it changed so a new one is fetched afresh. */
-const photoUrl = (c: Pick<CommunityRow, "id" | "photo_at">) => (c.photo_at ? `/api/network/communities/${c.id}/photo?v=${Date.parse(c.photo_at)}` : undefined);
+export const photoUrl = (c: Pick<CommunityRow, "id" | "photo_at">) => (c.photo_at ? `/api/network/communities/${c.id}/photo?v=${Date.parse(c.photo_at)}` : undefined);
 
 /** AutoMod's name in the mod log. */
 const AUTOMOD = "automod";

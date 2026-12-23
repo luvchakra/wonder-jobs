@@ -1,5 +1,5 @@
 "use client";
-import { Building2, Database, GraduationCap, History, MessagesSquare, Search } from "lucide-react";
+import { Building2, Database, GraduationCap, History, IdCard, MessagesSquare, Search } from "lucide-react";
 import { useJobsStore } from "@/store/jobs";
 import { useWorkflowStore } from "@/store/workflow";
 import { arrangeMenu } from "@/domain/navigation/menus";
@@ -24,6 +24,7 @@ export function JobsYou() {
     { id: "skill_up", href: "/app/skill-up/skills", label: "Skills to build", value: "What your jobs ask for", icon: GraduationCap },
     { id: "recruiters", href: "/app/recruiters", label: "Recruiters", value: "Let companies find you", icon: MessagesSquare },
     { id: "resumes", ...resumeRow },
+    { id: "portfolio", href: "/app/network/portfolio", label: "My portfolio", value: "A page to share", icon: IdCard },
     { id: "job_sources", href: "/app/settings", label: "Job sources", value: `${on} of ${integrated.length} searched`, icon: Database },
     // Employers and recruiters: the company's hiring workspace (anyone can set one up or join by invitation).
     { id: "hiring", href: "/app/hiring", label: "Hiring", value: "Post jobs, review applicants", icon: Building2 },

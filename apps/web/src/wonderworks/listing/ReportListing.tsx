@@ -21,7 +21,7 @@ const REASONS = [
  * "Report this listing", at the foot of every module's listing page (2026-11-03). Goes to WonderWorks' reviewers; once
  * enough different people report a listing it's hidden from everyone. The poster isn't told who reported it.
  */
-export function ReportListing({ module, id, title }: { module: string; id: string; title: string }) {
+export function ReportListing({ module, id, title, what = "listing" }: { module: string; id: string; title: string; /** What it is called ("page" for a portfolio). */ what?: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -36,7 +36,7 @@ export function ReportListing({ module, id, title }: { module: string; id: strin
       setOpen(false);
       toast.success("Thanks, it's reported", "WonderWorks reviews reports. The poster isn't told who reported it.");
     } catch (e) {
-      toast.error("Couldn't send the report", (e as { status?: number }).status === 401 ? "Sign in to report a listing." : (e as Error).message);
+      toast.error("Couldn't send the report", (e as { status?: number }).status === 401 ? `Sign in to report a ${what}.` : (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -45,13 +45,13 @@ export function ReportListing({ module, id, title }: { module: string; id: strin
     <>
       <div className="mt-4 flex justify-center">
         <button type="button" onClick={() => setOpen(true)} disabled={sent} className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3 hover:text-danger-600 hover:underline disabled:text-ink-4 disabled:no-underline">
-          <Flag className="size-3.5" aria-hidden /> {sent ? "Reported" : "Report this listing"}
+          <Flag className="size-3.5" aria-hidden /> {sent ? "Reported" : `Report this ${what}`}
         </button>
       </div>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Report this listing"
+        title={`Report this ${what}`}
         description="What's wrong with it? WonderWorks reviews every report; the poster isn't told who sent it."
         size="sm"
         footer={

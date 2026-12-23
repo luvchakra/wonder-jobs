@@ -19,7 +19,7 @@ export interface CommunityInput {
   rules: string;
   visibility: Visibility;
   joinPolicy: JoinPolicy;
-  /** The module it's about (owner, 2026-11-22: modules in communities), or "" for none. */
+  /** What it's about: a module (owner, 2026-11-22: modules in communities) or one of Skill Up's topics (`topics.ts`), or "" for none. */
   module?: string;
 }
 
@@ -270,8 +270,8 @@ export function cleanCommunity(p: Partial<CommunityInput>): CommunityInput {
 const PUBLIC_PAGE = /^\/(?:j\/[A-Za-z0-9_.~-]{1,120}|s\/([a-z]{2,20})\/[A-Za-z0-9_.~-]{1,120})$/;
 export function cleanAttached(a: { page?: unknown; title?: unknown } | null | undefined): Attached | null {
   if (!a || typeof a.page !== "string") return null;
-  // Or another community, shared into a discussion (owner, 2026-11-23); it names no module.
-  if (/^\/app\/network\/communities\/cm_[A-Za-z0-9_-]{6,40}$/.test(a.page)) return { page: a.page, title: clip(a.title, 140).replace(/\s+/g, " "), module: "" };
+  // Or another community (owner, 2026-11-23), or a member's published portfolio, shared into a discussion; neither names a module.
+  if (/^\/(?:app\/network\/communities\/cm_[A-Za-z0-9_-]{6,40}|p\/[a-z0-9-]{3,40})$/.test(a.page)) return { page: a.page, title: clip(a.title, 140).replace(/\s+/g, " "), module: "" };
   const m = PUBLIC_PAGE.exec(a.page);
   if (!m) return null;
   return { page: a.page, title: clip(a.title, 140).replace(/\s+/g, " "), module: m[1] ?? "jobs" };

@@ -1,6 +1,7 @@
 "use client";
 import type { MemberView, NetworkProfile, NetworkProfileInput, Reaction } from "@/domain/network/network";
 import type { ContactOffer, ContactView } from "@/domain/contact/contact";
+import type { Related } from "@/domain/network/topics";
 import type { AutoMod, Community, CommunityInput, CommunityMember, Discussion, ModLogEntry, ModPerm, QueueItem, Reply, ThreadSort } from "@/domain/network/communities";
 
 async function call<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
@@ -80,7 +81,7 @@ export const networkApi = {
   save: (p: NetworkProfileInput) => call<{ profile: NetworkProfile }>("/api/network/me", { method: "PUT", json: p }),
   leave: () => call("/api/network/me", { method: "DELETE" }),
   people: (q: string) => call<{ people: Suggested[] }>(`/api/network/people?q=${encodeURIComponent(q)}`),
-  member: (id: string) => call<{ member: MemberView }>(person(id)),
+  member: (id: string) => call<{ member: MemberView; portfolio?: string }>(person(id)),
   photoUrl: (id: string) => `${person(id)}/photo`,
   // The Connect sheet shows the note and what the other person sees before Send, so this press is the confirmation.
   connect: (id: string, how: string, note: string) => call<{ member: MemberView }>(person(id), { method: "POST", json: { action: "connect", how, note, confirmed: true } }),
@@ -141,6 +142,8 @@ export type MemberAction = "approve" | "decline" | "remove" | "ban" | "unban" | 
 /** Communities and discussions on the network. Each write is the member's own press on a screen that shows what goes. */
 export const communityApi = {
   list: (q = "", module = "") => call<{ mine: Community[]; discover: Community[] }>(`/api/network/communities?q=${encodeURIComponent(q)}${module ? `&module=${encodeURIComponent(module)}` : ""}`),
+  /** Communities that fit a search or a course, and the discussions about it. */
+  related: (l: { q?: string; topics?: readonly string[]; course?: string }) => call<Related>(`/api/network/communities/related?${new URLSearchParams({ q: l.q ?? "", topics: (l.topics ?? []).join(","), course: l.course ?? "" })}`),
   create: (input: CommunityInput) => call<{ community: Community }>("/api/network/communities", { method: "POST", json: { ...input, confirmed: true } }),
   get: (id: string, sort: ThreadSort = "active") => call<{ community: Community; discussions: Discussion[] }>(`${cm(id)}?sort=${sort}`),
   update: (id: string, input: Partial<CommunityInput>) => call<{ community: Community }>(cm(id), { method: "PATCH", json: input }),

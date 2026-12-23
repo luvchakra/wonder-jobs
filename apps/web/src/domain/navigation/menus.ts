@@ -35,6 +35,7 @@ export const MENUS = {
       { id: "skill_up", label: "Skills to build" },
       { id: "recruiters", label: "Recruiters" },
       { id: "resumes", label: "My Resume" },
+      { id: "portfolio", label: "My portfolio" },
       { id: "job_sources", label: "Job sources" },
       { id: "hiring", label: "Hiring" },
       { id: "search_history", label: "Search history" },

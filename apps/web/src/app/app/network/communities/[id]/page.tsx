@@ -15,6 +15,7 @@ import { EmptyState, PageLoading } from "@/components/common/States";
 import { toast } from "@/components/feedback/Toast";
 import { Menu, type MenuItem } from "@/components/network/FeedCard";
 import { BackButton, CommunityAvatar, CommunitySheet, ModuleChip, PrivacyChip, squarePhoto } from "@/components/network/community";
+import { CommunityTopicLinks } from "@/components/network/related";
 import { MemberAvatar, memberHref } from "@/components/network/parts";
 import { AddMembersSheet, BanSheet, heldToast, ModTools, PermsSheet, permWords } from "@/components/network/moderation";
 import { ShareButton } from "@/wonderworks/listing/ShareButton";
@@ -170,6 +171,7 @@ function CommunityPage({ id }: { id: string }) {
           </p>
           {c.about && <p className="mt-1.5 line-clamp-3 text-[13.5px] text-ink-2">{c.about}</p>}
         </div>
+        <CommunityTopicLinks c={c} />
         <nav aria-label="Community" className={cn("grid border-t border-line", tabs.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
           {tabs.map((t) => (
             <button key={t} type="button" aria-pressed={tab === t} onClick={() => go(t)} className={cn("relative min-h-11 border-b-2 text-[13.5px] capitalize", tab === t ? "border-brand-600 font-semibold text-brand-700" : "border-transparent text-ink-3 hover:text-ink")}>

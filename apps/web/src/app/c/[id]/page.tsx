@@ -7,6 +7,8 @@ import { getSession } from "@/server/auth";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { MarketingFooter } from "@/components/landing/Sections";
 import { moduleById } from "@/modules/registry";
+import { isTopic } from "@/domain/network/topics";
+import { interestLabel } from "@/domain/skills/courseCatalogue";
 import { excerpt } from "@/wonderworks/listing/share";
 import { communityCard } from "@/server/network/communities";
 
@@ -34,7 +36,7 @@ export default async function SharedCommunityPage({ params }: Props) {
   if (authConfigured() && (await getSession().then(() => true, () => false))) redirect(inApp);
   const c = await communityCard(id, true);
   const next = encodeURIComponent(inApp);
-  const m = c?.module ? moduleById(c.module) : undefined;
+  const m = c?.module ? (moduleById(c.module) ?? (isTopic(c.module) ? { label: interestLabel(c.module) } : undefined)) : undefined;
   return (
     <div className="bg-white text-ink">
       <MarketingNav />
