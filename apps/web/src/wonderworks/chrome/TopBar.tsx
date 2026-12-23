@@ -342,16 +342,16 @@ function HelperLink({ onPick }: { onPick: () => void }) {
 }
 
 /** Opens network mode from the top bar, right of the avatar. Phones only; from 768px the sidebar lists Network. */
-function OpenNetwork({ second = false }: { /** The second UI: one of the bar's round grey buttons, the mark in the accent. */ second?: boolean }) {
+function OpenNetwork({ second = false }: { /** The second UI: one of the bar's plain icons, the mark in its own two colours. */ second?: boolean }) {
   if (second)
     return (
       <Link href={NETWORK_HREF} aria-label="Open my network" title="My network" className="wj-top-icon grid size-10 shrink-0 place-items-center rounded-full md:hidden">
-        <NetworkMark className="size-6 text-brand-600" />
+        <NetworkMark className="size-6" />
       </Link>
     );
   return (
     <Link href={NETWORK_HREF} aria-label="Open my network" title="My network" className="order-[-2] grid size-10 shrink-0 place-items-center rounded-full hover:bg-bg-soft md:hidden">
-      <span aria-hidden className="grid size-8 place-items-center rounded-full border border-line bg-surface text-brand-600 shadow-sm">
+      <span aria-hidden className="grid size-8 place-items-center rounded-full border border-line bg-surface shadow-sm">
         <NetworkMark className="size-[22px]" />
       </span>
     </Link>
