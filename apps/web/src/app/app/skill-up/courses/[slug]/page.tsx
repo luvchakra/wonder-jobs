@@ -1,5 +1,5 @@
 "use client";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { BookOpen, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
 import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
@@ -8,8 +8,9 @@ import { EmptyState, ErrorState, PageLoading } from "@/components/common/States"
 import { useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
 import { PathButton } from "@/components/skillup/PathButton";
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
+import { PathStrip } from "@/components/skillup/PathStrip";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
-import { CourseAids, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
+import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
 import { useStudy } from "@/components/skillup/study/useStudy";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { useCareerStore } from "@/store/career";
@@ -19,14 +20,15 @@ import { cn } from "@/lib/cn";
 const BACK = { href: "/app/skill-up", label: "Skill Up" };
 
 /** A WonderWorks course: the lesson being watched or read, then every lesson by module. */
-export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
+export default function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ play?: string; path?: string }> }) {
   const { slug } = use(params);
+  const { play, path } = use(searchParams);
   const courses = useCourses();
   if (courses === undefined) return <PageLoading label="Opening the course…" />;
   if (courses === null) return <ErrorState title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
   if (!course) return <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
-  return <CourseView key={course.slug} course={course} courses={courses} />;
+  return <CourseView key={course.slug} course={course} courses={courses} play={play === "1"} onPath={path === "1"} />;
 }
 
 /** A lesson's thumbnail in the list, with a tick once it's watched or read; the plain icon for a course without thumbnails. */
@@ -44,7 +46,7 @@ function LessonThumb({ course, lesson, seen, on }: { course: string; lesson: Cou
   );
 }
 
-function CourseView({ course, courses }: { course: Course; courses: Course[] }) {
+function CourseView({ course, courses, play, onPath }: { course: Course; courses: Course[]; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
   const watched = useWatched();
   const markWatched = useCareerStore((s) => s.markLessonWatched);
   const last = useLastLessons()[course.slug];
@@ -52,29 +54,49 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
   const progress = courseProgress(course, watched);
   // The lesson opened; until one is, where they left off (or the first, once all are done).
   const [chosen, setChosen] = useState<CourseLesson>();
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(play);
+  const [ending, setEnding] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const [wide, setWide] = useState(false);
   const { study: loaded } = useStudy(course.slug);
   // The lessons never wait for the quizzes, or fail with them.
   const study = loaded && typeof loaded === "object" ? loaded : null;
   const lessons = lessonsOf(course);
   const current = chosen ?? resumeLesson(course, last, watched) ?? lessons[0];
+  useEffect(() => {
+    if (!play) return;
+    opened(course.slug, current.id);
+    // Reloading the page mustn't start the video again.
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${onPath ? "?path=1" : ""}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the lesson it opened with
+  }, []);
   const open = (l: CourseLesson) => {
+    setEnding(false);
+    if (playing && l.id === current.id) setReplay((n) => n + 1);
     setChosen(l);
     opened(course.slug, l.id);
     setPlaying(true);
     document.getElementById("lesson")?.scrollIntoView({ block: "start" });
   };
-  const ended = () => {
+  const place = lessons.findIndex((l) => l.id === current.id);
+  const previous = lessons[place - 1];
+  const next = lessons[place + 1];
+  const ended = (advance: boolean) => {
     markWatched(lessonKey(course, current));
-    const next = lessons[lessons.findIndex((l) => l.id === current.id) + 1];
-    if (next) {
-      setChosen(next);
-      opened(course.slug, next.id);
-    } else {
-      setChosen(current);
-      setPlaying(false);
-    }
+    const then = advance && next ? next : current;
+    setChosen(then);
+    opened(course.slug, then.id);
+    // The learning path's next course follows only when the learner lets lessons follow on.
+    setEnding(advance && !next);
   };
+  const go = (l: CourseLesson | undefined) =>
+    l &&
+    (() => {
+      setEnding(false);
+      setChosen(l);
+      opened(course.slug, l.id);
+      setPlaying(true);
+    });
   const more = courses.filter((c) => c.slug !== course.slug && c.area === course.area);
   return (
     <div className="mx-auto max-w-6xl">
@@ -86,21 +108,28 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
       {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <section id="lesson" aria-label={`Lesson ${current.id}`} className="min-w-0 scroll-mt-20">
+        <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("min-w-0 scroll-mt-20", wide && !current.written && "lg:col-span-2")}>
           {!current.written && (
             <LessonPlayer
-              key={current.id}
               course={course.slug}
               lesson={current}
               autoPlay={playing}
+              replay={replay}
+              wide={wide}
+              onWide={() => setWide((w) => !w)}
+              onPrevious={go(previous)}
+              onNext={go(next)}
               onPlay={() => {
+                setEnding(false);
                 setChosen(current);
                 opened(course.slug, current.id);
                 setPlaying(true);
               }}
+              onPlaying={() => setEnding(false)}
               onEnded={ended}
             />
           )}
+          {onPath && <PathStrip course={course} courses={courses} ended={ending} />}
           <h2 className="mt-3 text-[17px] font-semibold text-ink">
             {current.id} {current.title}
           </h2>
@@ -113,7 +142,7 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
               done={watched.includes(lessonKey(course, current))}
               last={current.id === lessons[lessons.length - 1].id}
               onDone={() => {
-                ended();
+                ended(true);
                 document.getElementById("lesson")?.scrollIntoView({ block: "start" });
               }}
             />
@@ -158,7 +187,10 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
           {study && <FinishStudy course={course} study={study} />}
           {typeof loaded === "string" && <p className="border-t border-line px-4 py-3 text-[13px] text-ink-3">{loaded}</p>}
         </section>
-        <CourseAids course={course} study={study} />
+        <div className="flex min-w-0 flex-col gap-6">
+          {study && <CourseResources course={course} study={study} />}
+          <CourseAids course={course} study={study} />
+        </div>
       </div>
       {more.length > 0 && (
         <div className="mt-8">

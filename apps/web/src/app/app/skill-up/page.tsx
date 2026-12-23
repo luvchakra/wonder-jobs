@@ -10,8 +10,8 @@ import { EmptyState, ErrorState, PageLoading } from "@/components/common/States"
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
 import { MyLearning } from "@/components/skillup/MyLearning";
-import { useCourses, useLastLessons, usePath, useWatched } from "@/components/skillup/Courses";
 import { MyCertificates } from "@/components/skillup/study/MyCertificates";
+import { useCourses, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
 import { useSkillGaps } from "@/components/skillup/useSkillGaps";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -85,7 +85,8 @@ function Catalogue({ courses }: { courses: Course[] }) {
   const { report } = useSkillGaps();
   const path = usePath();
   const last = useLastLessons();
-  const learning = useMemo(() => myLearning(courses, { path, last, watched }), [courses, path, last, watched]);
+  const paused = usePaused();
+  const learning = useMemo(() => myLearning(courses, { path, last, watched, paused }), [courses, path, last, watched, paused]);
   /** Taking, on the path, then finished: what My courses lists. */
   const mine = useMemo(() => [...new Set([...learning.taking, ...learning.path, ...learning.done])], [learning]);
   const suggested = useMemo(() => suggestCourses(courses, { prefs, gaps: report.gaps.map((g) => g.skill), watched, skip: mine.map((c) => c.slug) }), [courses, prefs, report, watched, mine]);
@@ -105,8 +106,6 @@ function Catalogue({ courses }: { courses: Course[] }) {
 
   return (
     <>
-      {/* A search or a topic puts its results straight under the box. */}
-      {browsing && <MyLearning learning={learning} courses={courses} suggested={suggested} />}
       <div className="flex flex-col gap-3">
         <div className="flex gap-2">
           <label className="relative flex h-12 min-w-0 flex-1 items-center rounded-full border border-line bg-surface shadow-xs focus-within:border-brand-400">
@@ -156,6 +155,7 @@ function Catalogue({ courses }: { courses: Course[] }) {
 
       {browsing ? (
         <div className="mt-6 flex flex-col gap-8">
+          <MyLearning learning={learning} courses={courses} suggested={suggested} />
           {suggested.length > 0 ? (
             <CourseRail title="Recommended for you" hint={said.length ? `For: ${said.slice(0, 4).join(", ")}${said.length > 4 ? ` and ${said.length - 4} more` : ""}` : undefined} action={{ label: "Change", onClick: () => setChoosing(true) }}>
               {suggested.map((s) => (

@@ -1,4 +1,4 @@
-import { courseProgress, lessonKey, lessonsOf, type Course, type CourseLesson } from "./courses";
+import { courseMinutes, courseProgress, lessonKey, lessonsOf, type Course, type CourseLesson } from "./courses";
 
 /**
  * A member's own learning path, and the courses they're taking (owner, 2026-12-23: "my own learning path, and then the
@@ -17,25 +17,39 @@ export type LastLessons = Record<string, LastLesson>;
 export const MAX_PATH = 50;
 
 export interface MyLearning {
-  /** Started and not finished, the one opened last first. */
+  /** Started, not finished and not paused, the one opened last first. */
   taking: Course[];
   /** Finished: every lesson watched or read. */
   done: Course[];
   /** The member's path, in their order. A course that isn't open to them any more is left out. */
   path: Course[];
-  /** What to open now: the course opened last, or else the first on the path that isn't finished. */
-  current: Course | undefined;
+  /** The course the path plays next: the first in order that isn't finished or paused. */
+  next: Course | undefined;
 }
 
-export function myLearning(courses: readonly Course[], o: { path: readonly string[]; last: LastLessons; watched: readonly string[] }): MyLearning {
+export function myLearning(courses: readonly Course[], o: { path: readonly string[]; last: LastLessons; watched: readonly string[]; paused?: readonly string[] }): MyLearning {
   const all = courses.map((c) => ({ c, p: courseProgress(c, o.watched), at: o.last[c.slug]?.at ?? "" }));
   const taking = all
-    .filter((x) => x.p.next && (x.p.watched || x.at))
+    .filter((x) => x.p.next && (x.p.watched || x.at) && !o.paused?.includes(x.c.slug))
     .sort((a, b) => b.at.localeCompare(a.at))
     .map((x) => x.c);
   const done = all.filter((x) => !x.p.next).map((x) => x.c);
   const path = o.path.map((slug) => courses.find((c) => c.slug === slug)).filter((c) => c !== undefined);
-  return { taking, done, path, current: taking[0] ?? path.find((c) => !done.includes(c)) };
+  return { taking, done, path, next: nextOnPath(path, o) };
+}
+
+/** The first course on the path that isn't finished or paused; after a course, the next such one, then any skipped before it. */
+export function nextOnPath(path: readonly Course[], o: { watched: readonly string[]; paused?: readonly string[] }, after?: string): Course | undefined {
+  const at = path.findIndex((c) => c.slug === after) + 1;
+  return [...path.slice(at), ...path.slice(0, at)].find((c) => c.slug !== after && !o.paused?.includes(c.slug) && courseProgress(c, o.watched).next);
+}
+
+/** How far through the whole path: lessons done, of how many, and the minutes left. */
+export function pathProgress(path: readonly Course[], watched: readonly string[]): { watched: number; total: number; minutesLeft: number } {
+  const seen = new Set(watched);
+  const left = path.flatMap((c) => lessonsOf(c).filter((l) => !seen.has(lessonKey(c, l))));
+  const total = path.reduce((n, c) => n + lessonsOf(c).length, 0);
+  return { watched: total - left.length, total, minutesLeft: left.length ? courseMinutes({ modules: [{ title: "", lessons: left }] }) : 0 };
 }
 
 /** Where to carry on: the lesson last opened if it isn't finished, else the next unfinished one after it, else the first unfinished. */
