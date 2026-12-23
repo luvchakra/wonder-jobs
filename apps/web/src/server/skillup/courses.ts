@@ -772,6 +772,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ai-for-legal-and-compliance-teams",
+    title: "AI for Legal and Compliance Teams",
+    area: "AI at work",
+    summary: "Use AI for contracts, clauses and policies, and check every source it gives.",
+    level: "beginner",
+    interests: ["ai", "privacy"],
+    skills: ["Legal Tech", "Contract Review", "Compliance"],
+    status: "live",
+    modules: [
+      {
+        title: "Read and check",
+        lessons: [
+          { id: "1.1", title: "Which legal and compliance tasks suit AI", goal: "Decide which legal and compliance tasks suit AI, and which must stay with a person.", seconds: 89, file: "1-1-which-legal-and-compliance-tasks-suit-ai" },
+          { id: "1.2", title: "Summarise a contract and check it", goal: "Produce a contract summary with clause numbers, and check it against the text.", seconds: 91, file: "1-2-summarise-a-contract-and-check-it" },
+          { id: "1.3", title: "Compare clauses with a standard position", goal: "Use a table of standard positions to compare clauses and find what needs a decision.", seconds: 93, file: "1-3-compare-clauses-with-a-standard-position" },
+          { id: "1.4", title: "Invented cases: verify every source", goal: "Verify that a cited source exists, supports the point and is still current.", seconds: 104, file: "1-4-invented-cases-verify-every-source" },
+        ],
+      },
+      {
+        title: "Work safely",
+        lessons: [
+          { id: "2.1", title: "Confidentiality, privilege and approved tools", goal: "Decide what may go into an AI tool, and protect confidential and privileged information.", seconds: 102, file: "2-1-confidentiality-privilege-and-approved-tools" },
+          { id: "2.2", title: "Policy questions and plain-language drafts", goal: "Answer policy questions from the current text, and simplify wording without changing its meaning.", seconds: 105, file: "2-2-policy-questions-and-plain-language-drafts" },
+          { id: "2.3", title: "Monitor rule changes and complaints", goal: "Use AI to sort rule changes and complaints, while people check, prioritise and act.", seconds: 109, file: "2-3-monitor-rule-changes-and-complaints" },
+          { id: "2.4", title: "Measure quality and set team rules", goal: "Measure errors and total time, and write short rules that your team can follow.", seconds: 100, file: "2-4-measure-quality-and-set-team-rules" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
@@ -922,6 +952,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "cloud-security-season-3",
+    title: "Cloud Security Season 3",
+    area: "Security",
+    summary: "One baseline for every account, workload identity, data perimeters, recovery and leadership.",
+    level: "advanced",
+    interests: ["cloud", "cybersecurity"],
+    skills: ["Cloud Security Architecture", "Workload Identity Federation", "Cloud Incident Response"],
+    status: "live",
+    modules: [
+      {
+        title: "Design at scale",
+        lessons: [
+          { id: "1.1", title: "One baseline for every account", goal: "Build a landing zone that gives every new account the same security baseline.", seconds: 106, file: "1-1-one-baseline-for-every-account" },
+          { id: "1.2", title: "Workload identity across clouds", goal: "Connect programs in different clouds and pipelines without storing a key.", seconds: 102, file: "1-2-workload-identity-across-clouds" },
+          { id: "1.3", title: "Build a data perimeter", goal: "Limit which identities, resources and networks can be involved when data moves.", seconds: 109, file: "1-3-build-a-data-perimeter" },
+          { id: "1.4", title: "Serverless and managed services", goal: "Find and reduce the risks that remain when the provider runs the servers.", seconds: 107, file: "1-4-serverless-and-managed-services" },
+        ],
+      },
+      {
+        title: "Respond and lead",
+        lessons: [
+          { id: "2.1", title: "Secure the delivery chain", goal: "Prove that the image in live use is the one that your pipeline built.", seconds: 108, file: "2-1-secure-the-delivery-chain" },
+          { id: "2.2", title: "Evidence and containment", goal: "Contain a cloud incident without losing the evidence that explains it.", seconds: 108, file: "2-2-evidence-and-containment" },
+          { id: "2.3", title: "Backups and recovery tests", goal: "Isolate backups from an attacker, and prove that you can recover in time.", seconds: 110, file: "2-3-backups-and-recovery-tests" },
+          { id: "2.4", title: "Lead a cloud security programme", goal: "Set the priorities, assign the owners, and prove that the controls work.", seconds: 106, file: "2-4-lead-a-cloud-security-programme" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "security-operations-basics",
     title: "Security Operations Basics",
     area: "Security",
@@ -982,6 +1042,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "security-operations-season-3",
+    title: "Security Operations Season 3",
+    area: "Security",
+    summary: "Detection as code, coverage, log design, purple teams, AI in the SOC and leading major incidents.",
+    level: "advanced",
+    interests: ["cybersecurity"],
+    skills: ["Detection as Code", "Purple Teaming", "SOC Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Engineer detection",
+        lessons: [
+          { id: "1.1", title: "Detection as code", goal: "Keep detection rules in files with versions, tests and review, so that every change is controlled.", seconds: 107, file: "1-1-detection-as-code" },
+          { id: "1.2", title: "Map coverage and find the gaps", goal: "Compare your detections with the techniques that matter, and choose which gap to close first.", seconds: 110, file: "1-2-map-coverage-and-find-the-gaps" },
+          { id: "1.3", title: "Baselines and unusual behaviour", goal: "Calculate a simple baseline, set a limit, and judge what an unusual value means.", seconds: 116, file: "1-3-baselines-and-unusual-behaviour" },
+          { id: "1.4", title: "Design your log architecture", goal: "Decide which logs to collect, where to store them, how long to keep them, and what it costs.", seconds: 120, file: "1-4-design-your-log-architecture" },
+        ],
+      },
+      {
+        title: "Lead the SOC",
+        lessons: [
+          { id: "2.1", title: "Run a purple team exercise", goal: "Plan an authorised, harmless exercise in which testers and defenders improve detection together.", seconds: 116, file: "2-1-run-a-purple-team-exercise" },
+          { id: "2.2", title: "Use AI in a SOC with checks", goal: "Choose suitable tasks for AI, measure its errors, and keep people responsible.", seconds: 118, file: "2-2-use-ai-in-a-soc-with-checks" },
+          { id: "2.3", title: "Lead a major incident", goal: "Assign roles, record decisions and give useful updates during a serious incident.", seconds: 115, file: "2-3-lead-a-major-incident" },
+          { id: "2.4", title: "Run and staff a SOC", goal: "Match people to the work, protect the team's health, plan a budget and report to management.", seconds: 114, file: "2-4-run-and-staff-a-soc" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "dpdp-for-it-teams",
     title: "DPDP for IT Teams",
     area: "Security",
@@ -1007,6 +1097,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "When data leaks", goal: "Notify the right people about a breach, in the right order.", seconds: 82, file: "2-2-when-data-leaks" },
           { id: "2.3", title: "Suppliers and transfers", goal: "Control personal data that other companies handle for you.", seconds: 87, file: "2-3-suppliers-and-transfers" },
           { id: "2.4", title: "Getting ready", goal: "Build a short, realistic plan before May 2027.", seconds: 81, file: "2-4-getting-ready" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dpdp-for-it-teams-season-2",
+    title: "DPDP for IT Teams Season 2",
+    area: "Security",
+    summary: "Consent records, automatic deletion, rights requests, processors, breach practice and a 90-day plan.",
+    level: "intermediate",
+    interests: ["privacy", "cybersecurity"],
+    skills: ["Consent Management", "Data Retention", "Privacy Operations"],
+    status: "live",
+    modules: [
+      {
+        title: "Build it into systems",
+        lessons: [
+          { id: "1.1", title: "Build a consent record", goal: "Design a consent record and a withdrawal flow that your systems can follow.", seconds: 100, file: "1-1-build-a-consent-record" },
+          { id: "1.2", title: "Retention and automatic deletion", goal: "Write a retention schedule, and turn it into a deletion job that you can prove.", seconds: 110, file: "1-2-retention-and-automatic-deletion" },
+          { id: "1.3", title: "Handle a rights request", goal: "Take one request from arrival to closure, and record each decision.", seconds: 110, file: "1-3-handle-a-rights-request" },
+          { id: "1.4", title: "Children's data in practice", goal: "Design a sign-up that obtains verifiable consent from a parent.", seconds: 105, file: "1-4-childrens-data-in-practice" },
+        ],
+      },
+      {
+        title: "Prove and practise",
+        lessons: [
+          { id: "2.1", title: "Significant data fiduciaries", goal: "Explain the extra duties of a significant data fiduciary, and prepare for them.", seconds: 118, file: "2-1-significant-data-fiduciaries" },
+          { id: "2.2", title: "Processor contracts and evidence", goal: "Turn contract duties into measurable terms, and collect proof that they are met.", seconds: 107, file: "2-2-processor-contracts-and-evidence" },
+          { id: "2.3", title: "Run a breach exercise", goal: "Lead a breach exercise hour by hour, and record what must improve.", seconds: 110, file: "2-3-run-a-breach-exercise" },
+          { id: "2.4", title: "A 90-day plan to May 2027", goal: "Plan the final 90 days before most company duties begin on 13 May 2027.", seconds: 110, file: "2-4-a-90-day-plan-to-may-2027" },
         ],
       },
     ],
