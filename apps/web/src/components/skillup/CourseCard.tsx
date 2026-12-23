@@ -14,6 +14,7 @@ const COVERS: Record<string, string> = {
   Identity: "from-[#5b21b6] via-[#6d28d9] to-[#86198f]",
   Security: "from-[#0f3d63] via-[#075985] to-[#0f766e]",
   "Quantum computing": "from-[#1e3a8a] via-[#4338ca] to-[#6d28d9]",
+  "Cloud and DevOps": "from-[#7c2d12] via-[#9a3412] to-[#92400e]",
   Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };

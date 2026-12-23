@@ -1701,5 +1701,125 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "git-and-version-control",
+    title: "Git and Version Control",
+    area: "Cloud and DevOps",
+    summary: "Commit, branch, merge, resolve conflicts, review pull requests and undo mistakes safely.",
+    level: "beginner",
+    interests: ["development", "cloud"],
+    skills: ["Git", "Version Control", "GitHub", "GitLab", "Code Review", "Pull Requests"],
+    status: "live",
+    modules: [
+      {
+        title: "Your own repository",
+        lessons: [
+          { id: "1.1", title: "What version control solves", goal: "Explain what version control records, and use the terms working copy, repository and commit.", seconds: 102, file: "1-1-what-version-control-solves" },
+          { id: "1.2", title: "Make your first commits", goal: "Create a repository, commit changes with clear messages, and keep unwanted files out.", seconds: 101, file: "1-2-make-your-first-commits" },
+          { id: "1.3", title: "Branch and merge", goal: "Create a branch, switch between branches, and merge your work into main.", seconds: 97, file: "1-3-branch-and-merge" },
+          { id: "1.4", title: "Resolve a merge conflict", goal: "Explain why a conflict happens, read the conflict markers, and finish the merge.", seconds: 104, file: "1-4-resolve-a-merge-conflict" },
+        ],
+      },
+      {
+        title: "Work with a team",
+        lessons: [
+          { id: "2.1", title: "Work with a remote repository", goal: "Clone a repository, and share commits with fetch, pull and push.", seconds: 107, file: "2-1-work-with-a-remote-repository" },
+          { id: "2.2", title: "Pull requests and code review", goal: "Propose a change with a pull request, and write review comments that help.", seconds: 103, file: "2-2-pull-requests-and-code-review" },
+          { id: "2.3", title: "Undo mistakes safely", goal: "Choose the right command to undo a change, without damaging shared history.", seconds: 104, file: "2-3-undo-mistakes-safely" },
+          { id: "2.4", title: "A team workflow", goal: "Use short-lived branches, tags and a protected main branch, and write a simple team agreement.", seconds: 103, file: "2-4-a-team-workflow" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "cloud-fundamentals",
+    title: "Cloud Fundamentals",
+    area: "Cloud and DevOps",
+    summary: "What the cloud is: compute, storage, networks, availability, scaling and cost, without vendor jargon.",
+    level: "beginner",
+    interests: ["cloud"],
+    skills: ["Cloud Computing", "AWS", "Microsoft Azure", "Google Cloud Platform", "Cloud Infrastructure", "Cloud Architecture"],
+    status: "live",
+    modules: [
+      {
+        title: "What you rent",
+        lessons: [
+          { id: "1.1", title: "What the cloud is and how you pay", goal: "Explain what cloud computing is, how it is charged, and the main service and deployment models.", seconds: 108, file: "1-1-what-the-cloud-is-and-how-you-pay" },
+          { id: "1.2", title: "Compute: virtual machines, containers and functions", goal: "Describe virtual machines, containers and functions, and choose between them.", seconds: 103, file: "1-2-compute-virtual-machines-containers-and-functions" },
+          { id: "1.3", title: "Storage and databases", goal: "Choose the right kind of storage and database for each kind of data.", seconds: 116, file: "1-3-storage-and-databases" },
+          { id: "1.4", title: "Networks in the cloud", goal: "Describe the network parts that carry a customer's request to your application.", seconds: 113, file: "1-4-networks-in-the-cloud" },
+        ],
+      },
+      {
+        title: "Run it well",
+        lessons: [
+          { id: "2.1", title: "Regions, zones and availability", goal: "Use zones, replicas and backups to keep a service available, and state recovery targets in plain words.", seconds: 105, file: "2-1-regions-zones-and-availability" },
+          { id: "2.2", title: "Scale up and down automatically", goal: "Explain vertical and horizontal scaling, read an autoscaling rule, and say why stateless design matters.", seconds: 113, file: "2-2-scale-up-and-down-automatically" },
+          { id: "2.3", title: "Estimate and control cost", goal: "Estimate a monthly cloud bill, and control it with budgets, alerts and good habits.", seconds: 116, file: "2-3-estimate-and-control-cost" },
+          { id: "2.4", title: "Plan a small deployment", goal: "Plan a simple, available and affordable cloud deployment for a small application.", seconds: 97, file: "2-4-plan-a-small-deployment" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "containers-and-kubernetes-basics",
+    title: "Containers and Kubernetes Basics",
+    area: "Cloud and DevOps",
+    summary: "Build images, run containers, then deploy, roll out and troubleshoot on Kubernetes.",
+    level: "intermediate",
+    interests: ["cloud", "development"],
+    skills: ["Docker", "Kubernetes", "Containers", "Containerization", "Microservices"],
+    status: "live",
+    modules: [
+      {
+        title: "Containers",
+        lessons: [
+          { id: "1.1", title: "What a container is", goal: "Explain what a container is, and how it differs from an image and from a virtual machine.", seconds: 100, file: "1-1-what-a-container-is" },
+          { id: "1.2", title: "Build an image", goal: "Write a short Dockerfile, build an image from it, and keep the image small.", seconds: 101, file: "1-2-build-an-image" },
+          { id: "1.3", title: "Run and connect containers", goal: "Run a container, reach it through a port, read its logs, and connect two containers.", seconds: 100, file: "1-3-run-and-connect-containers" },
+          { id: "1.4", title: "Keep data and configuration outside", goal: "Store data in volumes, pass configuration at run time, and keep secrets out of images.", seconds: 104, file: "1-4-keep-data-and-configuration-outside" },
+        ],
+      },
+      {
+        title: "Kubernetes",
+        lessons: [
+          { id: "2.1", title: "Why you need an orchestrator", goal: "Explain what Kubernetes adds to containers, and name the parts of a cluster.", seconds: 108, file: "2-1-why-you-need-an-orchestrator" },
+          { id: "2.2", title: "Pods, deployments and services", goal: "Write a minimal deployment and a service, and explain how labels connect them.", seconds: 107, file: "2-2-pods-deployments-and-services" },
+          { id: "2.3", title: "Roll out and roll back", goal: "Release a new version without downtime, add health probes, and return to the previous version.", seconds: 108, file: "2-3-roll-out-and-roll-back" },
+          { id: "2.4", title: "Keep a cluster tidy and healthy", goal: "Organise a cluster with namespaces and limits, and find out why a pod fails.", seconds: 108, file: "2-4-keep-a-cluster-tidy-and-healthy" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "platform-engineering",
+    title: "Platform Engineering",
+    area: "Cloud and DevOps",
+    summary: "Golden paths, self-service, a developer portal, and running the platform as a product.",
+    level: "advanced",
+    interests: ["cloud", "development"],
+    skills: ["Platform Engineering", "Internal Developer Platform", "DevOps", "Developer Experience", "Cloud Infrastructure"],
+    status: "live",
+    modules: [
+      {
+        title: "What a platform is",
+        lessons: [
+          { id: "1.1", title: "What a platform team does", goal: "Explain what a platform team does, and how it differs from an operations team and from DevOps.", seconds: 115, file: "1-1-what-a-platform-team-does" },
+          { id: "1.2", title: "Golden paths", goal: "Design a supported default route that takes a new service to production, and keep it optional.", seconds: 117, file: "1-2-golden-paths" },
+          { id: "1.3", title: "Self-service with guardrails", goal: "Design self-service requests that include policy and limits, so that no ticket is needed.", seconds: 117, file: "1-3-self-service-with-guardrails" },
+          { id: "1.4", title: "The developer portal and service catalogue", goal: "Describe what a portal and a catalogue contain, and use scorecards to improve service health.", seconds: 105, file: "1-4-the-developer-portal-and-service-catalogue" },
+        ],
+      },
+      {
+        title: "Run it as a product",
+        lessons: [
+          { id: "2.1", title: "Treat the platform as a product", goal: "Run a platform for its users, with research, a roadmap and voluntary adoption.", seconds: 117, file: "2-1-treat-the-platform-as-a-product" },
+          { id: "2.2", title: "Choose what to build first", goal: "Select the smallest useful platform, and decide whether to buy, adopt or build each part.", seconds: 116, file: "2-2-choose-what-to-build-first" },
+          { id: "2.3", title: "Measure developer experience", goal: "Choose a small set of measures for a platform, and avoid measuring individuals.", seconds: 115, file: "2-3-measure-developer-experience" },
+          { id: "2.4", title: "Start a platform in ninety days", goal: "Plan the first ninety days of a platform in four stages, and avoid the common mistakes.", seconds: 110, file: "2-4-start-a-platform-in-ninety-days" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];
