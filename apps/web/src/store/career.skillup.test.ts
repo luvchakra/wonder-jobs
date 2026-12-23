@@ -35,3 +35,26 @@ describe("My Saved Skills", () => {
     expect(useCareerStore.getState().skillUpHidden).toEqual([]);
   });
 });
+
+describe("my learning path", () => {
+  beforeEach(() => useCareerStore.setState({ learningPath: [], courseLastLessons: {} }));
+
+  it("adds, removes and reorders courses, each once", () => {
+    const s = useCareerStore.getState();
+    s.toggleLearningPath("a");
+    s.toggleLearningPath("b");
+    s.setLearningPath(["b", "a", "b"]);
+    expect(useCareerStore.getState().learningPath).toEqual(["b", "a"]);
+    s.toggleLearningPath("b");
+    expect(useCareerStore.getState().learningPath).toEqual(["a"]);
+  });
+
+  it("remembers the last lesson of each course, for the hundred opened latest", () => {
+    const s = useCareerStore.getState();
+    s.openedLesson("a", "1.1");
+    s.openedLesson("a", "1.2");
+    expect(useCareerStore.getState().courseLastLessons.a.lesson).toBe("1.2");
+    for (let i = 0; i < 105; i++) s.openedLesson(`c${i}`, "1.1");
+    expect(Object.keys(useCareerStore.getState().courseLastLessons)).toHaveLength(100);
+  });
+});
