@@ -3,8 +3,10 @@ import { use, useState } from "react";
 import { BookOpen, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
 import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
+import { resumeLesson } from "@/domain/skills/learningPath";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
-import { useCourses, useWatched } from "@/components/skillup/Courses";
+import { useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
+import { PathButton } from "@/components/skillup/PathButton";
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
 import { CourseAids, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
@@ -45,25 +47,30 @@ function LessonThumb({ course, lesson, seen, on }: { course: string; lesson: Cou
 function CourseView({ course, courses }: { course: Course; courses: Course[] }) {
   const watched = useWatched();
   const markWatched = useCareerStore((s) => s.markLessonWatched);
+  const last = useLastLessons()[course.slug];
+  const opened = useCareerStore((s) => s.openedLesson);
   const progress = courseProgress(course, watched);
-  // The lesson opened; until one is, the first not done yet (or the first, once all are).
+  // The lesson opened; until one is, where they left off (or the first, once all are done).
   const [chosen, setChosen] = useState<CourseLesson>();
   const [playing, setPlaying] = useState(false);
   const { study: loaded } = useStudy(course.slug);
   // The lessons never wait for the quizzes, or fail with them.
   const study = loaded && typeof loaded === "object" ? loaded : null;
   const lessons = lessonsOf(course);
-  const current = chosen ?? progress.next ?? lessons[0];
+  const current = chosen ?? resumeLesson(course, last, watched) ?? lessons[0];
   const open = (l: CourseLesson) => {
     setChosen(l);
+    opened(course.slug, l.id);
     setPlaying(true);
     document.getElementById("lesson")?.scrollIntoView({ block: "start" });
   };
   const ended = () => {
     markWatched(lessonKey(course, current));
     const next = lessons[lessons.findIndex((l) => l.id === current.id) + 1];
-    if (next) setChosen(next);
-    else {
+    if (next) {
+      setChosen(next);
+      opened(course.slug, next.id);
+    } else {
       setChosen(current);
       setPlaying(false);
     }
@@ -75,6 +82,7 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
       <p className="mb-4 text-[13px] text-ink-3">
         <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min{isWritten(course) ? " to read" : " · English captions"}
       </p>
+      <PathButton course={course} className="mb-4" />
       {course.status === "draft" && <p className="mb-4 rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">Draft: only admins see this course.</p>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -87,6 +95,7 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
               autoPlay={playing}
               onPlay={() => {
                 setChosen(current);
+                opened(course.slug, current.id);
                 setPlaying(true);
               }}
               onEnded={ended}

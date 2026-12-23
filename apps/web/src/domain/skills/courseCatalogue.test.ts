@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
-import { INTERESTS, myCourses, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
+import { INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
 import { lessonKey, lessonsOf, thumbnailOf, THUMBNAILS } from "./courses";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
@@ -61,7 +61,7 @@ describe("course catalogue", () => {
     const iam = by("iam-season-1");
     const watched = [lessonKey(iam, lessonsOf(iam)[0])];
     expect(suggestCourses(COURSES, { prefs: { interests: ["identity"] }, gaps: [], watched }).map((x) => x.course.slug)).not.toContain("iam-season-1");
-    expect(myCourses(COURSES, watched).going).toEqual([iam]);
+    expect(suggestCourses(COURSES, { prefs: { interests: ["identity"] }, gaps: [], watched: [], skip: ["iam-season-1"] }).map((x) => x.course.slug)).not.toContain("iam-season-1");
   });
 
   it("offers only topics that have a course", () => {

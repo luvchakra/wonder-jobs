@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, CircleCheck, PlayCircle } from "lucide-react";
 import { courseMinutes, courseProgress, type Course } from "@/domain/skills/courses";
+import type { LastLessons } from "@/domain/skills/learningPath";
 import { useCareerStore } from "@/store/career";
 
 const NONE: string[] = [];
+const NO_LAST: LastLessons = {};
 
 /** WonderWorks' own courses this member may open: undefined while loading, null when they couldn't be read. */
 export function useCourses(): Course[] | null | undefined {
@@ -25,6 +27,12 @@ export function useCourses(): Course[] | null | undefined {
 
 /** The lessons this member has watched or read to the end, as "<course>/<lesson>". */
 export const useWatched = () => useCareerStore((s) => s.courseLessonsWatched ?? NONE);
+
+/** The slugs on this member's learning path, in their order. */
+export const usePath = () => useCareerStore((s) => s.learningPath ?? NONE);
+
+/** The lesson last opened in each course. */
+export const useLastLessons = () => useCareerStore((s) => s.courseLastLessons ?? NO_LAST);
 
 export const courseHref = (c: Pick<Course, "slug">) => `/app/skill-up/courses/${c.slug}`;
 
