@@ -122,6 +122,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-3">
+      <h1 className="wj-sr-only">This week</h1>
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1">
           <RefreshButton className="-ml-1.5" />

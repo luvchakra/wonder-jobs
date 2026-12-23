@@ -204,14 +204,16 @@ test.describe("Golden journey — mobile navigation", () => {
 
   test.beforeEach(async ({ page }) => {
     await openApp(page, "/app");
+    // /app forwards to Find; the quick actions fold when the page changes, so wait until it has.
+    await page.waitForURL(/\/app\/jobs/);
   });
 
-  test("GJ-008 the bottom bar shows the four places directly; one up arrow opens the quick actions, with no menu drawer", async ({ page }) => {
+  test("GJ-008 the bottom bar shows the four places and Skill Up directly; one up arrow opens the quick actions, with no menu drawer", async ({ page }) => {
     const bottomBar = page.locator("nav.fixed.inset-x-0.bottom-0");
-    for (const label of ["Find", "Saved", "Pipeline", "You"]) {
+    for (const label of ["Find", "Saved", "Skill Up", "Pipeline", "You"]) {
       await expect(bottomBar.getByRole("link", { name: label })).toBeVisible();
     }
-    await expect(bottomBar.getByRole("link")).toHaveCount(4);
+    await expect(bottomBar.getByRole("link")).toHaveCount(5);
     // Folded, only the up arrow shows; pressed, Network and ⋯ rise from it; pressed again, they fold away.
     const quick = page.getByRole("button", { name: "Quick actions" });
     await expect(page.getByRole("link", { name: "Network", exact: true })).toHaveCount(0);
@@ -229,7 +231,8 @@ test.describe("Golden journey — mobile navigation", () => {
   });
 
   test("GJ-008b Network opens network mode without the bottom bar, and the module icon leads back", async ({ page }) => {
-    await openApp(page, "/app/saved");
+    // The same account as beforeEach: a second openApp would be a new one without a CV, sent to onboarding mid-test.
+    await page.goto("/app/saved");
     const quick = page.getByRole("button", { name: "Quick actions" });
     await quick.click();
     await page.getByRole("link", { name: "Network", exact: true }).click();
@@ -250,7 +253,7 @@ test.describe("Golden journey — mobile navigation", () => {
   });
 
   test("GJ-008c Messages opens in the mode the member is in", async ({ page }) => {
-    await openApp(page, "/app/saved");
+    await page.goto("/app/saved");
     const top = page.locator("[data-top-bar]");
     // From a module: Messages, with the bottom bar still there.
     await top.getByRole("link", { name: "Messages" }).click();

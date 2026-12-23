@@ -35,7 +35,7 @@ export default function SkillUpPage() {
 function SkillUp() {
   const courses = useCourses();
   if (courses === undefined) return <PageLoading label="Opening the courses…" />;
-  if (courses === null) return <ErrorState title="Couldn't open the courses" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }]} />;
+  if (courses === null) return <ErrorState page title="Couldn't open the courses" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }]} />;
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Skill Up" description="Free courses, in short lessons." />

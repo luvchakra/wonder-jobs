@@ -28,7 +28,8 @@ function Feedback() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<MyFeedback[] | "unavailable" | null>(null);
-  // One id per piece of feedback: pressing Send again after a failure is the same piece, never a second one.
+  // One id per piece of feedback: pressing Send again after a failure is the same piece, never a second one. Changed
+  // words or kind make it a new piece, so an edit is never dropped as a repeat of what had already arrived.
   const id = useRef<string | null>(null);
 
   useEffect(() => {
@@ -72,12 +73,12 @@ function Feedback() {
       <form onSubmit={send} noValidate className="flex flex-col gap-4">
         <div role="group" aria-label="What it's about" className="flex flex-wrap gap-2">
           {FEEDBACK_KINDS.map((k) => (
-            <Chip key={k.id} active={kind === k.id} onClick={() => (setKind(k.id), setError(null))}>
+            <Chip key={k.id} active={kind === k.id} onClick={() => ((id.current = null), setKind(k.id), setError(null))}>
               {k.label}
             </Chip>
           ))}
         </div>
-        <Textarea aria-label="Your feedback" rows={6} maxLength={FEEDBACK_MAX} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={FEEDBACK_KINDS.find((k) => k.id === kind)?.ask ?? "What would you like to tell us?"} />
+        <Textarea aria-label="Your feedback" rows={6} maxLength={FEEDBACK_MAX} value={message} onChange={(e) => ((id.current = null), setMessage(e.target.value))} placeholder={FEEDBACK_KINDS.find((k) => k.id === kind)?.ask ?? "What would you like to tell us?"} />
         {error && (
           <p role="alert" className="text-[13px] text-danger-600">
             {error}

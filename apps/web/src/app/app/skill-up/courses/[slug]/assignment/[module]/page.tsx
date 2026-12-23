@@ -16,9 +16,9 @@ export default function AssignmentPage({ params }: { params: Promise<{ slug: str
   const { study } = useStudy(slug);
   if (study === undefined) return <PageLoading label="Opening the assignment…" />;
   const back = { label: "Back to the course", href: `/app/skill-up/courses/${slug}` };
-  if (typeof study === "string") return <ErrorState title="Couldn't open the assignment" body={study} actions={[{ label: "Try again", onClick: () => window.location.reload() }, { ...back, variant: "outline" }]} />;
+  if (typeof study === "string") return <ErrorState page title="Couldn't open the assignment" body={study} actions={[{ label: "Try again", onClick: () => window.location.reload() }, { ...back, variant: "outline" }]} />;
   const a = study?.assignments.find((x) => String(x.module) === module);
-  if (!a) return <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="This assignment isn't available" body="It may not be open yet." action={back} />;
+  if (!a) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This assignment isn't available" body="It may not be open yet." action={back} />;
   return <Task key={a.module} slug={slug} a={a} />;
 }
 

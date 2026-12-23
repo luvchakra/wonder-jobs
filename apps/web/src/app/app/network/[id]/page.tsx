@@ -36,7 +36,7 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
   if (m === undefined) return <PageLoading />;
   if (m === null) {
     const join = /Turn on your network profile/.test(error);
-    return <EmptyState icon={<Users className="size-6" aria-hidden />} title={join ? "Join the network to see people" : "Profile not available"} body={error} action={join ? { label: "Set up my network profile", href: "/app/network/profile" } : { label: "Back to My network", href: "/app/network" }} />;
+    return <EmptyState page icon={<Users className="size-6" aria-hidden />} title={join ? "Join the network to see people" : "Profile not available"} body={error} action={join ? { label: "Set up my network profile", href: "/app/network/profile" } : { label: "Back to My network", href: "/app/network" }} />;
   }
 
   const act = async (action: "accept" | "ignore" | "withdraw" | "remove", done: string) => {

@@ -33,7 +33,7 @@ export default function CommunitiesPage() {
   }, [selected]);
   useEffect(() => load(), [load]);
 
-  if (failed) return <EmptyState icon={<UsersRound className="size-6" aria-hidden />} title="Communities are unavailable" body={failed} action={{ label: "My network", href: "/app/network" }} />;
+  if (failed) return <EmptyState page icon={<UsersRound className="size-6" aria-hidden />} title="Communities are unavailable" body={failed} action={{ label: "My network", href: "/app/network" }} />;
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader

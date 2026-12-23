@@ -87,7 +87,7 @@ export function ServicesBooking({ id }: { id: string }) {
     load();
   }, [load]);
 
-  if (error) return <ErrorState title="Couldn't load this booking" body={error} actions={[{ label: "Back to Bookings", href: BACK.href }]} />;
+  if (error) return <ErrorState page title="Couldn't load this booking" body={error} actions={[{ label: "Back to Bookings", href: BACK.href }]} />;
   if (!r) return <PageLoading rows={3} />;
 
   const today = todayIst();

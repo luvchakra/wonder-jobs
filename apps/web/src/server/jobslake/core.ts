@@ -15,7 +15,7 @@ import { planSearch, type Depth, type SearchPlan } from "@/domain/jobslake/plann
 import { PROTOCOL_VERSION, validateOpportunity, type CanonicalOpportunity, type SearchEvent, type SearchRequest, type SearchResponse, type SourceOutcome, type SourceSearchStatus } from "@/domain/jobslake/protocol";
 import { matchesLocations, matchesQuery, titleMatches } from "@/services/jobs/normalize";
 import { ageLabel, mergeDelta, searchKey } from "@/domain/jobslake/cache";
-import { answerFor, lookupAnswers, pruneAnswersIfDue, saveAnswers, type CacheLookup } from "./cache";
+import { answerFor, isCacheable, lookupAnswers, pruneAnswersIfDue, saveAnswers, type CacheLookup } from "./cache";
 import { DestinationBlockedError } from "./safeFetch";
 import { asksSince, isAvailable, listSources, NeedsSetupError, runConnector } from "./registry";
 import { creditsLeft, topUpBelow } from "./paid";
@@ -182,6 +182,32 @@ export interface SearchOptions {
    * an empty list means no source at all, never "every source".
    */
   onlySources?: string[];
+  /**
+   * How long sources may be asked for. A search answers inside a request the host ends at 60 s: one that ran past it was
+   * cut off with every job found and no answer (2026-12-21). Past this, no further source is asked and one still
+   * answering is given up on, so the search ends with what it has. None (admin playground, coverage): as long as it takes.
+   */
+  budgetMs?: number;
+}
+
+/** A candidate's search: sources are asked for this long, then its writes and stored-listing read get this much more. */
+export const SEARCH_BUDGET_MS = 38_000;
+const SETTLE_MS = 8_000;
+/** Too little time left for another source to be worth asking. */
+const WORTH_ASKING_MS = 3_000;
+
+/** `work`'s result, or undefined once `ms` is up; it then carries on after the answer is sent. */
+async function within<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
+  if (!Number.isFinite(ms)) return work;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<"late">((resolve) => {
+    timer = setTimeout(() => resolve("late"), Math.max(0, ms));
+  });
+  const first = await Promise.race([work.then((value) => ({ value })), late]);
+  clearTimeout(timer);
+  if (first !== "late") return first.value;
+  afterResponse(() => work.then(() => undefined));
+  return undefined;
 }
 
 /** How many listings a search without words shows (the latest stored ones). */
@@ -225,6 +251,7 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   const store = jobsLakeStore();
   const flags = jobsLakeFlags();
   const requestId = newId("req");
+  const askUntil = opts.budgetMs === undefined ? Infinity : Date.now() + opts.budgetMs;
   const emit = opts.emit ?? (() => undefined);
   const only = opts.onlySources ? new Set(opts.onlySources) : null;
   const dataset = req.module ?? "jobs";
@@ -281,7 +308,7 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   const cacheOn = flags.jobsLakeCacheEnabled;
   const noCache: CacheLookup = { fresh: new Map(), fallback: new Map() };
   const caches = new Map<string, CacheLookup>(
-    await Promise.all(phrasings.map(async (q) => [q, (cacheOn ? await bookkeeping("read the search cache", () => lookupAnswers(planned.map((p) => byId.get(p.id)!), plan.depth, criteriaFor(q), Date.now(), dataset)) : undefined) ?? noCache] as const)),
+    await Promise.all(phrasings.map(async (q) => [q, (cacheOn ? await bookkeeping("read the search cache", () => lookupAnswers(planned.map((p) => byId.get(p.id)!).filter(isCacheable), plan.depth, criteriaFor(q), Date.now(), dataset)) : undefined) ?? noCache] as const)),
   );
   const toCache: CachedAnswer[] = [];
   let fromCache = 0;
@@ -317,9 +344,9 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
     // An earlier answer that's no longer fresh: a source that filters by date is asked only for what's new since then.
     const earlier = req.cache === "refresh" || !asksSince(src) ? undefined : c.fallback.get(src.id);
     try {
-      const r = await withTimeout(runConnector(src, { ...connectorCriteria(src, q), ...(earlier ? { since: earlier.fetchedAt } : {}) }, plan.depth), Math.min(src.limits.timeoutMs, BUDGET[plan.depth]));
+      const r = await withTimeout(runConnector(src, { ...connectorCriteria(src, q), ...(earlier ? { since: earlier.fetchedAt } : {}) }, plan.depth), Math.min(src.limits.timeoutMs, BUDGET[plan.depth], Math.max(1_000, askUntil - Date.now())));
       const jobs = earlier ? mergeDelta(r.jobs, earlier.jobs, src.limits.maxResults) : r.jobs.slice(0, src.limits.maxResults);
-      if (cacheOn) toCache.push(answerFor(src, plan.depth, criteriaFor(q), { jobs, warnings: r.warnings }, fetchedAt));
+      if (cacheOn && isCacheable(src)) toCache.push(answerFor(src, plan.depth, criteriaFor(q), { jobs, warnings: r.warnings }, fetchedAt));
       return { jobs, warnings: r.warnings, called: true, ...(earlier ? { since: earlier.fetchedAt } : {}) };
     } catch (e) {
       const error = classify(e);
@@ -396,8 +423,20 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
     emit({ type: "source_completed", status });
   };
 
+  const outOfTime = () => askUntil - Date.now() < WORTH_ASKING_MS;
+  const notAsked = (list: readonly { id: string; name: string }[]) => {
+    for (const p of list) {
+      const status: SourceSearchStatus = { sourceId: p.id, sourceName: p.name, outcome: "skipped", retrieved: 0, durationMs: 0, message: "Not asked — the other sources took all the time this search has" };
+      statuses.push(status);
+      emit({ type: "source_completed", status });
+    }
+  };
   for (let w = 0; w < plan.waves.length; w++) {
     if (opts.signal?.aborted) break;
+    if (outOfTime()) {
+      notAsked(plan.waves.slice(w).flat());
+      break;
+    }
     let wave = plan.waves[w];
     // A paid wave tops up a thin search only, within each source's monthly credits. An unreadable budget fails closed.
     if (wave.every((p) => p.paid)) {
@@ -426,7 +465,13 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
       wave = runnable;
     }
     // Bounded parallelism within a wave.
-    for (let i = 0; i < wave.length; i += 4) await Promise.all(wave.slice(i, i + 4).map((p) => runOne(p.id)));
+    for (let i = 0; i < wave.length; i += 4) {
+      if (i > 0 && outOfTime()) {
+        notAsked(wave.slice(i));
+        break;
+      }
+      await Promise.all(wave.slice(i, i + 4).map((p) => runOne(p.id)));
+    }
     const soFar = canonicalize(observations);
     emit({ type: "dedupe_progress", unique: soFar.opportunities.length, duplicates: soFar.duplicates });
     // Stop widening when there's already plenty — except in maximum coverage, which always goes wide.
@@ -456,18 +501,22 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   // Only what a source returned just now is written: a posting served from the search cache was stored when it was
   // fetched, and storing it again on every search cost 1.3 to 1.5 s for nothing new (2026-11-21).
   // This search asked sources: the next one on this instance plans on their health as it now is.
-  if (runs.length) plannedHealth = null;
+  // Our own listings are read on every search (isCacheable), so a healthy read of them changes no plan.
+  if (runs.some((r) => isCacheable(byId.get(r.sourceId)!) || (r.outcome !== "ok" && r.outcome !== "empty"))) plannedHealth = null;
   const fresh = valid.filter((o) => o.sourceRecords.some((r) => asked.has(r.sourceId)));
   // These writes and the warm pool read don't depend on each other, so they run together.
+  // Each gets what's left of the search's time: a slow write finishes after the answer, never instead of it.
+  const settleBy = askUntil + SETTLE_MS;
+  const inTime = <T,>(work: Promise<T> | undefined) => (work ? within(work, settleBy - Date.now()) : undefined);
   const [, , , , warm] = await Promise.all([
-    bookkeeping("record runs", () => store.recordRuns(runs)),
-    cacheOn ? bookkeeping("write the search cache", () => saveAnswers(toCache, dataset)) : undefined,
+    inTime(bookkeeping("record runs", () => store.recordRuns(runs))),
+    inTime(cacheOn ? bookkeeping("write the search cache", () => saveAnswers(toCache, dataset)) : undefined),
     // Company directory: each employer's or organiser's reported domain, for logos and company details. One directory
     // for every module (wonderworks/brand/CompanyLogo), so an event's organiser or a seller gets its logo too (owner,
     // 2026-11-06); listings themselves stay in each module's own dataset.
-    fresh.length ? bookkeeping("record companies", () => recordCompanies(fresh)) : undefined,
-    flags.jobsLakeWarmPoolEnabled && fresh.length ? bookkeeping("update the warm pool", () => store.upsertOpportunities(fresh, dataset)) : undefined,
-    flags.jobsLakeWarmPoolEnabled && plan.useWarmPool ? bookkeeping("read the warm pool", () => warmCandidates(req, allowed ? new Set(allowed) : null, !!only)) : undefined,
+    inTime(fresh.length ? bookkeeping("record companies", () => recordCompanies(fresh)) : undefined),
+    inTime(flags.jobsLakeWarmPoolEnabled && fresh.length ? bookkeeping("update the warm pool", () => store.upsertOpportunities(fresh, dataset)) : undefined),
+    inTime(flags.jobsLakeWarmPoolEnabled && plan.useWarmPool ? bookkeeping("read the warm pool", () => warmCandidates(req, allowed ? new Set(allowed) : null, !!only)) : undefined),
   ]);
   if (flags.jobsLakeWarmPoolEnabled) rememberInPool(store, dataset, fresh);
   // Old cached answers are dropped after the answer is sent: the search never waits on that delete.
@@ -486,7 +535,7 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   // Postings found closed where they actually live (a board ad whose employer page says "not found"):
   // recorded once in the shared job_origins catalogue, left out of every search after that.
   const boardRefs = results.map((o) => boardRef(o.canonicalApplyUrl) ?? o.sourceRecords.map((r) => boardRef(r.url)).find(Boolean) ?? null);
-  const gone = (await bookkeeping("read closed postings", () => closedRefs(boardRefs.filter((r): r is string => !!r)))) ?? new Set<string>();
+  const gone = (await within(bookkeeping("read closed postings", () => closedRefs(boardRefs.filter((r): r is string => !!r))), Math.max(1_500, settleBy - Date.now()))) ?? new Set<string>();
   if (gone.size) {
     const before = results.length;
     results = results.filter((_, i) => !boardRefs[i] || !gone.has(boardRefs[i]!));

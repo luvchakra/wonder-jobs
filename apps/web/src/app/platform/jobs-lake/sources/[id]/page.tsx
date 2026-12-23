@@ -33,7 +33,12 @@ export default function SourceDetailPage({ params }: { params: Promise<{ id: str
   const [now] = useState(Date.now);
   const router = useRouter();
 
-  if (error) return error.code === "NOT_FOUND" ? <Note tone="warning">No source with id “{id}”.</Note> : <LoadError error={error} onRetry={reload} />;
+  if (error) return error.code === "NOT_FOUND" ? (
+      <>
+        <PageTitle title="Source not found" />
+        <Note tone="warning">No source with id “{id}”.</Note>
+      </>
+    ) : <LoadError error={error} onRetry={reload} />;
   if (!data) return <Loading rows={4} />;
   const { source: s, runs, alerts, audit } = data;
   const partnerConn: PartnerConnection | undefined = s.config.kind === "partnership" ? s.config.connection : undefined;

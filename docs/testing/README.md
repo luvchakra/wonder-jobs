@@ -28,6 +28,10 @@ so it doesn't lengthen CI.
   - `signed-in`: `auth.spec.ts`, `jobslake.spec.ts`, `help-access.spec.ts` and `hiring.spec.ts` (which also runs in `local`, with no-auth browsers carrying test emails) against a fresh local build on the Supabase
     project, with disposable accounts.
   - `production`: `real-account.spec.ts` against the production deployment (`https://jobs.wonderapps.biz`).
+  In the local part, `modules.spec.ts` takes a listing through every module but Jobs with two accounts (post, find, save,
+  respond, answer), `pages.spec.ts` opens every page under `src/app` in the three looks on desktop and phone (a new page is
+  covered the day it's added; one with a `[parameter]` needs an example in its `EXAMPLES`), and `feedback.spec.ts` covers
+  Send feedback and the admin's inbox.
   `signed-in` and `production` need the `E2E_SUPABASE_URL`, `E2E_SUPABASE_PUBLISHABLE_KEY` and
   `E2E_SUPABASE_SERVICE_ROLE_KEY` repository secrets; without them those parts say BLOCKED and don't run.
 - **Fresh build:** `playwright.config.ts` builds the app (`next build && next start`) before the run; no

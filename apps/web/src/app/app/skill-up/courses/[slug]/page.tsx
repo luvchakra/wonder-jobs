@@ -26,9 +26,9 @@ export default function CoursePage({ params, searchParams }: { params: Promise<{
   const { play, path } = use(searchParams);
   const courses = useCourses();
   if (courses === undefined) return <PageLoading label="Opening the course…" />;
-  if (courses === null) return <ErrorState title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
+  if (courses === null) return <ErrorState page title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
-  if (!course) return <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
+  if (!course) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
   return <CourseView key={course.slug} course={course} courses={courses} play={play === "1"} onPath={path === "1"} />;
 }
 
