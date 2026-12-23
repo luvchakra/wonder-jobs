@@ -65,6 +65,7 @@ const on = (page: Page, name: RegExp | string) => page.getByRole("menuitemcheckb
 async function controls(page: Page, phone: boolean) {
   const surface = page.getByTestId("video-surface");
   if (!phone) return surface.hover({ position: { x: 60, y: 40 } });
+  await surface.scrollIntoViewIfNeeded();
   const box = (await surface.boundingBox())!;
   const live = () => button(page, "Settings").evaluate((b) => getComputedStyle(b).pointerEvents === "auto");
   await expect(async () => {
@@ -272,7 +273,9 @@ test.describe("Lesson player", () => {
       await press(page, true, "Unmute");
       await becomes(page, { muted: false });
     });
+    let upright = { width: 412, height: 839 };
     await test.step("Full screen, sideways, with the whole gear menu in sight", async () => {
+      upright = page.viewportSize()!;
       await press(page, true, "Full screen");
       await page.setViewportSize({ width: 800, height: 360 });
       await becomes(page, { full: true });
@@ -320,6 +323,8 @@ test.describe("Lesson player", () => {
       await touch("touchMove", [[400, 240]]);
       await touch("touchEnd", []);
       await becomes(page, { full: false });
+      // Out of full screen the phone turns back.
+      await page.setViewportSize(upright);
     });
     await test.step("Mini player from full screen", async () => {
       await press(page, true, "Full screen");
