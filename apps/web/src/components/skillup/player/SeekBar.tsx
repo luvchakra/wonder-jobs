@@ -4,7 +4,7 @@ import { clock } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
 
 /** How far the lesson is, how much has loaded, and a small picture of the moment under the pointer. */
-export function SeekBar({ src, time, duration, buffered, onSeek, onScrub }: { src: string; time: number; duration: number; buffered: number; onSeek: (t: number) => void; /** The moment picture is showing. */ onScrub: (on: boolean) => void }) {
+export function SeekBar({ src, time, duration, buffered, onSeek, onScrub }: { /** The video to show moments of; none with the sound alone. */ src?: string; time: number; duration: number; buffered: number; onSeek: (t: number) => void; /** The moment picture is showing. */ onScrub: (on: boolean) => void }) {
   const bar = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLVideoElement>(null);
   const wanted = useRef(0);
@@ -68,7 +68,7 @@ export function SeekBar({ src, time, duration, buffered, onSeek, onScrub }: { sr
       </span>
       {at !== null && (
         <span className="pointer-events-none absolute bottom-full mb-2 flex w-40 -translate-x-1/2 flex-col items-center gap-1" style={{ left: `clamp(5rem, ${share(at)}%, calc(100% - 5rem))` }}>
-          <video ref={preview} src={src} muted playsInline preload="auto" aria-hidden tabIndex={-1} onLoadedData={picture} onSeeked={picture} className="aspect-video w-full rounded-[8px] bg-black object-contain ring-2 ring-white/80" />
+          {src && <video ref={preview} src={src} muted playsInline preload="auto" aria-hidden tabIndex={-1} onLoadedData={picture} onSeeked={picture} className="aspect-video w-full rounded-[8px] bg-black object-contain ring-2 ring-white/80" />}
           <span className="rounded-full bg-black/70 px-2 py-0.5 text-[12px] font-semibold tabular-nums text-white">{clock(Math.floor(at))}</span>
         </span>
       )}

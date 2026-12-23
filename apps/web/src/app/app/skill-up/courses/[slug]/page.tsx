@@ -139,6 +139,7 @@ function CourseView({ course, courses, play, onPath }: { course: Course; courses
               onWide={() => setWide((w) => !w)}
               onPrevious={go(previous)}
               onNext={go(next)}
+              next={next}
               onPlay={() => {
                 setEnding(false);
                 setChosen(current);

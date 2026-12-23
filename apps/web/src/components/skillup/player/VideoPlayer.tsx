@@ -1,17 +1,19 @@
 "use client";
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { Captions, CaptionsOff, Cast, ChevronsLeft, ChevronsRight, Loader2, LockOpen, Maximize, Minimize, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, Settings, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { Captions, CaptionsOff, Cast, ChevronsLeft, ChevronsRight, Headphones, Loader2, LockOpen, Maximize, Minimize, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, Settings, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
 import { clock } from "@/domain/skills/courses";
-import { keyAction, speedLabel, stepSpeed, type PlayerAction } from "@/domain/skills/player";
+import { cueAt, keyAction, parseCues, speedLabel, stepSpeed, type PlayerAction, type PlayerPrefs } from "@/domain/skills/player";
 import { cn } from "@/lib/cn";
 import { SeekBar } from "./SeekBar";
 import { SettingsMenu, Switch, type Sleep } from "./SettingsMenu";
-import { usePlayerPrefs } from "./usePlayerPrefs";
 
 /** What Safari on iPhone and iPad offers in place of the standard calls. */
-type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitShowPlaybackTargetPicker?: () => void };
+type AppleVideo = HTMLVideoElement & { webkitDisplayingFullscreen?: boolean; webkitCurrentPlaybackTargetIsWireless?: boolean; webkitEnterFullscreen?: () => void; webkitShowPlaybackTargetPicker?: () => void };
 /** Phones turn sideways for full screen where the browser lets a page ask. */
 type Turnable = ScreenOrientation & { lock?: (to: "landscape") => Promise<void> };
+
+/** Sets values on a player; the one place that writes to them. */
+const put = (el: HTMLMediaElement | null, to: Partial<Pick<HTMLMediaElement, "currentTime" | "volume" | "muted" | "playbackRate" | "defaultPlaybackRate" | "src">>) => void (el && Object.assign(el, to));
 
 const HIDE_AFTER = 3000;
 const DOUBLE_TAP = 300;
@@ -43,11 +45,20 @@ function Press({ label, keys, onClick, big, className, pressed, children }: { la
 /**
  * The lesson's video with YouTube's controls (owner, 2026-12-23). On a wide screen with a mouse they sit in one bar under
  * the seek bar; on a phone or tablet, play is in the middle and the rest in the corners, with YouTube's touch gestures.
+ *
+ * A phone pauses video when it locks or another app opens, but not sound (owner, 2026-12-23: "both video and audio mode
+ * should be able to play on lock screen as well as in background"). So on touch devices, and in audio-only mode, the
+ * lesson's own sound file leads: every control works on it, and the video, muted, keeps step while it can be seen.
  */
 export function VideoPlayer({
   shell,
+  audio,
+  sound,
+  prefs,
+  onPrefs: change,
   src,
   captions,
+  words,
   title,
   picture,
   busy,
@@ -63,8 +74,16 @@ export function VideoPlayer({
 }: {
   /** The box that goes full screen; it outlives each lesson, so the next one stays full screen. */
   shell: RefObject<HTMLDivElement | null>;
+  /** The sound's own player; it outlives each lesson, so the next one may start by itself on a locked phone. */
+  audio: RefObject<HTMLAudioElement | null>;
+  /** This lesson's sound: null while it isn't here (or isn't wanted), "failed" when it can't be had. */
+  sound: string | "failed" | null;
+  prefs: PlayerPrefs;
+  onPrefs: (c: Partial<PlayerPrefs>) => void;
   src: string;
   captions: string | null;
+  /** The captions' own text. */
+  words: string | null;
   title: string;
   picture: string | null;
   /** The next lesson is being opened: keys and gestures wait. */
@@ -81,7 +100,6 @@ export function VideoPlayer({
   onError: (at: number) => void;
   onEnded: (advance: boolean) => void;
 }) {
-  const [prefs, change] = usePlayerPrefs();
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
@@ -101,8 +119,13 @@ export function VideoPlayer({
   const [touch, setTouch] = useState(false);
   const [fast, setFast] = useState(false);
   const [flash, setFlash] = useState<Flash | null>(null);
-  const [cue, setCue] = useState("");
   const [castable, setCastable] = useState(false);
+  /** The sound file that leads, once it has taken over from the video. */
+  const [led, setLed] = useState<string | null>(null);
+  /** The video whose length and place are known. */
+  const [loaded, setLoaded] = useState("");
+  /** On a TV the video plays with its own sound. */
+  const [casting, setCasting] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const track = useRef<HTMLTrackElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -119,25 +142,80 @@ export function VideoPlayer({
     clearTimeout(flashTimer.current);
     flashTimer.current = setTimeout(() => setFlash(null), 700);
   };
+  const soundUrl = casting || !sound || sound === "failed" ? null : sound;
+  const leading = !!soundUrl && led === soundUrl;
+  const audioOnly = prefs.audioOnly && sound !== "failed" && !casting;
+  // With the sound alone the video isn't loaded at all, except to carry its place over when the learner switches.
+  const film = audioOnly && (leading || loaded !== src) ? undefined : src;
+  const main = (): HTMLMediaElement | null => (leading ? audio.current : video.current);
+  const cues = useMemo(() => parseCues(words), [words]);
+  const cue = cueAt(cues, time);
   // On touch a tap may hide the controls while paused; with a mouse they stay until it plays.
   const visible = !locked && (awake || menu || scrubbing || (paused && !touch));
 
+  /** Brings the muted video to where the sound is. */
+  const follow = () => {
+    const [a, v] = [audio.current, video.current];
+    if (!leading || !a || !v || !film || busy || !v.readyState || (document.hidden && !document.pictureInPictureElement)) return;
+    if (!v.seeking && Math.abs(v.currentTime - a.currentTime) > (a.paused ? 0.02 : 0.3)) put(v, { currentTime: a.currentTime });
+    if (a.paused || a.currentTime > v.duration - 0.3) {
+      if (!v.paused && a.paused) v.pause();
+    } else if (v.paused) void v.play().catch(() => {});
+  };
+  /** The sound file takes over from the video, from the same moment. */
+  const lead = async () => {
+    const [a, v] = [audio.current, video.current];
+    if (!a || !soundUrl || leading) return;
+    const carry = v && !busy && loaded === src && v.readyState > 0;
+    if (carry) put(a, { currentTime: v.currentTime });
+    let allowed = true;
+    // Paused by the learner, it stays so; a video only about to start counts as playing.
+    if (!carry || !v.paused || !v.played.length) await a.play().catch(() => (allowed = false));
+    // The learner moved on while it was starting.
+    if (a.src !== soundUrl) return;
+    // Refused without a tap: the video goes on with its own sound, and the next tap tries again.
+    if (!allowed && !audioOnly) return;
+    put(v, { muted: true });
+    setLed(soundUrl);
+    if (audioOnly) setLoaded("");
+    setTime(a.currentTime);
+    setDuration(a.duration || 0);
+    setPaused(a.paused);
+    setOver(false);
+    setWaiting(false);
+    if (!a.paused) {
+      wake();
+      onPlaying();
+    }
+  };
+  /** Tells the phone's lock screen where the lesson is. */
+  const place = () => {
+    const m = main();
+    if (!m || !leading || !Number.isFinite(m.duration)) return;
+    try {
+      navigator.mediaSession.playbackState = m.paused ? "paused" : "playing";
+      navigator.mediaSession.setPositionState({ duration: m.duration, position: Math.min(m.currentTime, m.duration), playbackRate: m.playbackRate });
+    } catch {
+      // This browser shows no position.
+    }
+  };
+
   const toggle = () => {
-    const v = video.current;
+    const v = main();
     if (!v) return;
     if (v.paused) void v.play().catch(() => {});
     else v.pause();
     wake();
   };
   const seekTo = (t: number) => {
-    const v = video.current;
+    const v = main();
     if (!v || !Number.isFinite(v.duration)) return;
-    v.currentTime = Math.min(Math.max(0, t), v.duration);
+    put(v, { currentTime: Math.min(Math.max(0, t), v.duration) });
     setTime(v.currentTime);
     setOver(false);
   };
   const seekBy = (by: number, total = Math.abs(by)) => {
-    const v = video.current;
+    const v = main();
     if (!v) return;
     seekTo(v.currentTime + by);
     say({ text: `${total} seconds`, icon: by < 0 ? <ChevronsLeft /> : <ChevronsRight />, side: by < 0 ? "left" : "right" });
@@ -175,10 +253,10 @@ export function VideoPlayer({
     if (v?.webkitShowPlaybackTargetPicker) v.webkitShowPlaybackTargetPicker();
     else void v?.remote?.prompt().catch(() => {});
   };
-  const canMini = typeof document !== "undefined" && document.pictureInPictureEnabled;
+  const canMini = !audioOnly && typeof document !== "undefined" && document.pictureInPictureEnabled;
 
   const act = (a: PlayerAction) => {
-    const v = video.current;
+    const v = main();
     if (!v) return;
     wake();
     switch (a.do) {
@@ -237,33 +315,15 @@ export function VideoPlayer({
 
   // ---- keep the video in step with the choices ----
   useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    v.volume = prefs.volume;
-    v.muted = prefs.muted;
-    v.defaultPlaybackRate = prefs.speed;
-    v.playbackRate = fast ? FAST : prefs.speed;
-  }, [src, prefs.volume, prefs.muted, prefs.speed, fast]);
+    const same = { volume: prefs.volume, defaultPlaybackRate: prefs.speed, playbackRate: fast ? FAST : prefs.speed };
+    put(video.current, { ...same, muted: leading || prefs.muted });
+    put(audio.current, { ...same, muted: prefs.muted });
+  }, [audio, soundUrl, leading, film, prefs.volume, prefs.muted, prefs.speed, fast]);
   useEffect(() => {
     if (busy) video.current?.pause();
   }, [busy]);
-  useEffect(() => {
-    if (!replay) return;
-    void video.current?.play().catch(() => {});
-  }, [replay]);
 
   // Captions are drawn here, so they rise above the controls; the iPhone's own full screen draws them itself.
-  useEffect(() => {
-    const t = track.current?.track;
-    if (!t) return;
-    t.mode = "hidden";
-    const read = () => setCue([...(t.activeCues ?? [])].map((c) => (c as VTTCue).getCueAsHTML().textContent ?? "").join("\n"));
-    t.addEventListener("cuechange", read);
-    return () => {
-      t.removeEventListener("cuechange", read);
-      setCue("");
-    };
-  }, [captions]);
   useEffect(() => {
     const v = video.current;
     if (!v) return;
@@ -316,11 +376,27 @@ export function VideoPlayer({
     }
     v.remote?.watchAvailability((yes) => setCastable(yes)).catch(() => {});
     return () => void v.remote?.cancelWatchAvailability().catch(() => {});
-  }, [src]);
+  }, [film]);
+  useEffect(() => {
+    const v = video.current as AppleVideo | null;
+    const remote = v?.remote;
+    const on = () => setCasting(true);
+    const off = () => setCasting(false);
+    const apple = () => setCasting(!!v?.webkitCurrentPlaybackTargetIsWireless);
+    remote?.addEventListener("connect", on);
+    remote?.addEventListener("disconnect", off);
+    v?.addEventListener("webkitcurrentplaybacktargetiswirelesschanged", apple);
+    return () => {
+      remote?.removeEventListener("connect", on);
+      remote?.removeEventListener("disconnect", off);
+      v?.removeEventListener("webkitcurrentplaybacktargetiswirelesschanged", apple);
+    };
+  }, []);
+  const rest = useEffectEvent(() => main()?.pause());
   useEffect(() => {
     if (typeof sleep !== "number") return;
     const t = setTimeout(() => {
-      video.current?.pause();
+      rest();
       setSleep(null);
     }, sleep * 60_000);
     return () => clearTimeout(t);
@@ -333,6 +409,8 @@ export function VideoPlayer({
   }, []);
 
   // The phone's lock screen, notification and headset buttons.
+  const begin = useEffectEvent(() => void main()?.play().catch(() => {}));
+  const goTo = useEffectEvent((t: number) => seekTo(t));
   const media = useEffectEvent((a: PlayerAction) => act(a));
   const hasNext = !!onNext;
   const hasPrevious = !!onPrevious;
@@ -340,22 +418,28 @@ export function VideoPlayer({
     const s = navigator.mediaSession;
     if (!s || typeof MediaMetadata === "undefined") return;
     s.metadata = new MediaMetadata({ title, artist: "WonderWorks Skill Up", artwork: picture ? [{ src: picture, sizes: "640x360", type: "image/webp" }] : [] });
-    const set = (name: MediaSessionAction, f: (() => void) | null) => {
+    const set = (name: MediaSessionAction, f: MediaSessionActionHandler | null) => {
       try {
         s.setActionHandler(name, f);
       } catch {
         // This browser doesn't know that button.
       }
     };
+    // The video looks after these itself; the sound file and the video together need to be told apart.
+    if (leading) {
+      set("play", () => begin());
+      set("pause", () => rest());
+      set("seekto", (d) => typeof d.seekTime === "number" && goTo(d.seekTime));
+    }
     set("seekbackward", () => media({ do: "seek", by: -10 }));
     set("seekforward", () => media({ do: "seek", by: 10 }));
     set("previoustrack", hasPrevious ? () => media({ do: "previous" }) : null);
     set("nexttrack", hasNext ? () => media({ do: "next" }) : null);
     return () => {
       s.metadata = null;
-      for (const n of ["seekbackward", "seekforward", "previoustrack", "nexttrack"] as const) set(n, null);
+      for (const n of ["play", "pause", "seekto", "seekbackward", "seekforward", "previoustrack", "nexttrack"] as const) set(n, null);
     };
-  }, [title, picture, hasNext, hasPrevious]);
+  }, [title, picture, hasNext, hasPrevious, leading]);
 
   // ---- mouse and touch on the picture itself ----
   const spreadOf = (f: Map<number, { x: number; y: number }>) => {
@@ -375,7 +459,7 @@ export function VideoPlayer({
     }
     Object.assign(g, { x: e.clientX, y: e.clientY, spread: 0, moved: false, held: false });
     g.hold = setTimeout(() => {
-      if (video.current?.paused) return;
+      if (main()?.paused) return;
       g.held = true;
       setFast(true);
     }, HOLD);
@@ -445,7 +529,7 @@ export function VideoPlayer({
     if (loop) {
       onEnded(false);
       seekTo(0);
-      return void video.current?.play().catch(() => {});
+      return void main()?.play().catch(() => {});
     }
     const stop = sleep === "end";
     if (stop) setSleep(null);
@@ -454,6 +538,65 @@ export function VideoPlayer({
     onEnded(prefs.autoplay && !stop);
   };
 
+  // ---- the sound file ----
+  const again = useEffectEvent(() => void main()?.play().catch(() => {}));
+  useEffect(() => {
+    if (replay) again();
+  }, [replay]);
+  const takeOver = useEffectEvent(() => void lead());
+  const keepStep = useEffectEvent(() => {
+    follow();
+    place();
+  });
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    if (!soundUrl) return a.pause();
+    const known = () => takeOver();
+    a.addEventListener("loadedmetadata", known, { once: true });
+    put(a, { src: soundUrl });
+    return () => a.removeEventListener("loadedmetadata", known);
+  }, [audio, soundUrl]);
+  const heard = useEffectEvent((e: Event) => {
+    const a = audio.current;
+    if (!a || !leading) return;
+    if (e.type === "timeupdate") {
+      setTime(a.currentTime);
+      return follow();
+    }
+    if (e.type === "ended") return ended();
+    if (e.type === "playing") return onPlaying();
+    if (e.type === "play") {
+      setPaused(false);
+      setOver(false);
+      wake();
+    }
+    if (e.type === "pause") {
+      setPaused(true);
+      setAwake(true);
+      clearTimeout(hideTimer.current);
+    }
+    keepStep();
+  });
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    const f = (e: Event) => heard(e);
+    const types = ["timeupdate", "play", "playing", "pause", "seeked", "ratechange", "ended"];
+    types.forEach((t) => a.addEventListener(t, f));
+    return () => types.forEach((t) => a.removeEventListener(t, f));
+  }, [audio]);
+  useEffect(() => {
+    // The video's file is let go when only the sound is wanted.
+    if (!film) video.current?.load();
+    keepStep();
+    const seen = () => keepStep();
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
+  }, [film, leading, busy]);
+
+  // The sound is here whole, so once it leads there's nothing to wait for.
+  const loading = !leading && ((waiting && !over) || audioOnly);
   const PlayIcon = over ? RotateCcw : paused ? Play : Pause;
   const playLabel = over ? "Watch again" : paused ? "Play" : "Pause";
   const playIcon = <PlayIcon fill={over ? "none" : "currentColor"} aria-hidden />;
@@ -478,6 +621,11 @@ export function VideoPlayer({
       {prefs.captions ? <Captions aria-hidden /> : <CaptionsOff aria-hidden />}
     </Press>
   );
+  const listen = (
+    <Press label="Audio only" pressed={prefs.audioOnly} onClick={() => change({ audioOnly: !prefs.audioOnly })} className={cn(prefs.audioOnly && "bg-white/25")}>
+      <Headphones aria-hidden />
+    </Press>
+  );
   const gear = (
     <Press label="Settings" onClick={() => setMenu((x) => !x)}>
       <Settings aria-hidden />
@@ -488,59 +636,97 @@ export function VideoPlayer({
       {full ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
     </Press>
   );
-  const seekBar = <SeekBar src={src} time={time} duration={duration} buffered={buffered} onSeek={seekTo} onScrub={setScrubbing} />;
+  const seekBar = <SeekBar src={film} time={time} duration={duration} buffered={buffered} onSeek={seekTo} onScrub={setScrubbing} />;
   const live = visible ? "pointer-events-auto" : "pointer-events-none";
 
   return (
-    <div className={cn("@container absolute inset-0 select-none overflow-hidden bg-black", !visible && !paused && "cursor-none")} onFocusCapture={wake} onPointerLeave={(e) => e.pointerType === "mouse" && !paused && setAwake(false)}>
+    <div className={cn("@container absolute inset-0 select-none overflow-hidden bg-black", !visible && !paused && "cursor-none")} onFocusCapture={wake} onClickCapture={() => soundUrl && !leading && void lead()} onPointerLeave={(e) => e.pointerType === "mouse" && !paused && setAwake(false)}>
       <video
         ref={video}
-        src={src}
-        autoPlay
+        src={film}
+        autoPlay={!leading}
         playsInline
         aria-label={title}
-        className={cn("absolute inset-0 size-full", fill ? "object-cover" : "object-contain")}
+        className={cn("absolute inset-0 size-full", audioOnly && "invisible", fill ? "object-cover" : "object-contain")}
         onLoadStart={() => {
+          if (leading || !film) return;
           setTime(0);
           setBuffered(0);
           setOver(false);
           setWaiting(true);
         }}
         onLoadedMetadata={(e) => {
-          setDuration(e.currentTarget.duration);
+          setLoaded(src);
           onLoaded(e.currentTarget);
+          if (leading) return follow();
+          setDuration(e.currentTarget.duration);
         }}
-        onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onDurationChange={(e) => !leading && film && setDuration(e.currentTarget.duration || 0)}
+        onTimeUpdate={(e) => !leading && film && setTime(e.currentTarget.currentTime)}
+        onSeeked={(e) => {
+          // Moved in the iPhone's own full screen: the sound goes with it.
+          const v = e.currentTarget as AppleVideo;
+          if (leading && v.webkitDisplayingFullscreen && Math.abs(v.currentTime - (audio.current?.currentTime ?? 0)) > 1) seekTo(v.currentTime);
+        }}
         onProgress={(e) => {
           const b = e.currentTarget.buffered;
           if (b.length) setBuffered(b.end(b.length - 1));
         }}
-        onPlay={() => {
+        onPlay={(e) => {
+          if (leading) {
+            if ((e.currentTarget as AppleVideo).webkitDisplayingFullscreen) void audio.current?.play().catch(() => {});
+            return;
+          }
           setPaused(false);
           setOver(false);
           wake();
         }}
-        onPause={() => {
+        onPause={(e) => {
+          if (leading) {
+            // Paused by the learner in the iPhone's own full screen; a pause by the phone itself leaves the sound going.
+            if ((e.currentTarget as AppleVideo).webkitDisplayingFullscreen && !document.hidden && !e.currentTarget.ended) audio.current?.pause();
+            return;
+          }
           setPaused(true);
           setAwake(true);
           clearTimeout(hideTimer.current);
         }}
-        onWaiting={() => setWaiting(true)}
-        onCanPlay={() => setWaiting(false)}
+        onWaiting={() => !leading && setWaiting(true)}
+        onCanPlay={() => {
+          setWaiting(false);
+          follow();
+        }}
         onPlaying={() => {
+          if (leading) return;
           setWaiting(false);
           onPlaying();
         }}
-        onError={(e) => onError(e.currentTarget.currentTime)}
-        onEnded={ended}
+        onError={(e) => film && onError(main()?.currentTime ?? e.currentTarget.currentTime)}
+        onEnded={() => !leading && ended()}
       >
         {captions && <track key={captions} ref={track} kind="captions" src={captions} srcLang="en" label="English" />}
       </video>
 
+      {audioOnly && (
+        <div className="absolute inset-0 bg-ink">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {picture && <img src={picture} alt="" className="size-full object-contain opacity-60" />}
+          <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
+            <Headphones className="size-4" aria-hidden /> Audio only
+          </p>
+        </div>
+      )}
+
+      {prefs.audioOnly && sound === "failed" && (
+        <p role="status" className="pointer-events-none absolute left-1/2 top-14 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
+          Audio only isn&apos;t available. Playing the video.
+        </p>
+      )}
+
       {/* The picture itself: click or tap, double tap, press and hold, pinch, swipe down. */}
       <div
         data-testid="video-surface"
+        data-lead={leading ? "audio" : "video"}
         className={cn("absolute inset-0", full ? "touch-none" : "touch-manipulation")}
         onPointerDown={down}
         onPointerMove={move}
@@ -556,7 +742,7 @@ export function VideoPlayer({
         }}
       />
 
-      {waiting && !over && <Loader2 className="pointer-events-none absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 animate-spin text-white" aria-label="Loading" />}
+      {loading && <Loader2 className="pointer-events-none absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 animate-spin text-white" aria-label="Loading" />}
       {fast && (
         <p role="status" className="pointer-events-none absolute left-1/2 top-4 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/60 px-3 py-1 text-[14px] font-semibold text-white">
           {FAST}× <ChevronsRight className="size-4" aria-hidden />
@@ -575,13 +761,14 @@ export function VideoPlayer({
         {compact ? (
           <>
             <div className={cn("absolute inset-x-2 top-1 flex items-center justify-end", live)}>
-              {full && <p className="min-w-0 flex-1 truncate pl-2 text-[14px] font-semibold text-white">{title}</p>}
+              {full && !audioOnly && <p className="min-w-0 flex-1 truncate pl-2 text-[14px] font-semibold text-white">{title}</p>}
               {autoplay}
-              {castable && (
+              {castable && !audioOnly && (
                 <Press label="Play on TV" onClick={cast}>
                   <Cast aria-hidden />
                 </Press>
               )}
+              {listen}
               {captionButton}
               {gear}
             </div>
@@ -589,7 +776,7 @@ export function VideoPlayer({
               <Press label="Previous lesson" onClick={() => onPrevious?.()} className={cn(live, "bg-black/40", !onPrevious && "invisible")}>
                 <SkipBack fill="currentColor" aria-hidden />
               </Press>
-              <Press big label={playLabel} onClick={toggle} className={cn(live, waiting && !over && "invisible")}>
+              <Press big label={playLabel} onClick={toggle} className={cn(live, loading && "invisible")}>
                 {playIcon}
               </Press>
               <Press label="Next lesson" onClick={() => onNext?.()} className={cn(live, "bg-black/40", !onNext && "invisible")}>
@@ -626,9 +813,10 @@ export function VideoPlayer({
               {clockButton}
               <span className="flex-1" />
               {autoplay}
+              {listen}
               {captionButton}
               {gear}
-              {castable && (
+              {castable && !audioOnly && (
                 <Press label="Play on TV" onClick={cast}>
                   <Cast aria-hidden />
                 </Press>

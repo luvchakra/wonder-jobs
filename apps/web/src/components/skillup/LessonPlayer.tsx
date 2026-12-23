@@ -1,8 +1,10 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Loader2, Play } from "lucide-react";
 import { thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
+import { silence, useLessonAudio } from "./player/useLessonAudio";
+import { usePlayerPrefs } from "./player/usePlayerPrefs";
 import { VideoPlayer } from "./player/VideoPlayer";
 
 interface Media {
@@ -10,7 +12,16 @@ interface Media {
   url: string;
   /** The captions as a local file, made from the text the server read; null when there are none. */
   captions: string | null;
+  /** The same captions as text. */
+  words: string | null;
 }
+
+const TOUCH = "(pointer: coarse)";
+const watchTouch = (f: () => void) => {
+  const m = matchMedia(TOUCH);
+  m.addEventListener("change", f);
+  return () => m.removeEventListener("change", f);
+};
 
 /**
  * The course's video lessons, one at a time in the same player, so full screen and the mini player last from lesson to
@@ -27,6 +38,7 @@ export function LessonPlayer({
   onPlay,
   onPrevious,
   onNext,
+  next,
   onPlaying,
   onEnded,
 }: {
@@ -40,6 +52,8 @@ export function LessonPlayer({
   onPlay: () => void;
   onPrevious?: () => void;
   onNext?: () => void;
+  /** The lesson after this one, whose sound is fetched ahead. */
+  next?: CourseLesson;
   /** The video is running, also after Watch again. */
   onPlaying: () => void;
   /** Watched to the end; `advance` when the next lesson should start. */
@@ -49,6 +63,19 @@ export function LessonPlayer({
   const picture = thumbnailOf(course, lesson.id);
   const [failure, setFailure] = useState<{ lesson: string; text: string } | null>(null);
   const shell = useRef<HTMLDivElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const [prefs, change] = usePlayerPrefs();
+  const touch = useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false);
+  // A computer plays video in the background by itself; a phone needs the sound as a file of its own.
+  const wantsSound = touch || prefs.audioOnly;
+  const sound = useLessonAudio(course, lesson.id, next && !next.written && prefs.autoplay ? next.id : undefined, autoPlay && wantsSound);
+  // Started once by the learner's own tap, the sound may start by itself from then on (iPhone).
+  const allow = () => {
+    const a = audio.current;
+    if (!a || a.src || !wantsSound) return;
+    a.src = silence();
+    void a.play().catch(() => {});
+  };
   const resumeAt = useRef(0);
   const renewed = useRef(false);
   const error = failure?.lesson === lesson.id ? failure.text : "";
@@ -60,7 +87,7 @@ export function LessonPlayer({
       const r = await fetch(`/api/skill-up/courses/video?course=${encodeURIComponent(course)}&lesson=${encodeURIComponent(lesson.id)}`);
       const d = (await r.json().catch(() => ({}))) as { url?: string; captions?: string | null; error?: string };
       if (!r.ok || !d.url) return d.error ?? "The video couldn't be opened. Try again.";
-      return { lesson: lesson.id, url: d.url, captions: d.captions ? URL.createObjectURL(new Blob([d.captions], { type: "text/vtt" })) : null };
+      return { lesson: lesson.id, url: d.url, captions: d.captions ? URL.createObjectURL(new Blob([d.captions], { type: "text/vtt" })) : null, words: d.captions ?? null };
     } catch {
       return "Check your connection and try again.";
     }
@@ -83,9 +110,19 @@ export function LessonPlayer({
     resumeAt.current = 0;
     if (!autoPlay) return;
     let off = false;
-    void ask().then((m) => !off && show(m));
+    const open = () => {
+      document.removeEventListener("visibilitychange", open);
+      void ask().then((m) => {
+        if (off) return;
+        // On a locked phone the network may be asleep while the sound plays on: ask again once it's opened.
+        if (typeof m === "string" && document.hidden) return document.addEventListener("visibilitychange", open);
+        show(m);
+      });
+    };
+    open();
     return () => {
       off = true;
+      document.removeEventListener("visibilitychange", open);
     };
   }, [autoPlay, ask, show, lesson.id]);
   useEffect(() => {
@@ -111,10 +148,16 @@ export function LessonPlayer({
   };
 
   return (
-    <div ref={shell} className={cn("relative aspect-video w-full overflow-hidden rounded-[16px] bg-ink [&:fullscreen]:rounded-none", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
+    <div ref={shell} onClickCapture={allow} className={cn("relative aspect-video w-full overflow-hidden rounded-[16px] bg-ink [&:fullscreen]:rounded-none", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
+      <audio ref={audio} preload="auto" className="hidden" />
       {media && (
         <VideoPlayer
           shell={shell}
+          audio={audio}
+          sound={sound}
+          prefs={prefs}
+          onPrefs={change}
+          words={media.words}
           src={media.url}
           captions={media.captions}
           title={`${lesson.id} ${lesson.title}`}

@@ -20,8 +20,10 @@ export interface PlayerPrefs {
   captionSize: CaptionSize;
   /** Start the next lesson when one ends. */
   autoplay: boolean;
+  /** Sound without the picture. */
+  audioOnly: boolean;
 }
-export const DEFAULT_PREFS: PlayerPrefs = { volume: 1, muted: false, speed: 1, captions: true, captionSize: "medium", autoplay: true };
+export const DEFAULT_PREFS: PlayerPrefs = { volume: 1, muted: false, speed: 1, captions: true, captionSize: "medium", autoplay: true, audioOnly: false };
 
 /** Reads saved choices; anything missing or odd falls back to its default. */
 export function parsePrefs(raw: string | null): PlayerPrefs {
@@ -32,7 +34,7 @@ export function parsePrefs(raw: string | null): PlayerPrefs {
   } catch {
     // Unreadable: the defaults.
   }
-  const flag = (k: "muted" | "captions" | "autoplay") => (typeof p[k] === "boolean" ? p[k] : DEFAULT_PREFS[k]);
+  const flag = (k: "muted" | "captions" | "autoplay" | "audioOnly") => (typeof p[k] === "boolean" ? p[k] : DEFAULT_PREFS[k]);
   return {
     volume: typeof p.volume === "number" && p.volume >= 0 && p.volume <= 1 ? p.volume : DEFAULT_PREFS.volume,
     muted: flag("muted"),
@@ -40,6 +42,7 @@ export function parsePrefs(raw: string | null): PlayerPrefs {
     captions: flag("captions"),
     captionSize: CAPTION_SIZES.find((s) => s === p.captionSize) ?? DEFAULT_PREFS.captionSize,
     autoplay: flag("autoplay"),
+    audioOnly: flag("audioOnly"),
   };
 }
 
@@ -100,3 +103,33 @@ export function keyAction(e: { key: string; ctrlKey?: boolean; altKey?: boolean;
       return null;
   }
 }
+
+export interface Cue {
+  from: number;
+  to: number;
+  text: string;
+}
+/** A lesson's captions (WebVTT) as lines with their times, so they show with the sound alone too. */
+export function parseCues(vtt: string | null): Cue[] {
+  const seconds = (t: string) => t.split(":").reduce((n, x) => n * 60 + Number(x.replace(",", ".")), 0);
+  return (vtt ?? "").split(/\r?\n\s*\r?\n/).flatMap((block) => {
+    const lines = block.trim().split(/\r?\n/);
+    const at = lines.findIndex((l) => l.includes("-->"));
+    if (at < 0) return [];
+    const m = /^([\d:.,]+)\s+-->\s+([\d:.,]+)/.exec(lines[at].trim());
+    const text = lines
+      .slice(at + 1)
+      .join("\n")
+      .replace(/<[^>]*>/g, "")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&");
+    return m && text ? [{ from: seconds(m[1]), to: seconds(m[2]), text }] : [];
+  });
+}
+export const cueAt = (cues: readonly Cue[], time: number) =>
+  cues
+    .filter((c) => time >= c.from && time < c.to)
+    .map((c) => c.text)
+    .join("\n");
