@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { useMediaQuery } from "@/lib/motion";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { TINTS } from "@/wonderworks/brand/tiles";
@@ -76,13 +77,12 @@ function NavLink({ item, pathname, collapsed }: { item: NavItem; pathname: strin
 
 /**
  * Network leads the sidebar, set apart from the module's places (owner, 2026-12-06: "put the network above Find menu and
- * show it little differently to show that it's a social network kind of a feature"): its icon on a round brand-gradient
- * tile, like a person's avatar, on a softly tinted card. The gradient and tint are the Look's own tokens, so it follows
+ * show it little differently to show that it's a social network kind of a feature"): its rings (NetworkMark) on a round white
+ * tile, like a person's avatar, on a softly tinted card. The tint is the Look's own token, so it follows
  * the first, second and third UI. The bottom bar (MobileNav) keeps its own order.
  */
 function NetworkLink({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
   const active = isActivePath(pathname, item);
-  const Icon = item.icon;
   return (
     <Link
       href={item.href}
@@ -96,8 +96,8 @@ function NetworkLink({ item, pathname, collapsed }: { item: NavItem; pathname: s
         !collapsed && (active ? "border-brand-200 bg-brand-50 text-brand-700" : "border-brand-100 bg-brand-50/60 text-ink hover:border-brand-200 hover:bg-brand-50"),
       )}
     >
-      <span className={cn("wj-gradient-bg grid shrink-0 place-items-center rounded-full text-white shadow-sm", collapsed ? "size-10" : "size-8", active && "ring-2 ring-brand-200 ring-offset-1 ring-offset-surface")}>
-        <Icon className="size-[17px]" aria-hidden />
+      <span className={cn("grid shrink-0 place-items-center rounded-full border border-brand-200 bg-surface shadow-sm", collapsed ? "size-10" : "size-8", active && "ring-2 ring-brand-200 ring-offset-1 ring-offset-surface")}>
+        <NetworkMark className={collapsed ? "size-6" : "size-5"} />
       </span>
       {!collapsed && (
         <span className="min-w-0 flex-1 leading-tight">
