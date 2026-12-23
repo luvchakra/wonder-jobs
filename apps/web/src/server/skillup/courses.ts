@@ -2061,5 +2061,125 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "project-risk-and-budget",
+    title: "Project Risk and Budget",
+    area: "Management",
+    summary: "Identify and score project risks, plan responses, estimate cost, track spend and recover a slipping project.",
+    level: "intermediate",
+    interests: ["management", "finance"],
+    skills: ["Risk Management", "Project Budgeting", "Cost Control", "Earned Value Management", "Project Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Risk",
+        lessons: [
+          { id: "1.1", title: "Identify risks", goal: "Find project risks from several sources, and write each one as a cause, an event and an effect.", seconds: 102, file: "1-1-identify-risks" },
+          { id: "1.2", title: "Assess risks", goal: "Score each risk for probability and impact on an agreed scale, and decide which risks need action.", seconds: 98, file: "1-2-assess-risks" },
+          { id: "1.3", title: "Plan responses", goal: "Choose to avoid, reduce, transfer or accept each risk, and give every response an owner and a trigger.", seconds: 100, file: "1-3-plan-responses" },
+          { id: "1.4", title: "Keep a risk register", goal: "Keep a register with the right columns, review it on a rhythm, close risks, and turn a risk into an issue.", seconds: 91, file: "1-4-keep-a-risk-register" },
+        ],
+      },
+      {
+        title: "Budget",
+        lessons: [
+          { id: "2.1", title: "Estimate cost", goal: "Build a bottom-up cost estimate from labour, materials and services, and state it as a range.", seconds: 106, file: "2-1-estimate-cost" },
+          { id: "2.2", title: "Baseline and contingency", goal: "Set a cost baseline, size the contingency from your risks, and agree who may spend it.", seconds: 110, file: "2-2-baseline-and-contingency" },
+          { id: "2.3", title: "Track spend", goal: "Compare planned value, earned value and actual cost, and explain the cost variance and the schedule variance.", seconds: 108, file: "2-3-track-spend" },
+          { id: "2.4", title: "Recover a slipping project", goal: "Find the cause of a slip, compare options on scope, time and cost, and report the recovery plan honestly.", seconds: 106, file: "2-4-recover-a-slipping-project" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "business-writing",
+    title: "Business Writing",
+    area: "Communication",
+    summary: "Clear emails, summaries and reports: plan, structure, persuade, edit and choose the right tone.",
+    level: "beginner",
+    interests: ["communication"],
+    skills: ["Business Writing", "Written Communication", "Email Writing", "Report Writing", "Communication"],
+    status: "live",
+    modules: [
+      {
+        title: "Write clearly",
+        lessons: [
+          { id: "1.1", title: "Plan before you write", goal: "Answer four planning questions before you write any message at work.", seconds: 99, file: "1-1-plan-before-you-write" },
+          { id: "1.2", title: "Clear sentences", goal: "Write short, active sentences in plain words, and remove words that add nothing.", seconds: 102, file: "1-2-clear-sentences" },
+          { id: "1.3", title: "Emails that get answers", goal: "Write an email with a specific subject line, the request first, one topic and a clear deadline.", seconds: 98, file: "1-3-emails-that-get-answers" },
+          { id: "1.4", title: "Structure a longer message", goal: "Organise a longer message with the main point first, clear headings, lists and short paragraphs.", seconds: 101, file: "1-4-structure-a-longer-message" },
+        ],
+      },
+      {
+        title: "Write for a result",
+        lessons: [
+          { id: "2.1", title: "Reports and summaries", goal: "Write a one-page summary with a situation, a finding and a recommendation, and give every number its context.", seconds: 107, file: "2-1-reports-and-summaries" },
+          { id: "2.2", title: "Write to persuade", goal: "Write a request that starts from the reader's interest, gives evidence, answers the objection and ends with a clear ask.", seconds: 109, file: "2-2-write-to-persuade" },
+          { id: "2.3", title: "Edit your own work", goal: "Check a message in three passes, for content, clarity and errors, before you send it.", seconds: 99, file: "2-3-edit-your-own-work" },
+          { id: "2.4", title: "Tone and difficult messages", goal: "Write polite, direct messages when you refuse, apologise or reply to a message that annoyed you.", seconds: 108, file: "2-4-tone-and-difficult-messages" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "presentation-skills",
+    title: "Presentation Skills",
+    area: "Communication",
+    summary: "Build a storyline, design helpful slides, deliver with confidence and handle questions.",
+    level: "beginner",
+    interests: ["communication"],
+    skills: ["Presentation Skills", "Public Speaking", "Presentations", "Storytelling", "Communication"],
+    status: "live",
+    modules: [
+      {
+        title: "Prepare",
+        lessons: [
+          { id: "1.1", title: "Audience and purpose", goal: "Describe who will listen, and state the one thing they should do after your presentation.", seconds: 102, file: "1-1-audience-and-purpose" },
+          { id: "1.2", title: "Build a storyline", goal: "Write a one-page outline with a situation, a problem, an answer and three main points.", seconds: 106, file: "1-2-build-a-storyline" },
+          { id: "1.3", title: "Slides that help", goal: "Design slides with one idea, a headline that states the point, and few words.", seconds: 105, file: "1-3-slides-that-help" },
+          { id: "1.4", title: "Open and close", goal: "Write a strong first minute and end with a clear request.", seconds: 105, file: "1-4-open-and-close" },
+        ],
+      },
+      {
+        title: "Deliver",
+        lessons: [
+          { id: "2.1", title: "Voice and body language", goal: "Use pace, pauses, volume, eye contact and position to support your message.", seconds: 106, file: "2-1-voice-and-body-language" },
+          { id: "2.2", title: "Handle questions", goal: "Answer questions briefly and honestly, including questions you can't answer and hostile ones.", seconds: 109, file: "2-2-handle-questions" },
+          { id: "2.3", title: "Present online", goal: "Set up your camera, sound and screen, keep attention, and prepare a backup plan.", seconds: 108, file: "2-3-present-online" },
+          { id: "2.4", title: "Rehearse and manage nerves", goal: "Rehearse aloud with a timer, and use a simple routine to stay calm on the day.", seconds: 102, file: "2-4-rehearse-and-manage-nerves" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "interview-skills",
+    title: "Interview Skills",
+    area: "Communication",
+    summary: "Prepare for interviews: your story, answers with examples, hard questions and the salary conversation.",
+    level: "beginner",
+    interests: ["communication"],
+    skills: ["Interviewing", "Interview Preparation", "Job Search", "Career Development"],
+    status: "live",
+    modules: [
+      {
+        title: "Prepare",
+        lessons: [
+          { id: "1.1", title: "Research the role and the company", goal: "Read a job description closely, match your experience to it, and find out what you need to know about the employer.", seconds: 96, file: "1-1-research-the-role-and-the-company" },
+          { id: "1.2", title: "Tell your story", goal: "Give a clear ninety-second answer to \"tell me about yourself\" that leads to the role.", seconds: 100, file: "1-2-tell-your-story" },
+          { id: "1.3", title: "Answer with examples", goal: "Answer a \"tell me about a time\" question with the STAR method in two minutes.", seconds: 102, file: "1-3-answer-with-examples" },
+          { id: "1.4", title: "Common questions, honest answers", goal: "Prepare honest answers about your strengths, a weakness, your reasons and a gap or change of field.", seconds: 96, file: "1-4-common-questions-honest-answers" },
+        ],
+      },
+      {
+        title: "In the room",
+        lessons: [
+          { id: "2.1", title: "Technical and case questions", goal: "Work through a technical or case question aloud, and respond well when you're stuck.", seconds: 99, file: "2-1-technical-and-case-questions" },
+          { id: "2.2", title: "Your own questions", goal: "Ask questions that help you judge the job, and read the answers you receive.", seconds: 92, file: "2-2-your-own-questions" },
+          { id: "2.3", title: "The salary conversation", goal: "Prepare a salary range, state it clearly at the right time, and compare the whole offer.", seconds: 100, file: "2-3-the-salary-conversation" },
+          { id: "2.4", title: "After the interview", goal: "Send a thank-you note, follow up, respond to an offer or a rejection, and improve for next time.", seconds: 90, file: "2-4-after-the-interview" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];
