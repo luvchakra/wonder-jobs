@@ -249,6 +249,15 @@ export interface Certificate {
   at: string;
   percent: number;
 }
+/** One test handed in, for the admin's analytics. */
+export interface TestEntry {
+  slug: string;
+  test: TestId;
+  percent: number;
+  passed: boolean;
+  at: string;
+  seconds: number;
+}
 export interface TestStanding {
   best: number;
   passed: boolean;

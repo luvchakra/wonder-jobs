@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import type { CourseLesson } from "@/domain/skills/courses";
 import { inline, type Reading, type ReadingBlock } from "@/domain/skills/reading";
 import { Button } from "@/components/common/Button";
+import { useLearnTime } from "@/components/skillup/learnTime";
 import { BlochSpheres, ChanceBars, CircuitDrawing } from "@/components/skillup/LessonFigures";
 
 /** Text with its **bold** and `code` parts. */
@@ -22,6 +23,11 @@ function Words({ children }: { children: string }) {
     ),
   );
 }
+
+const watchPage = (f: () => void) => {
+  document.addEventListener("visibilitychange", f);
+  return () => document.removeEventListener("visibilitychange", f);
+};
 
 const box = "overflow-x-auto rounded-[14px] border border-line";
 
@@ -100,6 +106,9 @@ function Block({ block: b }: { block: ReadingBlock }) {
 export function LessonReading({ course, lesson, done, last, onDone }: { course: string; lesson: CourseLesson; done: boolean; last: boolean; onDone: () => void }) {
   const [reading, setReading] = useState<Reading | null>(null);
   const [error, setError] = useState("");
+  const seen = useSyncExternalStore(watchPage, () => !document.hidden, () => false);
+  // A page left open isn't being read: at most twice the time the lesson takes.
+  useLearnTime(course, lesson.id, !!reading && seen, false, lesson.seconds * 2);
   const ask = useCallback(async (): Promise<Reading | string> => {
     try {
       const r = await fetch(`/api/skill-up/courses/reading?course=${encodeURIComponent(course)}&lesson=${encodeURIComponent(lesson.id)}`);

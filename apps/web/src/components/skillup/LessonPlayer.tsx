@@ -5,6 +5,7 @@ import { thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
 import { silence, useLessonAudio } from "./player/useLessonAudio";
 import { usePlayerPrefs } from "./player/usePlayerPrefs";
+import { useLearnTime } from "./learnTime";
 import { VideoPlayer } from "./player/VideoPlayer";
 
 interface Media {
@@ -62,9 +63,11 @@ export function LessonPlayer({
   const [media, setMedia] = useState<Media | null>(null);
   const picture = thumbnailOf(course, lesson.id);
   const [failure, setFailure] = useState<{ lesson: string; text: string } | null>(null);
+  const [running, setRunning] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const [prefs, change] = usePlayerPrefs();
+  useLearnTime(course, lesson.id, running, prefs.audioOnly);
   const touch = useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false);
   // A computer plays video in the background by itself; a phone needs the sound as a file of its own.
   const wantsSound = touch || prefs.audioOnly;
@@ -176,6 +179,7 @@ export function LessonPlayer({
             renewed.current = false;
             onPlaying();
           }}
+          onRunning={setRunning}
           onError={failed}
           onEnded={onEnded}
         />
