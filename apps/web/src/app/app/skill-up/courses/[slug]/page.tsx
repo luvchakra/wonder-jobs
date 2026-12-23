@@ -1,12 +1,14 @@
 "use client";
 import { use, useState } from "react";
-import { BookOpen, Check, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
+import { BookOpen, CircleCheck, GraduationCap, PlayCircle } from "lucide-react";
 import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { useCourses, useWatched } from "@/components/skillup/Courses";
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
+import { CourseAids, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
+import { useStudy } from "@/components/skillup/study/useStudy";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -47,6 +49,9 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
   // The lesson opened; until one is, the first not done yet (or the first, once all are).
   const [chosen, setChosen] = useState<CourseLesson>();
   const [playing, setPlaying] = useState(false);
+  const { study: loaded } = useStudy(course.slug);
+  // The lessons never wait for the quizzes, or fail with them.
+  const study = loaded && typeof loaded === "object" ? loaded : null;
   const lessons = lessonsOf(course);
   const current = chosen ?? progress.next ?? lessons[0];
   const open = (l: CourseLesson) => {
@@ -137,23 +142,14 @@ function CourseView({ course, courses }: { course: Course; courses: Course[] }) 
                     </li>
                   );
                 })}
+                {study && <ModuleStudy course={course} module={i + 1} study={study} />}
               </ol>
             </section>
           ))}
+          {study && <FinishStudy course={course} study={study} />}
+          {typeof loaded === "string" && <p className="border-t border-line px-4 py-3 text-[13px] text-ink-3">{loaded}</p>}
         </section>
-        <section aria-labelledby="learn" className="rounded-[18px] border border-line bg-surface p-4 md:p-5">
-          <h2 id="learn" className="text-[17px] font-semibold text-ink">
-            What you&apos;ll learn
-          </h2>
-          <ul className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-            {lessons.map((l) => (
-              <li key={l.id} className="flex gap-2 text-[14px] leading-snug text-ink-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
-                {l.goal}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <CourseAids course={course} study={study} />
       </div>
       {more.length > 0 && (
         <div className="mt-8">
