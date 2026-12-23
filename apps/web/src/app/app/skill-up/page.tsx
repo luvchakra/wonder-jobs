@@ -103,8 +103,6 @@ function Catalogue({ courses }: { courses: Course[] }) {
 
   return (
     <>
-      {/* A search or a topic puts its results straight under the box. */}
-      {browsing && <MyLearning learning={learning} courses={courses} suggested={suggested} />}
       <div className="flex flex-col gap-3">
         <div className="flex gap-2">
           <label className="relative flex h-12 min-w-0 flex-1 items-center rounded-full border border-line bg-surface shadow-xs focus-within:border-brand-400">
@@ -154,6 +152,7 @@ function Catalogue({ courses }: { courses: Course[] }) {
 
       {browsing ? (
         <div className="mt-6 flex flex-col gap-8">
+          <MyLearning learning={learning} courses={courses} suggested={suggested} />
           {suggested.length > 0 ? (
             <CourseRail title="Recommended for you" hint={said.length ? `For: ${said.slice(0, 4).join(", ")}${said.length > 4 ? ` and ${said.length - 4} more` : ""}` : undefined} action={{ label: "Change", onClick: () => setChoosing(true) }}>
               {suggested.map((s) => (

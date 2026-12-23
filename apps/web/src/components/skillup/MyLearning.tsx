@@ -79,7 +79,7 @@ const card = "min-w-0 rounded-[18px] border border-line bg-surface p-4";
 const heading = "text-[16px] font-semibold leading-tight text-ink";
 const quiet = "min-h-11 text-[13px] font-semibold text-brand-600 hover:underline";
 
-/** The top of Skill Up: the course to continue and the others being taken, beside the member's own path. */
+/** First under Skill Up's search and topics: the course to continue and the others being taken, beside the member's own path. */
 export function MyLearning({ learning, courses, suggested }: { learning: Learning; courses: Course[]; suggested: Suggestion[] }) {
   const { taking, path, current } = learning;
   const [editing, setEditing] = useState(false);
@@ -90,7 +90,7 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
   const from = Math.max(0, Math.min(path.findIndex((c) => !learning.done.includes(c)), path.length - STEPS));
   const steps = all || path.length <= STEPS + 1 ? path : path.slice(from, from + STEPS);
   return (
-    <div className={cn("mb-6 grid gap-3 md:gap-4", current && "md:grid-cols-2")}>
+    <div className={cn("grid gap-3 md:gap-4", current && "md:grid-cols-2")}>
       {current && (
         <section aria-labelledby={`${id}-now`} className={card}>
           <h2 id={`${id}-now`} className={cn(heading, "mb-3")}>
