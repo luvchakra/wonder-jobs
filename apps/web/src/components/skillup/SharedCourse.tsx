@@ -11,9 +11,9 @@ import { cn } from "@/lib/cn";
  * A course or lesson someone shared, for a visitor without an account: its picture, what it teaches and its lessons.
  * Watching needs an account, which leads straight back to what was shared.
  */
-export function SharedCourse({ course, lesson }: { course: Course; lesson?: CourseLesson }) {
+export function SharedCourse({ course, lesson, start, code }: { course: Course; lesson?: CourseLesson; /** The second the video starts at, when the sender chose one. */ start: number; code?: string }) {
   const share = courseShare(course, lesson);
-  const next = encodeURIComponent(sharedHref(course, lesson));
+  const next = encodeURIComponent(sharedHref(course, lesson, start, code));
   const picture = sharedPicture(course, lesson);
   const paid = course.offer;
   /** Something of it plays without paying: this lesson, or for the course any lesson. */
@@ -33,9 +33,9 @@ export function SharedCourse({ course, lesson }: { course: Course; lesson?: Cour
         )}
       </Link>
       <div className="p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-wide text-brand-600">Skill Up {share.noun}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wide text-brand-600">Shared with you · Skill Up {share.noun}</p>
         <h1 className="mt-2 text-[26px] font-semibold leading-tight text-ink">{share.title}</h1>
-        <p className="mt-2 text-[15px] text-ink-2">{present(share.facts).join(" · ")}</p>
+        <p className="mt-2 text-[15px] text-ink-2">{[...present(share.facts), ...(start ? [`Starts at ${clock(start)}`] : [])].join(" · ")}</p>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{share.details}</p>
         {paid && <Price offer={paid} large className="mt-4" />}
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">

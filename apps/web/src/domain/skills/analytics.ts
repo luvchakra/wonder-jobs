@@ -3,6 +3,7 @@ import { courseFor, isWritten, lessonKey, lessonsOf } from "./courses";
 import { INTERESTS, levelLabel } from "./courseCatalogue";
 import type { LastLessons } from "./learningPath";
 import { addDays, dayOf, type LearnDay } from "./learnLog";
+import type { ShareLog } from "./sharing";
 import type { StudyPack, TestEntry, TestId, TestStanding } from "./study";
 
 /**
@@ -22,8 +23,10 @@ export interface MemberLearning {
   asked: Record<string, [asked: number, right: number]>;
   certificates: { slug: string; at: string }[];
   days: Record<string, LearnDay>;
+  /** Links they shared, and others' that they opened. */
+  shares: ShareLog;
 }
-export const NOTHING_LEARNED: MemberLearning = { watched: [], last: {}, path: [], paused: [], saved: [], interests: [], results: {}, log: [], asked: {}, certificates: [], days: {} };
+export const NOTHING_LEARNED: MemberLearning = { watched: [], last: {}, path: [], paused: [], saved: [], interests: [], results: {}, log: [], asked: {}, certificates: [], days: {}, shares: { sent: [], got: [] } };
 
 /** A course as members see it, and whether any of them can open it. */
 export type ListedCourse = Course & { open: boolean };
@@ -113,6 +116,8 @@ export interface SkillUpAnalytics {
   /** Skills members saved to learn that no course teaches; only those saved by two or more. */
   wanted: { key: string; count: number }[];
   interests: { key: string; count: number; courses: number }[];
+  /** The period's links shared and opened, and what was shared most. */
+  sharing: { shared: number; opened: number; top: { key: string; count: number }[] };
   /** Of the period's time: on a phone or tablet, and with the sound alone. */
   touch: number | null;
   audio: number | null;
@@ -335,6 +340,19 @@ function findings(courses: readonly ListedCourse[], rows: readonly CourseFigures
 }
 
 /** `accounts`: every member, whether or not they've opened Skill Up. */
+function sharingOf(courses: readonly ListedCourse[], members: readonly MemberLearning[], from: string, to: string): SkillUpAnalytics["sharing"] {
+  const inside = (iso: string) => {
+    const d = dayOf(new Date(iso));
+    return d >= from && d <= to;
+  };
+  const names = new Map(courses.flatMap((c) => [[c.slug, c.title] as const, ...lessonsOf(c).map((l) => [lessonKey(c, l), `${c.title}: ${l.id} ${l.title}`] as const)]));
+  const sent = members.flatMap((m) => m.shares.sent.filter((s) => inside(s.at)));
+  const counts = new Map<string, number>();
+  for (const s of sent) counts.set(s.item, (counts.get(s.item) ?? 0) + 1);
+  const top = [...counts].flatMap(([item, count]) => (names.has(item) ? [{ key: names.get(item)!, count }] : [])).sort((a, b) => b.count - a.count);
+  return { shared: sent.length, opened: members.reduce((n, m) => n + m.shares.got.filter((s) => inside(s.at)).length, 0), top: top.slice(0, 8) };
+}
+
 export function skillUpAnalytics(courses: readonly ListedCourse[], members: readonly MemberLearning[], accounts: number, days: Period, at = new Date()): SkillUpAnalytics {
   const today = dayOf(at);
   const from = addDays(today, 1 - days);
@@ -382,6 +400,7 @@ export function skillUpAnalytics(courses: readonly ListedCourse[], members: read
     interests: INTERESTS.map((i) => ({ key: i.label, count: all((m) => m.interests.includes(i.id)), courses: open.filter((c) => c.interests.includes(i.id)).length }))
       .filter((i) => i.count)
       .sort((a, b) => b.count - a.count),
+    sharing: sharingOf(courses, members, from, today),
     touch: share(inPeriod.reduce((n, d) => n + d.touch, 0), seconds),
     audio: share(inPeriod.reduce((n, d) => n + d.audio, 0), seconds),
   };

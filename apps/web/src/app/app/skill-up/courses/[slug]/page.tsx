@@ -1,7 +1,7 @@
 "use client";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, CircleCheck, GraduationCap, Lock, PlayCircle } from "lucide-react";
+import { BookOpen, CircleCheck, GraduationCap, Lock, PlayCircle, Share2 } from "lucide-react";
 import { clock, courseMinutes, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { pathProgress, resumeLesson } from "@/domain/skills/learningPath";
@@ -18,7 +18,10 @@ import { useStudy } from "@/components/skillup/study/useStudy";
 import { CourseCommunity } from "@/components/network/related";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { courseShare, SKILL_UP_SHARE } from "@/components/skillup/share";
-import { ListingShare } from "@/wonderworks/listing/ShareButton";
+import { ShareCourse } from "@/components/skillup/ShareCourse";
+import type { PlayerControl } from "@/components/skillup/player/VideoPlayer";
+import { readShareCode, startOf } from "@/domain/skills/sharing";
+import { Button } from "@/components/common/Button";
 import { usePostAbout } from "@/wonderworks/chrome/postTarget";
 import { useCareerStore } from "@/store/career";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -27,15 +30,15 @@ import { cn } from "@/lib/cn";
 const BACK = { href: "/app/skill-up", label: "Skill Up" };
 
 /** A WonderWorks course: the lesson being watched or read, then every lesson by module. */
-export default function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ play?: string; path?: string; lesson?: string; coupon?: string }> }) {
+export default function CoursePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ play?: string; path?: string; lesson?: string; t?: string; r?: string; coupon?: string }> }) {
   const { slug } = use(params);
-  const { play, path, lesson, coupon } = use(searchParams);
+  const { play, path, lesson, t, r, coupon } = use(searchParams);
   const courses = useCourses();
   if (courses === undefined) return <PageLoading label="Opening the course…" />;
   if (courses === null) return <ErrorState page title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
   if (!course) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
-  return <CourseView key={`${course.slug} ${lesson ?? ""}`} course={course} courses={courses} shared={lesson} play={play === "1"} coupon={coupon} onPath={path === "1"} />;
+  return <CourseView key={`${course.slug} ${lesson ?? ""}`} course={course} courses={courses} shared={lesson} from={t} code={readShareCode(r)} play={play === "1"} coupon={coupon} onPath={path === "1"} />;
 }
 
 /** A lesson's thumbnail in the list, with a tick once it's watched or read; the plain icon for a course without thumbnails. */
@@ -72,7 +75,13 @@ function YourProgress({ course }: { course: Course }) {
   );
 }
 
-function CourseView({ course, courses, shared, play, coupon, onPath }: { course: Course; /** A coupon that came with the link. */ coupon?: string; courses: Course[]; /** The lesson a shared link names: shown first, wherever this member left off. */ shared?: string; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
+const ShareAction = ({ onClick, children }: { onClick: () => void; children: string }) => (
+  <Button variant="outline" icon={<Share2 className="size-4" aria-hidden />} onClick={onClick} className="shrink-0">
+    {children}
+  </Button>
+);
+
+function CourseView({ course, courses, shared, from, code, play, coupon, onPath }: { /** A coupon that came with the link. */ coupon?: string; /** The second a shared link starts its lesson at. */ from?: string; /** A shared link's code. */ code?: string; course: Course; courses: Course[]; /** The lesson a shared link names: shown first, wherever this member left off. */ shared?: string; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
   const watched = useWatched();
   const markWatched = useCareerStore((s) => s.markLessonWatched);
   const last = useLastLessons()[course.slug];
@@ -87,6 +96,15 @@ function CourseView({ course, courses, shared, play, coupon, onPath }: { course:
   const [ending, setEnding] = useState(false);
   const [replay, setReplay] = useState(0);
   const [wide, setWide] = useState(false);
+  const player = useRef<PlayerControl>(null);
+  const [sharing, setSharing] = useState<{ lesson?: CourseLesson; at: number; resume?: () => void }>();
+  // The video waits while the sheet is open, and goes on after if it was playing.
+  const share = (lesson?: CourseLesson) => setSharing({ lesson, ...(player.current?.hold() ?? { at: 0 }) });
+  const [start] = useState(() => {
+    const lesson = lessonsOf(course).find((l) => l.id === shared);
+    const at = startOf(from, lesson);
+    return lesson && at ? { lesson: lesson.id, at } : undefined;
+  });
   const { study: loaded } = useStudy(course.locked ? null : course.slug);
   // The lessons never wait for the quizzes, or fail with them.
   const study = loaded && typeof loaded === "object" ? loaded : null;
@@ -100,10 +118,15 @@ function CourseView({ course, courses, shared, play, coupon, onPath }: { course:
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the lesson it opened with
   }, []);
   // Once they start it or move on, a reload opens where they left off, not the shared lesson again.
+  useEffect(() => {
+    if (!code) return;
+    // Someone's link: kept under Shared with you, and counted for whoever sent it without saying who opened it.
+    void fetch("/api/skill-up/shares", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "open", code, course: course.slug, lesson: shared }), keepalive: true }).catch(() => {});
+  }, [code, course.slug, shared]);
   const moved = playing || chosen?.id !== shared;
   useEffect(() => {
-    if (shared && moved) window.history.replaceState(window.history.state, "", `${window.location.pathname}${onPath ? "?path=1" : ""}`);
-  }, [shared, moved, onPath]);
+    if ((shared || code) && moved) window.history.replaceState(window.history.state, "", `${window.location.pathname}${onPath ? "?path=1" : ""}`);
+  }, [shared, code, moved, onPath]);
   usePostAbout(course.limited ? null : { page: courseShare(course).url, title: course.title, module: SKILL_UP_SHARE });
   const open = (l: CourseLesson) => {
     setEnding(false);
@@ -136,7 +159,7 @@ function CourseView({ course, courses, shared, play, coupon, onPath }: { course:
   const more = courses.filter((c) => c.slug !== course.slug && c.area === course.area);
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader back={BACK} title={course.title} description={course.summary} actions={!course.limited && <ListingShare {...courseShare(course)} text="Share course" />} className="mb-3 md:mb-4" />
+      <PageHeader back={BACK} title={course.title} description={course.summary} actions={!course.limited && <ShareAction onClick={() => share()}>Share course</ShareAction>} className="mb-3 md:mb-4" />
       <p className="mb-4 text-[13px] text-ink-3">
         <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {progress.total} lessons · {courseMinutes(course)} min{isWritten(course) ? " to read" : " · English captions"}
       </p>
@@ -171,9 +194,12 @@ function CourseView({ course, courses, shared, play, coupon, onPath }: { course:
               }}
               onPlaying={() => setEnding(false)}
               onEnded={ended}
+              start={start}
+              control={player}
+              onShare={course.limited ? undefined : () => share(current)}
             />
           )}
-          {onPath && <PathStrip course={course} courses={courses} ended={ending} />}
+          {onPath && <PathStrip course={course} courses={courses} ended={ending} hold={!!sharing} />}
           <div className="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
             <div className="min-w-0">
               <h2 className="text-[17px] font-semibold text-ink">
@@ -181,7 +207,7 @@ function CourseView({ course, courses, shared, play, coupon, onPath }: { course:
               </h2>
               <p className="text-[14px] text-ink-3">{current.goal}</p>
             </div>
-            {!course.limited && <ListingShare key={current.id} {...courseShare(course, current)} text={current.written ? "Share lesson" : "Share video"} className="shrink-0" />}
+            {!course.limited && <ShareAction onClick={() => share(current)}>{current.written ? "Share lesson" : "Share video"}</ShareAction>}
           </div>
           {lessons.length > 0 && current.written && (
             <LessonReading
@@ -244,6 +270,17 @@ function CourseView({ course, courses, shared, play, coupon, onPath }: { course:
             ))}
           </CourseRail>
         </div>
+      )}
+      {sharing && (
+        <ShareCourse
+          course={course}
+          lesson={sharing.lesson}
+          at={sharing.at}
+          onClose={() => {
+            sharing.resume?.();
+            setSharing(undefined);
+          }}
+        />
       )}
     </div>
   );
