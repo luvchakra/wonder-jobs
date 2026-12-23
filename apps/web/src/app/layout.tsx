@@ -49,7 +49,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f6fb",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -60,6 +59,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // data-ui is set by the early script before React hydrates, so its mismatch on <html> is expected.
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${geistMono.variable} ${inter.variable} ${jakarta.variable} h-full antialiased`}>
       <head>
+        {/* The phone's status bar. Our own tag, not `viewport.themeColor`: Next writes that one again on every page change,
+            which put the first UI's grey back over the third UI's white (lib/ui.tsx sets it). */}
+        <meta name="theme-color" content="#f6f6fb" />
         {/* impact.com affiliate site verification (owner, 2026-11-05). It reads a `value` attribute, which Next's metadata
             API can't write (it writes `content`), so the tag is plain markup. */}
         <meta name="impact-site-verification" {...{ value: "e7bc1d92-3f06-475c-bd7d-2d308db27727" }} />
