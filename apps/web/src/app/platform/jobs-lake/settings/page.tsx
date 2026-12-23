@@ -93,7 +93,7 @@ export default function SettingsPage() {
     <>
       <PageTitle
         title="Feature switches"
-        subtitle="Look is set here. Every other switch is read-only: an environment variable, so each change is a deploy-time decision and is reversible without code."
+        subtitle="Look and Skill Up tests are set here. Every other switch is read-only: an environment variable, so each change is a deploy-time decision and is reversible without code."
         actions={
           <Link href="/platform/jobs-lake/protocols" className="text-[13px] font-medium text-brand-600 hover:underline">
             WorksLake protocol
@@ -105,6 +105,14 @@ export default function SettingsPage() {
       {data && (
         <div className="flex flex-col gap-4">
           <LookPanel />
+          <Panel title="Skill Up tests">
+            <div className="flex flex-col gap-2 text-[13px] sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-ink-3">Time, pass marks, tries, question types and certificates for every course&apos;s quizzes and exam.</span>
+              <Link href="/platform/jobs-lake/skill-up" className="inline-flex min-h-11 items-center font-medium text-brand-600 hover:underline">
+                Set the rules
+              </Link>
+            </div>
+          </Panel>
           <Panel title="Feature flags">
             <ul className="divide-y divide-line">
               {FLAG_INFO.map((f) => (
