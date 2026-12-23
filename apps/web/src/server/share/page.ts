@@ -3,6 +3,7 @@ import { WORK_MODE_LABEL } from "@/domain/jobs/types";
 import { JOB_TYPE_LABEL, jobTypeOf } from "@/domain/jobs/jobType";
 import { shareFacts } from "@/domain/jobs/share";
 import { sharedJob } from "@/app/j/[id]/data";
+import { SKILL_UP_SHARE } from "@/components/skillup/share";
 import { sharedListing } from "./listing";
 import type { SummaryInput } from "./summary";
 import type { ListingShareProps } from "@/wonderworks/listing/ShareButton";
@@ -57,7 +58,7 @@ export async function sharedFor(page: string): Promise<Shared | null> {
   const s = /^\/s\/([a-z]{1,30})\/([^/?#]{1,200})$/.exec(page);
   if (!s) return null;
   const listing = await sharedListing(s[1], s[2]);
-  return listing ? { kind: "listing", key: `s:${s[1]}:${decodeURIComponent(s[2])}`, module: s[1], listing, input: listing } : null;
+  return listing ? { kind: "listing", key: `s:${s[1]}:${decodeURIComponent(s[2])}`, module: s[1], listing, input: s[1] === SKILL_UP_SHARE ? { ...listing, ownWords: true } : listing } : null;
 }
 
 /** Which of a module's headline facts names the organisation (see each module's `share.ts`); the marketplace's never does. */

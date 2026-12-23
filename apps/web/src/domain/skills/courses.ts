@@ -33,6 +33,8 @@ export interface Course {
   status: "draft" | "live";
   /** Renamed by an admin: its thumbnail has the first title on it, so the drawn cover is used. */
   plainCover?: true;
+  /** Not open to every member (a plan's, chosen people's, not open yet or hidden): it can't be shared. */
+  limited?: true;
   /** Sent only to a platform admin: who sees this course, when that isn't everyone. */
   note?: string;
 }

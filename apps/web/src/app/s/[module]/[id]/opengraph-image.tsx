@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 import { brandMarkDataUri } from "@/server/brandMark";
+import { SKILL_UP_SHARE, sharedPicture } from "@/components/skillup/share";
+import { sharedCourse, thumbnailPng } from "@/server/skillup/share";
 import { sharedListing } from "@/server/share/listing";
 
 export const runtime = "nodejs";
@@ -16,6 +18,12 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trim
  */
 export default async function SharedListingImage({ params }: { params: Promise<{ module: string; id: string }> }) {
   const { module, id } = await params;
+  // A course or lesson is known by its thumbnail, which already carries its title.
+  if (module === SKILL_UP_SHARE) {
+    const found = await sharedCourse(id).catch(() => null);
+    const png = found && (await thumbnailPng(sharedPicture(found.course, found.lesson), size.width, size.height));
+    if (png) return new Response(new Uint8Array(png), { headers: { "content-type": contentType, "cache-control": "public, max-age=600, s-maxage=3600" } });
+  }
   const l = await sharedListing(module, id);
   const chips = (l?.facts ?? []).filter((x): x is string => !!x).slice(0, 4);
   return new ImageResponse(

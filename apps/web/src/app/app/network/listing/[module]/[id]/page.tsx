@@ -5,6 +5,8 @@ import { SharedListingView } from "@/wonderworks/listing/SharedListingView";
 import { BackButton } from "@/components/network/community";
 import { OpenListing } from "@/components/network/OpenListing";
 import { sharedListing } from "@/server/share/listing";
+import { redirect } from "next/navigation";
+import { SKILL_UP_SHARE, readShareId, sharedHref } from "@/components/skillup/share";
 
 type Props = { params: Promise<{ module: string; id: string }> };
 
@@ -21,6 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function NetworkListingPage({ params }: Props) {
   const { module, id } = await params;
+  if (module === SKILL_UP_SHARE) {
+    // The course's own page says so when it isn't open to this member.
+    const { slug, lesson } = readShareId(decodeURIComponent(id));
+    redirect(sharedHref({ slug }, lesson ? { id: lesson } : undefined));
+  }
   const l = await sharedListing(module, id);
   const m = l ? MODULES.find((x) => x.id === l.module) : undefined;
   return (
