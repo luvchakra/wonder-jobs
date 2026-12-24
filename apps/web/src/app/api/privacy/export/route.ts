@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 /** "Download my data" (GDPR Art. 15 & 20, DPDP s.11): everything held about this account, as JSON. */
 export async function GET() {
-  const session = await requireSession();
+  const session = await requireSession({ beforeNotice: true });
   if (session instanceof NextResponse) return session;
   const rl = rateLimit(`privacy-export:${session.tenantId}`, { capacity: 3, refillPerSec: 1 / 1200 });
   if (!rl.ok) return NextResponse.json({ error: "You've just downloaded your data. Try again in a few minutes." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });

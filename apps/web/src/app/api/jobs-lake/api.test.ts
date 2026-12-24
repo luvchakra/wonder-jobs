@@ -5,7 +5,7 @@ import type { Job } from "@/domain/jobs/types";
 const session = vi.fn();
 vi.mock("@/server/auth", () => {
   class AuthRequiredError extends Error {}
-  return { AuthRequiredError, getSession: () => session() };
+  return { AuthRequiredError, getSession: () => session(), noticeState: async () => "accepted" };
 });
 vi.mock("@/lib/auth/config", () => ({ authConfigured: () => true }));
 /* Connectors: deterministic, so REST and MCP can be compared; DNS: public addresses only. */

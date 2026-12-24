@@ -11,7 +11,7 @@ const Body = z.object({ confirm: z.literal(true) }).strict();
 
 /** Cancel a Razorpay subscription at the end of the paid cycle. Takes effect when Razorpay confirms. */
 export async function POST(req: Request) {
-  const session = await requireSession();
+  const session = await requireSession({ beforeNotice: true });
   if (session instanceof NextResponse) return session;
   const rl = rateLimit(`cancel:${session.tenantId}`, { capacity: 3, refillPerSec: 0.02 });
   if (!rl.ok) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });

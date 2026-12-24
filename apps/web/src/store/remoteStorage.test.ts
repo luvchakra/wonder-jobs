@@ -77,6 +77,37 @@ describe("remoteStorage", () => {
     expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
   });
 
+  it("while the privacy notice isn't accepted, a new device neither reads as empty nor saves over the account's copy", async () => {
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      calls.push({ url, method: init?.method ?? "GET" });
+      return new Response("{}", { status: 428 });
+    });
+    const career = createRemoteStorage<{ name: string }>();
+    let answered = false;
+    void Promise.resolve(career.getItem("wj.career")).then(() => (answered = true));
+    await vi.advanceTimersByTimeAsync(0);
+    career.setItem("wj.career", { state: { name: "" }, version: 1 });
+    await vi.runAllTimersAsync();
+    expect(answered).toBe(false);
+    expect(localStorage.getItem("wj.career")).toBeNull();
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
+  });
+
+  it("a change refused because the notice changed is kept and sent after accepting", async () => {
+    localStorage.setItem("wj.career", JSON.stringify({ state: { name: "Before" }, version: 1 }));
+    const career = createRemoteStorage<{ name: string }>();
+    career.getItem("wj.career");
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 428 }));
+    career.setItem("wj.career", { state: { name: "After" }, version: 1 });
+    await vi.runAllTimersAsync();
+
+    __resetRemoteStorage();
+    vi.stubGlobal("fetch", fakeFetch(calls, { "wj.career": { state: { state: { name: "Before" }, version: 1 }, version: 1, updatedAt: "2026-01-01T00:00:00Z" } }));
+    createRemoteStorage<{ name: string }>().getItem("wj.career");
+    await vi.runAllTimersAsync();
+    expect(calls.find((c) => c.method === "PUT")?.body).toContain("After");
+  });
+
   it("returns the local copy synchronously and revalidates in the background", async () => {
     localStorage.setItem("wj.ui", JSON.stringify({ state: { local: true }, version: 1 }));
     const changed: string[] = [];

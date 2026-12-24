@@ -48,7 +48,7 @@ export async function createTestAccount(tag = "auth"): Promise<TestAccount> {
 /**
  * Records the test account's acceptance of the current privacy notice, as the in-app gate would, so
  * specs about other flows aren't interrupted by it. Best-effort: a project without migration 0008
- * simply shows the gate (which then lets the candidate continue).
+ * shows the gate, and the server refuses the account's requests.
  */
 async function acceptPrivacyNotice(id: string): Promise<void> {
   const admin = adminClient();
