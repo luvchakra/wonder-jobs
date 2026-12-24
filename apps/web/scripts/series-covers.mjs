@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Draws the covers of the course series (domain/skills/courseSeries.ts), in the style of the courses' thumbnails:
- * `public/courses/series/<id>.webp` for a wide screen and `<id>-phone.webp` for a phone. All of it is our own drawing,
+ * `public/courses/series/<id>.webp` for a wide screen and `<id>-phone.webp`, a slim band, for a phone. All of it is our own drawing,
  * with Lucide's icons. The series' name isn't in the picture: the page writes it over the left side, which is kept clear.
  *
  *   node scripts/series-covers.mjs [id …]     only those series; all of them for none
@@ -75,9 +75,9 @@ const SERIES = {
 
 function draw([family, art, icons], phone) {
   const [dark, mid, bright] = COLOURS[family];
-  const [w, h] = phone ? [1080, 432] : [1920, 480];
-  const [cx, cy, k] = phone ? [815, 216, 0.88] : [1440, 240, 0.98];
-  const spots = phone ? [[-250, -140, 74, -8], [-236, 146, 66, 7], [244, -146, 70, 8], [240, 140, 78, -6]] : [[-344, -122, 96, -8], [-300, 128, 82, 7], [330, -118, 88, 8], [350, 116, 100, -6]];
+  const [w, h] = phone ? [1080, 216] : [1920, 480];
+  const [cx, cy, k] = phone ? [884, 108, 0.47] : [1440, 240, 0.98];
+  const spots = phone ? [[-284, -100, 104, -8], [-272, 104, 94, 7], [288, -102, 98, 8], [284, 100, 106, -6]] : [[-344, -122, 96, -8], [-300, 128, 82, 7], [330, -118, 88, 8], [350, 116, 100, -6]];
   const rays = Array.from({ length: 24 }, (_, i) => [i, i + 0.5].map((n) => (n * Math.PI) / 12)).map(([a, b]) => `<path d="M${cx} ${cy} L${cx + 2200 * Math.cos(a)} ${cy + 2200 * Math.sin(a)} L${cx + 2200 * Math.cos(b)} ${cy + 2200 * Math.sin(b)}z"/>`).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>
 <linearGradient id="bg" x1="0" x2="1" y1="0" y2=".25"><stop offset="0" stop-color="${dark}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${bright}"/></linearGradient>

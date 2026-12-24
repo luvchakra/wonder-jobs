@@ -58,3 +58,14 @@ test("a course for sale keeps its price and its lock under its tab", async ({ pa
   await expect(page.getByRole("button", { name: /^Buy/ }).first()).toBeVisible();
   await expect(page.getByLabel("Opens when you buy the course").first()).toBeAttached();
 });
+
+test("on a phone the cover is a slim band, and Start course is on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // A long series name, and a course title on two lines.
+  for (const slug of ["iam-season-2", "python-for-data-analysis-season-2"]) {
+    await openApp(page, at(slug));
+    const start = await page.getByRole("button", { name: "Start course" }).boundingBox();
+    const bar = await page.locator("[data-bottom-bar]").filter({ visible: true }).boundingBox();
+    expect(start!.y + start!.height, slug).toBeLessThanOrEqual(bar!.y);
+  }
+});
