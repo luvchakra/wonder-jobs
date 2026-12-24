@@ -11,11 +11,11 @@ import { cn } from "@/lib/cn";
 import { Words } from "./Question";
 import { assignmentHref, testHref } from "./useStudy";
 
-function Row({ href, icon, title, note, done }: { href: string; icon: React.ReactNode; title: string; note: string; done?: boolean }) {
+function Row({ href, icon, title, note, done, slim }: { /** The icon alone, in a list without pictures. */ slim?: boolean; href: string; icon: React.ReactNode; title: string; note: string; done?: boolean }) {
   return (
     <li className="border-t border-line">
-      <Link href={href} className="flex min-h-[56px] items-center gap-3 px-3 py-1.5 hover:bg-bg-soft">
-        <span className="grid h-10 w-[92px] shrink-0 place-items-center rounded-[8px] bg-brand-50 text-brand-700">{icon}</span>
+      <Link href={href} className={cn("flex items-center gap-3 py-1.5 hover:bg-bg-soft", slim ? "min-h-12 px-4" : "min-h-[56px] px-3")}>
+        <span className={slim ? "shrink-0 text-ink-3" : "grid h-10 w-[92px] shrink-0 place-items-center rounded-[8px] bg-brand-50 text-brand-700"}>{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-medium leading-snug text-ink">{title}</span>
           <span className="block text-[12px] text-ink-3">{note}</span>
@@ -31,20 +31,20 @@ const best = (study: StudyView, test: TestId) => {
 };
 
 /** A module's quiz and assignment, under its lessons in the course's contents. */
-export function ModuleStudy({ course, module, study }: { course: Course; module: number; study: StudyView }) {
+export function ModuleStudy({ course, module, study, slim }: { course: Course; module: number; study: StudyView; slim?: boolean }) {
   const quiz = study.quizzes.find((q) => q.module === module);
   const assignment = study.assignments.find((a) => a.module === module);
   const test: TestId = `quiz-${module}`;
   return (
     <>
-      {quiz && testOn(test, course.slug, study.rules) && <Row href={testHref(course.slug, test)} icon={<ListChecks className="size-5" aria-hidden />} title={testName(test, course.modules)} note={study.running.includes(test) ? "Started: carry on" : `${quiz.questions} questions${best(study, test)}`} done={study.results[test]?.passed} />}
-      {assignment && <Row href={assignmentHref(course.slug, module)} icon={<PencilLine className="size-5" aria-hidden />} title={`Assignment: ${assignment.title}`} note={`About ${assignment.minutes} min`} done={!!assignment.saved} />}
+      {quiz && testOn(test, course.slug, study.rules) && <Row slim={slim} href={testHref(course.slug, test)} icon={<ListChecks className="size-5" aria-hidden />} title={testName(test, course.modules)} note={study.running.includes(test) ? "Started: carry on" : `${quiz.questions} questions${best(study, test)}`} done={study.results[test]?.passed} />}
+      {assignment && <Row slim={slim} href={assignmentHref(course.slug, module)} icon={<PencilLine className="size-5" aria-hidden />} title={`Assignment: ${assignment.title}`} note={`About ${assignment.minutes} min`} done={!!assignment.saved} />}
     </>
   );
 }
 
 /** The final assessment, the exam and the certificate, at the end of the course's contents. */
-export function FinishStudy({ course, study }: { course: Course; study: StudyView }) {
+export function FinishStudy({ course, study, slim }: { course: Course; study: StudyView; slim?: boolean }) {
   const { slug } = course;
   const assessment = testOn("assessment", slug, study.rules) && study.assessmentQuestions > 0;
   const exam = testOn("exam", slug, study.rules);
@@ -56,9 +56,9 @@ export function FinishStudy({ course, study }: { course: Course; study: StudyVie
         Finish the course
       </h3>
       <ul>
-        {assessment && <Row href={testHref(slug, "assessment")} icon={<ClipboardList className="size-5" aria-hidden />} title="Final assessment" note={study.running.includes("assessment") ? "Started: carry on" : `${study.assessmentQuestions} questions${best(study, "assessment")}`} done={study.results.assessment?.passed} />}
-        {exam && <Row href={testHref(slug, "exam")} icon={locked ? <Lock className="size-5" aria-hidden /> : <GraduationCap className="size-5" aria-hidden />} title="Certification exam" note={study.running.includes("exam") ? "Started: carry on" : locked ? "Opens when you pass the assessment" : `${study.rules.examQuestions} questions · ${study.rules.examMinutes} min${best(study, "exam")}`} done={study.results.exam?.passed} />}
-        {study.certificate && <Row href={`/certificate/${study.certificate.code}`} icon={<Award className="size-5" aria-hidden />} title="Your certificate" note="Print it, save it or share its link" />}
+        {assessment && <Row slim={slim} href={testHref(slug, "assessment")} icon={<ClipboardList className="size-5" aria-hidden />} title="Final assessment" note={study.running.includes("assessment") ? "Started: carry on" : `${study.assessmentQuestions} questions${best(study, "assessment")}`} done={study.results.assessment?.passed} />}
+        {exam && <Row slim={slim} href={testHref(slug, "exam")} icon={locked ? <Lock className="size-5" aria-hidden /> : <GraduationCap className="size-5" aria-hidden />} title="Certification exam" note={study.running.includes("exam") ? "Started: carry on" : locked ? "Opens when you pass the assessment" : `${study.rules.examQuestions} questions · ${study.rules.examMinutes} min${best(study, "exam")}`} done={study.results.exam?.passed} />}
+        {study.certificate && <Row slim={slim} href={`/certificate/${study.certificate.code}`} icon={<Award className="size-5" aria-hidden />} title="Your certificate" note="Print it, save it or share its link" />}
       </ul>
     </section>
   );
@@ -116,14 +116,16 @@ export function CourseResources({ course, study }: { course: Course; study: Stud
 type Tab = "learn" | "terms" | "summary";
 
 /** Under the lesson: what the course teaches, key terms (as a list or flashcards) and a one-page summary. */
-export function CourseAids({ course, study }: { course: Course; study: StudyView | null }) {
-  const [tab, setTab] = useState<Tab>("learn");
+export function CourseAids({ course, study, told }: { course: Course; study: StudyView | null; /** The page already lists what it teaches: only the key terms and the summary. */ told?: boolean }) {
+  const [chosen, setTab] = useState<Tab>("learn");
   const lessons = lessonsOf(course);
   const items: { value: Tab; label: string }[] = [
-    { value: "learn", label: "Overview" },
+    ...(told ? [] : [{ value: "learn" as const, label: "Overview" }]),
     ...(study?.terms.length ? [{ value: "terms" as const, label: "Key terms" }] : []),
     ...(study?.sheet.length ? [{ value: "summary" as const, label: "Summary" }] : []),
   ];
+  if (!items.length) return null;
+  const tab = items.some((i) => i.value === chosen) ? chosen : items[0].value;
   return (
     <section aria-labelledby="learn" className="min-w-0 rounded-[18px] border border-line bg-surface p-4 md:p-5">
       {items.length > 1 ? (
@@ -135,7 +137,7 @@ export function CourseAids({ course, study }: { course: Course; study: StudyView
         </>
       ) : (
         <h2 id="learn" className="text-[17px] font-semibold text-ink">
-          What you&apos;ll learn
+          {tab === "learn" ? "What you'll learn" : items[0].label}
         </h2>
       )}
       {tab === "learn" && (

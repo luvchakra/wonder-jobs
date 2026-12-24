@@ -47,7 +47,7 @@ export function QubitBall({ q, arrow, turning, turned, crowded }: { /** Three ac
           e.preventDefault();
           ball.current?.spin(...by);
         }}
-        className="relative aspect-square max-h-[min(24vh,260px)] w-full cursor-grab overflow-hidden rounded-[10px] active:cursor-grabbing"
+        className="relative aspect-square max-h-[min(24vh,260px)] w-full group-data-full/full:max-h-[42vh] cursor-grab overflow-hidden rounded-[10px] active:cursor-grabbing"
       >
         {flat && <p className="grid h-full place-items-center px-2 text-center text-[12px] text-ink-3">This browser can&apos;t draw in 3D. The odds below still work.</p>}
       </div>

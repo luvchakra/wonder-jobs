@@ -24,7 +24,8 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
 type Start = { state: "owned" } | { state: "pay"; orderId: string; amount: number; currency: string; keyId: string; title: string; email: string | null };
 
 /** The course's price and one press to buy it, with room for a coupon. */
-export function BuyCourse({ course, offer, code }: { course: Course; offer: CourseOffer; /** A coupon that came with the link. */ code?: string }) {
+export function BuyCourse({ course, offer, code, bare }: { /** Inside a card of its own. */ bare?: boolean; course: Course; offer: CourseOffer; /** A coupon that came with the link. */ code?: string }) {
+  const box = bare ? "scroll-mt-20" : "mb-4 max-w-xl scroll-mt-20 rounded-[16px] border border-line bg-surface p-4";
   const [typing, setTyping] = useState(!!code);
   const [typed, setTyped] = useState(code ?? "");
   const [applied, setApplied] = useState<{ code: string; amount: number }>();
@@ -83,7 +84,7 @@ export function BuyCourse({ course, offer, code }: { course: Course; offer: Cour
 
   if (confirming)
     return (
-      <section id="buy" aria-label="Buy this course" className="mb-4 max-w-xl rounded-[16px] border border-line bg-surface p-4">
+      <section id="buy" aria-label="Buy this course" className={box}>
         <p role="status" className="text-[14px] text-ink-2">
           {busy ? "Confirming your payment with Razorpay…" : "Your payment is with Razorpay. The course opens as soon as they confirm it; don't pay again."}
         </p>
@@ -95,7 +96,7 @@ export function BuyCourse({ course, offer, code }: { course: Course; offer: Cour
       </section>
     );
   return (
-    <section id="buy" aria-label="Buy this course" className="mb-4 max-w-xl scroll-mt-20 rounded-[16px] border border-line bg-surface p-4">
+    <section id="buy" aria-label="Buy this course" className={box}>
       <Price offer={{ amount, list: offer.list }} large />
       {applied ? (
         <p className="mt-0.5 text-[13px] text-ink-3">

@@ -13,7 +13,7 @@ export default function TestPage({ params }: { params: Promise<{ slug: string; t
   const courses = useCourses();
   const { study } = useStudy(slug);
   if (courses === undefined || study === undefined) return <PageLoading label="Opening the test…" />;
-  const back = { label: "Back to the course", href: `/app/skill-up/courses/${slug}` };
+  const back = { label: "Back to the course", href: `/app/skill-up/courses/${slug}?learn=1` };
   if (courses === null || typeof study === "string") return <ErrorState page title="Couldn't open the test" body={typeof study === "string" ? study : "Check your connection and try again."} actions={[{ label: "Try again", onClick: () => window.location.reload() }, { ...back, variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
   if (!course || !study || !isTestId(test)) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This test isn't available" body="It may not be open yet." action={back} />;
