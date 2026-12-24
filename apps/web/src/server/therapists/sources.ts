@@ -66,7 +66,7 @@ export const THERAPISTS_SOURCES: SourceRecord[] = [
     description: "Counselling, psychotherapy and psychology practices and mental-health clinics mapped in OpenStreetMap (open data, ODbL). Collected weekly by the data gateway, never asked per search. Practices only; no phone, email or address is copied, and nothing about a practice is checked or claimed.",
     status: "active",
     // The licence (ODbL) is clear and the credit is shown; what the owner confirms is where the weekly collection runs.
-    statusReason: "terms pending: confirm the Overpass endpoint. The public overpass-api.de asks commercial use to run its own or a paid server; the gateway source starts paused until you pick one and press Test & Activate.",
+    statusReason: "Open data (ODbL), collected weekly from Geofabrik's free India extract; the gateway source starts paused until you press Test & Activate.",
     roleFamilies: [],
     config: { kind: "builtin" },
     limits: DEFAULT_LIMITS,

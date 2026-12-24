@@ -7,6 +7,7 @@ vi.mock("./registry", async (orig) => {
   return { ...real, runConnector: (...a: unknown[]) => connector(...a), isAvailable: async () => true };
 });
 
+import { NeedsSetupError } from "./registry";
 import { __MemoryStore, __setJobsLakeStore, jobsLakeStore } from "./store";
 import { gatewayRefreshStamp, isGatewayFed, lastGatewayRefresh, refreshGatewayListings } from "./warm";
 import { saveScheduler } from "@/server/scheduler/store";
@@ -51,6 +52,16 @@ describe("refreshGatewayListings — the one step that brings gateway listings i
     await refreshGatewayListings(["therapists"]);
     await refreshGatewayListings(["therapists"]);
     expect(await jobsLakeStore().listOpportunities({ module: "therapists" })).toHaveLength(1);
+  });
+
+  it("a source nothing collects yet is neither a failure nor an empty run", async () => {
+    connector.mockImplementation(async (src: { id: string }) => {
+      if (src.id === "svc_fresha") throw new NeedsSetupError("isn't being collected");
+      return { jobs: [], warnings: [] };
+    });
+    const r = await refreshGatewayListings(["services"]);
+    expect(r.failed).toEqual([]);
+    expect(await jobsLakeStore().listRuns({ sourceId: "svc_fresha" })).toEqual([]);
   });
 
   it("with no modules named, refreshes every module; a failing source is reported and the rest carry on", async () => {

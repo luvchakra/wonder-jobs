@@ -1,13 +1,19 @@
-# Weekly OpenStreetMap collection for Talent & Services and Therapists, run here rather than in the app: Overpass
-# queries can take minutes, longer than a serverless call allows (2026-11-02). The script asks the public Overpass
-# servers one query at a time, then delivers the businesses to the app (/api/cron/gateway-ingest), which checks and
-# stores them. Needs the repository secret CRON_SECRET (same value as on Vercel).
+# Weekly OpenStreetMap collection for Talent & Services and Therapists, run here rather than in the app. It downloads
+# Geofabrik's free extract of India (one file, about 1.6 GB, rebuilt daily), keeps the named trades and practices, and
+# delivers each catalogue source's share to the app (/api/cron/gateway-ingest), which checks and stores them. The public
+# Overpass servers are no longer asked: they aren't for commercial apps and answered few of the queries (WJ-1170).
+# Needs the repository secret CRON_SECRET (same value as on Vercel).
 name: OpenStreetMap collection
 
 on:
   schedule:
     - cron: "23 2 * * 1" # Mondays 07:53 IST
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Count only: deliver nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,7 +25,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 60
     env:
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       SITE: ${{ vars.SITE_URL || 'https://works.wonderapps.biz' }}
@@ -28,5 +34,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Collect and deliver
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet osmium==4.4.0
+      - name: Download the India extract
+        run: curl -fsSL --retry 5 --retry-delay 30 --retry-all-errors -A "WorksLakeGateway/1.0 (WonderWorks weekly OpenStreetMap collection; +https://works.wonderapps.biz)" -o "$RUNNER_TEMP/india.osm.pbf" https://download.geofabrik.de/asia/india-latest.osm.pbf
+      - name: Keep the named trades and practices
+        run: python apps/data-gateway/scripts/osm-extract.py "$RUNNER_TEMP/india.osm.pbf" "$RUNNER_TEMP/osm.jsonl"
+      - name: Deliver to the app
+        env:
+          FEATURES: ${{ runner.temp }}/osm.jsonl
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
         run: node apps/data-gateway/scripts/osm-collect.mjs

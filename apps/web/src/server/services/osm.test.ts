@@ -3,12 +3,13 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
-const gateway = vi.hoisted(() => ({ calls: [] as Record<string, unknown>[], configured: true, rows: [] as unknown[] }));
+const gateway = vi.hoisted(() => ({ calls: [] as Record<string, unknown>[], configured: true, rows: [] as GatewayListing[] }));
 vi.mock("@/server/gateway/listings", () => ({
   gatewayListings: vi.fn(async (_module: string, input: Record<string, unknown>) => {
     gateway.calls.push(input);
     const offset = (input.offset as number) ?? 0;
-    return { configured: gateway.configured, results: gateway.rows.slice(offset, offset + ((input.limit as number) ?? 50)), sources: [] };
+    const mine = (n: string) => !!(input.sourceNames as string[] | undefined)?.includes(n) || !!(input.sourceMatch as ((n: string) => boolean) | undefined)?.(n);
+    return { configured: gateway.configured, results: gateway.rows.filter((r) => mine(r.sourceName)).slice(offset, offset + ((input.limit as number) ?? 50)), sources: [] };
   }),
 }));
 
@@ -78,6 +79,11 @@ describe("reading what the gateway collected", () => {
     expect(fetched).not.toHaveBeenCalled();
     // No place asked: every collected business of that trade (those in a city, from this gateway source, once each).
     expect((await fetchOsmBusinesses({ query: "ac", locations: [] }, needsSetup)).map((j) => j.company).sort()).toEqual(["CoolAir Pune", "Mumbai Cooling", "Somewhere Else AC"]);
+  });
+
+  it("asks for its own listings only, so another source's hundreds never fill its pages", async () => {
+    gateway.rows = [...Array.from({ length: 600 }, (_, i) => listing(`h/${i}`, `Designer ${i}`, {}, { sourceName: "Houzz (houzz.in)" })), ...rows()];
+    expect((await fetchOsmBusinesses({ query: "", locations: ["Mumbai"] }, needsSetup)).map((j) => j.company)).toEqual(["Mumbai Cooling"]);
   });
 
   it("pages through a trade a hundred at a time, and stops at a short page", async () => {

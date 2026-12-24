@@ -8,7 +8,7 @@
     "IN"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm Fresha's terms allow automated reading of its public city pages (the owner confirms). Checked 2026-11-29: robots.txt (User-agent *) disallows /search*, /pba and /invoice, not /lp/; each city page lists salons and spas as schema.org LocalBusiness (name, town, rating, own page). Only that is read: never phone, email or street; staff profiles are never read.",
+  "permissionEvidence": "terms pending: Fresha's terms (terms.fresha.com/terms-use, read 2026-12-24) forbid scraping, storing its content and web crawlers: written permission needed before activating. Checked 2026-11-29: robots.txt (User-agent *) disallows /search*, /pba and /invoice, not /lp/; each city page lists salons and spas as schema.org LocalBusiness (name, town, rating, own page). Only that is read: never phone, email or street; staff profiles are never read.",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,

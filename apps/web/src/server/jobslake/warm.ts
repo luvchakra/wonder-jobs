@@ -17,7 +17,7 @@ import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
 import { loadScheduler } from "@/server/scheduler/store";
 import { gatewayModuleForSource } from "./gatewaySources";
-import { isAvailable, listSources, runConnector } from "./registry";
+import { isAvailable, listSources, NeedsSetupError, runConnector } from "./registry";
 import { jobsLakeStore } from "./store";
 import { randomBytes } from "node:crypto";
 import type { SourceRun } from "@/domain/jobslake/health";
@@ -96,6 +96,8 @@ export async function refreshGatewayListings(modules?: Iterable<string>, now = n
         for (const job of jobs) observations.push({ source: s, job });
         runs.push({ ...base, durationMs: Date.now() - started, outcome: jobs.length ? "ok" : "empty", retrieved: jobs.length, valid: jobs.length });
       } catch (e) {
+        // Nothing collects it yet (its gateway definitions aren't active): not a failed refresh, and nothing was read.
+        if (e instanceof NeedsSetupError) continue;
         const message = e instanceof Error ? e.message.slice(0, 200) : String(e);
         result.failed.push({ sourceId: s.id, error: message });
         runs.push({ ...base, durationMs: Date.now() - started, outcome: "unavailable", retrieved: 0, valid: 0, message });
