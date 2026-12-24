@@ -1,4 +1,5 @@
 import { interestLabel } from "./courseCatalogue";
+import { seriesOf } from "./courseSeries";
 import { lessonsOf, type Course } from "./courses";
 
 /**
@@ -6,28 +7,14 @@ import { lessonsOf, type Course } from "./courses";
  * courses layout"): its series, what to know first, who it's for and related courses. All of it is worked out from the
  * courses themselves; nothing is made up for one that doesn't say.
  */
-const SEASON = /^(.+?)\s+Season (\d+)$/;
-/** "IAM Season 2" is IAM's second; a title without a season is its series' first. */
-export function seasonOf(c: Pick<Course, "title">): { series: string; season: number } {
-  const m = SEASON.exec(c.title);
-  return m ? { series: m[1], season: Number(m[2]) } : { series: c.title, season: 1 };
-}
-
-/** Every season of the course's series, in order, itself included; empty for a course that stands alone. */
-export function seriesOf(course: Course, courses: readonly Course[]): Course[] {
-  const { series } = seasonOf(course);
-  const all = courses.filter((c) => seasonOf(c).series === series).sort((a, b) => seasonOf(a).season - seasonOf(b).season);
-  return all.length > 1 ? all : [];
-}
-
 export interface Requirement {
   text: string;
-  /** The earlier season to take first. */
+  /** The earlier course of its series to take first. */
   course?: Course;
 }
 export function requirementsOf(course: Course, courses: readonly Course[]): Requirement[] {
-  const { season } = seasonOf(course);
-  const before = seriesOf(course, courses).filter((c) => seasonOf(c).season < season).at(-1);
+  const series = seriesOf(course, courses);
+  const before = series[series.findIndex((c) => c.slug === course.slug) - 1];
   return [
     before ? { text: "Take this first, or know what it covers:", course: before } : { text: course.level === "beginner" ? "No earlier knowledge of the subject. It starts from the basics." : course.level === "intermediate" ? "The basics of the subject. This is an intermediate course." : "Working knowledge of the subject. This is an advanced course." },
     { text: "A phone, tablet or computer with an internet connection." },

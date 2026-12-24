@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
-import { lengthOf, relatedCourses, requirementsOf, seriesOf, whoFor } from "./coursePage";
+import { lengthOf, relatedCourses, requirementsOf, whoFor } from "./coursePage";
+import { seriesOf } from "./courseSeries";
 
 const of = (slug: string) => COURSES.find((c) => c.slug === slug)!;
 
