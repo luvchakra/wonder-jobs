@@ -12,7 +12,7 @@ export interface FindOptions {
   order?: string;
   desc?: boolean;
   limit?: number;
-  /** findIn only: the columns to read, when the rest are big and not needed (the others come back undefined). */
+  /** findIn and all: the columns to read, when the rest are big and not needed (the others come back undefined). */
   columns?: readonly string[];
 }
 
@@ -23,8 +23,9 @@ export interface Table<T extends Row> {
   findIn(column: keyof T & string, values: string[], where?: Partial<T>, opts?: FindOptions): Promise<T[]>;
   /**
    * Every row, newest first by `order`. Only for tables whose rows are meant to be read across tenants: talent
-   * profiles, which exist only while a candidate chose to show them to recruiters, and hiring workspaces for
-   * the platform admins' Companies page (listCompaniesForAdmin).
+   * profiles, which exist only while a candidate chose to show them to recruiters, hiring workspaces for
+   * the platform admins' Companies page (listCompaniesForAdmin), and the sizes and times (`columns`) of the newest
+   * application files, for the daily upload limit (careers.ts::requireUploadRoom).
    */
   all(opts: FindOptions & { order: string; limit: number }): Promise<T[]>;
   insert(row: T): Promise<T>;
@@ -138,7 +139,7 @@ class SupabaseTable<T extends Row> implements Table<T> {
     return (data ?? []) as unknown as T[];
   }
   async all(opts: FindOptions & { order: string; limit: number }) {
-    const { data, error } = await this.q().select("*").order(opts.order, { ascending: !opts.desc }).limit(opts.limit);
+    const { data, error } = await this.q().select((opts.columns?.join(",") ?? "*") as "*").order(opts.order, { ascending: !opts.desc }).limit(opts.limit);
     if (error) this.fail("read", error.message);
     return (data ?? []) as unknown as T[];
   }
