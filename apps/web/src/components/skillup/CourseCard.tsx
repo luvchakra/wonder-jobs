@@ -40,6 +40,8 @@ const ICONS: [RegExp, React.ReactNode][] = [
   [/application/, icon(CodeXml)],
 ];
 const iconOf = (slug: string) => ICONS.find(([r]) => r.test(slug))?.[1] ?? icon(ShieldCheck);
+/** The colours and icon of a cover drawn here, for a series without a picture. */
+export const coverLook = (c: Pick<Course, "slug" | "area">) => ({ colours: COVERS[c.area] ?? COVERS.Security, icon: iconOf(c.slug) });
 
 /** The course's thumbnail, or a cover drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
 export function CourseCover({ course, small }: { course: Pick<Course, "slug" | "title" | "area" | "plainCover" | "charged">; /** At a thumbnail's size: the season is left to the title beside it. */ small?: boolean }) {
