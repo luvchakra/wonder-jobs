@@ -1,30 +1,44 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { notAdded, readOverpass } from "../scripts/osm-collect.mjs";
+import { readFileSync, readdirSync } from "node:fs";
+import { clausesOf, featuresFor, notAdded } from "../scripts/osm-collect.mjs";
 
-// What the overpass.kumi.systems mirror answered on 2026-12-16, status 200.
-const BROKEN_MIRROR = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
-<head><title>OSM3S Response</title></head>
-<body>
-<p>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</p>
-<p><strong style="color:#FF0000">Error</strong>: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 </p>
-</body></html>`;
+const SOURCES = new URL("../sources/", import.meta.url);
+const read = (f) => JSON.parse(readFileSync(new URL(f, SOURCES), "utf8"));
+const files = readdirSync(SOURCES).filter((f) => /^osm-(services|therapists)-.+\.json$/.test(f));
 
-test("an Overpass error page is a failed query that says the server's error", () => {
-  assert.throws(() => readOverpass("overpass.kumi.systems", BROKEN_MIRROR), /overpass\.kumi\.systems answered a page, not data \(runtime error: open64: 2 No such file or directory/);
-  assert.throws(() => readOverpass("overpass-api.de", "<html>busy</html>"), /^Error: overpass-api\.de answered a page, not data$/);
+test("every OpenStreetMap source's queries are understood, one circle or more a city", () => {
+  assert.equal(files.length, 10);
+  for (const f of files) {
+    const def = read(f);
+    for (const u of [def.url, ...def.extraUrls]) {
+      const clauses = clausesOf(u);
+      assert.equal(clauses.length, f.startsWith("osm-services") ? 1 : 2, f);
+      for (const c of clauses) assert.ok(c.filters.some((x) => x.key === "name") && c.lat > 5 && c.lon > 65, f);
+    }
+  }
+  assert.throws(() => clausesOf("https://overpass-api.de/api/interpreter?data=node(1)%3B"), /Can't read/);
 });
 
-test("a query that ran out of time is a failed query, not a short answer", () => {
-  const timedOut = JSON.stringify({ elements: [{ type: "node", id: 1 }], remark: 'runtime error: Query timed out in "query" at line 1 after 26 seconds.' });
-  assert.throws(() => readOverpass("overpass-api.de", timedOut), /Query timed out/);
+const node = (id, lat, lon, tags) => ({ type: "node", id, lat, lon, tags: { name: `N${id}`, ...tags } });
+
+test("a trade goes to the source of its own region, by its tag and its place", () => {
+  const east = read("osm-services-east.json"), west = read("osm-services-west.json");
+  const kolkata = node(1, 22.6, 88.4, { craft: "plumber" });
+  const mumbai = { type: "way", id: 2, center: { lat: 19.1, lon: 72.9 }, tags: { name: "W", craft: "electrician" } };
+  const otherCraft = node(3, 22.6, 88.4, { craft: "brewery" });
+  const nowhere = node(4, 24.0, 84.0, { craft: "plumber" });
+  const all = [kolkata, mumbai, otherCraft, nowhere];
+  assert.deepEqual(featuresFor(east, all), [kolkata]);
+  assert.deepEqual(featuresFor(west, all), [mumbai]);
 });
 
-test("a full answer gives its elements, and an empty one none", () => {
-  assert.deepEqual(readOverpass("overpass-api.de", JSON.stringify({ elements: [{ type: "way", id: 7 }] })), [{ type: "way", id: 7 }]);
-  assert.deepEqual(readOverpass("overpass-api.de", JSON.stringify({ version: 0.6 })), []);
+test("a practice matches on either of the therapists query's two halves", () => {
+  const south = read("osm-therapists-south.json");
+  const psychologist = node(1, 12.97, 77.6, { healthcare: "psychologist" });
+  const clinic = node(2, 12.97, 77.6, { amenity: "clinic", "healthcare:speciality": "psychiatry;neurology" });
+  const dentist = node(3, 12.97, 77.6, { amenity: "clinic", "healthcare:speciality": "dentistry" });
+  assert.deepEqual(featuresFor(south, [psychologist, clinic, dentist]), [psychologist, clinic]);
 });
 
 test("a source not added from Admin is told apart from a refused delivery", () => {
