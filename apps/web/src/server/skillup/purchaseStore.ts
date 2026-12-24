@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { OWNED, type PurchaseStatus } from "@/domain/skills/coursePrice";
 import { recordServerAudit } from "../audit";
 import { razorpayConfig } from "../billing/config";
@@ -85,7 +86,11 @@ export async function settleCourseOrder(orderId: string, now = new Date()): Prom
     const at = now.toISOString();
     await ledger(row, "payment_succeeded", payment ?? orderId, at);
     const changed = await purchases().update({ order_id: orderId, status: row.status }, { status: "paid", payment_id: payment ?? null, paid_at: at });
-    if (changed) await recordServerAudit(row.tenant_id, { actionId: `course:${orderId}`, actionType: "course_purchase", event: "succeeded", detail: `${row.course} ${row.amount} ${row.currency}` });
+    // Only the one that marked it paid sends the receipt, so it goes once however often an order is settled.
+    if (changed) {
+      await recordServerAudit(row.tenant_id, { actionId: `course:${orderId}`, actionType: "course_purchase", event: "succeeded", detail: `${row.course} ${row.amount} ${row.currency}` });
+      sendReceipt(orderId);
+    }
     return "paid";
   }
   if (row.status === "created" && now.getTime() - Date.parse(row.created_at) > OPEN_DAYS * 86_400_000) {
@@ -93,6 +98,17 @@ export async function settleCourseOrder(orderId: string, now = new Date()): Prom
     return "expired";
   }
   return "unpaid";
+}
+
+/** Once the answer has gone, so a slow mailbox never holds up the course opening. */
+function sendReceipt(orderId: string): void {
+  // Loaded here: receipt.ts reads the catalogue, which reads this file.
+  const send = () => import("./receipt").then((m) => m.emailReceipt(orderId)).catch((e) => console.error("[skill-up] receipt email failed:", e instanceof Error ? e.message : "unknown"));
+  try {
+    after(send);
+  } catch {
+    void send(); // outside a request
+  }
 }
 
 /** Daily: every order still open is asked about, so a payment whose confirmation never reached us still opens its course. */

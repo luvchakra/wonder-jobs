@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { COURSE_CURRENCY, REFUND_DAYS, rupees, type CourseOffer, type MyPurchase } from "@/domain/skills/coursePrice";
+import { receiptHref } from "@/domain/skills/courseReceipt";
 import type { Course } from "@/domain/skills/courses";
 import { openRazorpayCheckout } from "@/components/billing/razorpayCheckout";
 import { Button } from "@/components/common/Button";
@@ -173,7 +174,10 @@ export function MyCoursePurchase({ slug }: { slug: string }) {
   return (
     <section aria-label="Your purchase" className="text-[13px] text-ink-3">
       <p>
-        Bought on {day(p.paidAt)} for {p.currency === COURSE_CURRENCY ? rupees(p.amount) : p.amount / 100}. {said}
+        Bought on {day(p.paidAt)} for {p.currency === COURSE_CURRENCY ? rupees(p.amount) : p.amount / 100}. {said}{" "}
+        <a href={receiptHref(p.orderId)} target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline">
+          Receipt
+        </a>
       </p>
       {p.canAsk && (
         <button type="button" onClick={() => setAsking(true)} className="min-h-11 font-semibold text-brand-600 hover:underline">
