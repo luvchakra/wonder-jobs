@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { fail, parse, send, webTenant } from "@/server/jobsApply/http";
 import { ConfirmSchema, DomainSchema, ModeSchema, SubmitSettingSchema } from "@/server/jobsApply/schemas";
 import { act, WEB_ACTIONS, type WebAction } from "@/server/jobsApply/service";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -27,7 +28,7 @@ export async function POST(req: Request, ctx: Ctx) {
   try {
     return send(await act(t, id, action as WebAction, body));
   } catch (e) {
-    console.error("[jobs-apply/sessions/[id]/[action]]", e);
+    routeFailed("jobs-apply/sessions/[id]/[action]", e);
     return fail(503, "UNAVAILABLE", "Couldn't save the session.");
   }
 }

@@ -4,6 +4,7 @@ import { rateLimit } from "@/server/rateLimit";
 import { resumeFileStore } from "@/server/resume/files";
 import { extractResumeText, UnsupportedResumeError } from "@/server/resume/extractText";
 import { readResumeProposal } from "@/server/resume/readResume";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export async function POST(_req: Request, ctx: Ctx) {
   try {
     file = await resumeFileStore().read(session.tenantId, id);
   } catch (e) {
-    console.error("[resume-files] read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("resume-files read failed", e);
     return NextResponse.json({ error: "That file couldn't be read just now." }, { status: 503 });
   }
   if (!file) return NextResponse.json({ error: "That file was deleted. Choose another résumé." }, { status: 404 });

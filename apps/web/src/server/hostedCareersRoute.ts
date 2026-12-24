@@ -4,6 +4,7 @@ import { HiringError } from "./hiring";
 import { hostedSite, type Site } from "./careers";
 import { rateLimit } from "./rateLimit";
 import { clientAddress } from "./activityWatch";
+import { routeFailed } from "@/server/platform/crash";
 
 /**
  * The wrapper for careers pages WonderJobs hosts (/careers/<slug>). The visitor is a job seeker in a browser, so
@@ -24,7 +25,7 @@ export async function hostedCareersRoute<T>(req: Request, slug: string, run: (si
     return NextResponse.json((await run(site, parsed.data)) ?? { ok: true }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[careers:hosted]", e instanceof Error ? e.message : e);
+    routeFailed("careers:hosted", e);
     return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });
   }
 }

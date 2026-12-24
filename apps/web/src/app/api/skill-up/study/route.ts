@@ -5,6 +5,7 @@ import { isTestId } from "@/domain/skills/study";
 import { coursesOpenTo } from "@/server/skillup/catalogue";
 import { mediaKeys } from "@/server/skillup/courseMedia";
 import { MAX_ANSWER, saveAnswers, saveAssignment, startTest, studyPack, studyView, StudyError, submitTest } from "@/server/skillup/study";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 const headers = { "cache-control": "no-store" };
@@ -36,7 +37,7 @@ export async function GET(req: Request) {
   try {
     return NextResponse.json({ study: at.pack ? await studyView(at.session.tenantId, at.course, at.pack) : null }, { headers });
   } catch (e) {
-    console.error("[skill-up] study load failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("skill-up study load failed", e);
     return say("Your results couldn't be loaded just now. Try again.", 503);
   }
 }
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
     return say("Something was wrong with that request.", 400);
   } catch (e) {
     if (e instanceof StudyError) return say(e.message, e.status);
-    console.error("[skill-up] study save failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("skill-up study save failed", e);
     return say("That couldn't be saved just now. Try again.", 503);
   }
 }

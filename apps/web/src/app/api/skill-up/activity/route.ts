@@ -6,6 +6,7 @@ import { isErased } from "@/server/privacy/records";
 import { rateLimit } from "@/server/rateLimit";
 import { recordLearning } from "@/server/skillup/activity";
 import { lessonOpenTo } from "@/server/skillup/catalogue";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 const answer = (status: number, error?: string) => NextResponse.json(error ? { error } : { ok: true }, { status, headers: { "cache-control": "no-store" } });
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
     await recordLearning(session.tenantId, { key: lessonKey(opened.course, opened.lesson), seconds: b.seconds, open: b.open === true, done: b.done === true, touch: b.touch === true, audio: b.audio === true });
     return answer(200);
   } catch (e) {
-    console.error("[skill-up] activity save failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("skill-up activity save failed", e);
     return answer(503, "That couldn't be saved just now.");
   }
 }

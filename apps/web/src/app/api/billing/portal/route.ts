@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { BillingError, openPortal } from "@/server/billing/service";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
     return NextResponse.json(await openPortal(session.tenantId, `${new URL(req.url).origin}/app/profile#plan`), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof BillingError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[billing] portal failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("billing portal failed", e);
     return NextResponse.json({ error: "The billing portal couldn't open. Try again shortly." }, { status: 500 });
   }
 }

@@ -5,6 +5,7 @@ import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { encrypt, maskKey, secretStore, toStatus } from "@/server/secrets";
 import { loadPlatformAI, platformAI } from "@/server/providers/platform";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
   try {
     ciphertext = encrypt(apiKey);
   } catch (e) {
-    console.error("[ai/keys]", e);
+    routeFailed("ai/keys", e);
     return NextResponse.json({ error: "Encryption unavailable" }, { status: 500 });
   }
   const secret = { provider, ciphertext, masked: maskKey(apiKey), model: chosenModel, connectedAt: new Date().toISOString() };

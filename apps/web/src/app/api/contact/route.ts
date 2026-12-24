@@ -1,3 +1,4 @@
+import { routeFailed } from "@/server/platform/crash";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/server/auth";
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
   }
   const { error } = await sb.from("contact_messages").insert({ name, email, topic, message, page: page ?? null, user_agent: req.headers.get("user-agent")?.slice(0, 300) ?? null, tenant_id: tenantId });
   if (error) {
-    console.error("[contact] insert failed", error.message);
+    routeFailed("contact insert failed", error);
     return NextResponse.json({ error: "We couldn't save your message right now. Try again in a minute." }, { status: 503 });
   }
   // Best-effort: recipients come from CONTACT_NOTIFY_EMAILS; the message is

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { BillingError, startCheckout } from "@/server/billing/service";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ...started, email: parsed.data.provider === "razorpay" ? (session.email ?? null) : undefined }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof BillingError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[billing] checkout failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("billing checkout failed", e);
     return NextResponse.json({ error: "Checkout couldn't start. Try again shortly." }, { status: 500 });
   }
 }

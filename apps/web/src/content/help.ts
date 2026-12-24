@@ -487,9 +487,10 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: "When something goes wrong",
     summary: "What to check first for the most common problems, and how to reach us.",
     keywords: ["problem", "error", "not working", "doesn't work", "broken", "stuck", "help", "fail", "failed", "can't", "cannot", "no jobs", "no results", "nothing found", "didn't finish", "upload", "wrong", "contact", "support", "reach", "bug", "report", "feedback", "idea", "suggestion", "unavailable", "needs setup", "not installed", "blocked", "link"],
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     body: [
       "Most problems have a message on the screen that says what to do. If yours doesn't, start here — and if it's still stuck, use the contact form (see the end of this section).",
+      "- “Something went wrong” in place of a page: the problem is on our side. Press Try again, or Home. The page tells the team what broke and where by itself, without saying who you are. If it keeps happening, Send feedback with what you were doing helps us find it.",
       "- Find shows no jobs, or only weak ones: read the line under the jobs for what was searched, then Details for each source's count — a source marked Needs setup or Unavailable wasn't searched. Wonder already retries wider once and says what it let go. Then check Career Profile: name your field in Role you want (“identity and access management director”, not only “director”), add the specific skills you use, pick your places in Refine's Location (and Remote in Work mode, if it suits), and turn on the sources you want under Job sources.",
       "- “The last search didn't finish” (the status line under the jobs): press the circular arrow (Try again). A failed search isn't retried by itself for ten minutes. Details names the source that failed.",
       "- A job disappeared: its posting closed, and Wonder checked it against the employer's site. It stays in Saved if you saved it.",

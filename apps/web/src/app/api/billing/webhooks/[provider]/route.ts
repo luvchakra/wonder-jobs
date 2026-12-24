@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleWebhook } from "@/server/billing/service";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ provider: stri
     return NextResponse.json(result.body, { status: result.status });
   } catch (e) {
     // 500 makes the provider retry later; the ledger's event-id dedupe makes the retry safe.
-    console.error(`[billing] ${provider} webhook failed:`, e instanceof Error ? e.message : "unknown");
+    routeFailed(`billing ${provider} webhook failed`, e);
     return NextResponse.json({ received: false, error: "Temporary failure" }, { status: 500 });
   }
 }

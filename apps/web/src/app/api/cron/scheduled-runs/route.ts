@@ -14,6 +14,7 @@ import { sendDigest } from "@/server/digest/send";
 import { stateStore } from "@/server/state";
 import { getSupabaseAdmin } from "@/server/supabase";
 import { loadScheduler, recordCronRun } from "@/server/scheduler/store";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
   try {
     tenants = await listTenantsWithDueSchedules(now, MAX_TENANTS, earlyMs);
   } catch (e) {
-    console.error("[cron] due-schedule lookup failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("cron due-schedule lookup failed", e);
     await recordCronRun({ job: "scheduled-runs", trigger: "cron", startedAt: now.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Could not look for due schedules" });
     return NextResponse.json({ ok: false, error: "Could not look for due schedules" }, { status: 502 });
   }

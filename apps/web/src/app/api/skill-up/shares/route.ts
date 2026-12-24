@@ -7,6 +7,7 @@ import { isErased } from "@/server/privacy/records";
 import { rateLimit } from "@/server/rateLimit";
 import { coursesListedFor } from "@/server/skillup/catalogue";
 import { recordShare, sharingFor } from "@/server/skillup/sharing";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 const headers = { "cache-control": "no-store" };
@@ -25,7 +26,7 @@ export async function GET() {
   try {
     return NextResponse.json(await sharingFor(session.tenantId), { headers });
   } catch (e) {
-    console.error("[skill-up] shares load failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("skill-up shares load failed", e);
     return say("Your shares couldn't be loaded just now.", 503);
   }
 }
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
     await recordShare(session.tenantId, b.do === "share" ? "sent" : "got", code, lesson ? lessonKey(course, lesson) : course.slug);
     return NextResponse.json({ ok: true }, { headers });
   } catch (e) {
-    console.error("[skill-up] share save failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("skill-up share save failed", e);
     return say("That couldn't be saved just now.", 503);
   }
 }

@@ -3,6 +3,7 @@ import { requireSession } from "@/server/auth";
 import { HiringError } from "@/server/hiring";
 import { rateLimit } from "@/server/rateLimit";
 import { memberCommunityPhoto, removeCommunityPhoto, setCommunityPhoto } from "@/server/network/communities";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 const fail = (e: unknown) => {
   if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
-  console.error("[community photo]", e instanceof Error ? e.message : e);
+  routeFailed("community photo", e);
   return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });
 };
 

@@ -6,6 +6,7 @@ import { resumeFileStore } from "@/server/resume/files";
 import { UnsupportedResumeError } from "@/server/resume/extractText";
 import { checkResumeAtsWithText } from "@/server/resume/atsCheck";
 import { withAiAtsFindings } from "@/server/resume/atsAi";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export async function POST(_req: Request, ctx: Ctx) {
   try {
     file = await resumeFileStore().read(session.tenantId, id);
   } catch (e) {
-    console.error("[resume-files] ats read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("resume-files ats read failed", e);
     return NextResponse.json({ error: "That file couldn't be read just now." }, { status: 503 });
   }
   if (!file) return NextResponse.json({ error: "That file was deleted." }, { status: 404 });
@@ -37,7 +38,7 @@ export async function POST(_req: Request, ctx: Ctx) {
     return NextResponse.json({ report: await withAiAtsFindings(report, text) }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof UnsupportedResumeError) return NextResponse.json({ error: e.message }, { status: 415 });
-    console.error("[resume-files] ats check failed:", e instanceof Error ? e.message : "unknown");
+    console.error("[resume-files] ats check failed:", e instanceof Error ? e.message : "unknown"); // most likely the file itself
     return NextResponse.json({ error: "Wonder couldn't check that file." }, { status: 422 });
   }
 }
