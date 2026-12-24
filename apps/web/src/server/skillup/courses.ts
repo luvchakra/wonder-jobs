@@ -2632,6 +2632,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "email-marketing-and-automation",
+    title: "Email Marketing and Automation",
+    area: "Digital marketing",
+    summary: "Build a list with permission, write emails people read, automate journeys, reach the inbox and measure revenue.",
+    level: "beginner",
+    interests: ["marketing"],
+    skills: ["Email Marketing", "Marketing Automation", "CRM Marketing", "Lifecycle Marketing", "SMS Marketing"],
+    status: "live",
+    modules: [
+      {
+        title: "Build the list and write",
+        lessons: [
+          { id: "1.1", title: "Why email and messaging still work", goal: "Explain what an owned channel is, and match four types of message to their purpose.", seconds: 105, file: "1-1-why-email-and-messaging-still-work" },
+          { id: "1.2", title: "Build a list with permission", goal: "Design an honest sign-up form, confirm each address, and keep a record of consent.", seconds: 114, file: "1-2-build-a-list-with-permission" },
+          { id: "1.3", title: "Write emails people open and read", goal: "Write a clear subject and preview, and build a short email around one action.", seconds: 106, file: "1-3-write-emails-people-open-and-read" },
+          { id: "1.4", title: "Segments and personal messages", goal: "Divide a list into a few useful groups, and use personal data with care.", seconds: 111, file: "1-4-segments-and-personal-messages" },
+        ],
+      },
+      {
+        title: "Automate and improve",
+        lessons: [
+          { id: "2.1", title: "Automated journeys", goal: "Plan four automated journeys with a trigger, delays and exit rules.", seconds: 118, file: "2-1-automated-journeys" },
+          { id: "2.2", title: "Reach the inbox", goal: "Explain SPF, DKIM and DMARC, handle bounces and complaints, and keep a clean list.", seconds: 130, file: "2-2-reach-the-inbox" },
+          { id: "2.3", title: "Messaging apps and SMS", goal: "Choose between a message and an email, and send short messages with permission and care.", seconds: 122, file: "2-3-messaging-apps-and-sms" },
+          { id: "2.4", title: "Test and measure", goal: "Calculate the main email results, run a fair test, and follow a monthly routine.", seconds: 126, file: "2-4-test-and-measure" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "marketing-analytics",
+    title: "Marketing Analytics",
+    area: "Digital marketing",
+    summary: "Track campaigns, read funnels, judge attribution, work out customer cost and lifetime value, and run fair experiments.",
+    level: "intermediate",
+    interests: ["marketing", "data"],
+    skills: ["Marketing Analytics", "Web Analytics", "Google Analytics", "Attribution", "A/B Testing", "Conversion Rate Optimization"],
+    status: "live",
+    modules: [
+      {
+        title: "Collect good data",
+        lessons: [
+          { id: "1.1", title: "Start with the decision", goal: "Choose measures that lead to an action, and write a one-page measurement plan.", seconds: 104, file: "1-1-start-with-the-decision" },
+          { id: "1.2", title: "Events, sessions and conversions", goal: "Explain what analytics tools count, and why two tools show different totals.", seconds: 115, file: "1-2-events-sessions-and-conversions" },
+          { id: "1.3", title: "Tag campaigns consistently", goal: "Build a tagged link, and use naming rules that keep your reports clean.", seconds: 115, file: "1-3-tag-campaigns-consistently" },
+          { id: "1.4", title: "Consent and data quality", goal: "Respect visitors' choices, estimate what's missing, and find faults in your data.", seconds: 126, file: "1-4-consent-and-data-quality" },
+        ],
+      },
+      {
+        title: "Decide with it",
+        lessons: [
+          { id: "2.1", title: "Read a funnel by channel", goal: "Find the weakest step in each channel, and recognise a mix effect.", seconds: 122, file: "2-1-read-a-funnel-by-channel" },
+          { id: "2.2", title: "Who gets the credit: attribution", goal: "Compare attribution models, and test what a channel really adds.", seconds: 120, file: "2-2-who-gets-the-credit-attribution" },
+          { id: "2.3", title: "Customer cost and lifetime value", goal: "Calculate acquisition cost, lifetime value and payback from your own figures.", seconds: 131, file: "2-3-customer-cost-and-lifetime-value" },
+          { id: "2.4", title: "Experiments and a one-page report", goal: "Plan a fair marketing test, and report the result so that it leads to a decision.", seconds: 122, file: "2-4-experiments-and-a-one-page-report" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "personal-finance-basics",
     title: "Personal Finance Basics",
     area: "Finance",
