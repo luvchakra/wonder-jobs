@@ -411,7 +411,7 @@ function Log({ c }: { c: Community }) {
             <span className="size-8 shrink-0 rounded-full bg-surface-2" aria-hidden />
           )}
           <span className="min-w-0 flex-1 text-[13px]">
-            <span className="font-semibold text-ink">{r.automod ? "AutoMod" : (r.by?.name ?? "Former member")}</span> <span className="text-ink-2">{r.action.toLowerCase()}</span>
+            <span className="font-semibold text-ink">{r.automod ? "AutoMod" : r.team ? "WonderWorks" : (r.by?.name ?? "Former member")}</span> <span className="text-ink-2">{r.action.toLowerCase()}</span>
             {r.about && <span className="text-ink-2"> · {r.about.name}</span>}
             {r.target && <span className="block truncate text-ink-3">“{r.target}”</span>}
             {r.note && <span className="block text-[12px] text-ink-3">{r.note}</span>}

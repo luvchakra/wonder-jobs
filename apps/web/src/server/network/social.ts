@@ -8,6 +8,7 @@ import { newId } from "@/lib/ids";
 import type { Session } from "../auth";
 import { table } from "../db/table";
 import { HiringError } from "../hiring";
+import { memberDecisions, type MemberDecision } from "../moderation";
 import { fileReport, reports } from "../modules/safety";
 import { attachMedia, claimMedia } from "./media";
 import { NETWORK, around, audit, comments, conns, gate, media, member, now, other, profiles, reactions, show, tell, updates, type Around, type ConnRow, type ProfileRow, type UpdateRow } from "./network";
@@ -138,6 +139,15 @@ export const kindFor = (a: Audience | undefined) => (a === "everyone" ? EVERYONE
 const forConnections = (kind: string) => kind !== ONLY_ME;
 /** A post this many different members reported leaves every feed until an admin looks (the same count Moderation starts from). */
 export const HIDE_AT = 3;
+
+/**
+ * Whether a post or comment is kept from this viewer (never its author): they reported it, an admin hid it, or enough
+ * people reported it and no admin has since decided to show it (Admin → Moderation).
+ */
+export const reportedAway = (id: string, reporters: Set<string> | undefined, viewer: string, decided: Record<string, MemberDecision>): boolean => {
+  const shown = decided[`${NETWORK}:message:${id}`]?.shown;
+  return (reporters?.has(viewer) ?? false) || shown === false || (shown !== true && (reporters?.size ?? 0) >= HIDE_AT);
+};
 export const UPDATE_ID = /^nu_[A-Za-z0-9_-]{6,40}$/;
 /** Before migration 0055 the reaction and comment tables don't exist: the feed shows none rather than fail. */
 const orNone = <T,>(p: Promise<T[]>): Promise<T[]> => p.catch(() => []);
@@ -152,15 +162,16 @@ export async function feedFor(s: Session): Promise<NetUpdate[]> {
   const me = await member(s);
   const ctx = await around(me);
   const by = new Map((await connected(ctx)).map((x) => [x.them.tenant_id, x]));
-  const [theirs, own, open, flagged] = await Promise.all([
+  const [theirs, own, open, flagged, decided] = await Promise.all([
     by.size ? updates().findIn("tenant_id", [...by.keys()], {}, { order: "created_at", desc: true, limit: 80 }) : [],
     updates().find({ tenant_id: s.tenantId }, { order: "created_at", desc: true, limit: 20 }),
     updates().find({ kind: EVERYONE }, { order: "created_at", desc: true, limit: 60 }),
     reports().find({ module: NETWORK, subject_kind: "message" }, { limit: 2000 }),
+    memberDecisions(),
   ]);
   const reporters = new Map<string, Set<string>>();
   for (const r of flagged) reporters.set(r.subject_id, (reporters.get(r.subject_id) ?? new Set()).add(r.reporter_tenant));
-  const hiddenPost = (id: string) => (reporters.get(id)?.has(s.tenantId) ?? false) || (reporters.get(id)?.size ?? 0) >= HIDE_AT;
+  const hiddenPost = (id: string) => reportedAway(id, reporters.get(id), s.tenantId, decided);
   // Authors of open posts who aren't the member or a connection: only those anyone on the network may find.
   const strangers = [...new Set(open.map((u) => u.tenant_id).filter((t) => t !== s.tenantId && !by.has(t) && !ctx.hidden.has(t)))].slice(0, 200);
   const authors = new Map((strangers.length ? await profiles().findIn("tenant_id", strangers) : []).filter((p) => p.find_by === "everyone").map((p) => [p.tenant_id, p]));
@@ -244,7 +255,7 @@ export async function seeable(s: Session, id: string): Promise<{ ctx: Around; u:
   const theirs = ctx.links.get(u.tenant_id)?.status === "connected" && forConnections(u.kind);
   if (!theirs && !(u.kind === EVERYONE && (await profiles().one({ tenant_id: u.tenant_id }))?.find_by === "everyone")) throw gone;
   const by = new Set((await reports().find({ module: NETWORK, subject_kind: "message", subject_id: u.id })).map((r) => r.reporter_tenant));
-  if (by.has(s.tenantId) || by.size >= HIDE_AT) throw gone;
+  if (reportedAway(u.id, by, s.tenantId, await memberDecisions())) throw gone;
   return { ctx, u };
 }
 
