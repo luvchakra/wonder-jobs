@@ -34,11 +34,11 @@ async function playing(page: Page, options: { clock?: boolean } = {}) {
     await signInThroughUI(page, account);
     await skipOnboardingIfShown(page);
     if (options.clock) await page.clock.install();
-    await page.goto(`/app/skill-up/courses/${SLUG}`);
+    await page.goto(`/app/skill-up/courses/${SLUG}?learn=1`);
   } else {
     await sampleCourse(page);
     if (options.clock) await page.clock.install();
-    await openApp(page, `/app/skill-up/courses/${SLUG}`);
+    await openApp(page, `/app/skill-up/courses/${SLUG}?learn=1`);
   }
   await page.getByRole("button", { name: /^Play lesson 1\.1/ }).click();
   await expect.poll(async () => (await state(page)).time, { timeout: 30_000 }).toBeGreaterThan(0.3);
@@ -455,7 +455,7 @@ test.describe("Lesson player", () => {
       await page.goto(`/app/skill-up/courses/${SLUG}?lesson=1.1&${link.searchParams}`);
       await page.getByRole("button", { name: /^Play lesson 1\.1/ }).first().click();
       await expect.poll(async () => (await state(page)).time, { timeout: 30_000 }).toBeGreaterThan(Number(link.searchParams.get("t")) - 1);
-      expect(new URL(page.url()).search).toBe("");
+      expect(new URL(page.url()).search).toBe("?learn=1");
     });
     await test.step("Share is offered when the last lesson ends", async () => {
       await page.goto(`/app/skill-up/courses/${SLUG}?lesson=1.3`);

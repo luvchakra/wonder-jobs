@@ -16,7 +16,6 @@ export const MENUS = {
     where: "The avatar's menu, or the ••• button on a phone. Account and Sign out are always there; Admin shows only to admins, last.",
     items: [
       { id: "account", label: "Account" },
-      { id: "communities", label: "Communities (phones)" },
       { id: "portfolio", label: "My portfolio (phones)" },
       { id: "ai_provider", label: "AI provider" },
       { id: "api_keys", label: "API keys" },

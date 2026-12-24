@@ -14,13 +14,13 @@ const odds = async (page: Page) =>
   (await handsOn(page).getByLabel("Measurement odds").getByRole("listitem").allInnerTexts()).map((t) => t.split("\n").filter(Boolean).slice(0, 2).join(" "));
 
 async function playground(page: Page) {
-  await openApp(page, "/app/skill-up/courses/quantum-gates-and-entanglement");
+  await openApp(page, "/app/skill-up/courses/quantum-gates-and-entanglement?learn=1");
   await handsOn(page).scrollIntoViewIfNeeded();
   await expect(handsOn(page).getByRole("group", { name: /^Ball for q0/ })).toBeVisible({ timeout: 30_000 });
 }
 
 test("a course with nothing to try says so", async ({ page }) => {
-  await openApp(page, "/app/skill-up/courses/quantum-computing-basics");
+  await openApp(page, "/app/skill-up/courses/quantum-computing-basics?learn=1");
   await expect(handsOn(page).getByRole("heading", { name: "Hands on" })).toBeVisible();
   await expect(handsOn(page)).toContainText("Nothing here yet.");
 });
@@ -110,3 +110,22 @@ test("a Bell pair is measured, agrees every time, and keeps its result until it'
   await expect(measured).toHaveCount(0);
   expect(await odds(page)).toEqual(["|00⟩ 50%", "|01⟩ 0%", "|10⟩ 0%", "|11⟩ 50%"]);
 });
+
+for (const own of [true, false])
+  test(`full screen opens and closes ${own ? "with the browser's own" : "where the browser has none"}, and keeps the circuit`, async ({ page }) => {
+    if (!own) await page.addInitScript(() => Object.defineProperty(document, "fullscreenEnabled", { get: () => false }));
+    await playground(page);
+    await press(page, "Bell state");
+    await press(page, "Full screen");
+    await expect(handsOn(page)).toHaveAttribute("data-full", "true");
+    const [box, view] = [(await handsOn(page).boundingBox())!, page.viewportSize()!];
+    expect([box.x, box.y, box.width, box.height].map(Math.round)).toEqual([0, 0, view.width, view.height]);
+    await press(page, "Exit full screen");
+    await expect(handsOn(page)).not.toHaveAttribute("data-full", "true");
+    if (!own) {
+      await press(page, "Full screen");
+      await page.keyboard.press("Escape");
+      await expect(handsOn(page)).not.toHaveAttribute("data-full", "true");
+    }
+    await expect.poll(() => odds(page), { timeout: 15_000 }).toEqual(["|00⟩ 50%", "|01⟩ 0%", "|10⟩ 0%", "|11⟩ 50%"]);
+  });
