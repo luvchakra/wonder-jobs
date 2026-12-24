@@ -96,11 +96,9 @@ export function bootStores() {
 /** Rehydrates persisted stores on the client, then boots the workflow service. */
 export function StoreHydrator({ children }: { children: React.ReactNode }) {
   const hydrated = useHydration((s) => s.hydrated);
-  useLayoutEffect(() => {
-    if (!hydrated) bootStores();
-  }, [hydrated]);
-  // Stale-while-revalidate: when the server has a newer copy of a store, re-read it in place.
-  useEffect(
+  // Stale-while-revalidate: when the server has a newer copy of a store, re-read it in place. Listening before the stores
+  // are read: the account's copy can be there already, and a change nobody heard would be saved over by the older one.
+  useLayoutEffect(
     () =>
       onRemoteChange((name) => {
         const store = STORES[name as keyof typeof STORES];
@@ -108,6 +106,9 @@ export function StoreHydrator({ children }: { children: React.ReactNode }) {
       }),
     [],
   );
+  useLayoutEffect(() => {
+    if (!hydrated) bootStores();
+  }, [hydrated]);
   // Back on the tab after a while: what the server added to the bell meanwhile (the morning's reminders, a
   // company's message) shows without a reload. At most every five minutes, and only for signed-in accounts.
   useEffect(() => {

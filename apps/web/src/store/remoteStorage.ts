@@ -18,7 +18,7 @@ import { mergeDocs, sameJson } from "@/domain/state/merge";
  * - Writes: serialization is debounced off the interaction, no-op writes are
  *   dropped, and all dirty stores go to the server in one batched PUT.
  *   Unsynced stores are remembered so they survive reloads.
- * - Two devices (WJ-1300): every save says which server version it started
+ * - Two devices (WJ-1340): every save says which server version it started
  *   from. The server refuses one whose document has changed since and answers
  *   with what it holds; both sets of changes are merged (domain/state/merge.ts),
  *   shown here and saved again. Nothing is ever saved over unseen changes.

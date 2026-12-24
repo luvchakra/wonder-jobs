@@ -4,7 +4,7 @@ import { mergeDocs, mergeState, sameJson } from "./merge";
 type Any = Record<string, unknown>;
 const m = (store: string, base: unknown, mine: unknown, theirs: unknown, prefer?: "mine" | "defaults") => mergeState(store, base, mine, theirs, prefer) as Any;
 
-describe("two devices' changes to one document (WJ-1300)", () => {
+describe("two devices' changes to one document (WJ-1340)", () => {
   it("keeps different profile fields changed on each, and entries added, edited and removed on each", () => {
     const base = { dna: { name: "Sam", headline: "Engineer", preferredLocations: ["Pune", "Delhi"], history: { experience: [{ id: "e1", title: "Dev", company: "A" }, { id: "e2", title: "Intern", company: "B" }] }, updatedAt: "2026-01-01" } };
     const mine = { dna: { ...base.dna, headline: "Staff engineer", preferredLocations: ["Pune", "Delhi", "Mumbai"], history: { experience: [{ id: "e1", title: "Lead dev", company: "A" }, { id: "e2", title: "Intern", company: "B" }] }, updatedAt: "2026-01-02" } };

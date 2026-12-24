@@ -79,7 +79,7 @@ export interface StateStore {
   putMany(tenantId: string, docs: Partial<Record<AnyStoreName, unknown>>): Promise<SaveResult>;
   /**
    * Saves each document only if the account's copy is still the version it was made from, so nobody's changes are
-   * written over unseen (WJ-1300). A document the account doesn't have is created; a version of -1 (not known) never
+   * written over unseen (WJ-1340). A document the account doesn't have is created; a version of -1 (not known) never
    * matches one it has.
    */
   putChecked(tenantId: string, docs: Partial<Record<AnyStoreName, unknown>>, versions: Partial<Record<AnyStoreName, number>>): Promise<CheckedSave>;

@@ -25,7 +25,7 @@ export async function GET() {
 /**
  * PUT { docs: { [store]: state }, versions: { [store]: the version each was made from } } → `{ saved, conflicts }`.
  * A document changed since that version isn't written over: it comes back under `conflicts`, for the browser to merge
- * and save again (WJ-1300). Unknown stores are rejected. A tab opened before this sends no versions and saves as it
+ * and save again (WJ-1340). Unknown stores are rejected. A tab opened before this sends no versions and saves as it
  * did, until it's reloaded.
  */
 export async function PUT(req: Request) {

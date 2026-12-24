@@ -1,5 +1,5 @@
 /**
- * Two copies of one account document made into one, so changes made on two devices are both kept (WJ-1300).
+ * Two copies of one account document made into one, so changes made on two devices are both kept (WJ-1340).
  *
  * `base` is the copy both started from, `mine` the one being saved, `theirs` what the account holds now. What only one
  * side changed is taken from that side, removals included; lists and records are compared entry by entry. Only when both
