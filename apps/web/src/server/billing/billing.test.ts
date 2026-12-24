@@ -3,6 +3,7 @@ import { hmacSha256Hex } from "../crypto";
 import { GENESIS_HASH, ledgerHash, verifyLedgerChain } from "./ledger";
 import { MemoryBillingStore, setBillingStoreForTests } from "./store";
 import { stateStore } from "../state";
+import { onTestKeys } from "./config";
 import { PLATFORM_TENANT } from "./plansConfig";
 import { formEncode, verifyStripeSignature } from "./stripe";
 import { verifyRazorpaySignature } from "./razorpay";
@@ -158,7 +159,7 @@ describe("checkout, availability and cancellation (provider APIs mocked)", () =>
     const avail = await providerAvailability();
     expect(avail.find((a) => a.provider === "stripe")).toEqual({ provider: "stripe", state: "needs_setup", missing: ["STRIPE_WEBHOOK_SECRET"] });
     expect(avail.find((a) => a.provider === "razorpay")).toEqual({ provider: "razorpay", state: "needs_setup", missing: ["RAZORPAY_KEY_SECRET"] });
-    await expect(startCheckout({ tenantId: "t", provider: "stripe", origin: "https://x" })).rejects.toBeInstanceOf(BillingError);
+    await expect(startCheckout({ admin: true, tenantId: "t", provider: "stripe", origin: "https://x" })).rejects.toBeInstanceOf(BillingError);
   });
 
   it("Razorpay without a webhook secret: checkout works (payments are confirmed from Razorpay itself), webhooks are refused", async () => {
@@ -176,7 +177,7 @@ describe("checkout, availability and cancellation (provider APIs mocked)", () =>
     const avail = await providerAvailability();
     expect(JSON.stringify(avail)).not.toMatch(/sk_test_x|rzp_secret/);
     expect(avail).toContainEqual({ provider: "stripe", state: "unavailable", reason: "Stripe rejected this deployment's credentials" });
-    await expect(startCheckout({ tenantId: "t", provider: "stripe", origin: "https://x" })).rejects.toThrow("Checkout couldn't start: Stripe rejected this deployment's credentials");
+    await expect(startCheckout({ admin: true, tenantId: "t", provider: "stripe", origin: "https://x" })).rejects.toThrow("Checkout couldn't start: Stripe rejected this deployment's credentials");
   });
 
   it("reads the price from Stripe rather than any hardcoded value", async () => {
@@ -188,7 +189,7 @@ describe("checkout, availability and cancellation (provider APIs mocked)", () =>
   it("creates a Stripe checkout bound to the tenant, with an idempotency key", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1" })));
     vi.stubGlobal("fetch", fetchMock);
-    const started = await startCheckout({ tenantId: "tenant-a", email: "a@example.com", provider: "stripe", origin: "https://jobs.example" });
+    const started = await startCheckout({ admin: true, tenantId: "tenant-a", email: "a@example.com", provider: "stripe", origin: "https://jobs.example" });
     expect("url" in started && started.url).toBe("https://checkout.stripe.com/c/pay/cs_1");
     const [calledUrl, init] = fetchMock.mock.calls.find((c) => String((c as unknown[])[0]).includes("/checkout/sessions")) as unknown as [string, RequestInit];
     expect(calledUrl).toBe("https://api.stripe.com/v1/checkout/sessions");
@@ -202,7 +203,7 @@ describe("checkout, availability and cancellation (provider APIs mocked)", () =>
 
   it("won't start a second subscription for someone who already has Pro", async () => {
     await store.saveSubscription({ tenantId: "t", provider: "stripe", subscriptionId: "sub", status: "active", cancelAtPeriodEnd: false, updatedAt: "2026-10-01T00:00:00.000Z" });
-    await expect(startCheckout({ tenantId: "t", provider: "stripe", origin: "https://x" })).rejects.toMatchObject({ status: 409 });
+    await expect(startCheckout({ admin: true, tenantId: "t", provider: "stripe", origin: "https://x" })).rejects.toMatchObject({ status: 409 });
   });
 
   it("creates a Razorpay subscription, remembers the mapping, and cancels at cycle end on request", async () => {
@@ -211,7 +212,7 @@ describe("checkout, availability and cancellation (provider APIs mocked)", () =>
       return new Response(JSON.stringify({ id: "sub_R1", status: "active", init }));
     });
     vi.stubGlobal("fetch", fetchMock);
-    const started = await startCheckout({ tenantId: "tenant-r", provider: "razorpay", origin: "https://x" });
+    const started = await startCheckout({ admin: true, tenantId: "tenant-r", provider: "razorpay", origin: "https://x" });
     expect("url" in started && started.url).toBe("https://rzp.io/i/abc");
     const created = JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body));
     expect(created).toMatchObject({ plan_id: "plan_pro", notes: { tenant_id: "tenant-r" }, total_count: 120 });
@@ -303,27 +304,58 @@ describe("testing plans (pre-launch)", () => {
   });
 });
 
+describe("test keys", () => {
+  it("only an admin may check out on them: a member could have a paid plan for nothing", async () => {
+    const calls = vi.fn();
+    vi.stubGlobal("fetch", calls);
+    for (const provider of ["razorpay", "stripe"] as const) {
+      await expect(startCheckout({ tenantId: "t-member", provider, plan: "max", origin: "https://x" })).rejects.toMatchObject({ status: 503, message: "Paid plans aren't open yet. Nothing was charged." });
+    }
+    expect(calls).not.toHaveBeenCalled();
+    expect(await store.subscriptionsForTenant("t-member")).toEqual([]);
+  });
+
+  it("knows them from live keys", () => {
+    expect([onTestKeys("razorpay"), onTestKeys("stripe")]).toEqual([true, true]);
+    expect(onTestKeys("razorpay", { RAZORPAY_KEY_ID: "rzp_live_x" } as never)).toBe(false);
+    expect(onTestKeys("stripe", { STRIPE_SECRET_KEY: "sk_live_x" } as never)).toBe(false);
+    expect(onTestKeys("stripe", { STRIPE_SECRET_KEY: "rk_test_x" } as never)).toBe(true);
+  });
+});
+
 describe("launch gift", () => {
+  it("keeps an old account on Max until the free-for-everyone day, on settings saved before that day existed", async () => {
+    await stateStore.put(PLATFORM_TENANT, "wj.plans", { plans: {} });
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-31T12:00:00Z") });
+    try {
+      expect(await entitlement("t-old")).toMatchObject({ plan: "max", gift: true, reason: "Launch gift — Max free until 31 Mar 2027" });
+      vi.setSystemTime(new Date("2027-03-31T18:30:00Z"));
+      expect((await entitlement("t-old")).plan).toBe("free");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("gives an account that pays for nothing the gift's plan until its month ends, then Free", async () => {
     const today = new Date().toISOString().slice(0, 10);
-    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, since: today } });
+    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, freeUntil: "", since: today } });
     const ent = await entitlement("t-gift");
     expect(ent).toMatchObject({ plan: "max", gift: true });
     expect(ent.reason).toMatch(/^Launch gift — Max free until /);
     const past = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
-    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, since: past } });
+    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, freeUntil: "", since: past } });
     expect((await entitlement("t-gift")).plan).toBe("free");
   });
 
   it("refuses to start a payment while the gift runs, and allows it once it ends", async () => {
     const today = new Date().toISOString().slice(0, 10);
-    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, since: today } });
+    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, freeUntil: "", since: today } });
     const during = await startCheckout({ tenantId: "t-gift-pay", provider: "razorpay", origin: "https://x" }).catch((e: unknown) => e);
     expect(during).toBeInstanceOf(BillingError);
     expect((during as BillingError).status).toBe(409);
     expect((during as BillingError).message).toMatch(/^Plans can be chosen once your launch gift ends on /);
     const past = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
-    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, since: past } });
+    await stateStore.put(PLATFORM_TENANT, "wj.plans", { launchGift: { on: true, plan: "max", days: 30, freeUntil: "", since: past } });
     const after = await startCheckout({ tenantId: "t-gift-pay", provider: "razorpay", origin: "https://x" }).catch((e: unknown) => e);
     expect((after as Error).message).not.toMatch(/launch gift/);
   });

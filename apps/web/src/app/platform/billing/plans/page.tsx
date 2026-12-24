@@ -42,7 +42,7 @@ function Editor({ data }: { data: Data }) {
     setBusy(true);
     // Blank feature lines are dropped rather than saved.
     const plans = Object.fromEntries(PLAN_IDS.map((id) => [id, Object.fromEntries(FEATURE_KEYS.map((k) => [k, k === "highlights" ? draft.plans[id].highlights.map((h) => h.trim()).filter(Boolean) : draft.plans[id][k]]))]));
-    const r = await adminFetch<{ config: PlansConfig; changes: unknown[] }>("/api/billing/admin/plans", { method: "PUT", body: JSON.stringify({ plans, launchGift: { on: gift.on, plan: gift.plan, days: gift.days } }) });
+    const r = await adminFetch<{ config: PlansConfig; changes: unknown[] }>("/api/billing/admin/plans", { method: "PUT", body: JSON.stringify({ plans, launchGift: { on: gift.on, plan: gift.plan, days: gift.days, freeUntil: gift.freeUntil } }) });
     setBusy(false);
     if (!r.ok) return toast.error("Couldn't save", r.error.message);
     setDraft(r.data.config);
@@ -61,12 +61,12 @@ function Editor({ data }: { data: Data }) {
           </Button>
         }
       />
-      {/* The launch gift (owner, 2026-11-28): each account's first month on a paid plan, free; named on the landing page and in Plan & billing. */}
+      {/* The launch gift (owner, 2026-11-28): a paid plan, free, until a set day for everyone or for each account's first days; named on the landing page and in Plan & billing. */}
       <Card className="mb-4 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <span className="text-[13px] text-ink-2">
             <span className="block text-[14px] font-semibold text-ink">Launch gift</span>
-            Every account that pays for nothing gets {draft.plans[gift.plan].label} free for {gift.days} days from sign-up (accounts made before {gift.since} count from then). A paid plan always wins.
+            Every account that pays for nothing gets {draft.plans[gift.plan].label} free for {gift.days} days from sign-up (accounts made before {gift.since} count from then){gift.freeUntil ? `, and everyone has it until at least ${gift.freeUntil}` : ""}. A paid plan always wins.
           </span>
           <Switch checked={gift.on} onChange={(on) => setGift({ on })} label="Launch gift on" />
         </div>
@@ -86,6 +86,12 @@ function Editor({ data }: { data: Data }) {
                 Days
               </label>
               <Input id="gift-days" type="number" inputMode="numeric" min={1} max={365} value={gift.days} onChange={(e) => setGift({ days: Math.min(365, Math.max(1, Math.round(Number(e.target.value || 1)))) })} />
+            </div>
+            <div>
+              <label className={label} htmlFor="gift-free-until">
+                Free for everyone until
+              </label>
+              <Input id="gift-free-until" type="date" value={gift.freeUntil} onChange={(e) => setGift({ freeUntil: e.target.value })} />
             </div>
           </div>
         )}

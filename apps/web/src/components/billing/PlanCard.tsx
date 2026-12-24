@@ -264,7 +264,7 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
                       {p === data.plan && prepaidSub ? `Pay for another month of ${l.label}` : gift && ready.length === 1 ? `Choose ${l.label}` : ready.length === 1 ? `Upgrade to ${l.label}` : `${l.label} · pay with ${BILLING_PROVIDERS[provider].name}`}
                     </Button>
                   ))}
-                  {ready.length === 1 && <span className="text-[12px] text-ink-3">{gift && data.until ? `From ${formatDate(data.until)} · ` : ""}{BILLING_PROVIDERS[ready[0].provider].methods} · {monthByMonth ? "one month, no auto-renewal" : "cancel any time"}</span>}
+                  {ready.length === 1 && <span className="text-[12px] text-ink-3">{gift && data.until ? `After ${formatDate(data.until)} · ` : ""}{BILLING_PROVIDERS[ready[0].provider].methods} · {monthByMonth ? "one month, no auto-renewal" : "cancel any time"}</span>}
                 </div>
               </li>
             );
@@ -296,10 +296,12 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
         </div>
       )}
 
-      <p className="mt-4 flex items-start gap-1.5 text-[12px] text-ink-3">
-        <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />
-        You pay in {payWith.length ? payWith.join("'s or ") : "Razorpay"}&apos;s own secure window. WonderWorks never sees your card, UPI or bank details.
-      </p>
+      {payWith.length > 0 && (
+        <p className="mt-4 flex items-start gap-1.5 text-[12px] text-ink-3">
+          <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />
+          You pay in {payWith.join("'s or ")}&apos;s own secure window. WonderWorks never sees your card, UPI or bank details.
+        </p>
+      )}
 
       <Modal
         open={confirmCancel}

@@ -72,9 +72,14 @@ export interface LaunchGift {
   days: number;
   /** The day the gift began (YYYY-MM-DD): older accounts count their month from here. */
   since: string;
+  /**
+   * The last day (YYYY-MM-DD, India time) the gift's plan is free for every account, whenever it was made; "" for none.
+   * An account whose own `days` end later keeps those (owner, 2026-12-24: free until the end of March 2027, no card).
+   */
+  freeUntil: string;
 }
 
-export const DEFAULT_LAUNCH_GIFT: LaunchGift = { on: true, plan: "max", days: 30, since: "2026-11-28" };
+export const DEFAULT_LAUNCH_GIFT: LaunchGift = { on: true, plan: "max", days: 30, since: "2026-11-28", freeUntil: "2027-03-31" };
 
 export const LaunchGiftSchema = z
   .object({
@@ -82,24 +87,30 @@ export const LaunchGiftSchema = z
     plan: z.enum(["pro", "max"]),
     days: z.number().int().min(1).max(365),
     since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    freeUntil: z.union([z.literal(""), z.iso.date()]),
   })
   .partial();
 
-/** When this account's gift ends, or null when it has none (the gift is off, or its month is over). */
+/** The last second of `freeUntil` in India, or 0 when there is no such day. */
+const freeForAllEnd = (gift: LaunchGift) => (gift.freeUntil && Date.parse(`${gift.freeUntil}T23:59:59+05:30`)) || 0;
+
+/** When this account's gift ends, or null when it has none (the gift is off, or it's over): the later of its own days and `freeUntil`. */
 export function launchGiftUntil(gift: LaunchGift, accountCreatedAt: string | undefined, now = new Date()): string | null {
   if (!gift.on) return null;
   const since = Date.parse(`${gift.since}T00:00:00Z`);
   const created = accountCreatedAt ? Date.parse(accountCreatedAt) : NaN;
   // An account whose creation date isn't known counts from the gift's start, never from "now" (which would never end).
   const start = Math.max(Number.isNaN(created) ? 0 : created, Number.isNaN(since) ? 0 : since);
-  const until = start + gift.days * 86_400_000;
+  const until = Math.max(start + gift.days * 86_400_000, freeForAllEnd(gift));
   return until > now.getTime() ? new Date(until).toISOString() : null;
 }
 
-/** The gift in one line, for the landing page and sign-up ("Launch gift: your first month of Max is free…"), or null when it's off. */
-export function launchGiftLine(cfg: Pick<PlansConfig, "plans" | "launchGift">): string | null {
+/** The gift in one line, for the landing page and sign-up ("Launch gift: Max is free until 31 March 2027…"), or null when it's off. */
+export function launchGiftLine(cfg: Pick<PlansConfig, "plans" | "launchGift">, now = new Date()): string | null {
   const gift = cfg.launchGift ?? DEFAULT_LAUNCH_GIFT;
   if (!gift.on) return null;
+  const end = freeForAllEnd(gift);
+  if (end > now.getTime()) return `Launch gift: ${cfg.plans[gift.plan].label} is free until ${new Date(end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}. No card needed.`;
   const span = gift.days === 30 ? "first month" : `first ${gift.days} days`;
   return `Launch gift: your ${span} of ${cfg.plans[gift.plan].label} is free. No card needed.`;
 }
