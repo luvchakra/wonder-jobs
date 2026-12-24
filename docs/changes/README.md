@@ -15,4 +15,4 @@ Since 2026-11-05 (owner: "switch to per-PR progress files"), every finished chan
 **PR:** #<number> (add it once the PR exists, in the same PR if you can)
 ```
 
-`docs/PROGRESS.md` and `docs/IMPLEMENTATION_TRACKER.md` are kept as history up to WJ-710 and take no new lines.
+`docs/IMPLEMENTATION_TRACKER.md` and the logs in `docs/PROGRESS.md` are kept as history up to WJ-710 and take no new lines. The table and epics 1 to 15 in `docs/PROGRESS.md` stay current: finishing a listed item updates them in the same PR.
