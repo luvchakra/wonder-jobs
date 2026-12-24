@@ -2481,5 +2481,35 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "investing-basics",
+    title: "Investing Basics",
+    area: "Finance",
+    summary: "Risk and return, the main types of investment, funds, costs and habits. General education, not investment advice.",
+    level: "beginner",
+    interests: ["finance"],
+    skills: ["Investing", "Investments", "Asset Allocation", "Portfolio Management", "Mutual Funds"],
+    status: "live",
+    modules: [
+      {
+        title: "Before you invest",
+        lessons: [
+          { id: "1.1", title: "Decide whether you're ready to invest", goal: "Check your debts, your reserve, your dates and your nerves before you put money at risk.", seconds: 102, file: "1-1-decide-whether-youre-ready-to-invest" },
+          { id: "1.2", title: "Understand risk and return", goal: "Work out a simple return, compare two bumpy paths, and name the main types of risk.", seconds: 104, file: "1-2-understand-risk-and-return" },
+          { id: "1.3", title: "Compare the main types of investment", goal: "Explain how deposits, bonds, shares, funds, gold and property earn money, and how each can lose it.", seconds: 99, file: "1-3-compare-the-main-types-of-investment" },
+          { id: "1.4", title: "Diversify and set a mix", goal: "Spread money so that one failure can't ruin a plan, and explain how a mix changes the size of a loss.", seconds: 102, file: "1-4-diversify-and-set-a-mix" },
+        ],
+      },
+      {
+        title: "Invest with a plan",
+        lessons: [
+          { id: "2.1", title: "Understand how funds work", goal: "Work out a unit value, compare active and index funds, and read a fact sheet.", seconds: 111, file: "2-1-understand-how-funds-work" },
+          { id: "2.2", title: "Count costs and taxes", goal: "Find every charge, see what a yearly fee does over twenty years, and work out what's left after tax.", seconds: 102, file: "2-2-count-costs-and-taxes" },
+          { id: "2.3", title: "Build steady habits", goal: "Explain what regular investing can and can't do, and set rules that prevent panic and chasing.", seconds: 114, file: "2-3-build-steady-habits" },
+          { id: "2.4", title: "Write a plan and check who you deal with", goal: "Put your goal, limits and rules on one page, and verify a firm before you pay it.", seconds: 111, file: "2-4-write-a-plan-and-check-who-you-deal-with" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];
