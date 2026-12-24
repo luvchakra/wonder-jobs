@@ -80,9 +80,9 @@ export async function upload(dir, pair, store, { max = MAX_BYTES } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const say = (level, title, text) => console.log(`::${level} title=${title}::${text}`);
   try {
-    const id = process.env.COURSE_MEDIA_WRITE_KEY_ID?.trim();
-    const secret = process.env.COURSE_MEDIA_WRITE_SECRET?.trim();
-    if (!id || !secret) throw new Error("The repository secrets COURSE_MEDIA_WRITE_KEY_ID and COURSE_MEDIA_WRITE_SECRET aren't both set");
+    const id = process.env.R2_ACCESS_KEY_ID?.trim();
+    const secret = process.env.R2_SECRET_ACCESS_KEY?.trim();
+    if (!id || !secret) throw new Error("The repository secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY aren't both set");
     const pair = keyPairFrom(secret);
     say("notice", "public key", pair.publicKey);
     const r = await upload(process.argv[2] ?? "sealed", pair, bucket({ id, secret }));
