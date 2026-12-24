@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_DNA, type CareerDNA } from "@/domain/career/types";
 import type { JobSource } from "@/domain/jobs/types";
 import type { Workflow, WorkflowRun } from "@/domain/workflow/types";
-import { autoSearchDecision, catalogSearchRun, checkedWiderQuery, jobsReadiness, latestSearchRun, mayWidenAfter, onlyLevel, profileVocabulary, widenSearch, type ReadinessInput, emptyListCopy } from "./readiness";
+import { autoSearchDecision, blockerInPlaceOfList, catalogSearchRun, checkedWiderQuery, jobsReadiness, latestSearchRun, mayWidenAfter, onlyLevel, profileVocabulary, widenSearch, type ReadinessInput, emptyListCopy } from "./readiness";
 
 const source = (over: Partial<JobSource> = {}): JobSource => ({ id: "remotive", name: "Remotive", integrated: true, enabled: true, reliability: "high", color: "#000", short: "R", ...over });
 const iamDna: CareerDNA = {
@@ -172,6 +172,20 @@ describe("checkedWiderQuery", () => {
     expect(checkedWiderQuery("Senior IAM SME practice", "senior iam sme practice", vocab)).toBeNull();
     expect(checkedWiderQuery("", "senior iam sme practice", vocab)).toBeNull();
     expect(checkedWiderQuery(null, "senior iam sme practice", vocab)).toBeNull();
+  });
+});
+
+describe("an empty profile never hides the jobs a search found", () => {
+  const profile = { kind: "profile", hasResume: false } as const;
+  const none = { searching: false, listed: 0, awaitingWords: false };
+  it("asks for a CV only while there is nothing to show", () => {
+    expect(blockerInPlaceOfList({ blocker: profile, ...none })).toBe(profile);
+    expect(blockerInPlaceOfList({ blocker: profile, ...none, listed: 300 })).toBeUndefined();
+    expect(blockerInPlaceOfList({ blocker: profile, ...none, searching: true })).toBeUndefined();
+    expect(blockerInPlaceOfList({ blocker: profile, ...none, awaitingWords: true })).toBeUndefined();
+  });
+  it("still asks for a job source when none is on", () => {
+    expect(blockerInPlaceOfList({ blocker: { kind: "sources", needsSetup: [], off: ["Jobicy"] }, ...none, listed: 5 })?.kind).toBe("sources");
   });
 });
 

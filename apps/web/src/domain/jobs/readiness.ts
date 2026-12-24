@@ -91,6 +91,15 @@ export function jobsReadiness(input: ReadinessInput): Readiness {
   return { blocker, query: blocker?.kind === "profile" || blocker?.kind === "role" ? "" : query, locations, field, notes };
 }
 
+/**
+ * The step to show in place of the list, if any. An empty profile asks for a CV only while there is nothing to show:
+ * words searched without a profile ("See similar jobs" on a shared job, Ask Wonder) still show their jobs.
+ */
+export function blockerInPlaceOfList(p: { blocker?: ReadinessBlocker; searching: boolean; listed: number; /** Opened to search for words whose outcome (nothing yet, or nothing found) the list itself says. */ awaitingWords: boolean }): ReadinessBlocker | undefined {
+  if (p.blocker?.kind === "profile" && (p.searching || p.listed > 0 || p.awaitingWords)) return undefined;
+  return p.blocker;
+}
+
 /* ------------------------------------------------------------ auto-search */
 
 const SEARCH_STAGES = new Set(["search"]);
