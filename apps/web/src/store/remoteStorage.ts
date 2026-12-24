@@ -61,6 +61,9 @@ function local() {
   return null;
 }
 function readLocal(name: string) {
+  // Kept in memory only when the browser refused the write, so it's newer than anything stored.
+  const inMemory = memoryFallback.get(name);
+  if (inMemory !== undefined) return inMemory;
   const ls = local();
   if (ls) {
     try {
@@ -69,16 +72,26 @@ function readLocal(name: string) {
       /* ignore */
     }
   }
-  return memoryFallback.get(name) ?? null;
+  return null;
 }
 function writeLocal(name: string, value: string) {
   const ls = local();
   if (ls) {
     try {
       ls.setItem(name, value);
+      memoryFallback.delete(name);
       return;
     } catch {
       /* quota / blocked */
+      // The older copy still stored would come back on the next load, as this device's unsent change, and replace the
+      // account's newer one (a finished search's jobs with the empty list before it). The server's copy is read instead.
+      if (syncsToServer()) {
+        try {
+          ls.removeItem(name);
+        } catch {
+          /* blocked */
+        }
+      }
     }
   }
   memoryFallback.set(name, value);

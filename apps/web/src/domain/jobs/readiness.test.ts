@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_DNA, type CareerDNA } from "@/domain/career/types";
 import type { JobSource } from "@/domain/jobs/types";
 import type { Workflow, WorkflowRun } from "@/domain/workflow/types";
-import { autoSearchDecision, catalogSearchRun, checkedWiderQuery, jobsReadiness, latestSearchRun, mayWidenAfter, onlyLevel, profileVocabulary, widenSearch, type ReadinessInput } from "./readiness";
+import { autoSearchDecision, catalogSearchRun, checkedWiderQuery, jobsReadiness, latestSearchRun, mayWidenAfter, onlyLevel, profileVocabulary, widenSearch, type ReadinessInput, emptyListCopy } from "./readiness";
 
 const source = (over: Partial<JobSource> = {}): JobSource => ({ id: "remotive", name: "Remotive", integrated: true, enabled: true, reliability: "high", color: "#000", short: "R", ...over });
 const iamDna: CareerDNA = {
@@ -172,5 +172,19 @@ describe("checkedWiderQuery", () => {
     expect(checkedWiderQuery("Senior IAM SME practice", "senior iam sme practice", vocab)).toBeNull();
     expect(checkedWiderQuery("", "senior iam sme practice", vocab)).toBeNull();
     expect(checkedWiderQuery(null, "senior iam sme practice", vocab)).toBeNull();
+  });
+});
+
+describe("what an empty Find list says", () => {
+  const title = (status: string, jobsRetained: number, jobsDiscovered = 0) => emptyListCopy({ status, summary: { jobsRetained, jobsDiscovered } } as never).title;
+  it("never says “No jobs yet” after a search that found jobs or didn't finish", () => {
+    expect(title("COMPLETED", 762)).toMatch(/aren’t listed here any more/);
+    expect(title("COMPLETED_WITH_WARNINGS", 0, 3)).toMatch(/aren’t listed here any more/);
+    expect(title("FAILED", 0, 134)).toBe("Your last search didn’t finish");
+    expect(title("STOPPED", 0)).toBe("Your last search didn’t finish");
+  });
+  it("says it where nothing was found or searched", () => {
+    expect(title("COMPLETED", 0)).toBe("No jobs yet");
+    expect(emptyListCopy(undefined).title).toBe("No jobs yet");
   });
 });
