@@ -2332,6 +2332,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "leading-managers",
+    title: "Leading Managers",
+    area: "Leadership",
+    summary: "Lead through other managers: choose and develop them, design teams, hire at senior level, pay fairly and plan succession.",
+    level: "advanced",
+    interests: ["management", "hr"],
+    skills: ["Senior Leadership", "People Management", "Leadership Development", "Organizational Design", "Talent Management", "Succession Planning", "Performance Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Lead through others",
+        lessons: [
+          { id: "1.1", title: "From team lead to leader of managers", goal: "Explain what changes when you lead managers, and choose the work you will stop doing.", seconds: 105, file: "1-1-from-team-lead-to-leader-of-managers" },
+          { id: "1.2", title: "Choose and prepare new managers", goal: "Choose new managers on evidence that they can lead, and prepare them for their first ninety days.", seconds: 97, file: "1-2-choose-and-prepare-new-managers" },
+          { id: "1.3", title: "Hold managers to account", goal: "Review both the results and the way a manager leads, and hold useful skip-level conversations.", seconds: 102, file: "1-3-hold-managers-to-account" },
+          { id: "1.4", title: "Design the team", goal: "Design roles, spans, layers and decision rights that fit the work.", seconds: 102, file: "1-4-design-the-team" },
+        ],
+      },
+      {
+        title: "Build the organisation",
+        lessons: [
+          { id: "2.1", title: "Hire well at senior level", goal: "Write a scorecard, run structured interviews, and use references to check your evidence.", seconds: 110, file: "2-1-hire-well-at-senior-level" },
+          { id: "2.2", title: "Performance and pay decisions that are fair", goal: "Run a calibration meeting, and make pay decisions that you can explain.", seconds: 106, file: "2-2-performance-and-pay-decisions-that-are-fair" },
+          { id: "2.3", title: "Succession and talent review", goal: "Identify critical roles, find and prepare successors, and speak honestly about their future.", seconds: 101, file: "2-3-succession-and-talent-review" },
+          { id: "2.4", title: "Shape the culture", goal: "Shape a team's culture through what you reward, what you tolerate and what you repeat.", seconds: 107, file: "2-4-shape-the-culture" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "strategy-for-leaders",
     title: "Strategy for Leaders",
     area: "Leadership",
@@ -2387,6 +2417,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Work with resistance", goal: "Find the reason behind resistance, decide what to change in the plan, and hold the line fairly.", seconds: 100, file: "2-2-work-with-resistance" },
           { id: "2.3", title: "Lead through job losses with respect", goal: "Prepare a restructure properly, tell people directly and kindly, and support those who leave and those who stay.", seconds: 113, file: "2-3-lead-through-job-losses-with-respect" },
           { id: "2.4", title: "Make it stick", goal: "Turn a change into a habit with routines, a few measures, and a date when the old way ends.", seconds: 91, file: "2-4-make-it-stick" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "decision-making-for-leaders",
+    title: "Decision Making for Leaders",
+    area: "Leadership",
+    summary: "Frame the problem, compare options with numbers, avoid thinking traps and decide well with a group.",
+    level: "intermediate",
+    interests: ["management"],
+    skills: ["Decision Making", "Problem Solving", "Critical Thinking", "Risk Analysis", "Analytical Thinking", "Leadership"],
+    status: "live",
+    modules: [
+      {
+        title: "Frame and analyse",
+        lessons: [
+          { id: "1.1", title: "Which decisions deserve your time", goal: "Sort decisions by size and by how easily they can be reversed, and give each one the right amount of effort.", seconds: 100, file: "1-1-which-decisions-deserve-your-time" },
+          { id: "1.2", title: "Frame the problem", goal: "Turn a request for a solution into a clear question, and check the cause with facts before you choose.", seconds: 98, file: "1-2-frame-the-problem" },
+          { id: "1.3", title: "Compare options with a matrix", goal: "Screen options against your limits, score the rest with weighted criteria, and test how firm the result is.", seconds: 108, file: "1-3-compare-options-with-a-matrix" },
+          { id: "1.4", title: "Decide under uncertainty", goal: "Use ranges, scenarios and expected value to choose, and check that you can afford the worst case.", seconds: 106, file: "1-4-decide-under-uncertainty" },
+        ],
+      },
+      {
+        title: "Decide with others",
+        lessons: [
+          { id: "2.1", title: "Common thinking traps", goal: "Recognise anchoring, confirmation bias and sunk cost, and use a practical counter for each one.", seconds: 101, file: "2-1-common-thinking-traps" },
+          { id: "2.2", title: "Group decisions without groupthink", goal: "Collect independent views first, appoint a challenger, and run a pre-mortem before you commit.", seconds: 102, file: "2-2-group-decisions-without-groupthink" },
+          { id: "2.3", title: "Who decides", goal: "Name the role of each person in a decision, and commit to the result after an honest disagreement.", seconds: 106, file: "2-3-who-decides" },
+          { id: "2.4", title: "Record and learn from decisions", goal: "Keep a short decision log, review results against what you expected, and improve how you decide.", seconds: 102, file: "2-4-record-and-learn-from-decisions" },
         ],
       },
     ],
