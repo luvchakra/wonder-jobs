@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
+import { providerMessage } from "./providerMessage";
 import { loadPlatformKeys, platformKey, PLATFORM_KEYS } from "./platformKeys";
 
 /**
  * Test (Admin → Keys): one small request to the provider with the saved key, so the admin knows the key works before a
- * source relies on it. Never a search on anyone's behalf, never stored; the answer names only the HTTP outcome, never
- * the key. Paired keys (Adzuna, USAJOBS, Flipkart, eBay) test together, whichever of the pair is pressed.
+ * source relies on it. Never a search on anyone's behalf, never stored; the answer names only the HTTP outcome and,
+ * for a refusal, the provider's own short reason, never the key. Paired keys (Adzuna, USAJOBS, Flipkart, eBay) test together, whichever of the pair is pressed.
  */
 export interface KeyTestResult {
   ok: boolean;
@@ -68,10 +69,11 @@ export function probeFor(name: string): Probe | undefined {
 /** Every key that has a Test. */
 export const TESTABLE = new Set(PLATFORM_KEYS.map((k) => k.name).filter((n) => !!probeFor(n) || n === "THEIRSTACK_API_KEYS"));
 
-function outcome(status: number): KeyTestResult {
+function outcome(status: number, said = ""): KeyTestResult {
+  const why = said ? ` It said: “${said}”` : "";
   if (status >= 200 && status < 300) return { ok: true, message: "Works: the provider accepted the key." };
-  if (status === 401 || status === 403) return { ok: false, message: `Rejected (${status}): the provider didn't accept the key.` };
-  if (status === 429) return { ok: false, message: "Rate limited (429): the key may be fine; try again later." };
+  if (status === 401 || status === 403) return { ok: false, message: `Rejected (${status}): the provider didn't accept the key.${why}` };
+  if (status === 429) return { ok: false, message: `Rate limited (429): the key may be fine; try again later.${why}` };
   return { ok: false, message: `The provider answered ${status}.` };
 }
 
@@ -115,8 +117,13 @@ export async function testPlatformKey(name: string, fetcher: typeof fetch = fetc
   const { url, init } = probe.request((n) => platformKey(n) ?? "");
   try {
     const res = await fetcher(url, { ...init, signal: AbortSignal.timeout(10_000), redirect: "follow" });
-    await res.body?.cancel().catch(() => undefined);
-    return outcome(res.status);
+    if (res.ok) {
+      await res.body?.cancel().catch(() => undefined);
+      return outcome(res.status);
+    }
+    // Why it refused, in its own words ("You are not subscribed to this API."), never with a key in it.
+    const body = await res.text().catch(() => "");
+    return outcome(res.status, probe.needs.reduce((said, n) => providerMessage(JSON.stringify({ message: said }), platformKey(n) ?? ""), providerMessage(body)));
   } catch (e) {
     const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
     return { ok: false, message: timeout ? "Unavailable: the provider didn't answer in 10 s." : "Unavailable: couldn't reach the provider." };

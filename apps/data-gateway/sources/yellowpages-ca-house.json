@@ -8,7 +8,7 @@
     "CA"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm Yellow Pages Canada's terms allow automated reading of its public search pages (the owner confirms). Checked 2026-11-29: the gateway's robots check allows /search/si/; each search page lists about 30 businesses as schema.org LocalBusiness (name, town, its page on yellowpages.ca). Only that is read: never phone, email or street.",
+  "permissionEvidence": "terms pending: Yellow Pages Canada's terms (corporate.yp.ca/terms-of-use-agreement, read 2026-12-24) forbid scraping, data-mining and extraction and allow personal, non-commercial use only: written permission needed before activating. Checked 2026-11-29: the gateway's robots check allows /search/si/; each search page lists about 30 businesses as schema.org LocalBusiness (name, town, its page on yellowpages.ca). Only that is read: never phone, email or street.",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,

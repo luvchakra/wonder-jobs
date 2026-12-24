@@ -44,6 +44,15 @@ describe("Test on Admin → Keys", () => {
     expect(JSON.stringify(bad)).not.toContain("tm-secret");
   });
 
+  it("quotes why a provider refused the key, never the key itself", async () => {
+    vi.stubEnv("JSEARCH_API_KEY", "jk-secret");
+    const f = vi.fn(async () => new Response(JSON.stringify({ message: "You are not subscribed to this API. jk-secret" }), { status: 403 }));
+    const r = await testPlatformKey("JSEARCH_API_KEY", f as unknown as typeof fetch);
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain("You are not subscribed to this API.");
+    expect(r.message).not.toContain("jk-secret");
+  });
+
   it("says Unavailable when the provider can't be reached", async () => {
     await setPlatformKey("JOOBLE_API_KEY", "jb-1234");
     const down = vi.fn(async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch;

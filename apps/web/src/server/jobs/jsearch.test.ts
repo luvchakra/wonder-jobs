@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bestApply, countryOf, dailyMax, DailyLimitError, fetchJSearch, jsearchRequests, rawFromJSearch, takeDaily, type CapStore, type JSearchJob } from "./jsearch";
+import { bestApply, countryOf, dailyMax, DailyLimitError, fetchJSearch, monthlyMax, MonthlyLimitError, jsearchRequests, rawFromJSearch, takeDaily, type CapStore, type JSearchJob } from "./jsearch";
 import { probeFor } from "@/server/jobslake/keyTest";
 import { BUILTIN_SOURCES } from "@/server/jobslake/registry";
 import { NEVER_FOR_API } from "@/server/jobslake/developer";
@@ -104,16 +104,27 @@ describe("JSearch: daily cap", () => {
     await expect(takeDaily(2, 3, store, day1)).rejects.toBeInstanceOf(DailyLimitError);
     await expect(takeDaily(2, 3, store, day1)).rejects.toThrow(/^Daily limit reached/);
     await takeDaily(1, 3, store, day1);
-    expect(store.doc).toEqual({ day: "2026-11-05", used: 3 });
+    expect(store.doc).toEqual({ day: "2026-11-05", used: 3, month: "2026-11", monthUsed: 3 });
     await takeDaily(3, 3, store, new Date("2026-11-06T00:01:00Z"));
-    expect(store.doc).toEqual({ day: "2026-11-06", used: 3 });
+    expect(store.doc).toEqual({ day: "2026-11-06", used: 3, month: "2026-11", monthUsed: 6 });
   });
 
-  it("defaults to 150 a day; JSEARCH_DAILY_MAX overrides it", () => {
-    expect(dailyMax({})).toBe(150);
+  it("stops at the month's cap too, starts again on the 1st, and reads a document from before the monthly cap", async () => {
+    const store = memoryCap();
+    store.doc = { day: "2026-12-21", used: 10 };
+    await takeDaily(4, 10, store, new Date("2026-12-24T10:00:00Z"), 5);
+    await expect(takeDaily(2, 10, store, new Date("2026-12-25T10:00:00Z"), 5)).rejects.toBeInstanceOf(MonthlyLimitError);
+    await takeDaily(2, 10, store, new Date("2027-01-01T00:01:00Z"), 5);
+    expect(store.doc).toEqual({ day: "2027-01-01", used: 2, month: "2027-01", monthUsed: 2 });
+  });
+
+  it("defaults to 20 a day and 190 a month, inside the free plan's 200; the variables override them", () => {
+    expect(dailyMax({})).toBe(20);
+    expect(monthlyMax({})).toBe(190);
+    expect(monthlyMax({ JSEARCH_MONTHLY_MAX: "9000" })).toBe(9000);
     expect(dailyMax({ JSEARCH_DAILY_MAX: "40" })).toBe(40);
     expect(dailyMax({ JSEARCH_DAILY_MAX: "0" })).toBe(0);
-    expect(dailyMax({ JSEARCH_DAILY_MAX: "lots" })).toBe(150);
+    expect(dailyMax({ JSEARCH_DAILY_MAX: "lots" })).toBe(20);
   });
 
   it("asks nothing when the cap is spent, and nothing without a key", async () => {
@@ -138,6 +149,26 @@ describe("JSearch: daily cap", () => {
     expect(init.headers).toMatchObject({ "X-RapidAPI-Key": "rk", "X-RapidAPI-Host": "jsearch.p.rapidapi.com" });
     expect(jobs.length).toBe(1);
     expect(jobs[0].applyUrl).toBe("https://careers.acme.example/jobs/1");
+  });
+});
+
+describe("JSearch: refusals", () => {
+  const answer = (status: number, body: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status })));
+  const ask = () => fetchJSearch("jsearch", { query: "engineer", locations: ["Pune"] }, "secret-key", async () => {});
+
+  it("a refused key needs setup, with RapidAPI's own reason and never the key", async () => {
+    answer(403, JSON.stringify({ message: "You are not subscribed to this API. (secret-key)" }));
+    const e = (await ask().catch((x: unknown) => x)) as Error & { code?: string };
+    expect(e.code).toBe("SOURCE_NEEDS_SETUP");
+    expect(e.message).toContain("You are not subscribed to this API.");
+    expect(e.message).not.toContain("secret-key");
+  });
+
+  it("any other failure is a failure, quoting only a JSON message", async () => {
+    answer(429, JSON.stringify({ message: "Too many requests" }));
+    await expect(ask()).rejects.toThrow("JSearch responded 429: Too many requests");
+    answer(502, "<html>Bad gateway</html>");
+    await expect(ask()).rejects.toThrow(/^JSearch responded 502$/);
   });
 });
 

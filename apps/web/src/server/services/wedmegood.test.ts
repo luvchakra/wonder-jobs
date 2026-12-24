@@ -3,12 +3,13 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
-const gateway = vi.hoisted(() => ({ calls: [] as Record<string, unknown>[], configured: true, rows: [] as unknown[] }));
+const gateway = vi.hoisted(() => ({ calls: [] as Record<string, unknown>[], configured: true, rows: [] as GatewayListing[] }));
 vi.mock("@/server/gateway/listings", () => ({
   gatewayListings: vi.fn(async (_module: string, input: Record<string, unknown>) => {
     gateway.calls.push(input);
     const offset = (input.offset as number) ?? 0;
-    return { configured: gateway.configured, results: gateway.rows.slice(offset, offset + ((input.limit as number) ?? 50)), sources: [] };
+    const mine = (n: string) => !!(input.sourceNames as string[] | undefined)?.includes(n) || !!(input.sourceMatch as ((n: string) => boolean) | undefined)?.(n);
+    return { configured: gateway.configured, results: gateway.rows.filter((r) => mine(r.sourceName)).slice(offset, offset + ((input.limit as number) ?? 50)), sources: [] };
   }),
 }));
 
