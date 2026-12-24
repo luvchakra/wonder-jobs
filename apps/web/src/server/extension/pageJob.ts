@@ -187,7 +187,7 @@ export async function savePageJob(tenantId: string, page: PageJob, now = Date.no
       saved: { ...(jobsDoc.saved ?? {}), [job.id]: jobsDoc.saved?.[job.id] ?? at },
       ...(match ? { matches: { ...(jobsDoc.matches ?? {}), [job.id]: match } } : {}),
     },
-    { merge: true },
+    { merge: true, base: jobsDoc },
   );
 
   const id = newId("app");
@@ -203,6 +203,6 @@ export async function savePageJob(tenantId: string, page: PageJob, now = Date.no
     job: applicationJobOf(job),
   };
   const appsDoc = (await readClientState<ApplicationsDoc>(tenantId, "wj.applications")) ?? {};
-  await writeClientState<ApplicationsDoc>(tenantId, "wj.applications", APPLICATIONS_STORE_VERSION, { applications: { ...(appsDoc.applications ?? {}), [id]: app } }, { merge: true });
+  await writeClientState<ApplicationsDoc>(tenantId, "wj.applications", APPLICATIONS_STORE_VERSION, { applications: { ...(appsDoc.applications ?? {}), [id]: app } }, { merge: true, base: appsDoc });
   return { ...view(job, page, match, app), created: true };
 }

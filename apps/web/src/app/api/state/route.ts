@@ -22,7 +22,12 @@ export async function GET() {
   }
 }
 
-/** PUT { docs: { [store]: state } } → upsert all in one round trip. Unknown stores are rejected. */
+/**
+ * PUT { docs: { [store]: state }, versions: { [store]: the version each was made from } } → `{ saved, conflicts }`.
+ * A document changed since that version isn't written over: it comes back under `conflicts`, for the browser to merge
+ * and save again (WJ-1300). Unknown stores are rejected. A tab opened before this sends no versions and saves as it
+ * did, until it's reloaded.
+ */
 export async function PUT(req: Request) {
   const session = await requireSession();
   if (session instanceof NextResponse) return session;
@@ -33,7 +38,7 @@ export async function PUT(req: Request) {
   if (!rl.ok) return NextResponse.json({ error: "Too many updates" }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
   const text = await req.text();
   if (text.length > MAX_BATCH_BYTES) return NextResponse.json({ error: "State too large" }, { status: 413 });
-  let body: { docs?: Record<string, unknown> };
+  let body: { docs?: Record<string, unknown>; versions?: Record<string, unknown> };
   try {
     body = JSON.parse(text);
   } catch {
@@ -50,6 +55,10 @@ export async function PUT(req: Request) {
   try {
     // The bell's list: what the server added since this browser last read it is kept, not overwritten.
     if (docs["wj.career"] !== undefined) docs["wj.career"] = await keepServerInbox(tenantId, docs["wj.career"]);
+    if (body.versions && typeof body.versions === "object") {
+      const versions = Object.fromEntries(Object.keys(docs).map((n) => [n, Number.isInteger(body.versions![n]) ? (body.versions![n] as number) : -1]));
+      return NextResponse.json(await stateStore.putChecked(tenantId, docs, versions));
+    }
     const saved = await stateStore.putMany(tenantId, docs);
     return NextResponse.json({ saved });
   } catch (e) {

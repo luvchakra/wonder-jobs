@@ -8,6 +8,7 @@
  * of those in a single database round trip.
  */
 import { getSupabaseAdmin, touchTenant } from "./supabase";
+import { sameJson } from "@/domain/state/merge";
 
 // The "wj.m.*" documents are the live modules' own stores (wonderworks/store.ts), one per module; stateStores.test.ts checks every live module has one.
 export const STATE_STORES = ["wj.career", "wj.jobs", "wj.applications", "wj.automation", "wj.ai", "wj.workflow", "wj.actions", "wj.ui", "wj.m.internships", "wj.m.teaching", "wj.m.services", "wj.m.therapists", "wj.m.events", "wj.m.cofounders", "wj.m.marketplace", "wj.m.scholarships", "wj.m.schedules"] as const;
@@ -63,6 +64,12 @@ export interface StateDoc {
 export type StateDocs = Partial<Record<StateStoreName, StateDoc>>;
 export type SaveResult = Partial<Record<AnyStoreName, { version: number; updatedAt: string }>>;
 
+/** What a checked save did: `conflicts` holds the account's own copy of each document that had changed, left as it was. */
+export interface CheckedSave {
+  saved: SaveResult;
+  conflicts: Partial<Record<AnyStoreName, StateDoc>>;
+}
+
 export interface StateStore {
   get(tenantId: string, store: AnyStoreName): Promise<StateDoc | undefined>;
   getAll(tenantId: string): Promise<StateDocs>;
@@ -70,6 +77,12 @@ export interface StateStore {
   /** Tenants that have a document for this store. Used by the scheduled-run cron to find work. */
   listTenants(store: AnyStoreName, limit?: number): Promise<string[]>;
   putMany(tenantId: string, docs: Partial<Record<AnyStoreName, unknown>>): Promise<SaveResult>;
+  /**
+   * Saves each document only if the account's copy is still the version it was made from, so nobody's changes are
+   * written over unseen (WJ-1300). A document the account doesn't have is created; a version of -1 (not known) never
+   * matches one it has.
+   */
+  putChecked(tenantId: string, docs: Partial<Record<AnyStoreName, unknown>>, versions: Partial<Record<AnyStoreName, number>>): Promise<CheckedSave>;
   remove(tenantId: string, store: AnyStoreName): Promise<void>;
 }
 
@@ -109,6 +122,15 @@ class MemoryStateStore implements StateStore {
     for (const [s, state] of Object.entries(docs) as [AnyStoreName, unknown][]) {
       const doc = await this.put(t, s, state);
       out[s] = { version: doc.version, updatedAt: doc.updatedAt };
+    }
+    return out;
+  }
+  async putChecked(t: string, docs: Partial<Record<AnyStoreName, unknown>>, versions: Partial<Record<AnyStoreName, number>>) {
+    const out: CheckedSave = { saved: {}, conflicts: {} };
+    for (const [s, state] of Object.entries(docs) as [AnyStoreName, unknown][]) {
+      const now = this.data.get(this.key(t, s));
+      if (now && now.version !== versions[s] && !sameJson(now.state, state)) out.conflicts[s] = now;
+      else Object.assign(out.saved, await this.putMany(t, { [s]: state }));
     }
     return out;
   }
@@ -168,6 +190,39 @@ class SupabaseStateStore implements StateStore {
       if (error) throw new Error(`Could not save ${s}: ${error.message}`);
       out[s] = doc;
     }
+    return out;
+  }
+  async putChecked(t: string, docs: Partial<Record<AnyStoreName, unknown>>, versions: Partial<Record<AnyStoreName, number>>) {
+    await touchTenant(t);
+    const out: CheckedSave = { saved: {}, conflicts: {} };
+    await Promise.all(
+      (Object.entries(docs) as [AnyStoreName, unknown][]).map(async ([s, state]) => {
+        const updatedAt = new Date().toISOString();
+        const from = versions[s] ?? -1;
+        // The version is part of the update's own condition: two saves made from the same one can't both land.
+        if (from > 0) {
+          const { data, error } = await this.sb().from("app_state").update({ state, version: from + 1, updated_at: updatedAt }).eq("tenant_id", t).eq("store", s).eq("version", from).select("version");
+          if (error) throw new Error(`Could not save ${s}: ${error.message}`);
+          if (data?.length) {
+            out.saved[s] = { version: from + 1, updatedAt };
+            return;
+          }
+        }
+        let now = await this.get(t, s);
+        if (!now) {
+          const { error } = await this.sb().from("app_state").insert({ tenant_id: t, store: s, state, version: 1, updated_at: updatedAt });
+          if (!error) {
+            out.saved[s] = { version: 1, updatedAt };
+            return;
+          }
+          // 23505: another save created it a moment ago.
+          if (error.code === "23505") now = await this.get(t, s);
+          if (!now) throw new Error(`Could not save ${s}: ${error.message}`);
+        }
+        if (sameJson(now.state, state)) out.saved[s] = { version: now.version, updatedAt: now.updatedAt };
+        else out.conflicts[s] = now;
+      }),
+    );
     return out;
   }
   async remove(t: string, s: AnyStoreName) {
