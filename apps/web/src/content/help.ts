@@ -453,11 +453,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: "account",
     title: "Account, security and privacy",
     summary: "Signing in, the avatar menu, password reset, what is stored where.",
-<<<<<<< HEAD
-    keywords: ["password", "reset", "forgot", "google", "magic link", "session", "sign out", "privacy", "security", "data", "delete", "encryption", "audit", "avatar", "account", "sync", "other browser", "different browser", "confirm email"],
-=======
     keywords: ["password", "reset", "forgot", "google", "magic link", "session", "sign out", "privacy", "security", "data", "delete", "encryption", "audit", "avatar", "account", "sync", "other browser", "different browser", "confirm email", "change email", "new email", "sign-in email"],
->>>>>>> origin/main
     updated: "2026-12-24",
     body: [
       "Sign in with email and password, a magic link, or Google. Sessions are cookies verified on the server; requests without one are refused. Account (avatar menu → Account) shows your name, plan and AI provider, Plan & billing, WorksLake API, Sign-in email and Your data. Sign out is at the end of the avatar menu.",
