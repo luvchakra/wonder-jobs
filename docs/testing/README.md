@@ -10,7 +10,7 @@ flaky. The slow, browser-driven suite runs every night instead. Timings come fro
 | Pull request that changes `package.json`, the lockfile, `tsconfig`, test/lint/build config, CI files, files tests read from disk (`extension/`, `apps/web/supabase/`, `apps/web/public/`), anything outside the two apps, or deletes a file | The same jobs, but the **whole** lint and **every** unit test | ~1 min | Yes, `CI` |
 | Pull request, docs/Markdown only | Nothing (`CI` reports passed) | ~15 s | Yes, `CI` |
 | Push to `main` (a merge) | The whole lint, every unit test, Typecheck, Build, audit; saves the caches PRs restore | ~1 min | No (already merged) |
-| Nightly, 03:00 IST, on `main` | The whole Playwright suite (desktop Chromium + Pixel 7) in three parallel parts (below) | ~10 min | No, but a red nightly blocks other merges (below) |
+| Nightly, 03:00 IST, on `main` | The whole Playwright suite (desktop Chromium + Pixel 7) in two parallel parts (below) | ~10 min | No, but a red nightly blocks other merges (below) |
 | By hand | Actions → **E2E nightly** → Run workflow: any branch, optionally only some spec files | depends | No |
 
 There is **no E2E on pull requests**. There is no secret scanner in this repository; GitHub's push
@@ -22,32 +22,29 @@ so it doesn't lengthen CI.
 
 ## The nightly (`.github/workflows/e2e-nightly.yml`)
 
-- **Three parts, in parallel:**
+- **Two parts, in parallel, and a third started by hand:**
   - `local`: every spec against a fresh local build with no Supabase (demo journeys, the WorksLake admin
     portal, which only opens without real auth, the browser helper, résumé templates…).
-  - `signed-in`: `auth.spec.ts`, `jobslake.spec.ts`, `help-access.spec.ts` and `hiring.spec.ts` (which also runs in `local`, with no-auth browsers carrying test emails) against a fresh local build on the Supabase
-    project, with disposable accounts.
-  - `production`: `real-account.spec.ts` against the production deployment (`https://jobs.wonderapps.biz`).
+  - `signed-in`: `auth`, `jobslake`, `help-access`, `hiring`, `network`, `portfolio` and `real-account` (some also run in `local`,
+    with no-auth browsers) against a fresh local build and a **throwaway database**: a local Supabase (Postgres, sign-in, data API)
+    started in Docker on the runner from `apps/web/supabase/config.jsonc` and every migration in order. It is free, needs no secret and
+    is gone with the runner. A migration that can't build the schema from nothing fails this part.
+  - `production`: `real-account.spec.ts`, `lesson-player.spec.ts` and `portfolio.spec.ts` against the live site. Never scheduled; see
+    "The live site" below.
   In the local part, `modules.spec.ts` takes a listing through every module but Jobs with two accounts (post, find, save,
   respond, answer), `pages.spec.ts` opens every page under `src/app` in the three looks on desktop and phone (a new page is
   covered the day it's added; one with a `[parameter]` needs an example in its `EXAMPLES`), and `feedback.spec.ts` covers
   Send feedback and the admin's inbox.
-  `signed-in` and `production` need the `E2E_SUPABASE_URL`, `E2E_SUPABASE_PUBLISHABLE_KEY` and
-  `E2E_SUPABASE_SERVICE_ROLE_KEY` repository secrets; without them those parts say BLOCKED and don't run.
 - **Fresh build:** `playwright.config.ts` builds the app (`next build && next start`) before the run; no
   build cache is restored.
-- **Clean start:** the run's global setup (`apps/web/e2e/cleanup.ts`) first deletes throwaway data earlier
-  runs left in the test Supabase project, older than two hours: `wj-e2e-…@example.com` accounts with
-  their rows, and the WorksLake sources the admin journeys add (`Remotive API <ms>`, `Credentialed <ms>`,
-  `Audited <ms>`). Nothing else is ever touched. A run killed halfway therefore can't break the next one.
-  The WorksLake admin journeys, the only ones that change a shared setting (sources), run only against a
-  server without Supabase Auth, where that state lives in memory and dies with the server.
-- **Production, pre-launch only:** the app isn't live yet, so the owner allowed E2E to use the
-  production Supabase project and deployment (2026-10-16). Tests only create and delete their own
-  `wj-e2e-*@example.com` accounts. The switch is `E2E_ALLOW_PRODUCTION` in the workflow (and in your
-  shell for local runs); without it the workflow refuses the production project and
-  `e2e/fixtures/auth.ts` treats it as "not configured", so signed-in specs report BLOCKED. At launch,
-  turn it off and point the secrets at a separate test project.
+- **Clean start:** the signed-in part's database is new every run. The WorksLake admin journeys, the only ones that change a shared
+  setting (sources), run only against a server without Supabase Auth, where that state lives in memory and dies with the server.
+- **The live site, by hand only** (owner, 2026-12-24: tests no longer touch the live database): Run workflow with "live" ticked adds the
+  `production` part. It creates `wj-e2e-*@example.com` accounts in the live database and deletes them, so run it only when the owner asked.
+  It checks what no local build can: the deployment has its push and AI keys, real course videos play, and the live database has the
+  tables the portfolio needs. It alone gets the `E2E_SUPABASE_*` secrets and `E2E_ALLOW_PRODUCTION=true`; everywhere else
+  `e2e/fixtures/auth.ts` refuses the live project. Its global setup (`apps/web/e2e/cleanup.ts`) first deletes `wj-e2e-*` accounts
+  and test sources older than two hours that an earlier run left there.
 - **Time budget:** each part has a budget (30 min today). When it runs out Playwright stops starting tests
   and still writes its reports, so the summary lists what didn't run instead of the job being killed.
 - **Retries:** one. A test that passes only on retry is reported as **flaky** and fails the nightly, so it
@@ -62,9 +59,6 @@ so it doesn't lengthen CI.
   the per-spec times in the run summary, not by file count. Slowest today: outcome-journeys 221 s,
   jobs-apply 120 s, resume-templates 106 s, golden-journeys 100 s, jobslake 73 s, install-banner 26 s,
   auth 25 s (measured 2026-10-15).
-- **Signed-in specs** run once the three `E2E_SUPABASE_*` secrets are set (Settings → Secrets and
-  variables → Actions). Pre-launch they may be the production project's URL, publishable key and
-  service-role key.
 
 Start it by hand: GitHub → Actions → **E2E nightly** → **Run workflow** → pick the branch → optionally
 enter spec files, e.g. `e2e/auth.spec.ts e2e/jobs-apply.spec.ts`.
@@ -85,7 +79,13 @@ npx playwright install chromium          # once (or set PW_CHROMIUM_PATH to an e
 npm run e2e -- e2e/auth.spec.ts e2e/jobs-apply.spec.ts --project=chromium
 ```
 
-Leave out the spec files to run everything. Signed-in specs need `NEXT_PUBLIC_SUPABASE_URL`,
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SERVICE_ROLE_KEY` for a **test** project in the
-environment. Pointed at production they report BLOCKED unless you also set `E2E_ALLOW_PRODUCTION=true`
-(allowed pre-launch only). `npx playwright show-report` opens the report.
+Leave out the spec files to run everything. Signed-in specs need a database: start the same throwaway one the nightly uses (Docker,
+[Supabase CLI](https://github.com/supabase/cli/releases) 3.8.0), and stop it with `supabase stop --no-backup`:
+
+```bash
+supabase start
+eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
+export NEXT_PUBLIC_SUPABASE_URL=$API_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY
+```
+
+Pointed at the live project they report BLOCKED. `npx playwright show-report` opens the report.

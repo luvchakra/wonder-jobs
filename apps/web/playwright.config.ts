@@ -11,8 +11,8 @@ import { existsSync } from "node:fs";
  *
  * Real backend, not a mock: these tests exercise the actual Supabase-backed auth/data flow, so
  * `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SERVICE_ROLE_KEY` must
- * be present in the environment this process inherits (never committed — source a local env file before
- * running, the same way `npm run check` does elsewhere in this repo). Without them, auth-dependent specs
+ * be present in the environment this process inherits (from the throwaway database of
+ * docs/testing/README.md: `supabase start`). Without them, auth-dependent specs
  * report BLOCKED rather than a fabricated pass — see `e2e/fixtures/auth.ts`.
  *
  * Browser matrix: Chromium and the Chromium-based "Mobile Chrome" project run wherever this repo's
@@ -39,7 +39,7 @@ const chromiumProxyArgs = proxyServer ? ["--ignore-certificate-errors"] : [];
 
 export default defineConfig({
   testDir: "./e2e",
-  // Deletes throwaway data earlier runs left in the test Supabase project (never production).
+  // Deletes throwaway data earlier runs left in its Supabase project (production only in the hand-started live part).
   globalSetup: "./e2e/cleanup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

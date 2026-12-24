@@ -177,10 +177,10 @@ Never show a candidate anything WonderWorks didn't actually find, compute or rec
   - `npx vitest run <touched paths>`
   - plus a local production build when build config changes.
   - CI runs the full `npm run check`.
-- **E2E runs nightly at 03:00 IST, not on PRs** (`.github/workflows/e2e-nightly.yml`). Its part against the live site runs on Mondays only (owner, 2026-11-25: the live site's CPU allowance); Run workflow runs it any day.
+- **E2E runs nightly at 03:00 IST, not on PRs** (`.github/workflows/e2e-nightly.yml`). It never touches the live site or its database: its signed-in part starts a throwaway database on the runner from `apps/web/supabase/migrations` (owner, 2026-12-24).
   - Run specific specs (`npm run e2e -- e2e/<spec>.ts --project=chromium`) only for risky changes: sign-in, permissions, migrations, payments, cross-feature flows. Or trigger the nightly on the branch.
   - Otherwise, a quick look at the changed screen is enough.
-- **Pre-launch, E2E may use production** (`E2E_ALLOW_PRODUCTION=true`). Tests create and delete only their own `wj-e2e-*` data. At launch, set it to `"false"` and move E2E to a separate project.
+- **Tests never use the live database** (owner, 2026-12-24). The one exception is Run workflow with "live" ticked, which checks the live site with disposable `wj-e2e-*` accounts: only when the owner asked for that run.
 - **A red nightly is fixed first.** Find the root cause; "flaky" isn't one. Never skip, disable or delete a test.
 - **Help moves with the feature.**
   - Any user-facing add, remove or rename updates `src/content/help.ts` in the same PR, in the UI's words, and bumps that section's `updated` date.

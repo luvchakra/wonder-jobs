@@ -9,7 +9,7 @@ import { PROTOCOL_VERSION, type SearchEvent, type SearchResponse } from "@/domai
 import { contributionBySource, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderjobs";
 
 // The browser search stage runs signed in, against a stubbed network.
-vi.mock("@/lib/mode", () => ({ getClientMode: () => ({ mode: "user", userId: "u1" }), storageKeyFor: (n: string) => n }));
+vi.mock("@/lib/mode", () => ({ getClientMode: () => ({ mode: "user", userId: "u1" }), storageKeyFor: (n: string) => n, syncsToServer: () => false }));
 
 import { searchJobsStream } from "./jobsLakeClient";
 import { setJobsLakeCapability } from "./jobsLakeMode";
