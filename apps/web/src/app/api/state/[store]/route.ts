@@ -4,6 +4,7 @@ import { isErased } from "@/server/privacy/records";
 import { rateLimit } from "@/server/rateLimit";
 import { keepServerInbox } from "@/server/notifications/inbox";
 import { isStateStoreName, MAX_STATE_BYTES, stateStore } from "@/server/state";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     if (!doc) return new NextResponse(null, { status: 204, headers: { "cache-control": "no-store" } });
     return NextResponse.json(doc, { headers: { "cache-control": "no-store" } });
   } catch (e) {
-    console.error("[state] load failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("state load failed", e);
     return NextResponse.json({ error: "Your data couldn't be loaded just now" }, { status: 503 });
   }
 }
@@ -52,7 +53,7 @@ export async function PUT(req: Request, ctx: Ctx) {
     const doc = await stateStore.put(tenantId, store, state);
     return NextResponse.json({ version: doc.version, updatedAt: doc.updatedAt });
   } catch (e) {
-    console.error("[state] save failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("state save failed", e);
     return NextResponse.json({ error: "Your changes couldn't be saved just now" }, { status: 503 });
   }
 }

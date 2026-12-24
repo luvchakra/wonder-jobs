@@ -5,6 +5,7 @@ import { recordServerAudit } from "@/server/audit";
 import { MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import { consentHistory, recordConsent } from "@/server/privacy/records";
 import { parseConsentBody } from "@/server/privacy/consentBody";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function GET() {
     const latest = history.find((c) => c.purpose === "privacy_notice");
     return NextResponse.json({ noticeVersion: PRIVACY_NOTICE_VERSION, current: !!latest && latest.granted && latest.noticeVersion === PRIVACY_NOTICE_VERSION, latest: latest ?? null, history }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
-    console.error("[privacy] consent read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("privacy consent read failed", e);
     // Fail closed: if we can't show a record of acceptance, the notice is shown again.
     return NextResponse.json({ noticeVersion: PRIVACY_NOTICE_VERSION, current: false, latest: null, history: [] });
   }
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
     await recordServerAudit(session.tenantId, { actionId: `notice:${PRIVACY_NOTICE_VERSION}`, actionType: "privacy_notice", event: "accepted" });
     return NextResponse.json({ current: true, latest: rec });
   } catch (e) {
-    console.error("[privacy] consent write failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("privacy consent write failed", e);
     return NextResponse.json({ error: "Your acceptance couldn't be saved. Try again in a minute." }, { status: 503 });
   }
 }

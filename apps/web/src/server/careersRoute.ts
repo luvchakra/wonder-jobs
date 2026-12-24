@@ -3,6 +3,8 @@ import type { z } from "zod";
 import { HiringError } from "./hiring";
 import { siteFromKey, type Site } from "./careers";
 import { rateLimit } from "./rateLimit";
+import { cleanPath } from "@/domain/platform/crash";
+import { routeFailed } from "@/server/platform/crash";
 
 /**
  * The one wrapper every public careers route uses. The caller is a career site's own server, which sends the
@@ -26,7 +28,7 @@ export async function careersRoute<T>(req: Request, run: (site: Site, body: T) =
     return NextResponse.json(out ?? { ok: true }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[careers]", e instanceof Error ? e.message : e);
+    routeFailed(cleanPath(new URL(req.url).pathname), e);
     return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });
   }
 }

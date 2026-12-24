@@ -12,6 +12,7 @@ import { consentHistory, forgetConsentsInMemory, privacyRequests, recordPrivacyR
 import type { Session } from "../auth";
 import { ACCOUNT_DATA } from "./accountData";
 import { contactMessages } from "../feedback/feedback";
+import { routeFailed } from "@/server/platform/crash";
 
 /**
  * Data-subject rights: access / portability (GDPR Art. 15, 20; DPDP s.11) and erasure
@@ -135,7 +136,7 @@ export async function eraseAccount(session: Session): Promise<EraseResult> {
       forgetConsentsInMemory(tenantId);
     }
   } catch (e) {
-    console.error("[privacy] erasure failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("privacy erasure failed", e);
     return { ok: false, status: 500, error: "Your account couldn't be fully deleted just now. Try again in a minute; if it keeps failing, contact us with the topic “Privacy request” and we'll finish it." };
   }
   await recordPrivacyRequest(tenantId, "erasure", "completed");

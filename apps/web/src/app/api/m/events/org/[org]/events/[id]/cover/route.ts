@@ -4,6 +4,7 @@ import { HiringError } from "@/server/hiring";
 import { rateLimit } from "@/server/rateLimit";
 import { removeCover, setCover } from "@/server/events/covers";
 import { COVER_MAX_BYTES } from "@/modules/events/domain";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function POST(req: Request, ctx: Ctx) {
     return NextResponse.json(await setCover(s, org, id, Buffer.from(await file.arrayBuffer()), file.type), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[events cover]", e instanceof Error ? e.message : e);
+    routeFailed("events cover", e);
     return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });
   }
 }

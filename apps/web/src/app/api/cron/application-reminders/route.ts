@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { bearerMatches } from "@/server/crypto";
 import { purgeExpiredApplications, sendDueReminders } from "@/server/careers";
 import { recordCronRun } from "@/server/scheduler/store";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
     await recordCronRun({ job: "application-reminders", trigger: "cron", startedAt, finishedAt: new Date().toISOString(), outcome: "ok", summary: `${purged.deleted} deleted after retention · ${report.applications} waiting · ${report.emails} reminders sent` }).catch(() => undefined);
     return NextResponse.json({ ok: true, ...report, deleted: purged.deleted, at: new Date().toISOString() });
   } catch (e) {
-    console.error("[cron] application reminders failed", e instanceof Error ? e.message.slice(0, 300) : e);
+    routeFailed("cron application reminders failed", e);
     await recordCronRun({ job: "application-reminders", trigger: "cron", startedAt, finishedAt: new Date().toISOString(), outcome: "failed", summary: "Reminders failed" }).catch(() => undefined);
     return NextResponse.json({ ok: false, error: "Reminders failed" }, { status: 500 });
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireSession, type Session } from "../auth";
 import { HiringError } from "../hiring";
+import { routeFailed } from "@/server/platform/crash";
 
 /**
  * A response's résumé as a download, for every module's owner side: the signed-in caller's `read` checks their role
@@ -22,7 +23,7 @@ export async function resumeDownload(read: (s: Session) => Promise<{ filename: s
     });
   } catch (e) {
     if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[hiring] résumé read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("hiring résumé read failed", e);
     return NextResponse.json({ error: "That file couldn't be read just now." }, { status: 503 });
   }
 }

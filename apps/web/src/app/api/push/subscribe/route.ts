@@ -5,6 +5,7 @@ import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { getSupabaseAdmin } from "@/server/supabase";
 import { countSubscriptions, notifyTenant, pushPublicKey, removeSubscription, saveSubscription } from "@/server/push/subscriptions";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
   try {
     await saveSubscription(session.tenantId, { endpoint: parsed.data.endpoint, p256dh: parsed.data.keys.p256dh, auth: parsed.data.keys.auth }, req.headers.get("user-agent"));
   } catch (e) {
-    console.error("[push] subscribe failed", e instanceof Error ? e.message : e);
+    routeFailed("push subscribe failed", e);
     return NextResponse.json({ error: "We couldn't save that right now. Try again in a minute." }, { status: 503 });
   }
 
@@ -64,7 +65,7 @@ export async function DELETE(req: Request) {
   try {
     await removeSubscription(body.endpoint, session.tenantId);
   } catch (e) {
-    console.error("[push] unsubscribe failed", e instanceof Error ? e.message : e);
+    routeFailed("push unsubscribe failed", e);
     return NextResponse.json({ error: "We couldn't turn that off right now." }, { status: 503 });
   }
   return NextResponse.json({ ok: true });

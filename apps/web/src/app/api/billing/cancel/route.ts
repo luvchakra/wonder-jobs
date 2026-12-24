@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { BillingError, cancelSubscription } from "@/server/billing/service";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
     return NextResponse.json(await cancelSubscription(session.tenantId));
   } catch (e) {
     if (e instanceof BillingError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[billing] cancel failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("billing cancel failed", e);
     return NextResponse.json({ error: "Cancellation couldn't be requested. Try again shortly." }, { status: 500 });
   }
 }

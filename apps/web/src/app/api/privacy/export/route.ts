@@ -4,6 +4,7 @@ import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { buildExport } from "@/server/privacy/subjectRights";
 import { recordPrivacyRequest } from "@/server/privacy/records";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function GET() {
       headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="wonderjobs-data-${data.exportedAt.slice(0, 10)}.json"`, "cache-control": "no-store" },
     });
   } catch (e) {
-    console.error("[privacy] export failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("privacy export failed", e);
     return NextResponse.json({ error: "Your data couldn't be gathered just now. Try again in a minute." }, { status: 500 });
   }
 }

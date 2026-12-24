@@ -1,0 +1,36 @@
+# Is the live site up? Crashes email the team themselves (server/platform/crash.ts), but a site that doesn't answer, or
+# can't reach its database, can't: this asks from outside. A failed run is the alert: GitHub emails the owner about it.
+# GitHub starts scheduled runs late, sometimes by hours, so this is a backstop, not a minute-by-minute monitor.
+name: Site check
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://works.wonderapps.biz' }}
+    steps:
+      - name: The home page and the database answer
+        run: |
+          # Down means down three times, a minute apart: one slow answer is not an outage.
+          for path in / /api/health; do
+            for try in 1 2 3; do
+              code=$(curl -sS -o /dev/null --max-time 30 -w '%{http_code}' "$SITE$path") || true
+              echo "$path answered ${code:-nothing} (try $try)"
+              [ "$code" = 200 ] && continue 2
+              [ "$try" = 3 ] || sleep 60
+            done
+            echo "::error::The live site is down: $path answered ${code:-nothing} three times."
+            exit 1
+          done

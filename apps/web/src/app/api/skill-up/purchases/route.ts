@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { askRefund, confirmPurchase, myPurchase, PurchaseError, quote, startPurchase } from "@/server/skillup/purchases";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export async function GET(req: Request) {
   try {
     return NextResponse.json({ purchase: await myPurchase(session, new URL(req.url).searchParams.get("course") ?? "") }, { headers });
   } catch (e) {
-    console.error("[skill-up] purchase read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("skill-up purchase read failed", e);
     return NextResponse.json({ error: "Your purchase couldn't be opened just now." }, { status: 503, headers });
   }
 }
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ purchase: await askRefund(session, b.orderId, b.reason) }, { headers });
   } catch (e) {
     if (e instanceof PurchaseError) return NextResponse.json({ error: e.message }, { status: e.status, headers });
-    console.error(`[skill-up] purchase ${b.do} failed:`, e instanceof Error ? e.message : "unknown");
+    routeFailed(`skill-up purchase ${b.do} failed`, e);
     return NextResponse.json({ error: b.do === "confirm" ? "Your payment is being confirmed. The course opens once Razorpay confirms it." : "That didn't work just now. Try again shortly." }, { status: 500, headers });
   }
 }
