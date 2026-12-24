@@ -107,6 +107,15 @@ describe("the careers API client", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("sends a résumé file as a form, with its own content type", async () => {
+    fetchMock.mockResolvedValue(reply(200, { ok: true, id: "app_1" }));
+    await C.submitCareerApplication("job_abc123", { name: "Asha", email: "a@x.io", resume: { name: "cv.pdf", bytes: Buffer.from("%PDF-1.4") }, consent: true });
+    const init = fetchMock.mock.calls[0][1];
+    expect(init.headers["content-type"]).toBeUndefined();
+    expect([init.body.get("name"), init.body.get("consent"), init.body.has("resumeUrl")]).toEqual(["Asha", "true", false]);
+    expect([init.body.get("resume").name, await init.body.get("resume").text()]).toEqual(["cv.pdf", "%PDF-1.4"]);
+  });
+
   it("maps 401, 404, 409 and 429", async () => {
     fetchMock.mockResolvedValueOnce(reply(401, { error: "Unknown career site key" }));
     expect((await C.listCareerJobs()).state).toBe("unauthorized");

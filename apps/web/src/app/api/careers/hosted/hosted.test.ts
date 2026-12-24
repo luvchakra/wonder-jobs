@@ -43,6 +43,25 @@ describe("applying on a hosted careers page", () => {
     expect((await post("acme", jobId, { ...form, consent: false }, "198.51.100.2")).status).toBe(400);
   });
 
+  it("takes the résumé as a file, and nothing that only looks like one", async () => {
+    const { orgId, jobId } = await hostedJob();
+    const send = (file: Blob | undefined, name: string, ip: string, extra: Record<string, string> = {}) => {
+      const body = new FormData();
+      for (const [k, v] of Object.entries({ name: "Asha Rao", email: "asha@example.com", consent: "true", resumeUrl: "", website: "", ...extra })) body.set(k, v);
+      if (file) body.set("resume", file, name);
+      return apply(new Request(`http://localhost/api/careers/hosted/acme/jobs/${jobId}/applications`, { method: "POST", headers: { "x-forwarded-for": ip }, body }), { params: Promise.resolve({ slug: "acme", id: jobId }) });
+    };
+    expect((await send(new Blob(["MZ"]), "cv.pdf", "198.51.100.11")).status).toBe(400);
+    const big = await send(new Blob([new Uint8Array(3 * 1024 * 1024 + 1)]), "cv.pdf", "198.51.100.12");
+    expect([big.status, (await big.json()).error]).toEqual([400, expect.stringContaining("over 3 MB")]);
+    expect((await send(new Blob(["%PDF-1.4 %%EOF"]), "cv.pdf", "198.51.100.13", { consent: "false" })).status).toBe(400);
+    expect((await post("acme", jobId, { ...form, resumeUrl: "", resume: { name: "cv.pdf", bytes: "JVBERi0=" } }, "198.51.100.14")).status).toBe(400);
+    expect(await C.listApplications(owner, orgId)).toEqual([]);
+    expect((await send(new Blob(["%PDF-1.4 %%EOF"]), "cv.pdf", "198.51.100.15")).status).toBe(200);
+    const [a] = await C.listApplications(owner, orgId);
+    expect((await C.applicationResume(owner, orgId, a.id)).bytes.toString()).toBe("%PDF-1.4 %%EOF");
+  });
+
   it("limits how many applications one address can send", async () => {
     const { jobId } = await hostedJob();
     const codes: number[] = [];

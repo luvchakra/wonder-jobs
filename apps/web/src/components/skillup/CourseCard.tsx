@@ -19,6 +19,8 @@ const COVERS: Record<string, string> = {
   Communication: "from-[#7f1d1d] via-[#b91c1c] to-[#9f1239]",
   SAP: "from-[#134e4a] via-[#0f766e] to-[#155e75]",
   Leadership: "from-[#1e293b] via-[#334155] to-[#1e3a8a]",
+  Finance: "from-[#365314] via-[#3f6212] to-[#854d0e]",
+  "Digital marketing": "from-[#701a75] via-[#a21caf] to-[#be123c]",
   Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };
@@ -40,6 +42,8 @@ const ICONS: [RegExp, React.ReactNode][] = [
   [/application/, icon(CodeXml)],
 ];
 const iconOf = (slug: string) => ICONS.find(([r]) => r.test(slug))?.[1] ?? icon(ShieldCheck);
+/** The colours and icon of a cover drawn here, for a series without a picture. */
+export const coverLook = (c: Pick<Course, "slug" | "area">) => ({ colours: COVERS[c.area] ?? COVERS.Security, icon: iconOf(c.slug) });
 
 /** The course's thumbnail, or a cover drawn here: its area's colours, its icon, and which season it is. The card under it gives the name. */
 export function CourseCover({ course, small }: { course: Pick<Course, "slug" | "title" | "area" | "plainCover" | "charged">; /** At a thumbnail's size: the season is left to the title beside it. */ small?: boolean }) {

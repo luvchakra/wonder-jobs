@@ -78,7 +78,7 @@ describe("courses for a search on Find", () => {
     expect(got("IAM director in Mumbai")[0]).toBe("iam-season-1");
     expect(got("python developer")[0]).toBe("python-for-data-analysis-season-1");
     expect(got("IAM director")).toHaveLength(3);
-    expect(got("marketing manager")).toContain("ai-for-marketing");
+    expect(got("marketing manager")[0]).toBe("digital-marketing-basics");
   });
 
   it("suggests nothing when no course fits", () => {

@@ -8,6 +8,8 @@ import { pathProgress, resumeLesson } from "@/domain/skills/learningPath";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { courseHref, useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
 import { CourseLanding } from "@/components/skillup/landing/CourseLanding";
+import { SeriesHeader } from "@/components/skillup/landing/SeriesHeader";
+import { courseSeries } from "@/domain/skills/courseSeries";
 import { BuyCourse } from "@/components/skillup/BuyCourse";
 import { CourseCard, CourseCover, CourseRail } from "@/components/skillup/CourseCard";
 import { PathStrip } from "@/components/skillup/PathStrip";
@@ -211,8 +213,10 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
         {sheet}
       </div>
     );
+  const series = courseSeries(course, courses);
   return (
     <div ref={top} className="mx-auto max-w-6xl scroll-mt-20">
+      {series && <SeriesHeader lessons course={course} series={series} />}
       <PageHeader back={{ href: courseHref(course), label: "About this course" }} title={course.title} description={course.summary} actions={!course.limited && <ShareAction onClick={() => share()}>Share course</ShareAction>} className="mb-3 md:mb-4" />
       {course.offer && !course.bought && <BuyCourse course={course} offer={course.offer} code={coupon} />}
       {!course.locked && <YourProgress course={course} className="mb-4 max-w-xl" />}

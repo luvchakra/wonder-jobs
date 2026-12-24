@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowLeft, Atom, Award, BookOpen, Captions, Check, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Download, GraduationCap, Headphones, ListChecks, Lock, Minus, MonitorSmartphone, PencilLine, Play, PlayCircle, Plus, Share2, type LucideIcon } from "lucide-react";
 import { clock, isWritten, lessonKey, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { interestLabel, levelLabel } from "@/domain/skills/courseCatalogue";
-import { courseLength, lengthOf, relatedCourses, requirementsOf, seasonOf, secondsOf, seriesOf, whoFor } from "@/domain/skills/coursePage";
+import { courseLength, lengthOf, relatedCourses, requirementsOf, secondsOf, whoFor } from "@/domain/skills/coursePage";
+import { courseSeries, type CourseSeries } from "@/domain/skills/courseSeries";
 import { testOn, type StudyView } from "@/domain/skills/study";
 import { Button } from "@/components/common/Button";
 import { CourseCommunity } from "@/components/network/related";
@@ -19,6 +20,7 @@ import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/compone
 import { useCareerStore } from "@/store/career";
 import { cn } from "@/lib/cn";
 import { CourseReviews, Stars } from "./CourseReviews";
+import { SeriesHeader } from "./SeriesHeader";
 import { useReviews } from "./useReviews";
 
 const topicHref = (id: string) => `/app/skill-up?topic=${id}`;
@@ -45,18 +47,37 @@ export interface LandingProps {
 /**
  * A course's page before its lessons (owner, 2026-12-24, with six pictures of Udemy's: "take all the features that are
  * applicable"): what it is and what it teaches on the left, the preview and Start in a card that stays in view on the
- * right (on a phone, as in his picture of Udemy's app: the preview, the title, then Start, one column), then its content, requirements, series, related courses and reviews. Everything on it is the course's own or
+ * right (on a phone, as in his picture of Udemy's app: the preview, the title, then Start, one column; one of a series has the series' cover and tabs first), then its content, requirements, series, related courses and reviews. Everything on it is the course's own or
  * counted from members; there are no badges, countdowns or numbers of ours.
  */
 export function CourseLanding(p: LandingProps) {
-  const { course, courses } = p;
+  const series = courseSeries(p.course, p.courses);
+  return (
+    <>
+      <div className="mb-1 flex items-center justify-between lg:hidden">
+        <Link href="/app/skill-up" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> Skill Up
+        </Link>
+        {p.onShare && (
+          <button type="button" onClick={p.onShare} aria-label="Share course" className="-mr-2.5 grid size-11 place-items-center rounded-full text-ink-2 hover:bg-bg-soft">
+            <Share2 className="size-5" aria-hidden />
+          </button>
+        )}
+      </div>
+      {series && <SeriesHeader course={p.course} series={series} />}
+      <About {...p} series={series} />
+    </>
+  );
+}
+
+function About(p: LandingProps & { series: CourseSeries | undefined }) {
+  const { course, courses, series } = p;
   const { reviews, reload } = useReviews(course.slug);
   const lessons = lessonsOf(course);
   const written = isWritten(course);
   const main = course.interests[0];
-  const series = seriesOf(course, courses);
   const related = relatedCourses(course, courses);
-  const listed = new Set([course.slug, ...series.map((c) => c.slug), ...related.map((c) => c.slug)]);
+  const listed = new Set([course.slug, ...(series?.tabs.map((t) => t.course.slug) ?? []), ...related.map((c) => c.slug)]);
   const more = courses.filter((c) => c.area === course.area && !listed.has(c.slug));
   const facts: [string, string][] = [
     [String(lessons.length), lessons.length === 1 ? "lesson" : "lessons"],
@@ -66,16 +87,6 @@ export function CourseLanding(p: LandingProps) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_356px] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6">
       <div className="lg:hidden">
-        <div className="mb-1 flex items-center justify-between">
-          <Link href="/app/skill-up" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink">
-            <ArrowLeft className="size-4" aria-hidden /> Skill Up
-          </Link>
-          {p.onShare && (
-            <button type="button" onClick={p.onShare} aria-label="Share course" className="-mr-2.5 grid size-11 place-items-center rounded-full text-ink-2 hover:bg-bg-soft">
-              <Share2 className="size-5" aria-hidden />
-            </button>
-          )}
-        </div>
         <div className="overflow-hidden rounded-[12px]">
           <Preview {...p} written={written} />
         </div>
@@ -173,7 +184,7 @@ export function CourseLanding(p: LandingProps) {
           </ul>
         </section>
         <Description course={course} written={written} />
-        {series.length > 0 && <Series course={course} series={series} />}
+        {series && <Series course={course} series={series} />}
         {related.length > 0 && <Related courses={related} />}
         <section aria-labelledby="maker-title">
           <h2 id="maker-title" className={H2}>
@@ -436,15 +447,16 @@ function Description({ course, written }: { course: Course; written: boolean }) 
   );
 }
 
-/** Udemy's bundle, without a cart: every season in order, and one press to put them all on the learning path. */
-function Series({ course, series }: { course: Course; series: Course[] }) {
+/** Udemy's bundle, without a cart: every course in order, and one press to put them all on the learning path. */
+function Series({ course, series: { name, tabs } }: { course: Course; series: CourseSeries }) {
+  const series = tabs.map((t) => t.course);
   const path = usePath();
   const setPath = useCareerStore((s) => s.setLearningPath);
   const missing = series.filter((c) => !path.includes(c.slug));
   return (
     <section aria-labelledby="series-title">
       <h2 id="series-title" className={H2}>
-        The whole {seasonOf(course).series} series
+        The whole {name} series
       </h2>
       <ol className="mt-3 flex flex-col gap-2.5">
         {series.map((c) => (
