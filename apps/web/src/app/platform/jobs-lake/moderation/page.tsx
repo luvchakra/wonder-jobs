@@ -1,16 +1,18 @@
 "use client";
 import { useState } from "react";
+import type { MemberReportRow } from "@/server/memberReports";
 import type { ModerationRow } from "@/server/moderation";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { Input } from "@/components/common/Input";
 import { Modal } from "@/components/common/Modal";
 import { toast } from "@/components/feedback/Toast";
+import { MemberReports } from "@/components/admin/MemberReports";
 import { LoadError, Loading, PageTitle, Panel, adminFetch, num, useAdmin } from "@/components/jobslake/ui";
 import { MODULES } from "@/modules/registry";
 import { relativeTime } from "@/lib/format";
 
-type Data = { threshold: number; rows: ModerationRow[] };
+type Data = { threshold: number; rows: ModerationRow[]; members: MemberReportRow[] };
 type Act = "hide" | "ban" | "restore" | "delete";
 
 const REASON: Record<string, string> = { scam: "Scam", spam: "Spam", offensive: "Offensive", illegal: "Illegal", wrong: "Misleading", other: "Other" };
@@ -20,11 +22,11 @@ const STATE: Record<string, { label: string; tone: "danger" | "warning" | "neutr
   deleted: { label: "Deleted", tone: "neutral" },
   restored: { label: "Shown", tone: "success" },
 };
-const moduleLabel = (id: string) => MODULES.find((m) => m.id === id)?.label ?? id;
+const moduleLabel = (id: string) => MODULES.find((m) => m.id === id)?.label ?? (id === "portfolio" ? "Portfolio" : id);
 const post = (body: Record<string, unknown>) => adminFetch<Record<string, unknown>>("moderation", { method: "POST", body: JSON.stringify(body) });
 
 /**
- * Admin → Moderation (owner, 2026-11-03): reported listings in every module and what was decided. Reports past the
+ * Admin → Moderation (owner, 2026-11-03): reported people, posts and messages (components/admin/MemberReports.tsx), reported listings in every module and what was decided. Reports past the
  * threshold hide a listing on their own; an admin can hide, ban (with the authority's or regulator's reason), restore,
  * or delete any listing. Who reported is never shown. Every action is audited.
  */
@@ -38,8 +40,9 @@ export default function ModerationPage() {
   const t = threshold ?? String(data.threshold);
   return (
     <>
-      <PageTitle title="Moderation" subtitle="Reported listings in every module, and what was decided. Who reported a listing is never shown." />
+      <PageTitle title="Moderation" subtitle="What members reported in every module, and what was decided. Who reported it is never shown." />
       <div className="flex flex-col gap-4">
+        <MemberReports rows={data.members} onDone={reload} />
         <Panel title="Hide automatically">
           <form
             className="flex flex-wrap items-end gap-2"
@@ -81,7 +84,7 @@ export default function ModerationPage() {
           </div>
         </Panel>
 
-        <Panel title={`Reported and acted on (${num(data.rows.length)})`}>
+        <Panel title={`Listings reported and acted on (${num(data.rows.length)})`}>
           {data.rows.length === 0 ? (
             <p className="py-4 text-center text-[13px] text-ink-3">Nothing reported yet.</p>
           ) : (
