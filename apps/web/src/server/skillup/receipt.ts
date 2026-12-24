@@ -11,15 +11,19 @@ import { courseControl } from "./catalogue";
 import { COURSES } from "./courses";
 import { purchases, type PurchaseRow } from "./purchaseStore";
 
+/** A course's title as the admin worded it; its slug when it's no longer in the catalogue. */
+export async function titleOf(slug: string): Promise<string> {
+  const own = COURSES.find((c) => c.slug === slug);
+  return own ? withSetting(own, (await courseControl().catch(() => null))?.courses[slug]).title : slug;
+}
+
 /** The receipt for a paid course order: a page only its buyer can open, and one email when the payment is confirmed. */
 async function receiptOf(row: PurchaseRow): Promise<CourseReceipt | null> {
   if (!row.paid_at || !(OWNED.includes(row.status) || row.status === "refunded")) return null;
-  const own = COURSES.find((c) => c.slug === row.course);
-  const set = (await courseControl().catch(() => null))?.courses[row.course];
   return {
     orderId: row.order_id,
     ...(row.payment_id ? { paymentId: row.payment_id } : {}),
-    course: own ? withSetting(own, set).title : row.course,
+    course: await titleOf(row.course),
     list: Number(row.list_amount),
     amount: Number(row.amount),
     currency: row.currency,
