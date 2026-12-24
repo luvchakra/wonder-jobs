@@ -2302,6 +2302,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "leadership-skills",
+    title: "Leadership Skills",
+    area: "Leadership",
+    summary: "Lead yourself, then others: emotional intelligence, trust, influence, coaching and a team that speaks up.",
+    level: "beginner",
+    interests: ["management"],
+    skills: ["Leadership", "Leadership Development", "Team Leadership", "Emotional Intelligence", "Coaching", "Influencing", "Interpersonal Skills"],
+    status: "live",
+    modules: [
+      {
+        title: "Lead yourself",
+        lessons: [
+          { id: "1.1", title: "What leaders do", goal: "Explain what leadership produces, tell it apart from management, and find which part is missing in a team.", seconds: 105, file: "1-1-what-leaders-do" },
+          { id: "1.2", title: "Know yourself as a leader", goal: "Name your strengths and how they can be overused, ask for useful feedback on yourself, and act on it.", seconds: 95, file: "1-2-know-yourself-as-a-leader" },
+          { id: "1.3", title: "Emotional intelligence at work", goal: "Notice and name an emotion under pressure, choose your response, and ask about other people's feelings with care.", seconds: 91, file: "1-3-emotional-intelligence-at-work" },
+          { id: "1.4", title: "Adapt your style", goal: "Choose between directing, coaching, supporting and delegating by looking at the person's skill, their confidence and the risk.", seconds: 103, file: "1-4-adapt-your-style" },
+        ],
+      },
+      {
+        title: "Lead others",
+        lessons: [
+          { id: "2.1", title: "Build trust", goal: "Build trust through reliability, competence and openness, and repair it after a mistake.", seconds: 102, file: "2-1-build-trust" },
+          { id: "2.2", title: "Influence without authority", goal: "Win support from people who don't report to you by using a shared goal, evidence and a small first step.", seconds: 99, file: "2-2-influence-without-authority" },
+          { id: "2.3", title: "Coach with questions", goal: "Hold a short coaching conversation that moves from the goal to a next step the person chooses.", seconds: 96, file: "2-3-coach-with-questions" },
+          { id: "2.4", title: "Make it safe to speak up", goal: "Invite bad news with specific questions, respond so that people speak up again, and treat mistakes fairly.", seconds: 98, file: "2-4-make-it-safe-to-speak-up" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "sap-basics",
     title: "SAP Basics",
     area: "SAP",
