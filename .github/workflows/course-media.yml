@@ -1,0 +1,65 @@
+# Puts new Skill Up course files (videos, captions, study packs, PDFs) in the private Cloudflare R2 bucket
+# (WJ-1123). The production kit seals the files with the public key in apps/web/scripts/course-media, pushes them
+# to a short-lived branch media/skillup-<id>, and this opens them and uploads them. Only sealed files are ever in this
+# public repository. The branch is removed after a successful upload.
+#
+# Needs the repository secrets COURSE_MEDIA_WRITE_KEY_ID and COURSE_MEDIA_WRITE_SECRET: an R2 API token with
+# Object Read & Write for the bucket skillup-courses-media-apac alone.
+# "Run workflow" on main uploads nothing: it checks the keys and shows the public key.
+name: Course media
+
+on:
+  push:
+    branches: ["media/skillup-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: course-media
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The uploader always comes from main, never from the branch that carries the files.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: app
+          persist-credentials: false
+          sparse-checkout: apps/web/scripts/course-media
+      - uses: actions/checkout@v4
+        with:
+          path: media
+          persist-credentials: false
+          sparse-checkout: sealed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open and upload
+        env:
+          COURSE_MEDIA_WRITE_KEY_ID: ${{ secrets.COURSE_MEDIA_WRITE_KEY_ID }}
+          COURSE_MEDIA_WRITE_SECRET: ${{ secrets.COURSE_MEDIA_WRITE_SECRET }}
+        run: node app/apps/web/scripts/course-media/upload.mjs media/sealed
+
+  tidy:
+    name: remove branch
+    needs: upload
+    if: github.event_name == 'push' && startsWith(github.ref_name, 'media/skillup-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Remove the upload branch, unless something newer was pushed to it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          at=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)
+          if [ "$at" = "$GITHUB_SHA" ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH"; fi
