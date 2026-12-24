@@ -15,7 +15,7 @@ describe("courses on one topic", () => {
     expect(tabsOf("quantum-gates-and-entanglement")).toEqual(["Basic: quantum-computing-basics", "Programming: quantum-programming", "Intermediate: quantum-gates-and-entanglement"]);
   });
   it("a second course at the same level is named by what it covers", () => {
-    expect(courseSeries(of("ai-app-security"), COURSES)?.tabs.map((t) => t.label)).toEqual(["Intermediate", "Agents and tools", "Advanced"]);
+    expect(courseSeries(of("ai-app-security"), COURSES)?.tabs.map((t) => t.label)).toEqual(["Intermediate", "AI agents", "Advanced"]);
     expect(courseSeries(of("application-security-basics"), COURSES)?.tabs.map((t) => t.label)).toEqual(["Intermediate", "Advanced", "Architecture"]);
   });
   it("no two tabs of a series read the same, even after an admin changes a level", () => {

@@ -25,7 +25,7 @@ export const COURSE_SERIES: readonly SeriesEntry[] = [
   { id: "ai-automation", name: "AI Automation" },
   { id: "ai-governance", name: "AI Governance" },
   { id: "prompt-writing", name: "Prompt Writing", courses: ["prompt-writing-for-work", "advanced-prompt-writing"] },
-  { id: "ai-app-security", name: "AI App Security", tabs: { "ai-app-security-season-2": "Agents and tools" } },
+  { id: "ai-app-security", name: "AI App Security", tabs: { "ai-app-security-season-2": "AI agents" } },
   { id: "cloud-security", name: "Cloud Security" },
   { id: "security-operations", name: "Security Operations" },
   { id: "dpdp-for-it-teams", name: "DPDP for IT Teams" },
