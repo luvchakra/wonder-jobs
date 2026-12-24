@@ -9,7 +9,7 @@ import { Panel, adminFetch, num } from "@/components/jobslake/ui";
 import { moduleById } from "@/modules/registry";
 import { relativeTime } from "@/lib/format";
 
-const KIND: Record<MemberSubject, string> = { person: "Person", team: "Team", post: "Post", comment: "Comment", discussion: "Discussion", reply: "Reply", message: "Private message", conversation: "Conversation" };
+const KIND: Record<MemberSubject, string> = { person: "Person", team: "Team", post: "Post", comment: "Comment", discussion: "Discussion", reply: "Reply", review: "Course review", message: "Private message", conversation: "Conversation" };
 const DONE: Record<MemberAction, string> = { reviewed: "Marked reviewed", hide: "Hidden from members", show: "Shown again" };
 
 /** Admin → Moderation: the people, posts and messages members reported, the waiting ones first. Never who reported. */
@@ -46,7 +46,7 @@ export function MemberReports({ rows, onDone }: { rows: MemberReportRow[]; onDon
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="neutral">{KIND[r.kind]}</Badge>
                 <span className="min-w-0 break-words font-medium text-ink">{r.name || (r.gone ? "Deleted since" : "Name unavailable")}</span>
-                <span className="text-ink-3">{r.module === "network" ? "Network" : (moduleById(r.module)?.label ?? r.module)}</span>
+                <span className="text-ink-3">{r.module === "network" ? "Network" : r.module === "skillup" ? "Skill Up" : (moduleById(r.module)?.label ?? r.module)}</span>
                 {r.hidden && <Badge tone="warning">Hidden</Badge>}
               </div>
               {r.text && <p className="whitespace-pre-wrap break-words text-[14px] text-ink">{r.text}</p>}

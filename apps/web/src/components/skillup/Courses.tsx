@@ -48,6 +48,8 @@ export const useLastLessons = () => useCareerStore((s) => s.courseLastLessons ??
 export const usePaused = () => useCareerStore((s) => s.coursesPaused ?? NONE);
 
 export const courseHref = (c: Pick<Course, "slug">) => `/app/skill-up/courses/${c.slug}`;
+/** Its lessons, past the page that describes it: for someone already taking it. */
+export const learnHref = (c: Pick<Course, "slug">) => `${courseHref(c)}?learn=1`;
 /** Opens a course already playing where it was left; `path`: as part of the learning path, which goes on to its next course. */
 export const playHref = (c: Pick<Course, "slug">, path = false) => `${courseHref(c)}?play=1${path ? "&path=1" : ""}`;
 

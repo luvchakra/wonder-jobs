@@ -8,7 +8,7 @@ import { moveInPath, pathProgress, resumeLesson, type MyLearning as Learning } f
 import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { CourseCover } from "@/components/skillup/CourseCard";
-import { courseHref, playHref, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
+import { courseHref, learnHref, playHref, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
 import { useCareerStore } from "@/store/career";
 import { toast } from "@/components/feedback/Toast";
 import { cn } from "@/lib/cn";
@@ -66,7 +66,7 @@ function Step({ course, n, onMore }: { course: Course; n: number; onMore: (c: Co
   const round = "grid size-11 shrink-0 place-items-center rounded-full hover:bg-bg-soft";
   return (
     <li className="flex items-center">
-      <Link href={courseHref(course)} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
+      <Link href={started ? learnHref(course) : courseHref(course)} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold", done ? "bg-success-600 text-white" : started && !paused ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700")}>{done ? <Check className="size-4" strokeWidth={2.6} aria-hidden /> : n}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold text-ink">{course.title}</span>
@@ -208,7 +208,7 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
             <ul className="mt-3 border-t border-line pt-2">
               {others.map((c) => (
                 <li key={c.slug}>
-                  <Link href={courseHref(c)} className="flex min-h-[52px] items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
+                  <Link href={learnHref(c)} className="flex min-h-[52px] items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold text-ink">{c.title}</span>
                       <Bar course={c} />
