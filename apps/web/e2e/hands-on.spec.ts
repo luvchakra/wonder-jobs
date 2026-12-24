@@ -52,11 +52,63 @@ test("a circuit is built, stepped through, undone and cleared", async ({ page })
   await press(page, "Add X on q0");
   await expect(step(2)).toHaveAccessibleName(/X on q0/);
   await expect(step(3)).toHaveCount(0);
+  // Undo brings them back.
   await press(page, "Undo");
-  await expect(step(2)).toHaveCount(0);
+  await expect(step(2)).toHaveAccessibleName(/Z on q0/);
+  await expect(step(3)).toHaveAccessibleName(/H on q0/);
   await press(page, "Clear");
   await expect(step(1)).toHaveCount(0);
   await expect.poll(() => odds(page)).toEqual(["|0⟩ 100%", "|1⟩ 0%"]);
+});
+
+test("any gate can be removed, by touch or keyboard, and put back", async ({ page }) => {
+  await playground(page);
+  const step = (n: number) => handsOn(page).getByRole("button", { name: new RegExp(`^Go to after step ${n}:`) });
+  await press(page, "Bell state");
+  await expect.poll(() => odds(page), { timeout: 15_000 }).toEqual(["|00⟩ 50%", "|01⟩ 0%", "|10⟩ 0%", "|11⟩ 50%"]);
+  // The first of two: what is left is a CNOT whose control is always 0.
+  await step(1).click();
+  await press(page, "Remove H on q0");
+  await expect(step(2)).toHaveCount(0);
+  await expect(step(1)).toHaveAccessibleName(/CNOT/);
+  expect(await odds(page)).toEqual(["|00⟩ 100%", "|01⟩ 0%", "|10⟩ 0%", "|11⟩ 0%"]);
+  await expect(handsOn(page)).toContainText("Removed H on q0.");
+  await press(page, "Undo");
+  await expect(step(1)).toHaveAccessibleName(/H on q0/);
+  expect(await odds(page)).toEqual(["|00⟩ 50%", "|01⟩ 0%", "|10⟩ 0%", "|11⟩ 50%"]);
+  // The keyboard stays in the circuit, so one key after another takes the gates out.
+  await step(1).focus();
+  await page.keyboard.press("Delete");
+  await expect(step(1)).toBeFocused();
+  await page.keyboard.press("Backspace");
+  await expect(handsOn(page).getByRole("button", { name: "Go to the start" })).toBeFocused();
+  expect(await odds(page)).toEqual(["|00⟩ 100%", "|01⟩ 0%", "|10⟩ 0%", "|11⟩ 0%"]);
+});
+
+test("a Bell pair is measured, agrees every time, and keeps its result until it's played again", async ({ page }) => {
+  await playground(page);
+  await press(page, "Bell state");
+  await press(page, "Add divider");
+  await press(page, "Measure q0");
+  await handsOn(page).getByRole("radiogroup", { name: "Which qubit the gate turns" }).getByRole("radio", { name: "q1" }).click();
+  await press(page, "Measure q1");
+  const measured = handsOn(page).getByText(/^Measured: /);
+  await expect(measured).toHaveText(/^Measured: q0 = ([01]), q1 = \1$/, { timeout: 20_000 });
+  const first = await measured.innerText();
+  const result = first.at(-1);
+  expect((await odds(page)).filter((o) => o.endsWith(" 100%"))).toEqual([`|${result}${result}⟩ 100%`]);
+  await press(page, "Back one step");
+  await press(page, "Back one step");
+  await expect(measured).toHaveCount(0);
+  await press(page, "Forward one step");
+  await expect(measured).toHaveText(first.split(",")[0]);
+  await press(page, "Measure again");
+  await expect(handsOn(page).locator("[aria-live]")).toContainText("Measured 2 times");
+  // Taking out both leaves the Bell state as it was.
+  await press(page, "Remove measurement of q0");
+  await press(page, "Remove measurement of q1");
+  await expect(measured).toHaveCount(0);
+  expect(await odds(page)).toEqual(["|00⟩ 50%", "|01⟩ 0%", "|10⟩ 0%", "|11⟩ 50%"]);
 });
 
 for (const own of [true, false])
