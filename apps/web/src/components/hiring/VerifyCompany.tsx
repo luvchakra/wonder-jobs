@@ -54,7 +54,7 @@ export function VerifyCompany({ org, onClose, onVerified, onEditWorkspace }: { o
   };
 
   return (
-    <Modal open onClose={onClose} title="Verify your company" description="Verified companies' jobs don't carry the “not verified yet” note, so job seekers apply with confidence.">
+    <Modal open onClose={onClose} title="Verify your company" description="Verified companies' jobs don't carry the “not verified yet” note, and only they can find candidates.">
       {!opts && !error && <p className="text-[13px] text-ink-3">Loading…</p>}
       {opts && !opts.websiteDomain ? (
         <div className="flex flex-col gap-3 text-[14px] text-ink-2">

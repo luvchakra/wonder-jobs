@@ -25,6 +25,7 @@ beforeEach(() => resetTablesForTests());
 
 async function acme() {
   const { org } = await H.createWorkspace(owner, { name: "Acme" });
+  await H.setCompanyVerified(org.id, true); // only a verified company reaches candidates
   for (const [s, role] of [
     [hm, "hiring_manager"],
     [rec, "recruiter"],

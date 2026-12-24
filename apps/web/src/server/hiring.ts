@@ -84,6 +84,16 @@ export async function requirePermission(s: Session, orgId: string, permission: O
   return m;
 }
 
+/**
+ * Job seekers open to recruiters are shown only to companies WonderWorks has verified (owner, 2026-12-24). Every read of
+ * another person's `talent_profiles` row for a company, and what hangs off it (photo, résumé), goes through this.
+ */
+async function requireTalentAccess(s: Session, orgId: string, permission: OrgPermission): Promise<void> {
+  await requirePermission(s, orgId, permission);
+  if (!(await isVerified(orgId))) throw new HiringError("Verify your company first. Only verified companies can find and contact candidates.", 403);
+}
+const isVerified = async (orgId: string) => (await orgs().one({ id: orgId }))?.verified === true;
+
 export interface Workspace {
   org: Organization;
   role: OrgRole;
@@ -155,7 +165,7 @@ export async function updateWorkspace(s: Session, orgId: string, input: { name: 
   const name = input.name.trim();
   const website = normalizeWebsite(input.website) || null;
   const changed = name !== current.name || website !== current.website;
-  const patch: Partial<OrgRow> = { name, website, ...(changed && current.verified ? { verified: false } : {}) };
+  const patch: Partial<OrgRow> = { name, website, ...(changed ? { verified: false } : {}) };
   await orgs().update({ id: orgId }, patch);
   return toOrg({ ...current, ...patch });
 }
@@ -201,7 +211,8 @@ export async function verifyByWorkEmail(s: Session, orgId: string): Promise<Orga
   if (!org) throw new HiringError("That workspace no longer exists.", 404);
   if (!websiteDomain(org.website)) throw new HiringError("Add your company's website first: Hiring → the pencil next to the company.");
   if (!workEmailMatches(s.email, org.website)) throw new HiringError(`Your sign-in email isn't on ${websiteDomain(org.website)}. Sign in with your work email, or ask WonderWorks to review the company.`, 409);
-  await orgs().update({ id: orgId }, { verified: true });
+  // Only for the name and website just checked: a change made meanwhile needs its own check.
+  if (!(await orgs().update({ id: orgId, name: org.name, website: org.website }, { verified: true }))) throw new HiringError("The company's details just changed. Reload and try again.", 409);
   return toOrg({ ...org, verified: true });
 }
 
@@ -469,14 +480,14 @@ export async function removeMyTalentProfile(s: Session): Promise<void> {
 }
 
 export async function findTalent(s: Session, orgId: string, query: string, place: string): Promise<TalentMatch[]> {
-  await requirePermission(s, orgId, "talent.search");
+  await requireTalentAccess(s, orgId, "talent.search");
   const all = (await talent().all({ order: "updated_at", desc: true, limit: 1000 })).map(toTalent);
   return searchTalent(all, query, place).slice(0, 50);
 }
 
 /** Suggested for one of the workspace's jobs (domain/org/talent.ts::suggestTalent). */
 export async function suggestTalentForJob(s: Session, orgId: string, jobId: string): Promise<TalentMatch[]> {
-  await requirePermission(s, orgId, "talent.search");
+  await requireTalentAccess(s, orgId, "talent.search");
   const job = await jobs().one({ id: jobId, org_id: orgId });
   if (!job) throw new HiringError("That job isn't in this workspace.", 404);
   const all = (await talent().all({ order: "updated_at", desc: true, limit: 1000 })).map(toTalent);
@@ -485,7 +496,7 @@ export async function suggestTalentForJob(s: Session, orgId: string, jobId: stri
 
 /** The open profile a workspace member may look at, or a 404 (not open to recruiters, or never was). */
 async function openTalent(s: Session, orgId: string, tenantId: string): Promise<TalentRow> {
-  await requirePermission(s, orgId, "talent.search");
+  await requireTalentAccess(s, orgId, "talent.search");
   const r = /^[A-Za-z0-9_-]{1,80}$/.test(tenantId) ? await talent().one({ tenant_id: tenantId }) : null;
   if (!r) throw new HiringError("This person isn't open to recruiters any more.", 404);
   return r;
@@ -514,7 +525,7 @@ async function visibleTalent(tenantIds: string[]) {
 
 // ---- shortlist and reports -----------------------------------------------------------------------------------
 export interface ShortlistView extends ShortlistEntry {
-  /** What the candidate shows recruiters; null once they stopped being open to recruiters. */
+  /** What the candidate shows recruiters; null once they stopped being open to recruiters, or while the company isn't verified. */
   candidate: TalentProfile | null;
   jobTitle?: string;
 }
@@ -522,13 +533,14 @@ export interface ShortlistView extends ShortlistEntry {
 export async function listShortlist(s: Session, orgId: string): Promise<ShortlistView[]> {
   await requirePermission(s, orgId, "shortlist.view");
   const rows = (await shortlist().find({ org_id: orgId }, { order: "updated_at", desc: true })).map(toShortlist);
-  const people = await visibleTalent([...new Set(rows.map((r) => r.candidateTenant))]);
+  // A company that is no longer verified keeps its notes, without the people's details.
+  const people = (await isVerified(orgId)) ? await visibleTalent([...new Set(rows.map((r) => r.candidateTenant))]) : [];
   const orgJobs = await jobs().find({ org_id: orgId });
   return rows.map((r) => ({ ...r, candidate: people.find((p) => p.tenantId === r.candidateTenant) ?? null, jobTitle: orgJobs.find((j) => j.id === r.jobId)?.title }));
 }
 
 export async function addToShortlist(s: Session, orgId: string, candidateTenant: string, note: string, jobId?: string): Promise<ShortlistEntry> {
-  await requirePermission(s, orgId, "shortlist.edit");
+  await requireTalentAccess(s, orgId, "shortlist.edit");
   if (!(await talent().one({ tenant_id: candidateTenant }))) throw new HiringError("That candidate isn't open to recruiters.", 404);
   if (jobId && !(await jobs().one({ id: jobId, org_id: orgId }))) throw new HiringError("That job isn't in this workspace.", 404);
   const existing = (await shortlist().find({ org_id: orgId, candidate_tenant: candidateTenant })).find((r) => (r.job_id ?? undefined) === jobId);
@@ -617,7 +629,7 @@ export async function conversationMessages(s: Session, conversationId: string, p
 
 /** A recruiter's first message: only to someone open to recruiters, never after they declined or blocked this company. */
 export async function startConversation(s: Session, orgId: string, candidateTenant: string, text: string, jobId?: string, later?: Later): Promise<string> {
-  await requirePermission(s, orgId, "messages.send");
+  await requireTalentAccess(s, orgId, "messages.send");
   const b = body(text);
   if (!(await talent().one({ tenant_id: candidateTenant }))) throw new HiringError("That candidate isn't open to recruiters.", 404);
   if (jobId && !(await jobs().one({ id: jobId, org_id: orgId }))) throw new HiringError("That job isn't in this workspace.", 404);

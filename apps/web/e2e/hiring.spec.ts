@@ -216,6 +216,24 @@ test.describe("Hiring — employer, recruiter, hiring manager and job seeker", (
     expect((await people.seeker!.page.request.get(`/api/hiring/${orgId}/jobs`)).status()).toBe(403);
   });
 
+  test("HIRE-005b an unverified company can't reach candidates; the Owner verifies it with a work email", async () => {
+    const recruiter = people.recruiter!.page;
+    await openHiring(recruiter, "talent");
+    await expect(recruiter.getByText(/Only verified companies can find candidates/)).toBeVisible();
+    await expect(recruiter.getByRole("button", { name: "Find candidates" })).toHaveCount(0);
+    const { org } = (await (await recruiter.request.get("/api/hiring")).json()).workspaces[0];
+    expect((await recruiter.request.get(`/api/hiring/${org.id}/talent?q=${token}`)).status()).toBe(403);
+
+    const { page, account } = people.owner!;
+    const saved = await page.request.patch(`/api/hiring/${org.id}`, { data: { name: COMPANY, website: account.email.split("@")[1] } });
+    expect(saved.status()).toBe(200);
+    await openHiring(page);
+    await page.getByRole("button", { name: /Verify your company/ }).click();
+    await page.getByRole("button", { name: "Verify now" }).click();
+    await expect(page.getByText(`${COMPANY} is verified`)).toBeVisible();
+    await expect(page.getByText(/Not verified yet/)).toHaveCount(0);
+  });
+
   test("HIRE-006 the Recruiter finds the job seeker, shortlists, reports and messages them", async () => {
     const page = people.recruiter!.page;
     await openHiring(page, "talent");
