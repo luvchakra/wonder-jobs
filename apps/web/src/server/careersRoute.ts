@@ -11,7 +11,7 @@ import { routeFailed } from "@/server/platform/crash";
  * site's secret key as `Authorization: Bearer wjcs_…` (never a browser: the key must not reach one). An unknown
  * or revoked key is a 401. Writes are rate-limited per site; the body is parsed with the route's schema.
  */
-export async function careersRoute<T>(req: Request, run: (site: Site, body: T) => Promise<unknown>, opts: { schema?: z.ZodType<T>; write?: boolean } = {}) {
+export async function careersRoute<T>(req: Request, run: (site: Site, body: T) => Promise<unknown>, opts: { schema?: z.ZodType<T>; write?: boolean; read?: (req: Request) => Promise<unknown> } = {}) {
   const key = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const site = await siteFromKey(key).catch(() => null);
   if (!site) return NextResponse.json({ error: "Unknown career site key" }, { status: 401 });
@@ -19,7 +19,13 @@ export async function careersRoute<T>(req: Request, run: (site: Site, body: T) =
   if (!rl.ok) return NextResponse.json({ error: "Too many requests — try again in a moment." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
   let body = undefined as T;
   if (opts.schema) {
-    const parsed = opts.schema.safeParse(await req.json().catch(() => undefined));
+    let raw: unknown;
+    try {
+      raw = await (opts.read ?? ((r: Request) => r.json()))(req);
+    } catch (e) {
+      if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
+    }
+    const parsed = opts.schema.safeParse(raw);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Check the details and try again." }, { status: 400 });
     body = parsed.data;
   }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { cleanApplication } from "@/domain/org/careers";
 import { Button } from "@/components/common/Button";
+import { ResumeField, applicationRequest } from "@/components/careers/ResumeField";
 import { Field, Input, Textarea } from "@/components/common/Input";
 
 /**
@@ -11,6 +12,7 @@ import { Field, Input, Textarea } from "@/components/common/Input";
  */
 export function HostedApplyForm({ slug, jobId, company, retentionMonths }: { slug: string; jobId: string; company: string; retentionMonths?: number }) {
   const [v, setV] = useState({ name: "", email: "", phone: "", location: "", resumeUrl: "", linkedinUrl: "", coverNote: "", consent: false, website: "" });
+  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -21,11 +23,11 @@ export function HostedApplyForm({ slug, jobId, company, retentionMonths }: { slu
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const check = cleanApplication(v);
+    const check = cleanApplication(v, { resumeFile: !!file });
     if ("problem" in check) return setError(check.problem);
     setBusy(true);
     try {
-      const res = await fetch(`/api/careers/hosted/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(jobId)}/applications`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(v) });
+      const res = await fetch(`/api/careers/hosted/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(jobId)}/applications`, applicationRequest(v, file));
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(body.error ?? "Your application couldn't be sent. Try again.");
       setDone(check.value.email);
@@ -65,9 +67,16 @@ export function HostedApplyForm({ slug, jobId, company, retentionMonths }: { slu
       <Field label="Location" htmlFor="ha-location">
         <Input id="ha-location" value={v.location} onChange={(e) => set({ location: e.target.value })} maxLength={120} placeholder="City, country" />
       </Field>
-      <Field label="Résumé link" htmlFor="ha-resume" required className="sm:col-span-2" hint="A link to your résumé or CV (Google Drive, Dropbox, LinkedIn or your own site) that anyone with the link can open.">
-        <Input id="ha-resume" type="url" value={v.resumeUrl} onChange={(e) => set({ resumeUrl: e.target.value })} maxLength={500} placeholder="https://" required />
-      </Field>
+      <ResumeField
+        id="ha-resume"
+        file={file}
+        url={v.resumeUrl}
+        onChange={(r) => {
+          setFile(r.file);
+          set({ resumeUrl: r.url });
+        }}
+        className="sm:col-span-2"
+      />
       <Field label="LinkedIn or portfolio" htmlFor="ha-linkedin" className="sm:col-span-2">
         <Input id="ha-linkedin" type="url" value={v.linkedinUrl} onChange={(e) => set({ linkedinUrl: e.target.value })} maxLength={500} placeholder="https://" />
       </Field>

@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { cleanApplication, type ApplicationField } from "@/domain/org/careers";
 import { Button } from "@/components/common/Button";
 import { Input, Textarea } from "@/components/common/Input";
+import { ResumeField, applicationRequest } from "./ResumeField";
 import { cn } from "@/lib/cn";
 
 /** The consent line on WonderJobs' own careers form; the period comes from the site and is left out when it has none. */
@@ -22,6 +23,7 @@ const EMPTY: Values = { name: "", email: "", phone: "", location: "", linkedinUr
  */
 export function CareersApplyForm({ jobId, retentionMonths }: { jobId: string; retentionMonths: number | null }) {
   const [v, setV] = useState<Values>(EMPTY);
+  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ field?: ApplicationField; message: string } | null>(null);
   const [closed, setClosed] = useState(false);
@@ -33,7 +35,7 @@ export function CareersApplyForm({ jobId, retentionMonths }: { jobId: string; re
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const check = cleanApplication(v);
+    const check = cleanApplication(v, { resumeFile: !!file });
     if ("problem" in check) {
       setProblem({ field: check.field, message: check.problem });
       document.getElementById(`ca-${check.field}`)?.focus();
@@ -41,7 +43,7 @@ export function CareersApplyForm({ jobId, retentionMonths }: { jobId: string; re
     }
     setBusy(true);
     try {
-      const res = await fetch(`/api/careers/site/jobs/${encodeURIComponent(jobId)}/applications`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(v) });
+      const res = await fetch(`/api/careers/site/jobs/${encodeURIComponent(jobId)}/applications`, applicationRequest(v, file));
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.status === 200) return setSent(true);
       if (res.status === 404) return setClosed(true);
@@ -118,12 +120,17 @@ export function CareersApplyForm({ jobId, retentionMonths }: { jobId: string; re
       {field("email", "Email", <Input {...a11y("email")} type="email" value={v.email} onChange={(e) => set({ email: e.target.value })} maxLength={200} autoComplete="email" required />, { required: true })}
       {field("phone", "Phone (optional)", <Input {...a11y("phone")} type="tel" value={v.phone} onChange={(e) => set({ phone: e.target.value })} maxLength={40} autoComplete="tel" />)}
       {field("location", "Location (optional)", <Input {...a11y("location")} value={v.location} onChange={(e) => set({ location: e.target.value })} maxLength={120} placeholder="City, country" />)}
-      {field(
-        "resumeUrl",
-        "Résumé link",
-        <Input {...a11y("resumeUrl", true)} type="url" inputMode="url" value={v.resumeUrl} onChange={(e) => set({ resumeUrl: e.target.value })} maxLength={500} placeholder="https://" required />,
-        { required: true, wide: true, hint: "Google Drive, Dropbox, LinkedIn or your own site, open to anyone with the link." },
-      )}
+      <ResumeField
+        id="ca-resumeUrl"
+        file={file}
+        url={v.resumeUrl}
+        onChange={(r) => {
+          setFile(r.file);
+          set({ resumeUrl: r.url });
+        }}
+        error={err("resumeUrl")}
+        className="sm:col-span-2"
+      />
       {field("linkedinUrl", "LinkedIn or portfolio (optional)", <Input {...a11y("linkedinUrl")} type="url" inputMode="url" value={v.linkedinUrl} onChange={(e) => set({ linkedinUrl: e.target.value })} maxLength={500} placeholder="https://" />, { wide: true })}
       {field("coverNote", "Cover note (optional)", <Textarea {...a11y("coverNote")} rows={4} value={v.coverNote} onChange={(e) => set({ coverNote: e.target.value })} maxLength={4000} />, { wide: true })}
       <div className="sm:col-span-2">

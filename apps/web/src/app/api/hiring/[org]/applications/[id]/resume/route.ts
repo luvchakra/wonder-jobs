@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ org: string; id: string }> };
 
-/** The résumé file sent with an Easy Apply application — for people in that workspace who may view applications. Always a download. */
+/** The résumé file sent with an application — for people in that workspace who may view applications. Always a download. */
 export async function GET(_req: Request, ctx: Ctx) {
   const session = await requireSession();
   if (session instanceof NextResponse) return session;

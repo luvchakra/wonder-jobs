@@ -60,6 +60,7 @@ describe("checkResumeFile", () => {
 
   it("refuses anything else, whatever it is called", () => {
     expect(checkResumeFile(Buffer.alloc(0))).toMatchObject({ ok: false });
+    expect(checkResumeFile(Buffer.from("a"))).toMatchObject({ ok: false });
     expect(checkResumeFile(Buffer.from("<html><script>alert(1)</script></html>"))).toMatchObject({ ok: false, reason: expect.stringContaining("PDF or a Word") });
     expect(checkResumeFile(zip({ "xl/workbook.xml": "<x/>", "[Content_Types].xml": "<Types/>" }))).toMatchObject({ ok: false, reason: expect.stringContaining("isn't a Word") });
     expect(checkResumeFile(Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(40)]))).toMatchObject({ ok: false });
@@ -72,7 +73,7 @@ describe("checkResumeFile", () => {
 
   it("refuses PDFs that are encrypted or can run or carry anything", () => {
     expect(checkResumeFile(pdf(undefined, "2 0 obj << /Filter /Standard /V 2 >> endobj\ntrailer << /Encrypt 2 0 R >>\n"))).toMatchObject({ ok: false, reason: expect.stringContaining("password") });
-    for (const active of ["/S /JavaScript /JS (app.alert(1))", "/S /Launch /F (calc.exe)", "/EmbeddedFile 3 0 R", "/RichMedia 4 0 R", "/XFA 5 0 R"]) {
+    for (const active of ["/S /JavaScript /JS (app.alert(1))", "/S /J#61vaScript /J#53 (app.alert(1))", "/S /Launch /F (calc.exe)", "/EmbeddedFile 3 0 R", "/RichMedia 4 0 R", "/XFA 5 0 R"]) {
       expect(checkResumeFile(pdf(undefined, `2 0 obj << /OpenAction << ${active} >> >> endobj\n`)), active).toMatchObject({ ok: false, reason: expect.stringContaining("scripts") });
     }
   });
