@@ -17,6 +17,7 @@ const COVERS: Record<string, string> = {
   "Cloud and DevOps": "from-[#7c2d12] via-[#9a3412] to-[#92400e]",
   Management: "from-[#1e3a8a] via-[#1d4ed8] to-[#075985]",
   Communication: "from-[#7f1d1d] via-[#b91c1c] to-[#9f1239]",
+  SAP: "from-[#134e4a] via-[#0f766e] to-[#155e75]",
   Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };

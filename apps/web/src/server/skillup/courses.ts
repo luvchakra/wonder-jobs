@@ -2301,5 +2301,125 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "sap-finance-basics",
+    title: "SAP Finance Basics",
+    area: "SAP",
+    summary: "Follow money through SAP: the general ledger, vendor and customer accounts, assets, cost centres and the month-end close.",
+    level: "beginner",
+    interests: ["sap", "finance"],
+    skills: ["SAP FI", "SAP CO", "General Ledger", "Accounts Payable", "Month-End Close"],
+    status: "live",
+    modules: [
+      {
+        title: "Financial accounting",
+        lessons: [
+          { id: "1.1", title: "Finance in SAP S/4HANA", goal: "Explain the company code, chart of accounts, fiscal year, posting periods and the Universal Journal.", seconds: 110, file: "1-1-finance-in-sap-s-4hana" },
+          { id: "1.2", title: "The general ledger", goal: "Read and post a simple journal entry, and recognise common document types and posting keys.", seconds: 108, file: "1-2-the-general-ledger" },
+          { id: "1.3", title: "Accounts payable", goal: "Record a vendor invoice, read its payment terms, and follow the payment run that clears it.", seconds: 117, file: "1-3-accounts-payable" },
+          { id: "1.4", title: "Accounts receivable", goal: "Record a customer invoice and its payment, read open items, and explain dunning.", seconds: 114, file: "1-4-accounts-receivable" },
+        ],
+      },
+      {
+        title: "Controlling and close",
+        lessons: [
+          { id: "2.1", title: "Asset accounting", goal: "Follow one asset from purchase through depreciation to sale, and check each number.", seconds: 114, file: "2-1-asset-accounting" },
+          { id: "2.2", title: "Controlling basics", goal: "Explain cost elements, cost centres, profit centres and internal orders, and read them on a posting.", seconds: 109, file: "2-2-controlling-basics" },
+          { id: "2.3", title: "How purchasing and sales post to finance", goal: "Trace a purchase and a sale through the accounting documents that SAP creates automatically.", seconds: 115, file: "2-3-how-purchasing-and-sales-post-to-finance" },
+          { id: "2.4", title: "Month-end close and reports", goal: "List the main closing steps, reconcile the ledgers, and read a trial balance and financial statements.", seconds: 110, file: "2-4-month-end-close-and-reports" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "sap-materials-management-basics",
+    title: "SAP Materials Management Basics",
+    area: "SAP",
+    summary: "Run procure-to-pay in SAP: requisition, purchase order, goods receipt, invoice check and stock.",
+    level: "beginner",
+    interests: ["sap", "operations"],
+    skills: ["SAP MM", "Procure to Pay", "Purchasing", "Inventory Management", "Invoice Verification"],
+    status: "live",
+    modules: [
+      {
+        title: "Buying",
+        lessons: [
+          { id: "1.1", title: "Procure-to-pay and the organisational units", goal: "Describe the five steps of procure-to-pay in SAP S/4HANA, and say what each organisational unit in purchasing is for.", seconds: 126, file: "1-1-procure-to-pay-and-the-organisational-units" },
+          { id: "1.2", title: "Master data for buying", goal: "Name the master data a purchase needs: material master views, the supplier as a business partner, the purchasing info record and the source list.", seconds: 118, file: "1-2-master-data-for-buying" },
+          { id: "1.3", title: "From purchase requisition to purchase order", goal: "Explain what a purchase requisition is, how it is released, and how it becomes a purchase order.", seconds: 122, file: "1-3-from-purchase-requisition-to-purchase-order" },
+          { id: "1.4", title: "The purchase order in detail", goal: "Read a purchase order: header, items, account assignment, delivery date and the output that goes to the supplier.", seconds: 116, file: "1-4-the-purchase-order-in-detail" },
+        ],
+      },
+      {
+        title: "Stock and invoices",
+        lessons: [
+          { id: "2.1", title: "Goods receipt", goal: "Post a goods receipt for a purchase order, recognise the main movement types, and say what the material document posts.", seconds: 119, file: "2-1-goods-receipt" },
+          { id: "2.2", title: "Inventory management", goal: "Read the stock overview, tell the three stock types apart, post a transfer, and follow a physical inventory count.", seconds: 123, file: "2-2-inventory-management" },
+          { id: "2.3", title: "Invoice verification", goal: "Explain the three-way match, apply a tolerance, and say why an invoice is blocked and how it is released.", seconds: 120, file: "2-3-invoice-verification" },
+          { id: "2.4", title: "Reports and common problems", goal: "List open purchase orders, read a purchase order history, and name the usual cause of four typical errors.", seconds: 119, file: "2-4-reports-and-common-problems" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "sap-sales-and-distribution-basics",
+    title: "SAP Sales and Distribution Basics",
+    area: "SAP",
+    summary: "Run order-to-cash in SAP: sales order, pricing, delivery, billing and payment.",
+    level: "beginner",
+    interests: ["sap", "sales"],
+    skills: ["SAP SD", "Order to Cash", "Sales Orders", "Pricing", "Billing"],
+    status: "live",
+    modules: [
+      {
+        title: "Selling",
+        lessons: [
+          { id: "1.1", title: "Order-to-cash and the organisational units", goal: "Describe the order-to-cash steps in SAP S/4HANA, and name the organisational units that a sales order needs.", seconds: 121, file: "1-1-order-to-cash-and-the-organisational-units" },
+          { id: "1.2", title: "Master data for selling", goal: "Explain the customer as a business partner, its partner functions, and the sales data of a material.", seconds: 121, file: "1-2-master-data-for-selling" },
+          { id: "1.3", title: "Inquiry, quotation and the sales order", goal: "Follow an inquiry to a quotation and a sales order, and read the header, items and schedule lines of an order.", seconds: 115, file: "1-3-inquiry-quotation-and-the-sales-order" },
+          { id: "1.4", title: "Pricing", goal: "Explain condition types and the pricing procedure, and calculate a price with discount, freight and tax.", seconds: 126, file: "1-4-pricing" },
+        ],
+      },
+      {
+        title: "Delivery and billing",
+        lessons: [
+          { id: "2.1", title: "Availability check and delivery scheduling", goal: "Explain how the system confirms a quantity, and how it works out the dates for a delivery.", seconds: 122, file: "2-1-availability-check-and-delivery-scheduling" },
+          { id: "2.2", title: "Outbound delivery and goods issue", goal: "Follow a delivery through picking, packing and goods issue, and say what goods issue posts.", seconds: 118, file: "2-2-outbound-delivery-and-goods-issue" },
+          { id: "2.3", title: "Billing", goal: "Create an invoice from a delivery, choose between a credit memo and a debit memo, and read the posting to finance.", seconds: 125, file: "2-3-billing" },
+          { id: "2.4", title: "Returns, credit, reports and errors", goal: "Process a customer return, explain a credit block, find open documents, and name the cause of four typical errors.", seconds: 126, file: "2-4-returns-credit-reports-and-errors" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "moving-to-sap-s-4hana",
+    title: "Moving to SAP S/4HANA",
+    area: "SAP",
+    summary: "Why companies move from SAP ECC to SAP S/4HANA, the routes they can take, and what the project means for your job.",
+    level: "intermediate",
+    interests: ["sap", "management"],
+    skills: ["SAP S/4HANA", "SAP Migration", "SAP Activate", "Data Migration", "ERP Projects"],
+    status: "live",
+    modules: [
+      {
+        title: "Why and how",
+        lessons: [
+          { id: "1.1", title: "Why companies are moving", goal: "Explain why companies are leaving SAP ECC, which maintenance dates apply, and what ends and what stays.", seconds: 116, file: "1-1-why-companies-are-moving" },
+          { id: "1.2", title: "What changes in SAP S/4HANA", goal: "Describe the four main changes in SAP S/4HANA and give three examples of simplification.", seconds: 114, file: "1-2-what-changes-in-sap-s-4hana" },
+          { id: "1.3", title: "Deployment choices", goal: "Compare on-premise, private cloud and public cloud in plain words, and explain what clean core means.", seconds: 110, file: "1-3-deployment-choices" },
+          { id: "1.4", title: "Three routes to SAP S/4HANA", goal: "Compare new implementation, system conversion and selective data transition, and say when each fits.", seconds: 116, file: "1-4-three-routes-to-sap-s-4hana" },
+        ],
+      },
+      {
+        title: "The project",
+        lessons: [
+          { id: "2.1", title: "Getting ready", goal: "Describe the readiness checks, the custom code review and the data clean-up that come before a move.", seconds: 105, file: "2-1-getting-ready" },
+          { id: "2.2", title: "The project method: SAP Activate", goal: "Name the six phases of SAP Activate and take part in a fit-to-standard workshop.", seconds: 103, file: "2-2-the-project-method-sap-activate" },
+          { id: "2.3", title: "Data migration, testing and cutover", goal: "Explain what data is moved or archived, name the test cycles, and read a cutover timeline.", seconds: 109, file: "2-3-data-migration-testing-and-cutover" },
+          { id: "2.4", title: "People, jobs and skills", goal: "Plan training, key users and go-live support, and explain what the move means for jobs and skills.", seconds: 99, file: "2-4-people-jobs-and-skills" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];
