@@ -71,7 +71,7 @@ jobs:
           - name: production
             supabase: true
             production: true
-            specs: "e2e/real-account.spec.ts e2e/lesson-player.spec.ts"
+            specs: "e2e/real-account.spec.ts e2e/lesson-player.spec.ts e2e/portfolio.spec.ts"
             budget_ms: 1800000
     steps:
       - uses: actions/checkout@v4
