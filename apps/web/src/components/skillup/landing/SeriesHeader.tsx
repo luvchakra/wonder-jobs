@@ -62,7 +62,7 @@ export function SeriesHeader({ course, series, lessons }: { course: Course; seri
 function Cover({ series, facts, time }: { series: CourseSeries; facts: string; /** Left out on a phone, where it would wrap. */ time: string }) {
   const look = coverLook(series.tabs[0].course);
   return (
-    <div className={cn("relative isolate aspect-[5/1] overflow-hidden bg-gradient-to-br text-white sm:aspect-[4/1]", look.colours)}>
+    <div className={cn("relative isolate aspect-[5/1] min-h-[66px] overflow-hidden bg-gradient-to-br text-white sm:aspect-[4/1]", look.colours)}>
       {series.cover ? (
         <picture>
           <source media="(min-width: 640px)" srcSet={series.cover.wide} width={1920} height={480} />
