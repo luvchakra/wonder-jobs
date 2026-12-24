@@ -27,7 +27,7 @@ const asha = person("u-asha");
 const kunal = person("u-kunal");
 const join = async (s: Session, name: string) => (await N.saveMyProfile(s, { name, headline: "", location: "", about: "", skills: [], experience: [], education: [], tiers: DEFAULT_TIERS, findBy: "everyone", requestsFrom: "everyone", statuses: [], shareUpdates: true })).publicId;
 const search = { query: "reinsurance", module: "jobs", listings: [{ title: "Treaty underwriter", skills: ["Accounting"] }] };
-const good = (id: string) => ({ id, use: "Underwriting", fit: "useful" });
+const good = (id: string) => ({ id, use: "Underwriting", fit: "direct" });
 let prompts: string[] = [];
 const answer = (reply: unknown) =>
   setAssistModelForTests(async (_system, prompt) => {
@@ -51,10 +51,10 @@ describe("courses and a community picked by a model", () => {
     expect(await suggestFor(asha, search)).toEqual({ courses: [] });
   });
 
-  it("shows nothing the model itself calls loose", async () => {
+  it("shows only what the model calls direct: a general skill or a loose link is not enough", async () => {
     await join(asha, "Asha Rao");
     const pub = await C.createCommunity(asha, { name: "Insurance people" }, true);
-    answer({ field: "Psychology", courses: [{ id: "ai-for-finance", use: "Budgets", fit: "loose" }], community: { id: pub.id, fit: "loose" } });
+    answer({ field: "Psychology", courses: [{ id: "ai-for-finance", use: "Budgets", fit: "useful" }, { id: "ai-for-finance", fit: "loose" }], community: { id: pub.id, fit: "useful" } });
     expect(await suggestFor(asha, { ...search, query: "psychology" })).toEqual({ courses: [] });
   });
 
