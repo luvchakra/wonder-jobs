@@ -15,7 +15,7 @@ export const INTERESTS: { id: InterestId; label: string; /** Words in a headline
   { id: "privacy", label: "Privacy and compliance", words: ["privacy", "compliance", "audit", "risk", "governance", "grc", "gdpr", "dpdp", "legal"] },
   { id: "marketing", label: "Marketing", words: ["marketing", "brand", "seo", "content", "social media", "campaign"] },
   { id: "hr", label: "HR and recruitment", words: ["hr", "human resources", "recruiter", "recruitment", "recruiting", "talent acquisition", "people operations"] },
-  { id: "finance", label: "Finance", words: ["finance", "accounting", "accountant", "accounts", "financial", "fp&a", "chartered accountant", "insurance", "reinsurance", "underwriter", "underwriting", "actuary", "actuarial", "banking", "investment", "taxation", "bookkeeping"] },
+  { id: "finance", label: "Finance", words: ["finance", "accounting", "accountant", "accounts", "financial", "fp&a", "chartered accountant", "insurance", "reinsurance", "underwriter", "underwriting", "actuary", "actuarial", "banking", "investment", "stock market", "equity research", "valuation", "financial modelling", "financial modeling", "personal finance", "wealth management", "taxation", "bookkeeping"] },
   { id: "sales", label: "Sales", words: ["sales", "business development", "account executive", "account manager"] },
   { id: "data", label: "Data and analysis", words: ["data", "sql", "analytics", "analyst", "analysis", "excel", "spreadsheet", "power bi", "tableau", "reporting"] },
   { id: "support", label: "Customer support", words: ["customer support", "customer service", "help desk", "service desk", "customer success"] },
