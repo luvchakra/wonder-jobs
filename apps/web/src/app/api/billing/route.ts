@@ -32,7 +32,7 @@ export async function GET() {
   const live = await paymentsLive(config);
   const payments = ledger
     .filter((r) => r.kind === "payment_succeeded" || r.kind === "payment_failed")
-    .map((r) => ({ at: r.occurredAt, provider: r.provider, kind: r.kind, amount: r.amount ?? null, currency: r.currency ?? null }))
+    .map((r) => ({ at: r.occurredAt, provider: r.provider, kind: r.kind, amount: r.amount ?? null, currency: r.currency ?? null, ...(r.kind === "payment_succeeded" && r.outcome === "course_paid" && r.subscriptionId ? { order: r.subscriptionId } : {}) }))
     .reverse();
   // A discount is shown only when Stripe is ready and its live coupon applies to the plan's live price.
   const discounts = providers.some((p) => p.provider === "stripe" && p.state === "ready") ? await planDiscounts(config).catch(() => ({})) : {};

@@ -9,6 +9,7 @@ import { Modal } from "@/components/common/Modal";
 import { toast } from "@/components/feedback/Toast";
 import { BILLING_PROVIDERS, type BillingProviderId, type ProviderAvailability } from "@/domain/billing/types";
 import { formatMoney } from "@/domain/billing/format";
+import { receiptHref } from "@/domain/skills/courseReceipt";
 import { discountTerm } from "@/domain/billing/discounts";
 import { formatDate } from "@/lib/format";
 import { useBillingStore } from "@/store/billing";
@@ -289,6 +290,11 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
                 </span>
                 <span className={p.kind === "payment_failed" ? "text-danger-600" : "text-ink"}>
                   {p.amount != null && p.currency ? formatMoney(p.amount, p.currency) : "—"} {p.kind === "payment_failed" ? "failed" : "paid"}
+                  {p.order && (
+                    <a href={receiptHref(p.order)} target="_blank" rel="noreferrer" className="ml-2 font-semibold text-brand-600 hover:underline">
+                      Receipt
+                    </a>
+                  )}
                 </span>
               </li>
             ))}
