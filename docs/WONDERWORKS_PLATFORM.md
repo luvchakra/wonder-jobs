@@ -19,7 +19,7 @@ is extracted from it step by step (§8).
 | **Talent & Services** | Client | Freelancer / service pro | Request a quote → book | Job done, paid, reviewed |
 | **Therapists** | Client | Licensed counsellor | Book a session | Session held |
 | **Events & Social** | Attendee | Organiser / group | RSVP (or ticket) | Attended |
-| **Buy, Sell & Rent** | Buyer / tenant | Seller / owner | Message, make an offer, book a visit | Sold / rented |
+| **Buy & Sell** | Buyer / tenant | Seller / owner | Message, make an offer, book a visit | Sold / rented |
 | **Scholarships & Projects** (owner, 2026-11-01) | Student (school, college or university) | Scholarship provider (government, foundation, company CSR, university) or project host (company, professor, lab, NGO) | Apply: on the provider's own portal, or through WonderWorks for one posted here | Awarded / project completed (with a certificate) |
 
 ### What the leading products in each space do (research summary)
@@ -46,7 +46,7 @@ is extracted from it step by step (§8).
   rated publicly; privacy (health data) and crisis resources are mandatory.
 - **Events & Social** — Meetup/Eventbrite: groups and events with time, place, capacity, RSVP with a waitlist,
   tickets for paid events, reminders, and safety reporting.
-- **Buy, Sell & Rent** — OLX/Facebook Marketplace/NoBroker: photos, price, condition, location, chat in-app, offers,
+- **Buy & Sell** — OLX/Facebook Marketplace/NoBroker: photos, price, condition, location, chat in-app, offers,
   site visits for rentals, and heavy anti-scam measures (no payment outside, verified phone, report and block).
 
 - **Scholarships & Projects** (owner, 2026-11-01: "students, school or college, can come and look for published
@@ -181,7 +181,7 @@ export interface ModuleManifest {
 | **Talent & Services** | Skills, rates, portfolio, service area | Service, price (fixed/hourly/quote), area, availability | Request quote → quoted → booked → done → paid → reviewed | Individual pro or agency workspace | ID verification; reviews after done; escrow / payments |
 | **Therapists** | Concerns, preferences (language, gender, mode), budget | Licence (number, body, expiry), specialties, modalities, fee, languages, online/in-person | Book · requested → confirmed → held / cancelled | Individual practitioner or clinic workspace | Licence verification + re-check on expiry; `health_data`; crisis resources on every page; no public outcome ratings |
 | **Events & Social** | Interests, city | Time, place/online, capacity, price (free/paid), group | RSVP · going / waitlist → attended / no-show | Organiser or group workspace | Report/block, venue safety, age limits |
-| **Buy, Sell & Rent** | Area, phone verified | Category, price, condition, photos, rent terms (deposit, availability) | Message → offer → visit (booking) → sold / rented | Individual seller; brokers flagged | Anti-scam rules (no off-platform payment), phone verification, `housing` for rentals |
+| **Buy & Sell** | Area, phone verified | Category, price, condition, photos, rent terms (deposit, availability) | Message → offer → visit (booking) → sold / rented | Individual seller; brokers flagged | Anti-scam rules (no off-platform payment), phone verification, `housing` for rentals |
 | **Scholarships & Projects** | Level (class 9–12, UG, PG, PhD), course or field, institution, state and country, marks; optional and opt-in only: family income band, gender, category (used only to match, never inferred, never sent to a provider without the student's consent) | Kind (scholarship / project); scholarship: provider and type, award (amount, currency, one-time / per year, renewable), eligibility (levels, fields, minimum marks, income limit, gender / category, region), deadline, documents, official link; project: host, domain, skills, duration, stipend or unpaid, remote / on-site, team size, deliverable, mentor, certificate | Apply · Saved → Preparing → Applied → Shortlisted → Awarded / Selected → Completed, or Not selected; past-deadline listings leave Find | Provider or host workspace (reuse Hiring: verified organisation, screening questions, review) | No fee to apply, ever (a listing asking one is refused); official source link required; "you may be eligible", never a guarantee; scam warning; `minors` (school students); income and category are sensitive data; AI only drafts (essays, statements) and never submits |
 
 ### Scholarships & Projects: where real listings come from (2026-11-01)
@@ -241,7 +241,7 @@ The Pipeline tab per module:
 | **Talent & Services** | Bookings | Requested · Quoted · Booked · Done · Reviewed | Payments and receipts |
 | **Therapists** | Sessions | Requested · Confirmed · Upcoming · Held / Cancelled | Crisis resources (always shown); no ratings |
 | **Events & Social** | My events | Going · Waitlist · Attended | Calendar |
-| **Buy, Sell & Rent** | Deals | Messaged · Offer · Visit · Done | My listings (selling side) |
+| **Buy & Sell** | Deals | Messaged · Offer · Visit · Done | My listings (selling side) |
 | **Scholarships & Projects** | Applications | Saved · Preparing · Applied · Shortlisted · Awarded / Selected · Completed | Deadlines (calendar of what closes when) |
 
 Rules: the tab keeps one place in the bar and the label is the module's; it opens on the stage with something to do;
@@ -380,7 +380,7 @@ the rare.
 6. **Teaching** — adds a demo-class booking (introduces `bookings`).
 7. **Talent & Services** — adds quotes, payments and reviews.
 8. **Events & Social** — adds capacity, RSVP and waitlist.
-9. **Buy, Sell & Rent** — adds photos, offers and anti-scam rules.
+9. **Buy & Sell** — adds photos, offers and anti-scam rules.
 10. **Co-founders** — adds mutual matching (no listings).
 11. **Therapists** — last: licence verification, health-data compliance and crisis resources need legal review first.
 
@@ -408,7 +408,7 @@ One set of brand files: the logo SVGs in `public/brand/` (`scripts/brand-svg.py`
 - **Icons:** lucide line icons in a soft rounded-square tile tinted per module — Jobs (briefcase, lavender), Part-time
   (clock, light blue), Internships (graduation cap, peach), Teaching (open book, mint), Co-founders (handshake, lavender),
   Talent & Services (people, light blue), Therapists (heart-pulse, lavender), Events & Social (calendar, pink),
-  Buy, Sell & Rent (storefront, peach). Each manifest's `icon` + `accent` carries these.
+  Buy & Sell (storefront, peach). Each manifest's `icon` + `accent` carries these.
 - **Explore (the hub):** "Find your next opportunity / Search across jobs, services, events and more", one search box
   with a round gradient arrow button, then the modules as tiles (phone: 3-column grid; desktop: chips under the search),
   "Popular searches" chips from real searches only. Desktop: left rail Explore · Saved · Messages · Profile. Phone:

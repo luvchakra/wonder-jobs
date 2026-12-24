@@ -27,7 +27,7 @@ import { lineOf, TONE } from "./Pipeline";
 import { ScamWarning } from "./ScamWarning";
 
 const BACK = { href: "/app/m/marketplace/pipeline", label: "Deals" };
-const SETTINGS = { href: "/app/m/marketplace/you/profile#settings", label: "Buy, Sell & Rent → You" };
+const SETTINGS = { href: "/app/m/marketplace/you/profile#settings", label: "Buy & Sell → You" };
 const ENDED: Record<string, string> = { blocked: "This conversation ended.", not_confirmed: "Closed: the other side never confirmed it was done.", sold: "This item was sold to someone else.", closed: "This conversation was closed." };
 
 /**

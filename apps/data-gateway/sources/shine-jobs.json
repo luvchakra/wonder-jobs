@@ -10,7 +10,7 @@
     "IN"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm Shine.com's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows /myshine/, /jobs/jobs/ and similar-job pages, not /job-search/ or /jobs/<title>/<company>/<id>; its nurse, pharmacist, driver, banking, insurance, legal, hotel, retail and warehouse search pages link job pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation).",
+  "permissionEvidence": "terms pending: Shine's terms (read 2026-12-24, shine.com/termsandconditions) prohibit \"automated harvesting\" without prior written consent; ask Shine. Checked 2026-11-29: robots.txt disallows /myshine/, /jobs/jobs/ and similar-job pages, not /job-search/ or /jobs/<title>/<company>/<id>; its nurse, pharmacist, driver, banking, insurance, legal, hotel, retail and warehouse search pages link job pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation).",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,

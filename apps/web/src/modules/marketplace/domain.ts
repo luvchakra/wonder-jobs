@@ -1,5 +1,5 @@
 /**
- * WonderWorks Buy, Sell & Rent (docs/WONDERWORKS_PLATFORM.md §4, step 9): what a listing is, what may not be listed, how a
+ * WonderWorks Buy & Sell (docs/WONDERWORKS_PLATFORM.md §4, step 9): what a listing is, what may not be listed, how a
  * conversation, an offer and a deal move, and the anti-scam rules that go with them. Pure, so the server, the screens and the
  * tests share it.
  *
@@ -94,7 +94,7 @@ export type CleanListing = { title: string; description: string; area: string; t
 
 /** A seller's listing, checked: what's missing, wrong or not allowed comes back as one plain sentence. */
 export function cleanListing(i: ListingInput): { value: CleanListing } | { problem: string } {
-  if (i.kind != null && i.kind !== "sell") return { problem: "Rentals aren't open yet. List it for sale for now." };
+  if (i.kind != null && i.kind !== "sell") return { problem: "Rentals can't be listed here, only things for sale." };
   const title = text(i.title, 120);
   if (title.length < 3) return { problem: "Give the listing a title." };
   const description = typeof i.description === "string" ? i.description.trim().slice(0, 4000) : "";

@@ -38,7 +38,7 @@ Each module's real search was run against the live feeds (no mocks). What came b
 
 **What is still blocking data, in order of effect**
 1. **Missing credentials** for Adzuna (Jobs, Internships, Teaching), Jooble (Internships, Teaching) and USAJOBS (Internships). Free to get; the owner must create the accounts and set the env vars (§11). *In the environment this was run in, none of them were set; whether they are set on production is still unverified.*
-2. **Few WonderWorks postings**: the app's own schools, pros, practitioners and events are the only supply for Therapists, Events, Co-founders and Buy, Sell & Rent.
+2. **Few WonderWorks postings**: the app's own schools, pros, practitioners and events are the only supply for Therapists, Events, Co-founders and Buy & Sell.
 3. **Narrow queries on small remote feeds.**
 
 ---
@@ -66,7 +66,7 @@ Each module's real search was run against the live feeds (no mocks). What came b
 | **Therapists** | 1 (+ OpenStreetMap practices built, an admin registers it) | — | none | No register or directory is open; practices only, nothing verified |
 | **Co-founders** | 4 | Yes | Reddit and Product Hunt (keys) | People and teams by consent; outside posts and startups (Hacker News, Y Combinator live; Reddit, Product Hunt keyed) |
 | **Events & Social** | 0 | Researched: Ticketmaster | — | No India-strong open feed |
-| **Buy, Sell & Rent** | 0 | none found | eBay (partner contract) | No open data; scrapers carry terms risk |
+| **Buy & Sell** | 0 | none found | eBay (partner contract) | No open data; scrapers carry terms risk |
 
 ---
 
@@ -75,6 +75,8 @@ Each module's real search was run against the live feeds (no mocks). What came b
 Dataset `jobs`. Source of truth: `server/jobslake/registry.ts`, `domain/jobs/sources.ts`.
 
 ### Current sources
+
+**Terms:** what each source's own terms say about commercial use, read 2026-12-24, is in [JOB_SOURCE_TERMS.md](JOB_SOURCE_TERMS.md). Where a note below differs, that file is newer.
 
 | Source | Kind | Access | Status | Notes |
 |---|---|---|---|---|
@@ -751,7 +753,7 @@ Looked at, not added: India's **National Scholarship Portal** (no API or feed; l
 
 ---
 
-## 10. Buy, Sell & Rent
+## 10. Buy & Sell
 
 Dataset `marketplace`. WonderWorks listings (`server/marketplace/sources.ts`), plus, once the gateway runs, businesses' own catalogues (below). Outside items are link-outs: Find shows the shop's name, its stated price in rupees, the source and a link back; nothing is messaged, offered on or paid for on WonderWorks, and no private seller is ever read.
 

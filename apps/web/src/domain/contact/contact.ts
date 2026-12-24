@@ -2,7 +2,7 @@
  * Sharing phone and email between two people (owner, 2026-11-21: "safely share phone number and email with masking
  * option on by default and share only on mutual consent"). Each person offers what they choose; the other sees it only
  * masked (+9198•••••210, ku•••@gmail.com) until they offer theirs back. Then both see each other's in full. Either can
- * stop sharing at any time. The same rules in every module (Network, Co-founders, Buy, Sell & Rent).
+ * stop sharing at any time. The same rules in every module (Network, Co-founders, Buy & Sell).
  */
 export interface ContactOffer {
   phone?: string;

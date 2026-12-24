@@ -2,7 +2,7 @@
  * Reports about people, posts and messages, for Admin → Moderation (2026-12-24: the app says "Our team reviews reports",
  * and nothing showed them). Reports about listings are server/moderation.ts.
  *
- * - The queue reads `module_reports` (Network, communities, Buy, Sell & Rent) and `cofounder_reports`, only behind
+ * - The queue reads `module_reports` (Network, communities, Buy & Sell) and `cofounder_reports`, only behind
  *   `requireAdmin` (the route checks). It shows what was reported, who wrote it and the reasons given; never who reported.
  * - Of private messages it shows only the reported one. A reported conversation is named, and its messages aren't read.
  * - An admin marks a report reviewed, or hides a post, comment, discussion or reply (and shows it again). A decision is

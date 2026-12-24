@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent's report and block actions, on WonderWorks' shared safety layer (server/modules/safety.ts).
+ * Buy & Sell's report and block actions, on WonderWorks' shared safety layer (server/modules/safety.ts).
  * Every listing and conversation has both. A listing reported by three different people is hidden at once (state 'hidden')
  * and stays hidden until the platform admins review it. Blocking ends the live conversations between the two people and hides
  * each from the other in Find. Nobody is told they were blocked or reported. Each report is audited once.

@@ -1,5 +1,5 @@
 /**
- * Starts the collection workflow on GitHub from the admin's Import now / Import this module (owner, 2026-11-06: the
+ * Starts the collection workflow on GitHub: the scheduled run (collectionTimer.ts), or the admin's Import now / Import this module (owner, 2026-11-06: the
  * collection runs on the GitHub Actions runner, not on Vercel). Needs GITHUB_DISPATCH_TOKEN on the deployment: a
  * fine-grained token with Actions read and write on the repository; nothing else. Without it, the route runs the import
  * on the site as before. The token never leaves the server.
@@ -17,8 +17,8 @@ export function runnerDispatchConfigured(env: Env = withPlatformKeys()): boolean
 }
 
 export interface DispatchInputs {
-  /** resume: finish an import that stopped (its Setup job), nothing else. */
-  mode: "all" | "module" | "resume";
+  /** scheduled: what's due. resume: finish an import that stopped (its Setup job), nothing else. */
+  mode: "scheduled" | "all" | "module" | "resume";
   module?: string;
   /** Who pressed it (shown on Sources → Import as the run's "by"). */
   by: string;

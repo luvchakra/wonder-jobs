@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent's tables and the steps its server code shares: the capability gate read from the person's own saved
+ * Buy & Sell's tables and the steps its server code shares: the capability gate read from the person's own saved
  * policy, the bell notice (tagged marketplace so only this module's bell shows it) and the rate-limit reads.
  * Tenant isolation: a listing is changed only by its seller_tenant; a thread is read or changed only by its buyer_tenant or
  * seller_tenant (`stand` in threads.ts). Open listings are the one cross-tenant read.
@@ -30,7 +30,7 @@ export const now = () => new Date().toISOString();
  */
 export async function gate(tenant: string, capability: Capability, confirmed: boolean | undefined, what: string): Promise<void> {
   const d = await capabilityDecision(tenant, capability);
-  if (d === "skip") throw new HiringError(`${what} is turned off in Buy, Sell & Rent → You.`, 403);
+  if (d === "skip") throw new HiringError(`${what} is turned off in Buy & Sell → You.`, 403);
   if (d === "ask" && !confirmed) throw new HiringError("Check what goes, then press Send.", 409);
 }
 

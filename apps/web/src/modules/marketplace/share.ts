@@ -5,7 +5,7 @@ import { listingPrice, type MarketListing } from "./domain";
 import type { ThreadView } from "./threads";
 
 /**
- * What Share sends about a listing for sale or rent, everything the listing shows as it reads now: price (and whether it
+ * What Share sends about a listing for sale, everything the listing shows as it reads now: price (and whether it
  * is negotiable), condition, category, the area and its description. Never the seller's name or contact details, and no
  * photos people upload (they are private to signed-in people); a shop's own item carries the shop's public product photo.
  * The link is its public page (`/s/marketplace/<id>`).

@@ -10,7 +10,7 @@
     "IN"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm WorkIndia's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows only URLs with query strings; its driver, delivery, nurse, hotel, security, cook, housekeeping, retail, sales, office and accounts job pages link /jobs/<title>-<area>-<city>-<id>/ pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation, baseSalary).",
+  "permissionEvidence": "terms pending: WorkIndia's terms (read 2026-12-24, workindia.in/terms) bar scraping and automated extraction without prior written consent; ask WorkIndia. Checked 2026-11-29: robots.txt disallows only URLs with query strings; its driver, delivery, nurse, hotel, security, cook, housekeeping, retail, sales, office and accounts job pages link /jobs/<title>-<area>-<city>-<id>/ pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation, baseSalary).",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,
