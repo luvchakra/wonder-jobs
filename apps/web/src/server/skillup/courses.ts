@@ -2632,6 +2632,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "stock-markets-and-trading-basics",
+    title: "Stock Markets and Trading Basics",
+    area: "Finance",
+    summary: "How markets, orders and prices work, what trading really costs, and how to control risk. General education, not investment advice.",
+    level: "beginner",
+    interests: ["finance"],
+    skills: ["Stock Market", "Trading", "Equity Trading", "Technical Analysis", "Derivatives", "Financial Markets"],
+    status: "live",
+    modules: [
+      {
+        title: "How the market works",
+        lessons: [
+          { id: "1.1", title: "How a stock market works", goal: "Explain what a share is, who handles a trade, and when you own what you bought.", seconds: 106, file: "1-1-how-a-stock-market-works" },
+          { id: "1.2", title: "Orders and prices", goal: "Read an order book, choose between order types, and explain spread and slippage.", seconds: 98, file: "1-2-orders-and-prices" },
+          { id: "1.3", title: "What moves prices", goal: "Explain how results, interest rates and news move prices, and adjust for dividends, splits and bonus shares.", seconds: 106, file: "1-3-what-moves-prices" },
+          { id: "1.4", title: "Read a price chart, and know its limits", goal: "Read candles, volume and an average on a chart, and judge how weak the evidence for prediction is.", seconds: 97, file: "1-4-read-a-price-chart-and-know-its-limits" },
+        ],
+      },
+      {
+        title: "Cost, risk and control",
+        lessons: [
+          { id: "2.1", title: "The real cost of trading and borrowing to trade", goal: "Work out the charges on a trade, and show how borrowing multiplies a loss.", seconds: 104, file: "2-1-the-real-cost-of-trading-and-borrowing-to-trade" },
+          { id: "2.2", title: "Futures and options: why most individuals lose", goal: "Explain futures and options, and use the regulator's figures to judge the odds.", seconds: 112, file: "2-2-futures-and-options-why-most-individuals-lose" },
+          { id: "2.3", title: "Control risk", goal: "Work out a position size from a chosen loss, and explain why large losses are hard to recover.", seconds: 98, file: "2-3-control-risk" },
+          { id: "2.4", title: "Test on paper, avoid fraud, and decide", goal: "Test a method without money, keep a journal, recognise fraud, and decide whether to trade.", seconds: 104, file: "2-4-test-on-paper-avoid-fraud-and-decide" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "accounting-and-financial-statements",
     title: "Accounting and Financial Statements",
     area: "Finance",
