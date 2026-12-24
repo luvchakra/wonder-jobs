@@ -19,6 +19,7 @@ const COVERS: Record<string, string> = {
   Communication: "from-[#7f1d1d] via-[#b91c1c] to-[#9f1239]",
   SAP: "from-[#134e4a] via-[#0f766e] to-[#155e75]",
   Finance: "from-[#365314] via-[#3f6212] to-[#854d0e]",
+  "Digital marketing": "from-[#701a75] via-[#a21caf] to-[#be123c]",
   Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };
