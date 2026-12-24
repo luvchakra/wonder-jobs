@@ -16,6 +16,7 @@
 import type { Session } from "../auth";
 import { HiringError } from "../hiring";
 import { recordServerAudit } from "../audit";
+import { tellTeam } from "../modules/safety";
 import { newId } from "@/lib/ids";
 import type { Capability } from "@/domain/automation/policy";
 import { afterMessage, bothAgree, cleanMessage, COFOUNDERS, joinKey, MESSAGING, pairKey, sideAgrees, sidesOf, teamMay, viewProfile, type ConnShape, type Decision, type EndReason } from "@/modules/cofounders/domain";
@@ -262,7 +263,9 @@ export async function report(s: Session, kind: "person" | "team" | "message", id
     if (!m) throw gone();
     await stand(s, m.connection_id);
   } else if (kind === "person" ? !(await profiles().one({ public_id: id })) : !(await teams().one({ id }))) throw gone();
-  await reports().insert({ id: newId("cfr"), reporter_tenant: s.tenantId, subject_kind: kind, subject_id: id, reason: why, created_at: now() });
+  const at = now();
+  await reports().insert({ id: newId("cfr"), reporter_tenant: s.tenantId, subject_kind: kind, subject_id: id, reason: why, created_at: at });
+  await tellTeam({ module: COFOUNDERS, kind, id, at });
 }
 
 // ---- reading --------------------------------------------------------------------------------------------------------
