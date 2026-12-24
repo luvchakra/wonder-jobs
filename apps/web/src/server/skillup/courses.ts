@@ -2542,6 +2542,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "accounting-and-financial-statements",
+    title: "Accounting and Financial Statements",
+    area: "Finance",
+    summary: "Read an income statement, balance sheet and cash flow statement, and spot the warning signs.",
+    level: "beginner",
+    interests: ["finance", "management"],
+    skills: ["Accounting", "Financial Accounting", "Financial Statements", "Financial Reporting", "Bookkeeping", "Ratio Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "How accounts are built",
+        lessons: [
+          { id: "1.1", title: "The accounting equation and double entry", goal: "Show how any business event keeps the accounting equation in balance, and record it as a debit and a credit.", seconds: 113, file: "1-1-the-accounting-equation-and-double-entry" },
+          { id: "1.2", title: "Income, expenses and accruals", goal: "Record income and costs in the period they belong to, even when the cash moves in another month.", seconds: 101, file: "1-2-income-expenses-and-accruals" },
+          { id: "1.3", title: "Read an income statement", goal: "Follow an income statement from sales to net profit, and explain why a margin changed.", seconds: 111, file: "1-3-read-an-income-statement" },
+          { id: "1.4", title: "Read a balance sheet", goal: "Explain what a company has, what it owes and what belongs to its owners on one date.", seconds: 109, file: "1-4-read-a-balance-sheet" },
+        ],
+      },
+      {
+        title: "Read and question them",
+        lessons: [
+          { id: "2.1", title: "The cash flow statement: why profit isn't cash", goal: "Explain, line by line, why a profitable company can end the year with less cash.", seconds: 116, file: "2-1-the-cash-flow-statement-why-profit-isnt-cash" },
+          { id: "2.2", title: "Depreciation, stock and unpaid sales", goal: "Calculate three common estimates, and explain how each one changes profit.", seconds: 114, file: "2-2-depreciation-stock-and-unpaid-sales" },
+          { id: "2.3", title: "Ratios that answer questions", goal: "Choose a ratio for a question, calculate it correctly, and say what it can't tell you.", seconds: 111, file: "2-3-ratios-that-answer-questions" },
+          { id: "2.4", title: "Read an annual report and spot warning signs", goal: "Read the parts of an annual report in a sensible order, and turn warning signs into questions.", seconds: 118, file: "2-4-read-an-annual-report-and-spot-warning-signs" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "financial-modelling-basics",
     title: "Financial Modelling Basics",
     area: "Finance",
