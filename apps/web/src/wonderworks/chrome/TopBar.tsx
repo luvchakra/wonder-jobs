@@ -21,7 +21,7 @@ const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.Co
 import { useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
-import { COMMUNITIES_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
+import { NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { LeaveNetwork } from "./LeaveNetwork";
 import { CreateButton } from "./CreateButton";
@@ -128,8 +128,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
           [
             // The account holder's own things; what Wonder works from is under You, the week's activity under Pipeline.
             { id: "account", href: "/app/profile", label: "Account", icon: User },
-            // Two of the core places, for phones (the sidebar has them from 768px).
-            { id: "communities", href: COMMUNITIES_TAB.href, label: COMMUNITIES_TAB.label, icon: COMMUNITIES_TAB.icon, phone: true },
+            // For phones (the sidebar has it from 768px). Communities are on Network, which the top bar opens.
             { id: "portfolio", href: PORTFOLIO_TAB.href, label: "My portfolio", icon: PORTFOLIO_TAB.icon, phone: true },
             // One tap from anywhere (signed-in accounts only); Plan & billing and Your data are on Account itself.
             ...(mode === "user"
