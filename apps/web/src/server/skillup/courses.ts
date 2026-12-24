@@ -2481,5 +2481,185 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "digital-marketing-basics",
+    title: "Digital Marketing Basics",
+    area: "Digital marketing",
+    summary: "Know your customer, choose channels, build a page that sells, and plan a budget and your first thirty days.",
+    level: "beginner",
+    interests: ["marketing", "sales"],
+    skills: ["Digital Marketing", "Marketing Strategy", "Marketing Funnel", "Landing Pages", "Marketing Plan"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan",
+        lessons: [
+          { id: "1.1", title: "What digital marketing does", goal: "Name the three types of channel, and describe the path from stranger to repeat customer.", seconds: 97, file: "1-1-what-digital-marketing-does" },
+          { id: "1.2", title: "Know your customer", goal: "Collect evidence from interviews and reviews, and write a one-page customer profile.", seconds: 101, file: "1-2-know-your-customer" },
+          { id: "1.3", title: "Your offer and message", goal: "Write a value proposition, support it with proof, and choose one clear message.", seconds: 102, file: "1-3-your-offer-and-message" },
+          { id: "1.4", title: "Goals and a simple funnel", goal: "Set a measurable goal, calculate funnel rates, and find the weakest step.", seconds: 105, file: "1-4-goals-and-a-simple-funnel" },
+        ],
+      },
+      {
+        title: "Reach and improve",
+        lessons: [
+          { id: "2.1", title: "Choose your channels", goal: "Compare channels by fit, cost, speed and skill, and choose two to start with.", seconds: 102, file: "2-1-choose-your-channels" },
+          { id: "2.2", title: "A page that turns visitors into customers", goal: "Plan a landing page with one message, one action, clear proof and easy access.", seconds: 103, file: "2-2-a-page-that-turns-visitors-into-customers" },
+          { id: "2.3", title: "Budget and calendar", goal: "Split a small monthly budget, estimate the result, and plan four weeks of work.", seconds: 107, file: "2-3-budget-and-calendar" },
+          { id: "2.4", title: "Honest marketing and your 30-day plan", goal: "Check claims, consent and reviews, and review your results in a steady rhythm.", seconds: 115, file: "2-4-honest-marketing-and-your-30-day-plan" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "seo-basics",
+    title: "SEO Basics",
+    area: "Digital marketing",
+    summary: "Help people find your site in search: intent, keywords, useful pages, technical basics, links and measuring results.",
+    level: "beginner",
+    interests: ["marketing"],
+    skills: ["SEO", "Search Engine Optimization", "Keyword Research", "On-Page SEO", "Technical SEO", "Local SEO"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand search",
+        lessons: [
+          { id: "1.1", title: "How search engines work", goal: "Explain how a page is crawled, indexed and ranked, and tell paid results from unpaid ones.", seconds: 122, file: "1-1-how-search-engines-work" },
+          { id: "1.2", title: "Search intent", goal: "Identify what a searcher wants to do, and choose the type of page that serves it.", seconds: 108, file: "1-2-search-intent" },
+          { id: "1.3", title: "Find keywords", goal: "Build a keyword list from customers' words, and choose the best ones with a simple score.", seconds: 113, file: "1-3-find-keywords" },
+          { id: "1.4", title: "Plan pages, not keywords", goal: "Group keywords into topics, give each topic one page, and fix pages that compete.", seconds: 110, file: "1-4-plan-pages-not-keywords" },
+        ],
+      },
+      {
+        title: "Improve your site",
+        lessons: [
+          { id: "2.1", title: "Write a page that answers", goal: "Write a clear title, opening, headings and image descriptions, supported by real experience.", seconds: 112, file: "2-1-write-a-page-that-answers" },
+          { id: "2.2", title: "Technical basics", goal: "Choose the right tool for crawling, indexing, moved pages and duplicates, and check speed on a phone.", seconds: 118, file: "2-2-technical-basics" },
+          { id: "2.3", title: "Links and local search", goal: "Earn honest links, link your own pages well, and keep a correct local business listing.", seconds: 119, file: "2-3-links-and-local-search" },
+          { id: "2.4", title: "Measure and improve", goal: "Read a search report, choose which page to improve, and follow a monthly routine.", seconds: 123, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "personal-finance-basics",
+    title: "Personal Finance Basics",
+    area: "Finance",
+    summary: "Budget, build an emergency fund, borrow carefully, insure your household and plan for goals. General education, not financial advice.",
+    level: "beginner",
+    interests: ["finance"],
+    skills: ["Personal Finance", "Budgeting", "Financial Literacy", "Financial Planning"],
+    status: "live",
+    modules: [
+      {
+        title: "Take control of your money",
+        lessons: [
+          { id: "1.1", title: "Know what you own, owe and spend", goal: "Work out your net worth and your monthly cash flow from your own records.", seconds: 104, file: "1-1-know-what-you-own-owe-and-spend" },
+          { id: "1.2", title: "Build a budget you can keep", goal: "Give every rupee of income a purpose, include yearly costs, and review the plan each month.", seconds: 104, file: "1-2-build-a-budget-you-can-keep" },
+          { id: "1.3", title: "Build an emergency fund", goal: "Set a target for emergency savings, decide where to keep the money, and build it in stages.", seconds: 101, file: "1-3-build-an-emergency-fund" },
+          { id: "1.4", title: "Borrow carefully and clear debt", goal: "Compare the full cost of a loan, choose a repayment order, and check your credit report.", seconds: 106, file: "1-4-borrow-carefully-and-clear-debt" },
+        ],
+      },
+      {
+        title: "Protect and plan",
+        lessons: [
+          { id: "2.1", title: "Interest, inflation and compounding", goal: "Calculate how interest builds up, and judge what inflation does to buying power.", seconds: 111, file: "2-1-interest-inflation-and-compounding" },
+          { id: "2.2", title: "Protect your household with insurance", goal: "Match each type of insurance to a risk, read the exclusions, and declare facts honestly.", seconds: 106, file: "2-2-protect-your-household-with-insurance" },
+          { id: "2.3", title: "Plan for goals and retirement", goal: "Turn a goal into an amount by a date, test a retirement plan, and understand tax in outline.", seconds: 99, file: "2-3-plan-for-goals-and-retirement" },
+          { id: "2.4", title: "Avoid money fraud and write your plan", goal: "Recognise the signs of fraud, act quickly if it happens, and write a one-page money plan.", seconds: 107, file: "2-4-avoid-money-fraud-and-write-your-plan" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "investing-basics",
+    title: "Investing Basics",
+    area: "Finance",
+    summary: "Risk and return, the main types of investment, funds, costs and habits. General education, not investment advice.",
+    level: "beginner",
+    interests: ["finance"],
+    skills: ["Investing", "Investments", "Asset Allocation", "Portfolio Management", "Mutual Funds"],
+    status: "live",
+    modules: [
+      {
+        title: "Before you invest",
+        lessons: [
+          { id: "1.1", title: "Decide whether you're ready to invest", goal: "Check your debts, your reserve, your dates and your nerves before you put money at risk.", seconds: 102, file: "1-1-decide-whether-youre-ready-to-invest" },
+          { id: "1.2", title: "Understand risk and return", goal: "Work out a simple return, compare two bumpy paths, and name the main types of risk.", seconds: 104, file: "1-2-understand-risk-and-return" },
+          { id: "1.3", title: "Compare the main types of investment", goal: "Explain how deposits, bonds, shares, funds, gold and property earn money, and how each can lose it.", seconds: 99, file: "1-3-compare-the-main-types-of-investment" },
+          { id: "1.4", title: "Diversify and set a mix", goal: "Spread money so that one failure can't ruin a plan, and explain how a mix changes the size of a loss.", seconds: 102, file: "1-4-diversify-and-set-a-mix" },
+        ],
+      },
+      {
+        title: "Invest with a plan",
+        lessons: [
+          { id: "2.1", title: "Understand how funds work", goal: "Work out a unit value, compare active and index funds, and read a fact sheet.", seconds: 111, file: "2-1-understand-how-funds-work" },
+          { id: "2.2", title: "Count costs and taxes", goal: "Find every charge, see what a yearly fee does over twenty years, and work out what's left after tax.", seconds: 102, file: "2-2-count-costs-and-taxes" },
+          { id: "2.3", title: "Build steady habits", goal: "Explain what regular investing can and can't do, and set rules that prevent panic and chasing.", seconds: 114, file: "2-3-build-steady-habits" },
+          { id: "2.4", title: "Write a plan and check who you deal with", goal: "Put your goal, limits and rules on one page, and verify a firm before you pay it.", seconds: 111, file: "2-4-write-a-plan-and-check-who-you-deal-with" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "accounting-and-financial-statements",
+    title: "Accounting and Financial Statements",
+    area: "Finance",
+    summary: "Read an income statement, balance sheet and cash flow statement, and spot the warning signs.",
+    level: "beginner",
+    interests: ["finance", "management"],
+    skills: ["Accounting", "Financial Accounting", "Financial Statements", "Financial Reporting", "Bookkeeping", "Ratio Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "How accounts are built",
+        lessons: [
+          { id: "1.1", title: "The accounting equation and double entry", goal: "Show how any business event keeps the accounting equation in balance, and record it as a debit and a credit.", seconds: 113, file: "1-1-the-accounting-equation-and-double-entry" },
+          { id: "1.2", title: "Income, expenses and accruals", goal: "Record income and costs in the period they belong to, even when the cash moves in another month.", seconds: 101, file: "1-2-income-expenses-and-accruals" },
+          { id: "1.3", title: "Read an income statement", goal: "Follow an income statement from sales to net profit, and explain why a margin changed.", seconds: 111, file: "1-3-read-an-income-statement" },
+          { id: "1.4", title: "Read a balance sheet", goal: "Explain what a company has, what it owes and what belongs to its owners on one date.", seconds: 109, file: "1-4-read-a-balance-sheet" },
+        ],
+      },
+      {
+        title: "Read and question them",
+        lessons: [
+          { id: "2.1", title: "The cash flow statement: why profit isn't cash", goal: "Explain, line by line, why a profitable company can end the year with less cash.", seconds: 116, file: "2-1-the-cash-flow-statement-why-profit-isnt-cash" },
+          { id: "2.2", title: "Depreciation, stock and unpaid sales", goal: "Calculate three common estimates, and explain how each one changes profit.", seconds: 114, file: "2-2-depreciation-stock-and-unpaid-sales" },
+          { id: "2.3", title: "Ratios that answer questions", goal: "Choose a ratio for a question, calculate it correctly, and say what it can't tell you.", seconds: 111, file: "2-3-ratios-that-answer-questions" },
+          { id: "2.4", title: "Read an annual report and spot warning signs", goal: "Read the parts of an annual report in a sensible order, and turn warning signs into questions.", seconds: 118, file: "2-4-read-an-annual-report-and-spot-warning-signs" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "financial-modelling-basics",
+    title: "Financial Modelling Basics",
+    area: "Finance",
+    summary: "Build a linked three-statement forecast in a spreadsheet, check it, test scenarios and support a decision.",
+    level: "intermediate",
+    interests: ["finance", "data"],
+    skills: ["Financial Modelling", "Financial Modeling", "Financial Forecasting", "Forecasting", "Scenario Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Build the forecast",
+        lessons: [
+          { id: "1.1", title: "What a model is and how to lay it out", goal: "Explain what a financial model does, and lay one out with separate inputs, calculations and outputs.", seconds: 115, file: "1-1-what-a-model-is-and-how-to-lay-it-out" },
+          { id: "1.2", title: "Assumptions and a sales forecast", goal: "Write assumptions with a source, and build a sales forecast from the things that drive it.", seconds: 105, file: "1-2-assumptions-and-a-sales-forecast" },
+          { id: "1.3", title: "Costs, people and operating profit", goal: "Forecast variable, fixed and step costs, and calculate operating profit and its margin.", seconds: 110, file: "1-3-costs-people-and-operating-profit" },
+          { id: "1.4", title: "Working capital, equipment and loans", goal: "Calculate working capital from days, spread equipment cost over its life, and build a loan schedule.", seconds: 111, file: "1-4-working-capital-equipment-and-loans" },
+        ],
+      },
+      {
+        title: "Link, check and use it",
+        lessons: [
+          { id: "2.1", title: "Link the three statements", goal: "Link profit, cash flow and the balance sheet, so that one change moves through all three.", seconds: 118, file: "2-1-link-the-three-statements" },
+          { id: "2.2", title: "Check a model and find errors", goal: "Build automatic checks, trace the cause of an imbalance, and find errors that a balance check misses.", seconds: 112, file: "2-2-check-a-model-and-find-errors" },
+          { id: "2.3", title: "Scenarios and sensitivity", goal: "Test how results change under different assumptions, and show which inputs matter most.", seconds: 112, file: "2-3-scenarios-and-sensitivity" },
+          { id: "2.4", title: "Present the model and support a decision", goal: "Compare the options fairly, and present the answer, the assumptions and the risks on one page.", seconds: 111, file: "2-4-present-the-model-and-support-a-decision" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];

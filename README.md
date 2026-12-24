@@ -112,5 +112,5 @@ Apply the schema once per Supabase project, either:
 ## Docs
 
 - `docs/testing/README.md` — what runs where: fast CI on pull requests, the nightly E2E suite, E2E on your machine.
-- `docs/PROGRESS.md` — high-level progress tracker: every epic and story, done or not, updated after each story.
+- `docs/PROGRESS.md` — high-level progress tracker: every epic and its items, done or not, updated in the PR that finishes one.
 - `docs/IMPLEMENTATION_TRACKER.md` — requirement-by-requirement status and deviations.

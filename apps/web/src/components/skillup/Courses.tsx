@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, CircleCheck, PlayCircle } from "lucide-react";
 import { courseMinutes, courseProgress, type Course } from "@/domain/skills/courses";
@@ -13,10 +13,25 @@ const CHANGED = "wj-courses-changed";
 /** Asks for the list again wherever it's shown: a course was just bought. */
 export const reloadCourses = () => window.dispatchEvent(new Event(CHANGED));
 
+type CourseList = Course[] | null | undefined;
+const Kept = createContext<{ courses: CourseList } | null>(null);
+
 /** WonderWorks' own courses this member sees, those for sale included: undefined while loading, null when they couldn't be read. */
-export function useCourses(): Course[] | null | undefined {
+export function useCourses(): CourseList {
+  const kept = useContext(Kept);
+  const own = useLoaded(!kept);
+  return kept ? kept.courses : own;
+}
+/** The pages inside share one list, so going from a course to the next of its series shows it at once. */
+export function KeepCourses({ children }: { children: React.ReactNode }) {
+  const courses = useLoaded(true);
+  return <Kept.Provider value={useMemo(() => ({ courses }), [courses])}>{children}</Kept.Provider>;
+}
+
+function useLoaded(on: boolean): CourseList {
   const [courses, setCourses] = useState<Course[] | null>();
   useEffect(() => {
+    if (!on) return;
     let off = false;
     const load = (again: boolean) =>
       fetch("/api/skill-up/courses")
@@ -31,7 +46,7 @@ export function useCourses(): Course[] | null | undefined {
       off = true;
       window.removeEventListener(CHANGED, changed);
     };
-  }, []);
+  }, [on]);
   return courses;
 }
 

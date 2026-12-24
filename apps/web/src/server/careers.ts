@@ -20,6 +20,8 @@ import { siteUrl } from "@/lib/siteUrl";
 import { hashKey } from "@/lib/ids";
 import { deliver, type Notice } from "@/server/notifications/deliver";
 import { decryptFile, encryptFile, resumeFileStore } from "./resume/files";
+import { checkResumeFile, safeResumeFilename } from "./resume/fileValidation";
+import { routeFailed } from "./platform/crash";
 import { can } from "@/domain/org/permissions";
 import { cleanAnswers, unmetMustHaves, type ScreeningQuestion } from "@/domain/org/screening";
 import { applicantFit, cleanApplicantProfile, cleanReview, summarizeReviews, type ApplicantProfile, type ApplicationReview, type Recommendation } from "@/domain/org/review";
@@ -75,7 +77,7 @@ type AppRow = {
   profile?: ApplicantProfile | null;
 };
 type ReviewRow = { id: string; application_id: string; org_id: string; author_tenant: string; author_name: string; recommendation: Recommendation | null; note: string; created_at: string };
-type FileRow = { application_id: string; org_id: string; filename: string; mime: string; ciphertext: string; created_at: string };
+type FileRow = { application_id: string; org_id: string; filename: string; mime: string; ciphertext: string; size_bytes?: number | null; created_at: string };
 type EventRow = { application_id: string; org_id: string; event: string; actor: string | null; detail: string | null; at: string };
 type JobRow = { id: string; org_id: string; title: string; location: string; work_mode: EmployerJob["workMode"]; job_type: string | null; salary_min: number | null; salary_max: number | null; currency: string; description: string; skills: string[]; screening?: ScreeningQuestion[] | null; status: string; created_by: string; updated_at: string };
 type OrgRow = { id: string; name: string; website: string | null; verified?: boolean };
@@ -300,17 +302,48 @@ export async function siteJob(site: Site, jobId: string): Promise<PublicJob | nu
   return toPublicJob(j, org?.name ?? site.name);
 }
 
+/** A résumé file as an applicant sent it, not yet checked. */
+export interface ResumeUpload {
+  name: string;
+  bytes: Buffer;
+}
+
+const DAY_MS = 86_400_000;
+/** What applications may store in files in 24 hours: one company's, and everyone's. Hundreds of ordinary résumés. */
+export const UPLOAD_BYTES_PER_DAY = { org: 30 * 1024 * 1024, all: 75 * 1024 * 1024 } as const;
+const UPLOAD_ROWS = 1000;
+
+/**
+ * Anyone can apply on a careers page, so a flood of files could fill the database. The per-address limits live in
+ * one server's memory; this one is counted from what is stored, so it holds across servers. Past it an applicant can
+ * still apply with a link, and the platform admins hear about it.
+ */
+async function requireUploadRoom(orgId: string, bytes: number): Promise<void> {
+  const since = Date.now() - DAY_MS;
+  const newest = await files().all({ order: "created_at", desc: true, limit: UPLOAD_ROWS, columns: ["org_id", "size_bytes", "created_at"] });
+  const recent = newest.filter((f) => Date.parse(f.created_at) > since);
+  const sum = (list: FileRow[]) => list.reduce((n, f) => n + (f.size_bytes ?? 0), bytes);
+  if (recent.length < UPLOAD_ROWS && sum(recent) <= UPLOAD_BYTES_PER_DAY.all && sum(recent.filter((f) => f.org_id === orgId)) <= UPLOAD_BYTES_PER_DAY.org) return;
+  routeFailed("careers résumé uploads", new Error("The daily limit on résumé files from careers pages was reached"));
+  throw new HiringError("Files can't be uploaded here right now. Add a link to your résumé instead.", 409);
+}
+
 /**
  * An applicant applies on the site's page. One application per job and email (a second is a 409). The returned
  * `notify` sends the applicant's confirmation and the hiring team's email; the route runs it after answering.
+ * A résumé sent as a file is checked by its bytes, encrypted for this company and this application, and opened only
+ * through `applicationResume`; it is deleted with the application.
  */
-export async function submitApplication(site: Site, jobId: string, input: ApplicationInput): Promise<{ id: string; notify: () => Promise<void> }> {
-  const clean = cleanApplication(input);
+export async function submitApplication(site: Site, jobId: string, input: ApplicationInput, resume?: ResumeUpload): Promise<{ id: string; notify: () => Promise<void> }> {
+  const clean = cleanApplication(input, { resumeFile: !!resume });
   if ("problem" in clean) throw new HiringError(clean.problem);
   const job = await openSiteJob(site, jobId);
   if (!job) throw new HiringError("This position is no longer open.", 404);
   const v = clean.value;
   if (await apps().one({ job_id: job.id, email: v.email })) throw new HiringError("You've already applied for this position. Your confirmation email has a link to its status.", 409);
+  const check = resume ? checkResumeFile(resume.bytes) : null;
+  if (check && !check.ok) throw new HiringError(check.reason);
+  if (resume) await requireUploadRoom(site.orgId, resume.bytes.length);
   const appId = id("app");
   const at = now();
   const row: AppRow = {
@@ -323,7 +356,7 @@ export async function submitApplication(site: Site, jobId: string, input: Applic
     phone: v.phone || null,
     location: v.location || null,
     linkedin_url: v.linkedinUrl || null,
-    resume_url: v.resumeUrl,
+    resume_url: v.resumeUrl || null,
     cover_note: v.coverNote,
     status: "new",
     status_token_hash: sha256Hex(statusToken(appId)),
@@ -335,6 +368,15 @@ export async function submitApplication(site: Site, jobId: string, input: Applic
     last_reminded_at: null,
   };
   await apps().insert(row);
+  if (resume && check?.ok) {
+    try {
+      await saveResumeCopy(row, { filename: safeResumeFilename(resume.name, check.ext), mime: check.mime, bytes: resume.bytes });
+    } catch (e) {
+      // Without its résumé the application is no use, and it would block the applicant's next try.
+      await apps().remove({ id: appId, org_id: site.orgId });
+      throw e;
+    }
+  }
   await record(row, "submitted", "applicant", site.name);
   return { id: row.id, notify: () => notifySubmitted(row, job, site) };
 }
@@ -342,6 +384,9 @@ export async function submitApplication(site: Site, jobId: string, input: Applic
 // ---- Easy Apply (WonderJobs listings) -----------------------------------------------------------------------
 /** The key a résumé copy is encrypted under: the company's, bound to the application (see resume/files.ts). */
 const fileOwner = (orgId: string) => `org:${orgId}`;
+
+const saveResumeCopy = (a: Pick<AppRow, "id" | "org_id" | "created_at">, f: { filename: string; mime: string; bytes: Buffer }) =>
+  files().insert({ application_id: a.id, org_id: a.org_id, filename: f.filename, mime: f.mime, ciphertext: encryptFile(fileOwner(a.org_id), a.id, f.bytes), size_bytes: f.bytes.length, created_at: a.created_at });
 
 export interface EasyApplyInput {
   /** The listing as the candidate has it: its id and any it was merged with. One of them is the WonderJobs listing. */
@@ -438,13 +483,13 @@ export async function easyApply(s: Session, input: EasyApplyInput): Promise<{ id
     profile: cleanApplicantProfile(input.profile) ?? null,
   };
   await apps().insert(row);
-  await files().insert({ application_id: appId, org_id: org.id, filename: file.meta.filename, mime: file.meta.mime, ciphertext: encryptFile(fileOwner(org.id), appId, file.bytes), created_at: at });
+  await saveResumeCopy(row, { filename: file.meta.filename, mime: file.meta.mime, bytes: file.bytes });
   await record(row, "submitted", "applicant", "WonderWorks Easy Apply");
   const jobRow = await jobs().one({ id: job.id, org_id: org.id });
   return { id: appId, jobTitle: job.title, company: org.name, notify: () => (jobRow ? notifySubmitted(row, jobRow, undefined) : Promise.resolve()) };
 }
 
-/** The résumé sent with an Easy Apply application, for someone in that workspace who may view applications. */
+/** The résumé file sent with an application, for someone in that workspace who may view applications. */
 export async function applicationResume(s: Session, orgId: string, applicationId: string): Promise<{ filename: string; mime: string; bytes: Buffer }> {
   await requirePermission(s, orgId, "applications.view");
   const f = await files().one({ application_id: applicationId, org_id: orgId });
@@ -735,7 +780,7 @@ async function notifySubmitted(a: AppRow, job: JobRow, site: Site | undefined): 
         ["Email", a.email],
         ...(a.phone ? [["Phone", a.phone] as [string, string]] : []),
         ...(a.location ? [["Location", a.location] as [string, string]] : []),
-        ["Résumé", a.resume_url ?? (a.via === "wonderjobs" ? "Attached — open the application" : "—")],
+        ["Résumé", a.resume_url ?? "Attached — open the application"],
         ...(a.linkedin_url ? [["LinkedIn / portfolio", a.linkedin_url] as [string, string]] : []),
         ...(a.cover_note ? [["Note", a.cover_note.slice(0, 600)] as [string, string]] : []),
       ],
