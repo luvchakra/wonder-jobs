@@ -69,3 +69,23 @@ test("on a phone the cover is a slim band, and Start course is on the first scre
     expect(start!.y + start!.height, slug).toBeLessThanOrEqual(bar!.y);
   }
 });
+
+for (const [width, height] of [[1280, 800], [390, 844]] as const)
+  test(`the tabs stay in view while scrolling, and a tab pressed from there opens the next course at its top (${width} wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const lessons of ["", "?learn=1"]) {
+      await openApp(page, `${at("ai-governance-foundations")}${lessons}`);
+      const nav = tabs(page, "AI Governance");
+      await expect(nav).toBeVisible();
+      if (!lessons) await page.getByRole("heading", { name: "Requirements" }).waitFor();
+      await page.evaluate(() => window.scrollTo(0, 1500));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+      const advanced = nav.getByRole("link", { name: /^Advanced/ });
+      await expect(advanced).toBeInViewport({ ratio: 1 });
+      // Nothing lies over it: a plain press reaches it.
+      await advanced.click();
+      const title = page.getByRole("heading", { level: 1, name: "AI Governance Season 3" });
+      await expect(title).toBeInViewport({ ratio: 1 });
+      await expect(nav).toBeInViewport({ ratio: 1 });
+    }
+  });

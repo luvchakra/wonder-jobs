@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, PageLoading } from "@/components/common/States"
 import { courseHref, useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
 import { CourseLanding } from "@/components/skillup/landing/CourseLanding";
 import { SeriesHeader } from "@/components/skillup/landing/SeriesHeader";
+import { WITH_TABS } from "@/components/skillup/pinned";
 import { courseSeries } from "@/domain/skills/courseSeries";
 import { BuyCourse } from "@/components/skillup/BuyCourse";
 import { CourseCard, CourseCover, CourseRail } from "@/components/skillup/CourseCard";
@@ -206,16 +207,17 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
       }}
     />
   );
+  const series = courseSeries(course, courses);
+  const page = cn("mx-auto max-w-6xl scroll-mt-20", series && WITH_TABS);
   if (!learning)
     return (
-      <div ref={top} className="mx-auto max-w-6xl scroll-mt-20">
+      <div ref={top} className={page}>
         <CourseLanding course={course} courses={courses} study={study} resume={lessons.length ? current : undefined} started={!!last || progress.watched > 0} coupon={coupon} progress={<YourProgress course={course} />} note={note} closed={closed} onOpen={enter} onShare={course.limited ? undefined : () => share()} />
         {sheet}
       </div>
     );
-  const series = courseSeries(course, courses);
   return (
-    <div ref={top} className="mx-auto max-w-6xl scroll-mt-20">
+    <div ref={top} className={page}>
       {series && <SeriesHeader lessons course={course} series={series} />}
       <PageHeader back={{ href: courseHref(course), label: "About this course" }} title={course.title} description={course.summary} actions={!course.limited && <ShareAction onClick={() => share()}>Share course</ShareAction>} className="mb-3 md:mb-4" />
       {course.offer && !course.bought && <BuyCourse course={course} offer={course.offer} code={coupon} />}
@@ -223,7 +225,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
       {note && <div className="mb-4">{note}</div>}
       {/* From 1024px the lessons sit beside the player; on a phone they follow it. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("min-w-0 scroll-mt-20", wide && !current.written && "lg:col-span-2")}>
+        <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("min-w-0 scroll-mt-[calc(5rem+var(--tabs,0px))]", wide && !current.written && "lg:col-span-2")}>
           {!lessons.length && (
             <span className="block overflow-hidden rounded-[16px]">
               <CourseCover course={course} />
@@ -277,7 +279,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
             />
           )}
         </section>
-        <section aria-label="Course content" className="overflow-hidden rounded-[18px] border border-line bg-surface lg:sticky lg:top-5 lg:row-span-2 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto">
+        <section aria-label="Course content" className="overflow-hidden rounded-[18px] border border-line bg-surface lg:sticky lg:top-[calc(1.25rem+var(--tabs,0px))] lg:row-span-2 lg:max-h-[calc(100dvh-2.5rem-var(--tabs,0px))] lg:overflow-y-auto">
           <div className="border-b border-line px-4 py-3">
             <h2 className="text-[15px] font-semibold text-ink">Course content</h2>
           </div>
