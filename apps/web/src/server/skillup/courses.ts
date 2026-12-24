@@ -2482,6 +2482,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "digital-marketing-basics",
+    title: "Digital Marketing Basics",
+    area: "Digital marketing",
+    summary: "Know your customer, choose channels, build a page that sells, and plan a budget and your first thirty days.",
+    level: "beginner",
+    interests: ["marketing", "sales"],
+    skills: ["Digital Marketing", "Marketing Strategy", "Marketing Funnel", "Landing Pages", "Marketing Plan"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan",
+        lessons: [
+          { id: "1.1", title: "What digital marketing does", goal: "Name the three types of channel, and describe the path from stranger to repeat customer.", seconds: 97, file: "1-1-what-digital-marketing-does" },
+          { id: "1.2", title: "Know your customer", goal: "Collect evidence from interviews and reviews, and write a one-page customer profile.", seconds: 101, file: "1-2-know-your-customer" },
+          { id: "1.3", title: "Your offer and message", goal: "Write a value proposition, support it with proof, and choose one clear message.", seconds: 102, file: "1-3-your-offer-and-message" },
+          { id: "1.4", title: "Goals and a simple funnel", goal: "Set a measurable goal, calculate funnel rates, and find the weakest step.", seconds: 105, file: "1-4-goals-and-a-simple-funnel" },
+        ],
+      },
+      {
+        title: "Reach and improve",
+        lessons: [
+          { id: "2.1", title: "Choose your channels", goal: "Compare channels by fit, cost, speed and skill, and choose two to start with.", seconds: 102, file: "2-1-choose-your-channels" },
+          { id: "2.2", title: "A page that turns visitors into customers", goal: "Plan a landing page with one message, one action, clear proof and easy access.", seconds: 103, file: "2-2-a-page-that-turns-visitors-into-customers" },
+          { id: "2.3", title: "Budget and calendar", goal: "Split a small monthly budget, estimate the result, and plan four weeks of work.", seconds: 107, file: "2-3-budget-and-calendar" },
+          { id: "2.4", title: "Honest marketing and your 30-day plan", goal: "Check claims, consent and reviews, and review your results in a steady rhythm.", seconds: 115, file: "2-4-honest-marketing-and-your-30-day-plan" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "seo-basics",
+    title: "SEO Basics",
+    area: "Digital marketing",
+    summary: "Help people find your site in search: intent, keywords, useful pages, technical basics, links and measuring results.",
+    level: "beginner",
+    interests: ["marketing"],
+    skills: ["SEO", "Search Engine Optimization", "Keyword Research", "On-Page SEO", "Technical SEO", "Local SEO"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand search",
+        lessons: [
+          { id: "1.1", title: "How search engines work", goal: "Explain how a page is crawled, indexed and ranked, and tell paid results from unpaid ones.", seconds: 122, file: "1-1-how-search-engines-work" },
+          { id: "1.2", title: "Search intent", goal: "Identify what a searcher wants to do, and choose the type of page that serves it.", seconds: 108, file: "1-2-search-intent" },
+          { id: "1.3", title: "Find keywords", goal: "Build a keyword list from customers' words, and choose the best ones with a simple score.", seconds: 113, file: "1-3-find-keywords" },
+          { id: "1.4", title: "Plan pages, not keywords", goal: "Group keywords into topics, give each topic one page, and fix pages that compete.", seconds: 110, file: "1-4-plan-pages-not-keywords" },
+        ],
+      },
+      {
+        title: "Improve your site",
+        lessons: [
+          { id: "2.1", title: "Write a page that answers", goal: "Write a clear title, opening, headings and image descriptions, supported by real experience.", seconds: 112, file: "2-1-write-a-page-that-answers" },
+          { id: "2.2", title: "Technical basics", goal: "Choose the right tool for crawling, indexing, moved pages and duplicates, and check speed on a phone.", seconds: 118, file: "2-2-technical-basics" },
+          { id: "2.3", title: "Links and local search", goal: "Earn honest links, link your own pages well, and keep a correct local business listing.", seconds: 119, file: "2-3-links-and-local-search" },
+          { id: "2.4", title: "Measure and improve", goal: "Read a search report, choose which page to improve, and follow a monthly routine.", seconds: 123, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "personal-finance-basics",
     title: "Personal Finance Basics",
     area: "Finance",
