@@ -387,7 +387,7 @@ describe("checkout discounts", () => {
       { match: is("GET", "/coupons/co_auto"), json: coupon },
       { match: is("POST", "/checkout/sessions"), json: { id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1" } },
     ]);
-  const checkout = () => startCheckout({ tenantId: "t-buy", provider: "stripe", origin: "https://x", plan: "pro" });
+  const checkout = () => startCheckout({ admin: true, tenantId: "t-buy", provider: "stripe", origin: "https://x", plan: "pro" });
   // A plan can't be bought during the launch gift (its own test is in billing.test.ts): these are about discounts.
   beforeEach(async () => {
     await stateStore.put("__platform__", "wj.plans", { launchGift: { on: false } });

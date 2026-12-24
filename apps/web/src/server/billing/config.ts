@@ -78,3 +78,12 @@ export const BILLING_PROVIDER_IDS: BillingProviderId[] = ["razorpay", "stripe"];
 export function razorpayMode(keyId: string): "test" | "live" {
   return keyId.startsWith("rzp_test_") ? "test" : "live";
 }
+
+/**
+ * Whether a connected provider is on its test keys. No money moves there: a test card "pays", so only an admin may try
+ * it, or a member could have a paid plan for nothing. Call `loadBillingKeys` first.
+ */
+export function onTestKeys(provider: BillingProviderId, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (provider === "razorpay") return razorpayMode(value("RAZORPAY_KEY_ID", env) ?? "") === "test";
+  return /^[sr]k_test_/.test(value("STRIPE_SECRET_KEY", env) ?? "");
+}
