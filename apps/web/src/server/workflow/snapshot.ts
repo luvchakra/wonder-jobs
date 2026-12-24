@@ -58,6 +58,8 @@ export interface TenantSnapshot {
   jobs: JobsDoc;
   workflow: WorkflowDoc;
   automation: AutomationDoc;
+  /** The documents as read (or last saved): what a save compares with, so what the person changed during the run is kept. */
+  read: { career?: Partial<CareerDoc>; jobs?: Partial<JobsDoc>; workflow?: Partial<WorkflowDoc> };
 }
 
 export async function loadTenantSnapshot(tenantId: string): Promise<TenantSnapshot> {
@@ -69,6 +71,7 @@ export async function loadTenantSnapshot(tenantId: string): Promise<TenantSnapsh
   ]);
   return {
     tenantId,
+    read: structuredClone({ career, jobs, workflow }),
     career: { dna: career?.dna ?? EMPTY_DNA, onboarded: career?.onboarded ?? false, activity: career?.activity ?? [], notifications: career?.notifications ?? [], learnedSignals: career?.learnedSignals ?? [], ...career } as CareerDoc,
     jobs: {
       // A tenant that has never opened the jobs page has no sources document yet; the defaults are what the client would use.
@@ -110,9 +113,11 @@ export function trimJobsDoc(doc: JobsDoc): JobsDoc {
 }
 
 export async function saveTenantDocs(snapshot: TenantSnapshot, which: { career?: boolean; jobs?: boolean; workflow?: boolean }): Promise<void> {
-  const writes: Promise<unknown>[] = [];
-  if (which.career) writes.push(writeClientState(snapshot.tenantId, "wj.career", PERSIST_VERSION.career, snapshot.career, { merge: true }));
-  if (which.jobs) writes.push(writeClientState(snapshot.tenantId, "wj.jobs", PERSIST_VERSION.jobs, trimJobsDoc(snapshot.jobs), { merge: true }));
-  if (which.workflow) writes.push(writeClientState(snapshot.tenantId, "wj.workflow", PERSIST_VERSION.workflow, snapshot.workflow, { merge: true }));
-  await Promise.all(writes);
+  const { tenantId, read } = snapshot;
+  const docs = structuredClone({ career: snapshot.career, jobs: which.jobs ? trimJobsDoc(snapshot.jobs) : undefined, workflow: snapshot.workflow });
+  await Promise.all([
+    which.career && writeClientState<CareerDoc>(tenantId, "wj.career", PERSIST_VERSION.career, docs.career, { merge: true, base: read.career }).then(() => (read.career = docs.career)),
+    docs.jobs && writeClientState<JobsDoc>(tenantId, "wj.jobs", PERSIST_VERSION.jobs, docs.jobs, { merge: true, base: read.jobs }).then(() => (read.jobs = docs.jobs)),
+    which.workflow && writeClientState<WorkflowDoc>(tenantId, "wj.workflow", PERSIST_VERSION.workflow, docs.workflow, { merge: true, base: read.workflow }).then(() => (read.workflow = docs.workflow)),
+  ]);
 }

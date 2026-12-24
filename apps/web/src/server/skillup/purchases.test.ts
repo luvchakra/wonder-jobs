@@ -9,6 +9,9 @@ const rz = vi.hoisted(() => ({
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined, forgetTenant: () => undefined }));
 vi.mock("@/server/billing/service", () => ({ tenantPlan: vi.fn(async () => ({ plan: "free" })) }));
 vi.mock("@/server/billing/credentials", () => ({ loadBillingKeys: async () => undefined, adminBillingKey: () => undefined }));
+const mail = vi.hoisted(() => ({ send: vi.fn(async (m: { to: string; subject: string; text: string; html?: string }) => ({ sent: !!m.to })) }));
+vi.mock("@/server/notify", () => ({ sendMail: mail.send }));
+vi.mock("@/server/accountEmail", () => ({ accountEmail: async (id: string) => ({ email: `${id}@x.test`, name: "Asha" }) }));
 vi.mock("./courseMedia", () => ({ mediaKeys: async () => ({ id: "i", secret: "s" }) }));
 vi.mock("@/server/jobslake/access", () => ({ isAdminSession: (s: { email?: string }) => s.email === "admin@x.test" }));
 vi.mock("@/server/billing/razorpay", async (original) => ({
@@ -32,6 +35,8 @@ import { stateStore } from "@/server/state";
 import { coursesListedFor, coursesOpenTo, forgetControl, lessonOpenTo, saveCoupons, saveCourse } from "./catalogue";
 import { COURSES } from "./courses";
 import { sharedCourse } from "./share";
+import { receiptLines, receiptStatus } from "@/domain/skills/courseReceipt";
+import { myReceipt, receiptEmail } from "./receipt";
 import { purchases, reconcileCourseOrders, settleCourseOrder } from "./purchaseStore";
 import { askRefund, confirmPurchase, declineRefund, myPurchase, quote, refundPurchase, salesReport, startPurchase } from "./purchases";
 
@@ -55,6 +60,7 @@ const isOpen = async (who = asha) => (await coursesOpenTo(who))!.some((c) => c.s
 beforeEach(async () => {
   resetTablesForTests();
   rz.orders.clear();
+  mail.send.mockClear();
   let n = 0;
   rz.create.mockReset().mockImplementation(async (_: unknown, i: { amount: number; currency: string; notes: Record<string, string> }) => {
     const o = { id: `order_${++n}`, status: "created", amount: i.amount, amountPaid: 0, currency: i.currency, notes: i.notes };
@@ -194,6 +200,56 @@ describe("refunds", () => {
     await declineRefund(id);
     expect(await isOpen()).toBe(true);
     await expect(askRefund(asha, id, "")).rejects.toThrow(/already answered/);
+  });
+});
+
+describe("the receipt", () => {
+  it("is emailed to the buyer once, however often the order is settled", async () => {
+    const id = await buys();
+    await vi.waitFor(() => expect(mail.send).toHaveBeenCalledTimes(1));
+    await settleCourseOrder(id);
+    await reconcileCourseOrders();
+    await new Promise((f) => setTimeout(f, 20));
+    expect(mail.send).toHaveBeenCalledTimes(1);
+    const sent = mail.send.mock.calls[0][0];
+    expect(sent).toMatchObject({ to: "asha@x.test", subject: `Your receipt for ${course.title}` });
+    expect(sent.text).toContain("Total paid: ₹399");
+    expect(sent.text).toContain(`/receipt/${id}`);
+    expect(sent.text).toContain("It isn't a tax invoice.");
+  });
+
+  it("opens the course even when the email can't be sent", async () => {
+    mail.send.mockRejectedValueOnce(new Error("mailbox down"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await buys();
+    await vi.waitFor(() => expect(mail.send).toHaveBeenCalled());
+    expect(await isOpen()).toBe(true);
+  });
+
+  it("opens only for the member who paid, and only once it's paid", async () => {
+    const id = await buys();
+    expect(await myReceipt(asha, id)).toMatchObject({ orderId: id, paymentId: `pay_${id}`, course: course.title, list: 79_900, amount: 39_900, status: "paid", test: false });
+    expect(await myReceipt(ravi, id)).toBeNull();
+    const open = await startPurchase(ravi, course.slug);
+    if (open.state !== "pay") throw new Error();
+    expect(await myReceipt(ravi, open.orderId)).toBeNull();
+  });
+
+  it("shows what came off the price, and a refund after it", async () => {
+    await saveCoupons([{ code: "LAUNCH", percent: 80 }]);
+    const id = await buys(asha, "LAUNCH");
+    expect(receiptLines((await myReceipt(asha, id))!)).toEqual([{ label: "Full price", amount: "₹799" }, { label: "Coupon LAUNCH", amount: "−₹639" }, { label: "Total paid", amount: "₹160" }]);
+    expect(receiptStatus((await myReceipt(asha, id))!)).toBeUndefined();
+    await refundPurchase(id);
+    expect(receiptStatus((await myReceipt(asha, id))!)).toMatch(/^Refunded in full on /);
+  });
+
+  it("says a test payment moved no money, and escapes what it's given", async () => {
+    const r = (await myReceipt(asha, await buys()))!;
+    const m = receiptEmail({ ...r, course: "<b>x</b>", test: true });
+    expect(m.subject).toMatch(/^Test payment: /);
+    expect(m.text).toContain("no money moved");
+    expect(m.html).not.toContain("<b>x</b>");
   });
 });
 

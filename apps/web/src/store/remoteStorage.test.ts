@@ -3,12 +3,18 @@ import { __resetRemoteStorage, createRemoteStorage, flushRemote, onRemoteChange,
 
 type Call = { url: string; method: string; body?: string };
 
+/** What /api/state answers to a save it took. */
+const savedAll = (init?: RequestInit) => {
+  const { docs, versions } = JSON.parse(init!.body as string) as { docs: object; versions: Record<string, number> };
+  return new Response(JSON.stringify({ saved: Object.fromEntries(Object.keys(docs).map((n) => [n, { version: Math.max(versions[n], 0) + 1 }])) }), { status: 200 });
+};
+
 function fakeFetch(calls: Call[], docs: Record<string, unknown> = {}) {
   return async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined });
     if (method === "GET") return new Response(JSON.stringify({ docs }), { status: 200 });
-    return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+    return savedAll(init);
   };
 }
 
@@ -134,7 +140,7 @@ describe("remoteStorage", () => {
     await vi.advanceTimersByTimeAsync(2000);
     const puts = calls.filter((c) => c.method === "PUT");
     expect(puts).toHaveLength(1);
-    expect(JSON.parse(puts[0].body!)).toEqual({ docs: { "wj.ui": { state: { a: 2 }, version: 1 }, "wj.career": { state: { b: 1 }, version: 1 } } });
+    expect(JSON.parse(puts[0].body!)).toEqual({ docs: { "wj.ui": { state: { a: 2 }, version: 1 }, "wj.career": { state: { b: 1 }, version: 1 } }, versions: { "wj.ui": -1, "wj.career": -1 } });
     expect(pendingWrites()).toEqual([]);
     // identical value again → nothing serialized, nothing sent
     ui.setItem("wj.ui", { state: { a: 2 }, version: 1 });
@@ -203,7 +209,7 @@ describe("remoteStorage", () => {
     expect(Object.keys(JSON.parse(put!.body!).docs)).toEqual(["wj.automation"]);
   });
 
-  it("unsynced local edits win over the server copy and are pushed", async () => {
+  it("unsynced local edits are merged with the server copy, shown and pushed", async () => {
     localStorage.setItem("wj.ui", JSON.stringify({ state: { offlineEdit: true }, version: 1 }));
     localStorage.setItem("wj.sync.dirty", JSON.stringify(["wj.ui"]));
     const changed: string[] = [];
@@ -211,9 +217,9 @@ describe("remoteStorage", () => {
     const ui = createRemoteStorage<{ offlineEdit: boolean }>();
     ui.getItem("wj.ui");
     await vi.advanceTimersByTimeAsync(2000);
-    expect(changed).toEqual([]);
+    expect(changed).toEqual(["wj.ui"]);
     const put = calls.find((c) => c.method === "PUT");
-    expect(JSON.parse(put!.body!).docs["wj.ui"]).toEqual({ state: { offlineEdit: true }, version: 1 });
+    expect(JSON.parse(put!.body!).docs["wj.ui"]).toEqual({ state: { offlineEdit: true, fromServer: true }, version: 1 });
     expect(JSON.parse(localStorage.getItem("wj.sync.dirty")!)).toEqual([]);
   });
 
@@ -226,7 +232,7 @@ describe("remoteStorage", () => {
       const method = init?.method ?? "GET";
       calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined });
       if (method === "GET") return slowGet;
-      return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+      return savedAll(init);
     });
     localStorage.setItem("wj.career", JSON.stringify({ state: { savedResumes: [] }, version: 1 }));
     const changed: string[] = [];
@@ -258,7 +264,7 @@ describe("remoteStorage", () => {
         first = false;
         await new Promise<void>((r) => (land = r));
       }
-      return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+      return savedAll(init);
     });
     const career = createRemoteStorage<{ savedResumes: string[] }>();
     career.setItem("wj.career", { state: { savedResumes: [] }, version: 1 });
@@ -291,7 +297,7 @@ describe("remoteStorage", () => {
       const method = init?.method ?? "GET";
       calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined, keepalive: init?.keepalive } as Call);
       if (method === "PUT" && !init?.keepalive) throw new TypeError("cancelled with the page");
-      return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+      return savedAll(init);
     });
     const career = createRemoteStorage<{ savedResumes: string[] }>();
     const jobs = createRemoteStorage<{ big: string }>();

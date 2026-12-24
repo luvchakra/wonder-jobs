@@ -95,7 +95,7 @@ export async function rememberAnswers(tenantId: string, items: RememberItem[], n
     const patch: { dna?: CareerDNA; answerMemory?: RememberedAnswer[] } = {};
     if (contactChanged) patch.dna = { ...dna, history: { ...history, contact }, updatedAt: at };
     if (memoryChanged) patch.answerMemory = memory.slice(-200);
-    await writeClientState(tenantId, "wj.career", PERSIST_VERSION.career, patch, { merge: true });
+    await writeClientState(tenantId, "wj.career", PERSIST_VERSION.career, patch, { merge: true, base: career });
   }
   return out;
 }

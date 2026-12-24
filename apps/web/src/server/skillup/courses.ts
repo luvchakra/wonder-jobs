@@ -2302,6 +2302,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "leadership-skills",
+    title: "Leadership Skills",
+    area: "Leadership",
+    summary: "Lead yourself, then others: emotional intelligence, trust, influence, coaching and a team that speaks up.",
+    level: "beginner",
+    interests: ["management"],
+    skills: ["Leadership", "Leadership Development", "Team Leadership", "Emotional Intelligence", "Coaching", "Influencing", "Interpersonal Skills"],
+    status: "live",
+    modules: [
+      {
+        title: "Lead yourself",
+        lessons: [
+          { id: "1.1", title: "What leaders do", goal: "Explain what leadership produces, tell it apart from management, and find which part is missing in a team.", seconds: 105, file: "1-1-what-leaders-do" },
+          { id: "1.2", title: "Know yourself as a leader", goal: "Name your strengths and how they can be overused, ask for useful feedback on yourself, and act on it.", seconds: 95, file: "1-2-know-yourself-as-a-leader" },
+          { id: "1.3", title: "Emotional intelligence at work", goal: "Notice and name an emotion under pressure, choose your response, and ask about other people's feelings with care.", seconds: 91, file: "1-3-emotional-intelligence-at-work" },
+          { id: "1.4", title: "Adapt your style", goal: "Choose between directing, coaching, supporting and delegating by looking at the person's skill, their confidence and the risk.", seconds: 103, file: "1-4-adapt-your-style" },
+        ],
+      },
+      {
+        title: "Lead others",
+        lessons: [
+          { id: "2.1", title: "Build trust", goal: "Build trust through reliability, competence and openness, and repair it after a mistake.", seconds: 102, file: "2-1-build-trust" },
+          { id: "2.2", title: "Influence without authority", goal: "Win support from people who don't report to you by using a shared goal, evidence and a small first step.", seconds: 99, file: "2-2-influence-without-authority" },
+          { id: "2.3", title: "Coach with questions", goal: "Hold a short coaching conversation that moves from the goal to a next step the person chooses.", seconds: 96, file: "2-3-coach-with-questions" },
+          { id: "2.4", title: "Make it safe to speak up", goal: "Invite bad news with specific questions, respond so that people speak up again, and treat mistakes fairly.", seconds: 98, file: "2-4-make-it-safe-to-speak-up" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "sap-basics",
     title: "SAP Basics",
     area: "SAP",
@@ -2537,6 +2567,66 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Technical basics", goal: "Choose the right tool for crawling, indexing, moved pages and duplicates, and check speed on a phone.", seconds: 118, file: "2-2-technical-basics" },
           { id: "2.3", title: "Links and local search", goal: "Earn honest links, link your own pages well, and keep a correct local business listing.", seconds: 119, file: "2-3-links-and-local-search" },
           { id: "2.4", title: "Measure and improve", goal: "Read a search report, choose which page to improve, and follow a monthly routine.", seconds: 123, file: "2-4-measure-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "online-advertising-basics",
+    title: "Online Advertising Basics",
+    area: "Digital marketing",
+    summary: "Run search and social adverts: auctions, audiences, tracking, break-even budgets, fair tests and honest reports.",
+    level: "intermediate",
+    interests: ["marketing"],
+    skills: ["Online Advertising", "Advertising", "Paid Search", "PPC", "Paid Social", "Google Ads", "Performance Marketing", "SEM"],
+    status: "live",
+    modules: [
+      {
+        title: "Set up",
+        lessons: [
+          { id: "1.1", title: "How online adverts are sold", goal: "Explain the advert auction, and compare paying per click with paying per thousand impressions.", seconds: 107, file: "1-1-how-online-adverts-are-sold" },
+          { id: "1.2", title: "Search adverts", goal: "Choose keywords and match types by intent, and block unsuitable searches with negative keywords.", seconds: 110, file: "1-2-search-adverts" },
+          { id: "1.3", title: "Social and display adverts", goal: "Choose an audience, use retargeting with consent, and write creative for one clear customer.", seconds: 116, file: "1-3-social-and-display-adverts" },
+          { id: "1.4", title: "Conversion tracking and account structure", goal: "Define and test a conversion, and organise an account into campaigns, ad groups and adverts.", seconds: 112, file: "1-4-conversion-tracking-and-account-structure" },
+        ],
+      },
+      {
+        title: "Run and improve",
+        lessons: [
+          { id: "2.1", title: "Write adverts that match the page", goal: "Write a headline, proof and a call to action, and keep the same promise on the landing page.", seconds: 108, file: "2-1-write-adverts-that-match-the-page" },
+          { id: "2.2", title: "Budget and break-even", goal: "Calculate the break-even cost per order and return on ad spend, and use them to set a budget.", seconds: 119, file: "2-2-budget-and-break-even" },
+          { id: "2.3", title: "Test and optimise", goal: "Run a fair advert test, review search terms, and notice when an advert is wearing out.", seconds: 118, file: "2-3-test-and-optimise" },
+          { id: "2.4", title: "Waste, fraud and reporting", goal: "Find wasted spend, protect your brand, and write an honest weekly report.", seconds: 119, file: "2-4-waste-fraud-and-reporting" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "social-media-and-content-marketing",
+    title: "Social Media and Content Marketing",
+    area: "Digital marketing",
+    summary: "Plan content people want, write posts, film short videos, handle complaints, work with creators and measure results.",
+    level: "beginner",
+    interests: ["marketing", "communication"],
+    skills: ["Social Media Marketing", "Social Media", "Content Marketing", "Social Media Management", "Content Strategy", "Copywriting", "Influencer Marketing"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan and create",
+        lessons: [
+          { id: "1.1", title: "What social media can do for a business", goal: "Choose a goal that social media can support, and the one or two platforms that fit it.", seconds: 101, file: "1-1-what-social-media-can-do-for-a-business" },
+          { id: "1.2", title: "Choose your content pillars", goal: "Turn real customer questions into three or four themes, and plan a balanced mix of posts.", seconds: 104, file: "1-2-choose-your-content-pillars" },
+          { id: "1.3", title: "Write posts and captions", goal: "Write a post with a clear first line, one idea and one call to action.", seconds: 100, file: "1-3-write-posts-and-captions" },
+          { id: "1.4", title: "Plan short videos and images", goal: "Plan a thirty-second video, film it clearly, and make images that everyone can use.", seconds: 108, file: "1-4-plan-short-videos-and-images" },
+        ],
+      },
+      {
+        title: "Publish and grow",
+        lessons: [
+          { id: "2.1", title: "Build a calendar you can keep", goal: "Set a realistic posting frequency, prepare content in batches, and agree a simple approval step.", seconds: 106, file: "2-1-build-a-calendar-you-can-keep" },
+          { id: "2.2", title: "Handle comments and complaints", goal: "Set reply times, answer a complaint calmly in public, and pass serious cases on.", seconds: 109, file: "2-2-handle-comments-and-complaints" },
+          { id: "2.3", title: "Work with creators", goal: "Choose a creator by fit, agree the work in writing, and label paid content clearly.", seconds: 111, file: "2-3-work-with-creators" },
+          { id: "2.4", title: "Measure what matters", goal: "Calculate engagement rate by reach, compare posts by their purpose, and run a monthly review.", seconds: 116, file: "2-4-measure-what-matters" },
         ],
       },
     ],

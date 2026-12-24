@@ -21,7 +21,7 @@ export interface BillingSnapshot {
   /** The plan is the launch gift, free until `until` (domain/billing/plans.ts::launchGiftUntil). */
   gift?: boolean;
   subscription: { provider: BillingProviderId; status: SubscriptionStatus; cancelAtPeriodEnd: boolean; currentPeriodEnd: string | null; canManage: boolean; prepaid?: boolean } | null;
-  payments: { at: string; provider: BillingProviderId; kind: "payment_succeeded" | "payment_failed"; amount: number | null; currency: string | null }[];
+  payments: { at: string; provider: BillingProviderId; kind: "payment_succeeded" | "payment_failed"; amount: number | null; currency: string | null; /** The order of a Skill Up course, which has a receipt. */ order?: string }[];
   /** Pre-launch: whether this account may switch plans without paying, and whether it has; `paymentsLive` once candidates can pay. */
   testing?: { allowed: boolean; active: boolean; paymentsLive?: boolean };
 }

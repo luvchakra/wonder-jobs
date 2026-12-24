@@ -114,7 +114,7 @@ export async function raiseDueReminders(tenantId: string, now: Date = new Date()
       notifications: [...notifications, ...(career?.notifications ?? [])].slice(0, NOTIFICATION_CAP),
       reminded: [...reminded].slice(-REMINDED_CAP),
     },
-    { merge: true },
+    { merge: true, base: career },
   );
   return report;
 }
