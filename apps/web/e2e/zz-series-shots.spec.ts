@@ -1,10 +1,16 @@
-import { test, expect } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
 import { openApp } from "./fixtures/sample";
 
 const at = (slug: string) => `/app/skill-up/courses/${slug}`;
-const DIR = "test-results/shots";
-mkdirSync(DIR, { recursive: true });
+/** Pictures come back in the log: the report can't be downloaded from where they're looked at. */
+const shot = async (page: Page, name: string, o: { clip?: number; full?: boolean; quality?: number } = {}) => {
+  const v = page.viewportSize()!;
+  const b = (await page.screenshot({ type: "jpeg", quality: o.quality ?? 60, fullPage: o.full, ...(o.clip ? { clip: { x: 0, y: 0, width: v.width, height: o.clip } } : {}) })).toString("base64");
+  const n = Math.ceil(b.length / 16000);
+  let out = "";
+  for (let i = 0; i < n; i++) out += `PIC ${name} ${i} ${n} ${b.slice(i * 16000, (i + 1) * 16000)}\n`;
+  process.stdout.write(out);
+};
 const ALL = ["iam-season-1", "identity-for-ai-agents", "ai-automation-season-2", "ai-governance-foundations", "prompt-writing-for-work", "ai-app-security-season-2", "cloud-security-season-3", "security-operations-basics", "dpdp-for-it-teams", "application-security-season-3", "sql-for-data-analysis-season-1", "python-for-data-analysis-season-2", "spreadsheet-skills", "quantum-programming"];
 test.describe.configure({ mode: "default" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium"));
@@ -13,7 +19,7 @@ for (const [w, h] of [[360, 740], [390, 844], [820, 1180], [1024, 768], [1440, 9
     test.setTimeout(240_000);
     await page.setViewportSize({ width: w, height: h });
     await openApp(page, at(ALL[0]));
-    for (const s of w === 390 || w === 1440 ? ALL : ["iam-season-1", "application-security-season-3", "python-for-data-analysis-season-2"]) {
+    for (const s of w === 390 || w === 1440 ? ALL : ["application-security-season-3"]) {
       await page.goto(at(s));
       await expect(page.locator('img[src*="/courses/series/"]')).toBeVisible();
       await page.waitForTimeout(500);
@@ -22,7 +28,7 @@ for (const [w, h] of [[360, 740], [390, 844], [820, 1180], [1024, 768], [1440, 9
         return { over: document.documentElement.scrollWidth - innerWidth, tabs: nav.scrollWidth - nav.clientWidth, tabH: nav.querySelector("a")!.getBoundingClientRect().height, start: Math.round([...document.querySelectorAll("button")].find((b) => /^Start course|^Continue/.test(b.textContent ?? "") && b.getBoundingClientRect().height > 0)?.getBoundingClientRect().bottom ?? -1) };
       });
       console.log(`MEASURE ${w} ${s} ${JSON.stringify(m)}`);
-      await page.screenshot({ path: `${DIR}/${w}-${s}.png` });
+      await shot(page, `${w}-${s}`, s === "ai-governance-foundations" || w === 360 || w === 820 || w === 1024 ? {} : { clip: w === 390 ? 560 : 520 });
     }
   });
 for (const ui of ["2", "3"])
@@ -33,7 +39,7 @@ for (const ui of ["2", "3"])
       await page.setViewportSize({ width: w, height: h });
       await openApp(page, at("ai-governance-season-2"));
       await page.waitForTimeout(800);
-      await page.screenshot({ path: `${DIR}/ui${ui}-${w}.png` });
+      await shot(page, `ui${ui}-${w}`);
     }
   });
 test("lessons, switching, long page", async ({ page }) => {
@@ -42,7 +48,7 @@ test("lessons, switching, long page", async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await openApp(page, `${at("quantum-computing-basics")}?learn=1`);
     await page.waitForTimeout(800);
-    await page.screenshot({ path: `${DIR}/learn-${w}.png` });
+    await shot(page, `learn-${w}`);
     await page.goto(at("ai-governance-foundations"));
     const nav = page.getByRole("navigation", { name: "AI Governance series" });
     await nav.waitFor();
@@ -57,8 +63,8 @@ test("lessons, switching, long page", async ({ page }) => {
     await page.getByRole("heading", { level: 1, name: "AI Governance Season 3" }).waitFor();
     await page.waitForTimeout(700);
     console.log(`MEASURE switch ${w} ${JSON.stringify(await page.evaluate(() => (window as unknown as { seen: string[] }).seen))} focus=${await page.evaluate(() => document.activeElement?.textContent)}`);
-    await page.screenshot({ path: `${DIR}/after-switch-${w}.png` });
-    await page.screenshot({ path: `${DIR}/full-${w}.png`, fullPage: true });
+    await shot(page, `after-switch-${w}`);
+    if (w === 1440) await shot(page, `full-${w}`, { full: true, quality: 45 });
     // A series with no picture yet.
     await page.route("**/api/skill-up/courses", async (route) => {
       const r = await route.fetch(); const j = await r.json();
@@ -67,10 +73,10 @@ test("lessons, switching, long page", async ({ page }) => {
     });
     await page.goto(at("investing-basics"));
     await page.waitForTimeout(1200);
-    await page.screenshot({ path: `${DIR}/nocover-${w}.png` });
+    await shot(page, `nocover-${w}`);
     await page.unroute("**/api/skill-up/courses");
     await page.goto("/app/skill-up");
     await page.waitForTimeout(1200);
-    await page.screenshot({ path: `${DIR}/catalogue-${w}.png` });
+    await shot(page, `catalogue-${w}`);
   }
 });

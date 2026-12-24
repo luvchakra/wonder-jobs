@@ -44,7 +44,7 @@ export function SeriesHeader({ course, series, lessons }: { course: Course; seri
                   onClick={(e) => {
                     if (!on && !e.metaKey && !e.ctrlKey && !e.shiftKey) pressed = c.slug;
                   }}
-                  className={cn("flex min-h-12 items-center justify-center whitespace-nowrap border-b-[3px] px-3 pt-[3px] text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-500 lg:px-5 lg:text-[15px]", on ? "border-brand-600 text-brand-700" : "border-transparent text-ink-3 hover:text-ink")}
+                  className={cn("flex min-h-12 items-center justify-center whitespace-nowrap border-b-[3px] px-2 pt-[3px] text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-500 sm:px-3 lg:px-5 lg:text-[15px]", on ? "border-brand-600 text-brand-700" : "border-transparent text-ink-3 hover:text-ink")}
                 >
                   {label}
                   <span className="sr-only">: {c.title}</span>
