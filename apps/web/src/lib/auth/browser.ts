@@ -46,6 +46,26 @@ const cookieStorage = {
   },
 };
 
+/** Requests that send an email or try a password: they go through WonderWorks's own server, which limits them (server/signInGate.ts). */
+const GATED: Record<string, string> = { "/auth/v1/signup": "signup", "/auth/v1/otp": "otp", "/auth/v1/recover": "recover", "/auth/v1/token": "password" };
+
+/** Where one of the auth client's requests goes instead, or null when it goes to Supabase as it is. */
+export function gatedPath(url: string, method: string | undefined): string | null {
+  if ((method ?? "GET").toUpperCase() !== "POST") return null;
+  const u = new URL(url);
+  const what = GATED[u.pathname];
+  // The same address also refreshes a session and completes an emailed link: those stay direct.
+  if (!what || (what === "password" && u.searchParams.get("grant_type") !== "password")) return null;
+  const to = u.searchParams.get("redirect_to");
+  return `/api/sign-in?do=${what}${to ? `&redirect_to=${encodeURIComponent(to)}` : ""}`;
+}
+
+const authFetch: typeof fetch = (input, init) => {
+  const gated = typeof input === "string" ? gatedPath(input, init?.method) : null;
+  if (!gated) return fetch(input, init);
+  return fetch(gated, { method: "POST", headers: { "content-type": "application/json" }, body: init?.body, signal: init?.signal, cache: "no-store" });
+};
+
 let client: SupabaseClient | null | undefined;
 
 /** Browser auth client (singleton). Null when Supabase Auth isn't configured. */
@@ -55,6 +75,7 @@ export function getSupabaseBrowser(): SupabaseClient | null {
   client = env
     ? createClient(env.url, env.key, {
         auth: { storageKey: AUTH_COOKIE, storage: cookieStorage, flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+        global: { fetch: authFetch },
       })
     : null;
   return client;

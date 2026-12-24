@@ -10,6 +10,7 @@ import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { Card } from "@/components/common/Card";
 import { PlanCard } from "@/components/billing/PlanCard";
 import { planBadgeLabel } from "@/domain/billing/plans";
+import { SignInEmailCard } from "@/components/auth/SignInEmailCard";
 import { YourDataCard } from "@/components/privacy/YourDataCard";
 import { JobsLakeApiCard } from "@/components/account/JobsLakeApiCard";
 import { useBillingStore } from "@/store/billing";
@@ -76,6 +77,7 @@ function ProfileInner() {
       </Card>
       <PlanCard returnState={billingReturn} />
       <JobsLakeApiCard returnState={params.get("api")} />
+      <SignInEmailCard />
       <YourDataCard />
     </div>
   );
