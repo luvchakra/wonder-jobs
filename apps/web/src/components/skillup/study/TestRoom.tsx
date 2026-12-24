@@ -32,7 +32,7 @@ export function TestRoom({ course, study, test }: { course: Course; study: Study
   const router = useRouter();
   const [paper, setPaper] = useState<TestPaper>();
   const [mark, setMark] = useState<TestMark>();
-  const back = `/app/skill-up/courses/${course.slug}`;
+  const back = `/app/skill-up/courses/${course.slug}?learn=1`;
   const name = testName(test, course.modules);
   if (mark) return <Result course={course} mark={mark} name={name} back={back} exam={study.exam} />;
   if (paper) return <Paper course={course.slug} title={`${course.title} · ${name}`} paper={paper} onMarked={setMark} onLeave={() => router.push(back)} />;

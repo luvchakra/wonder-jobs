@@ -15,7 +15,7 @@ export default function AssignmentPage({ params }: { params: Promise<{ slug: str
   const { slug, module } = use(params);
   const { study } = useStudy(slug);
   if (study === undefined) return <PageLoading label="Opening the assignment…" />;
-  const back = { label: "Back to the course", href: `/app/skill-up/courses/${slug}` };
+  const back = { label: "Back to the course", href: `/app/skill-up/courses/${slug}?learn=1` };
   if (typeof study === "string") return <ErrorState page title="Couldn't open the assignment" body={study} actions={[{ label: "Try again", onClick: () => window.location.reload() }, { ...back, variant: "outline" }]} />;
   const a = study?.assignments.find((x) => String(x.module) === module);
   if (!a) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This assignment isn't available" body="It may not be open yet." action={back} />;
@@ -59,7 +59,7 @@ function Task({ slug, a }: { slug: string; a: Assignment }) {
   };
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader back={{ href: `/app/skill-up/courses/${slug}`, label: "Course" }} title={a.title} description={`Module ${a.module} assignment · about ${a.minutes} minutes`} />
+      <PageHeader back={{ href: `/app/skill-up/courses/${slug}?learn=1`, label: "Course" }} title={a.title} description={`Module ${a.module} assignment · about ${a.minutes} minutes`} />
       <section className="rounded-[18px] border border-line bg-surface p-4 md:p-5">
         <p className="text-[15px] leading-relaxed text-ink">
           <Words>{a.brief}</Words>
