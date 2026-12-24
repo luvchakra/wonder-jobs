@@ -231,6 +231,8 @@ export interface ModLogEntry {
   at: string;
   by: MemberView | null;
   automod: boolean;
+  /** WonderWorks' own team did it. */
+  team?: boolean;
   action: string;
   /** The person acted on, when it was a person. */
   about?: MemberView | null;
