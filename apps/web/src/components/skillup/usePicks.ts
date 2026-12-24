@@ -12,7 +12,7 @@ const MAX = 20;
 const LISTINGS = 24;
 type Kept = Record<string, { at: number; picks: FindPicks }>;
 /** Under the account's own prefix, so signing out removes it (`forgetLocalCopy`). */
-const place = () => `${readUserCookie() ?? "none"}:wj.findpicks2`;
+const place = () => `${readUserCookie() ?? "none"}:wj.findpicks3`;
 function read(): Kept {
   try {
     return (JSON.parse(localStorage.getItem(place()) ?? "{}") as Kept | null) ?? {};
