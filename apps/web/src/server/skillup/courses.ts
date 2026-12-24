@@ -2541,5 +2541,35 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "financial-modelling-basics",
+    title: "Financial Modelling Basics",
+    area: "Finance",
+    summary: "Build a linked three-statement forecast in a spreadsheet, check it, test scenarios and support a decision.",
+    level: "intermediate",
+    interests: ["finance", "data"],
+    skills: ["Financial Modelling", "Financial Modeling", "Financial Forecasting", "Forecasting", "Scenario Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Build the forecast",
+        lessons: [
+          { id: "1.1", title: "What a model is and how to lay it out", goal: "Explain what a financial model does, and lay one out with separate inputs, calculations and outputs.", seconds: 115, file: "1-1-what-a-model-is-and-how-to-lay-it-out" },
+          { id: "1.2", title: "Assumptions and a sales forecast", goal: "Write assumptions with a source, and build a sales forecast from the things that drive it.", seconds: 105, file: "1-2-assumptions-and-a-sales-forecast" },
+          { id: "1.3", title: "Costs, people and operating profit", goal: "Forecast variable, fixed and step costs, and calculate operating profit and its margin.", seconds: 110, file: "1-3-costs-people-and-operating-profit" },
+          { id: "1.4", title: "Working capital, equipment and loans", goal: "Calculate working capital from days, spread equipment cost over its life, and build a loan schedule.", seconds: 111, file: "1-4-working-capital-equipment-and-loans" },
+        ],
+      },
+      {
+        title: "Link, check and use it",
+        lessons: [
+          { id: "2.1", title: "Link the three statements", goal: "Link profit, cash flow and the balance sheet, so that one change moves through all three.", seconds: 118, file: "2-1-link-the-three-statements" },
+          { id: "2.2", title: "Check a model and find errors", goal: "Build automatic checks, trace the cause of an imbalance, and find errors that a balance check misses.", seconds: 112, file: "2-2-check-a-model-and-find-errors" },
+          { id: "2.3", title: "Scenarios and sensitivity", goal: "Test how results change under different assumptions, and show which inputs matter most.", seconds: 112, file: "2-3-scenarios-and-sensitivity" },
+          { id: "2.4", title: "Present the model and support a decision", goal: "Compare the options fairly, and present the answer, the assumptions and the risks on one page.", seconds: 111, file: "2-4-present-the-model-and-support-a-decision" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];
