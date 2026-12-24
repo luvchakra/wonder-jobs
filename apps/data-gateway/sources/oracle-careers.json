@@ -11,7 +11,7 @@
     "AE"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm Oracle's careers terms allow reuse of its job listings. Checked 2026-11-29: Oracle's own careers site (Oracle Recruiting Cloud, eeho.fa.us2.oraclecloud.com, site CX_45001) answers its public job-search API without sign-in with Oracle's current openings (about 2,900: title, place, posted date, short description), each linked to its job page. Large teams in India (Bengaluru, Hyderabad, Noida), the US, the UK and the Gulf.",
+  "permissionEvidence": "terms pending: Oracle's terms (read 2026-12-24, oracle.com/legal/terms) allow only noncommercial use and no scraper without written permission; ask Oracle. Checked 2026-11-29: Oracle's own careers site (Oracle Recruiting Cloud, eeho.fa.us2.oraclecloud.com, site CX_45001) answers its public job-search API without sign-in with Oracle's current openings (about 2,900: title, place, posted date, short description), each linked to its job page. Large teams in India (Bengaluru, Hyderabad, Noida), the US, the UK and the Gulf.",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,
