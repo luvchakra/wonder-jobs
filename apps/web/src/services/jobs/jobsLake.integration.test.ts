@@ -202,6 +202,37 @@ describe("search stage (signed in)", () => {
     expect(useJobsStore.getState().order).toEqual(["careers_1"]);
   });
 
+  describe("a run that carries on after the page reloaded (its working memory gone)", () => {
+    const after = (jobIds: string[]) => {
+      const { c, warnings } = ctx();
+      Object.assign(c.run, { outputs: { dedupe: { data: { jobIds } } } });
+      Object.assign(c, { get: () => undefined, policy: () => "skip" });
+      Object.assign(c.run.config, { minMatchThreshold: 60, maxResults: 100 });
+      return { c, warnings };
+    };
+    const listed = () => {
+      const [found] = crossPosted().map(toCanonicalJob);
+      useJobsStore.setState({ jobs: { [found.id]: found, other: { ...found, id: "other" } }, order: [found.id, "other"], matches: {}, closed: {}, searchedFor: "", beforeWords: undefined });
+    };
+
+    it("keeps this run's jobs listed, and says when some weren't kept", async () => {
+      listed();
+      const { c, warnings } = after(["careers_1", "not_kept"]);
+      expect((await executors.match(c)).counts).toMatchObject({ matched: 1 });
+      await executors.quality(c);
+      await executors.rank(c);
+      // Only what this run found: another search's job in the list isn't passed off as its.
+      expect(useJobsStore.getState().order).toEqual(["careers_1"]);
+      expect(warnings.some((w) => /carries on with the one job/.test(w))).toBe(true);
+    });
+
+    it("with none of them left, the run ends and the list is left alone, never cleared", async () => {
+      listed();
+      await expect((async () => executors.rank(after(["gone"]).c))()).rejects.toThrow(/lost when the page reloaded/);
+      expect(useJobsStore.getState().order).toEqual(["careers_1", "other"]);
+    });
+  });
+
   it("Stop ends a search still waiting on WorksLake at once, and nothing else is searched", async () => {
     // WorksLake that hasn't answered yet: the request hangs until it is aborted.
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {

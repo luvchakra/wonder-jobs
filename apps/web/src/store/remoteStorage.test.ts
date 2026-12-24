@@ -53,6 +53,30 @@ describe("remoteStorage", () => {
     expect(JSON.parse(localStorage.getItem("wj.ui")!)).toEqual({ state: { fromServer: true }, version: 1 });
   });
 
+  it("a copy the browser has no room for doesn't leave the older one to come back and win after a reload", async () => {
+    const key = "wj.jobs";
+    localStorage.setItem(key, JSON.stringify({ state: { order: [] }, version: 1 }));
+    const jobs = createRemoteStorage<{ order: string[] }>();
+    jobs.getItem(key);
+    const set = localStorage.setItem;
+    localStorage.setItem = (k: string, v: string) => {
+      if (k === key) throw new DOMException("full", "QuotaExceededError");
+      set(k, v);
+    };
+    jobs.setItem(key, { state: { order: ["found"] }, version: 1 });
+    // The page goes away before the save lands anywhere it can confirm.
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 503 }));
+    await flushRemote();
+    expect(await jobs.getItem(key)).toEqual({ state: { order: ["found"] }, version: 1 });
+
+    __resetRemoteStorage();
+    calls.length = 0;
+    vi.stubGlobal("fetch", fakeFetch(calls, { [key]: { state: { state: { order: ["found"] }, version: 1 }, version: 2, updatedAt: "2026-01-01T00:00:00Z" } }));
+    expect(await createRemoteStorage<{ order: string[] }>().getItem(key)).toEqual({ state: { order: ["found"] }, version: 1 });
+    await vi.runAllTimersAsync();
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
+  });
+
   it("returns the local copy synchronously and revalidates in the background", async () => {
     localStorage.setItem("wj.ui", JSON.stringify({ state: { local: true }, version: 1 }));
     const changed: string[] = [];

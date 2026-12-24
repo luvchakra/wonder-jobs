@@ -150,7 +150,7 @@ export function createExecutors(deps: ExecutorDeps): Record<StageKey, StageExecu
     },
 
     understand: async (ctx) => {
-      const jobs = canonicalCache.get(ctx.run.id) ?? [];
+      const jobs = foundJobs(ctx);
       let analyzed = 0;
       let withSalary = 0;
       const seniority: Record<string, number> = {};
@@ -172,7 +172,7 @@ export function createExecutors(deps: ExecutorDeps): Record<StageKey, StageExecu
     },
 
     match: async (ctx) => {
-      const jobs = canonicalCache.get(ctx.run.id) ?? [];
+      const jobs = foundJobs(ctx);
       const { learnedSignals } = useCareerStore.getState();
       // A role's search is scored with the role's own level and skills where set.
       // A role searched as with its own résumé: its file read first, so it ranks with the file's skills.
@@ -226,7 +226,7 @@ export function createExecutors(deps: ExecutorDeps): Record<StageKey, StageExecu
     },
 
     quality: async (ctx) => {
-      const jobs = canonicalCache.get(ctx.run.id) ?? [];
+      const jobs = foundJobs(ctx);
       const sources = Object.fromEntries(useJobsStore.getState().sources.map((s) => [s.id, s]));
       // The model's read of each posting (from the match stage) adds what the posting text itself shows.
       const aiFits = useJobsStore.getState().aiFits;
@@ -246,7 +246,7 @@ export function createExecutors(deps: ExecutorDeps): Record<StageKey, StageExecu
     },
 
     rank: async (ctx) => {
-      const jobs = canonicalCache.get(ctx.run.id) ?? [];
+      const jobs = foundJobs(ctx);
       const matches = matchCache.get(ctx.run.id) ?? [];
       const quality = qualityCache.get(ctx.run.id) ?? [];
       const threshold = ctx.get<number>("minMatchThreshold") ?? ctx.run.config.minMatchThreshold;
@@ -501,6 +501,26 @@ function runProfile(config: { role?: { id: string } }) {
 /** The role a run searched as, with the words and goal it ran with. */
 function runRole(config: { role?: { title: string }; careerGoal?: string; searchCriteria: { query: string } }): RoleScope | undefined {
   return config.role ? { title: config.role.title, query: config.searchCriteria.query, careerGoal: config.careerGoal ?? config.role.title } : undefined;
+}
+
+/**
+ * The jobs this run found. A run that was waiting for the candidate when the page reloaded carries on without its working
+ * memory: what it needs is then taken from the list on screen, only for jobs this run found. When none are left the run
+ * ends and says so; carrying on with nothing would clear the list and report that nothing matched.
+ */
+function foundJobs(ctx: StageContext): CanonicalJob[] {
+  const kept = canonicalCache.get(ctx.run.id);
+  if (kept) return kept;
+  const found = new Set((ctx.run.outputs.dedupe?.data as { jobIds?: string[] } | undefined)?.jobIds ?? []);
+  const { jobs, order, matches, sources, aiFits } = useJobsStore.getState();
+  const list = order.filter((id) => found.has(id) && jobs[id]).map((id) => jobs[id]);
+  if (!list.length) return ctx.fail({ category: "user_action_required", message: "The search results were lost when the page reloaded. Search again.", actions: ["retry", "stop"] });
+  if (list.length < found.size) ctx.warn(`The page reloaded, so this carries on with the ${list.length === 1 ? "one job" : `${list.length.toLocaleString("en-IN")} jobs`} kept on this device. Search again for the rest.`);
+  const sourceById = Object.fromEntries(sources.map((s) => [s.id, s]));
+  canonicalCache.set(ctx.run.id, list);
+  if (!matchCache.has(ctx.run.id)) matchCache.set(ctx.run.id, list.flatMap((j) => matches[j.id] ?? []));
+  if (!qualityCache.has(ctx.run.id)) qualityCache.set(ctx.run.id, list.map((j) => blendAiQuality(computeQuality(j, sourceById), aiFits[j.id])));
+  return list;
 }
 
 /** Rehydrate working memory for a rerun from the parent run's caches, when available. */

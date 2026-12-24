@@ -176,3 +176,10 @@ export const SEARCH_ONLY_STAGES = ["profile", "search", "dedupe", "match", "qual
 
 /** A search that ran but no source listed anything for: an outcome to say plainly, not a failure. */
 export const foundNothing = (run: WorkflowRun | undefined) => run?.status === "FAILED" && run.error?.category === "user_action_required" && /^No jobs matched/.test(run.error.message);
+
+/** What an empty list says for the search behind it: "No jobs yet" only where no search has found, or been cut off from, any. */
+export function emptyListCopy(run: WorkflowRun | undefined): { title: string; action: string } {
+  if (run?.status === "FAILED" || run?.status === "STOPPED") return { title: "Your last search didn’t finish", action: "Search again" };
+  if (run && (run.summary.jobsRetained || run.summary.jobsDiscovered) > 0) return { title: "The jobs your last search found aren’t listed here any more", action: "Search again" };
+  return { title: "No jobs yet", action: "Search now" };
+}
