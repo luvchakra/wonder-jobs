@@ -1,3 +1,4 @@
+import { applicationFormData } from "../careersForm";
 import { resolveCareersKey } from "./key";
 
 /**
@@ -9,7 +10,7 @@ import { resolveCareersKey } from "./key";
  *
  * Server only (src/clientBoundary.test.ts keeps browser code from importing it). The key is sent as a Bearer
  * header from here and never appears in a page, a log or an error. Logs carry only the job id, the status and the
- * time taken. Every call has an 8 s timeout; a GET is retried once on a network error or a 5xx, a POST never.
+ * time taken. Every call has an 8 s timeout (25 s with a résumé file); a GET is retried once on a network error or a 5xx, a POST never.
  */
 
 export type CareerJob = {
@@ -45,7 +46,9 @@ export type ApplicationBody = {
   phone?: string;
   location?: string;
   linkedinUrl?: string;
-  resumeUrl: string;
+  /** The résumé: a link, or the file itself. */
+  resumeUrl?: string;
+  resume?: { name: string; bytes: Buffer };
   coverNote?: string;
   consent: true;
 };
@@ -65,6 +68,8 @@ export type Result<T> =
 
 export const CAREERS_BASE = "https://works.wonderapps.biz";
 export const TIMEOUT_MS = 8_000;
+/** An application with a résumé file: up to 3 MB to send, check and store. */
+const UPLOAD_TIMEOUT_MS = 25_000;
 const LIST_TTL_MS = 60_000;
 
 /** WonderJobs' address: fixed, or an override on an https *.wonderapps.biz host (for tests); anything else is refused. */
@@ -91,6 +96,8 @@ async function call<T>(path: string, opts: { method?: "GET" | "POST"; body?: unk
   const base = careersBase();
   if (!base) return { state: "unavailable" };
   const method = opts.method ?? "GET";
+  // fetch writes a form's own content type, with its boundary.
+  const isForm = opts.body instanceof FormData;
   const attempts = method === "GET" ? 2 : 1;
   const what = `${method} ${opts.logId ? `job ${opts.logId}` : path.split("/")[1]}`;
   for (let i = 0; i < attempts; i++) {
@@ -99,9 +106,9 @@ async function call<T>(path: string, opts: { method?: "GET" | "POST"; body?: unk
     try {
       res = await fetch(`${base}/api/careers/v1${path}`, {
         method,
-        headers: { authorization: `Bearer ${key}`, accept: "application/json", ...(opts.body ? { "content-type": "application/json" } : {}) },
-        body: opts.body ? JSON.stringify(opts.body) : undefined,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        headers: { authorization: `Bearer ${key}`, accept: "application/json", ...(opts.body && !isForm ? { "content-type": "application/json" } : {}) },
+        body: isForm ? (opts.body as FormData) : opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: AbortSignal.timeout(isForm ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
         cache: "no-store",
         redirect: "error",
       });
@@ -159,7 +166,8 @@ export async function getCareerJob(id: string): Promise<Result<{ job: CareerJob;
 
 export async function submitCareerApplication(jobId: string, body: ApplicationBody): Promise<Result<{ ok: true; id: string }>> {
   if (!isCareerJobId(jobId)) return { state: "not_found" };
-  return call<{ ok: true; id: string }>(`/jobs/${encodeURIComponent(jobId)}/applications`, { method: "POST", body, logId: jobId });
+  const { resume, ...fields } = body;
+  return call<{ ok: true; id: string }>(`/jobs/${encodeURIComponent(jobId)}/applications`, { method: "POST", body: resume ? applicationFormData(fields, resume) : fields, logId: jobId });
 }
 
 /** The applicant's own status, from their email's token. The token travels in the body, never in an address. */

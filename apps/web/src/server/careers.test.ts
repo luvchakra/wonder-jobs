@@ -285,6 +285,53 @@ describe("career site settings", () => {
   });
 });
 
+describe("a résumé uploaded on a careers page", () => {
+  const pdf = (size = 0) => Buffer.concat([Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"), Buffer.alloc(size, " ")]);
+  const noLink = { ...applicant, resumeUrl: undefined };
+
+  it("reaches only the hiring team, encrypted at rest and under a safe name", async () => {
+    const { orgId, jobId, site } = await setup();
+    const { id, notify } = await C.submitApplication(site, jobId, noLink, { name: '../"Asha"\r\n.exe', bytes: pdf() });
+    await notify();
+    const f = await C.applicationResume(rec, orgId, id);
+    expect(f.bytes.equals(pdf())).toBe(true);
+    expect(f.mime).toBe("application/pdf");
+    expect(f.filename).toMatch(/^[\w .-]+\.pdf$/);
+    const row = await table<{ application_id: string; ciphertext: string; size_bytes: number }>("job_application_files").one({ application_id: id });
+    expect(row!.size_bytes).toBe(pdf().length);
+    expect(row!.ciphertext).not.toContain("PDF");
+    await expect(C.applicationResume(outsider, orgId, id)).rejects.toMatchObject({ name: "HiringError" });
+    const other = await H.createWorkspace(outsider, { name: "Other" });
+    await expect(C.applicationResume(outsider, other.org.id, id)).rejects.toMatchObject({ status: 404 });
+    expect((await C.listApplications(owner, orgId))[0].resumeUrl).toBeUndefined();
+    expect(sent.find((m) => m.subject.startsWith("New application"))!.text).toContain("Attached — open the application");
+  });
+
+  it("refuses a file that isn't a plain PDF or Word file, both a file and a link, and neither; nothing is stored", async () => {
+    const { orgId, jobId, site } = await setup();
+    const bad = [Buffer.from("MZ not a résumé"), Buffer.from("a"), Buffer.alloc(0), Buffer.from("%PDF-1.4 <</S/JavaScript/JS(app.alert(1))>>"), pdf(3 * 1024 * 1024)];
+    for (const bytes of bad) await expect(C.submitApplication(site, jobId, noLink, { name: "cv.pdf", bytes })).rejects.toMatchObject({ name: "HiringError", status: 400 });
+    await expect(C.submitApplication(site, jobId, applicant, { name: "cv.pdf", bytes: pdf() })).rejects.toThrow(/not both/);
+    await expect(C.submitApplication(site, jobId, noLink)).rejects.toThrow(/Add your résumé/);
+    expect(await C.listApplications(owner, orgId)).toEqual([]);
+  });
+
+  it("stops taking files past a company's daily limit, while a link still works, and starts again a day later", async () => {
+    const { orgId, jobId, site } = await setup();
+    const files = table<{ application_id: string; org_id: string; size_bytes: number; created_at: string }>("job_application_files");
+    await files.insert({ application_id: "x", org_id: orgId, size_bytes: C.UPLOAD_BYTES_PER_DAY.org, created_at: new Date().toISOString() });
+    await expect(C.submitApplication(site, jobId, noLink, { name: "cv.pdf", bytes: pdf() })).rejects.toMatchObject({ status: 409, message: expect.stringContaining("link") });
+    await C.submitApplication(site, jobId, applicant);
+    // Another company's files count only towards everyone's limit.
+    await files.update({ application_id: "x" }, { org_id: "org_other" });
+    await C.submitApplication(site, jobId, { ...noLink, email: "b@example.com" }, { name: "cv.pdf", bytes: pdf() });
+    await files.update({ application_id: "x" }, { size_bytes: C.UPLOAD_BYTES_PER_DAY.all });
+    await expect(C.submitApplication(site, jobId, { ...noLink, email: "c@example.com" }, { name: "cv.pdf", bytes: pdf() })).rejects.toMatchObject({ status: 409 });
+    await files.update({ application_id: "x" }, { created_at: new Date(Date.now() - 25 * 3_600_000).toISOString() });
+    await C.submitApplication(site, jobId, { ...noLink, email: "c@example.com" }, { name: "cv.pdf", bytes: pdf() });
+  });
+});
+
 describe("careers pages hosted by WonderWorks", () => {
   it("gives a site with a short name its own address on WonderWorks, unique among active sites", async () => {
     const { orgId } = await setup();

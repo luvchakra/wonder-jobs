@@ -219,7 +219,7 @@ function ApplicationDetail({ orgId, a, canDecide, onClose, onChanged }: { orgId:
           {row("Email", a.email, `mailto:${a.email}`)}
           {row("Phone", a.phone)}
           {row("Location", a.location)}
-          {a.via === "wonderjobs" ? row("Résumé", "Download", `/api/hiring/${encodeURIComponent(orgId)}/applications/${encodeURIComponent(a.id)}/resume`) : row("Résumé", a.resumeUrl, httpsOnly(a.resumeUrl))}
+          {!a.resumeUrl ? row("Résumé", "Download", `/api/hiring/${encodeURIComponent(orgId)}/applications/${encodeURIComponent(a.id)}/resume`) : row("Résumé", a.resumeUrl, httpsOnly(a.resumeUrl))}
           {row("LinkedIn", a.linkedinUrl, httpsOnly(a.linkedinUrl))}
           {a.coverNote && <p className="mt-2 whitespace-pre-wrap rounded-[10px] bg-surface-2 px-3 py-2 text-[13px] text-ink-2">{a.coverNote}</p>}
           {a.answers && a.questions.length > 0 && (

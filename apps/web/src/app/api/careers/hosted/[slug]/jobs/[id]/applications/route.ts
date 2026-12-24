@@ -3,20 +3,14 @@ import { z } from "zod";
 import { hostedCareersRoute } from "@/server/hostedCareersRoute";
 import { HiringError } from "@/server/hiring";
 import { submitApplication } from "@/server/careers";
+import { applicationFields, readApplicationForm } from "@/server/careersForm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ slug: string; id: string }> };
 
 const Body = z.object({
-  name: z.string().max(200),
-  email: z.string().max(200),
-  phone: z.string().max(60).optional(),
-  location: z.string().max(200).optional(),
-  linkedinUrl: z.string().max(600).optional(),
-  resumeUrl: z.string().max(600).optional(),
-  coverNote: z.string().max(5000).optional(),
-  consent: z.boolean(),
+  ...applicationFields,
   // Hidden from people; anything typed here is a bot.
   website: z.string().max(200).optional(),
 });
@@ -29,12 +23,12 @@ export async function POST(req: Request, ctx: Ctx) {
     slug,
     async (site, b) => {
       if (b.website) throw new HiringError("Your application couldn't be sent.");
-      const { website: _bot, ...input } = b;
+      const { website: _bot, resume, ...input } = b;
       void _bot;
-      const { notify } = await submitApplication(site, id, input);
+      const { notify } = await submitApplication(site, id, input, resume);
       after(notify);
       return { ok: true };
     },
-    { schema: Body, perHour: 10 },
+    { schema: Body, perHour: 10, read: readApplicationForm },
   );
 }

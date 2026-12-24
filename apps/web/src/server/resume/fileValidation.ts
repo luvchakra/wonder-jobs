@@ -1,3 +1,4 @@
+import { MAX_RESUME_UPLOAD_BYTES } from "@/domain/resume/files";
 import { inflate, MAX_INFLATED_TOTAL_BYTES, readZipEntries } from "./extractText";
 
 /**
@@ -5,7 +6,7 @@ import { inflate, MAX_INFLATED_TOTAL_BYTES, readZipEntries } from "./extractText
  * its bytes, not its name: a real PDF or a real Word (.docx) document, with nothing in it that could act
  * on someone else's machine.
  */
-export const MAX_RESUME_FILE_BYTES = 3 * 1024 * 1024;
+export const MAX_RESUME_FILE_BYTES = MAX_RESUME_UPLOAD_BYTES;
 export const MAX_RESUME_FILES = 5;
 
 export const RESUME_MIME = {
@@ -19,6 +20,9 @@ export type FileCheck = { ok: true; mime: ResumeFileMime; ext: "pdf" | "docx" } 
 /** PDF features that can run code, open other files or carry other files. A résumé needs none of them. */
 const ACTIVE_PDF = /\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia|XFA|OpenAction\s*<<[^>]*\/S\s*\/JavaScript)\b/;
 
+/** A PDF name can spell any letter as `#` and its code (`/J#61vaScript`), so names are read with those undone. */
+const hasActivePdf = (text: string) => ACTIVE_PDF.test(text) || ACTIVE_PDF.test(text.replace(/#([0-9a-fA-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))));
+
 export function checkResumeFile(bytes: Buffer): FileCheck {
   if (bytes.length === 0) return { ok: false, reason: "That file is empty." };
   if (bytes.length > MAX_RESUME_FILE_BYTES) return { ok: false, reason: "That file is over 3 MB. Export a smaller PDF (most résumés are under 1 MB)." };
@@ -27,10 +31,10 @@ export function checkResumeFile(bytes: Buffer): FileCheck {
     if (/\/Encrypt\b/.test(raw)) return { ok: false, reason: "That PDF is password-protected. Save an unprotected copy and upload that." };
     const objects = pdfObjectStreams(bytes, raw);
     if (objects === null) return { ok: false, reason: "That PDF couldn't be checked. Export it again as a plain PDF and upload that." };
-    if (ACTIVE_PDF.test(raw) || objects.some((o) => ACTIVE_PDF.test(o))) return { ok: false, reason: "That PDF contains scripts or embedded files. Export it again as a plain PDF and upload that." };
+    if (hasActivePdf(raw) || objects.some(hasActivePdf)) return { ok: false, reason: "That PDF contains scripts or embedded files. Export it again as a plain PDF and upload that." };
     return { ok: true, mime: RESUME_MIME.pdf, ext: "pdf" };
   }
-  if (bytes.readUInt32LE(0) === 0x04034b50) {
+  if (bytes.length >= 4 && bytes.readUInt32LE(0) === 0x04034b50) {
     let names: string[];
     try {
       names = readZipEntries(bytes).map((e) => e.name);
