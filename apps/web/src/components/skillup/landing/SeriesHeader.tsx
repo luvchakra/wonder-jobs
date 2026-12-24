@@ -29,7 +29,7 @@ export function SeriesHeader({ course, series, lessons }: { course: Course; seri
   const all = series.tabs.flatMap((t) => lessonsOf(t.course));
   return (
     <div className="mb-4 overflow-hidden rounded-[16px] border border-line bg-surface lg:mb-6 lg:rounded-[18px]">
-      {!lessons && <Cover series={series} facts={`${series.tabs.length} courses · ${all.length} lessons · ${lengthOf(secondsOf(all))}`} />}
+      {!lessons && <Cover series={series} facts={`${series.tabs.length} courses · ${all.length} lessons`} time={lengthOf(secondsOf(all))} />}
       <nav aria-label={`${series.name} series`}>
         <ul ref={row} className="relative flex overflow-x-auto px-1 [scrollbar-width:none] lg:px-5">
           {series.tabs.map(({ course: c, label }) => {
@@ -44,7 +44,7 @@ export function SeriesHeader({ course, series, lessons }: { course: Course; seri
                   onClick={(e) => {
                     if (!on && !e.metaKey && !e.ctrlKey && !e.shiftKey) pressed = c.slug;
                   }}
-                  className={cn("flex min-h-12 items-center justify-center whitespace-nowrap border-b-[3px] px-2 pt-[3px] text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-500 sm:px-3 lg:px-5 lg:text-[15px]", on ? "border-brand-600 text-brand-700" : "border-transparent text-ink-3 hover:text-ink")}
+                  className={cn("relative flex min-h-12 items-center justify-center whitespace-nowrap px-2 text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-500 sm:px-3 lg:px-5 lg:text-[15px]", on ? "text-brand-700 after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-brand-600" : "text-ink-3 hover:text-ink")}
                 >
                   {label}
                   <span className="sr-only">: {c.title}</span>
@@ -58,7 +58,7 @@ export function SeriesHeader({ course, series, lessons }: { course: Course; seri
   );
 }
 
-function Cover({ series, facts }: { series: CourseSeries; facts: string }) {
+function Cover({ series, facts, time }: { series: CourseSeries; facts: string; /** Left out on a phone, where it would wrap. */ time: string }) {
   const look = coverLook(series.tabs[0].course);
   return (
     <div className={cn("relative isolate aspect-[5/2] overflow-hidden bg-gradient-to-br text-white md:aspect-[4/1]", look.colours)}>
@@ -74,7 +74,10 @@ function Cover({ series, facts }: { series: CourseSeries; facts: string }) {
       )}
       <div className="flex h-full w-[51%] flex-col justify-center gap-1.5 pl-4 md:w-[53%] md:gap-3 md:pl-8">
         <p className="text-balance text-[19px] font-extrabold leading-[1.15] tracking-tight [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] sm:text-[26px] md:text-[34px] lg:text-[42px]">{series.name}</p>
-        <p className="text-[12px] font-medium text-white/90 [text-shadow:0_1px_6px_rgb(0_0_0/0.5)] sm:text-[14px] md:text-[16px]">{facts}</p>
+        <p className="text-[12px] font-medium text-white/90 [text-shadow:0_1px_6px_rgb(0_0_0/0.5)] sm:text-[14px] md:text-[16px]">
+          {facts}
+          <span className="max-md:hidden"> · {time}</span>
+        </p>
       </div>
     </div>
   );
