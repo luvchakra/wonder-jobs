@@ -12,7 +12,8 @@ import { isAdminSession } from "../jobslake/access";
 import { stateStore } from "../state";
 import { touchTenant } from "../supabase";
 import { courseControl, coursesListedFor } from "./catalogue";
-import { boughtBy, couponUses, ledger, purchases, settleCourseOrder, type PurchaseRow } from "./purchaseStore";
+import { alertRefundAsked } from "./refundAlert";
+import { afterAnswer, boughtBy, couponUses, ledger, purchases, settleCourseOrder, type PurchaseRow } from "./purchaseStore";
 
 /** Buying one course, and giving the money back. The price always comes from here, never from the browser. */
 export class PurchaseError extends Error {
@@ -113,6 +114,7 @@ export async function askRefund(session: Session, orderId: string, reason: unkno
   const patch: Partial<PurchaseRow> = { status: "refund_requested", refund_requested_at: now.toISOString(), refund_reason: typeof reason === "string" ? reason.trim().slice(0, 500) || null : null, lessons_opened: opened.size, lessons_total: course ? lessonsOf(course).length : null };
   if (!(await purchases().update({ order_id: orderId, tenant_id: session.tenantId, status: "paid" }, patch))) throw new PurchaseError("That couldn't be sent just now. Try again.", 409);
   await recordServerAudit(session.tenantId, { actionId: `refund:${orderId}`, actionType: "course_refund", event: "requested", detail: row.course });
+  afterAnswer(() => alertRefundAsked(row));
   return mine({ ...row, ...patch }, now);
 }
 

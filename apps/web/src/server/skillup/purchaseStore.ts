@@ -89,7 +89,8 @@ export async function settleCourseOrder(orderId: string, now = new Date()): Prom
     // Only the one that marked it paid sends the receipt, so it goes once however often an order is settled.
     if (changed) {
       await recordServerAudit(row.tenant_id, { actionId: `course:${orderId}`, actionType: "course_purchase", event: "succeeded", detail: `${row.course} ${row.amount} ${row.currency}` });
-      sendReceipt(orderId);
+      // Loaded here: receipt.ts reads the catalogue, which reads this file.
+      afterAnswer(() => import("./receipt").then((m) => m.emailReceipt(orderId)));
     }
     return "paid";
   }
@@ -100,10 +101,9 @@ export async function settleCourseOrder(orderId: string, now = new Date()): Prom
   return "unpaid";
 }
 
-/** Once the answer has gone, so a slow mailbox never holds up the course opening. */
-function sendReceipt(orderId: string): void {
-  // Loaded here: receipt.ts reads the catalogue, which reads this file.
-  const send = () => import("./receipt").then((m) => m.emailReceipt(orderId)).catch((e) => console.error("[skill-up] receipt email failed:", e instanceof Error ? e.message : "unknown"));
+/** Sends an email once the answer has gone, so a slow mailbox never holds up the member. */
+export function afterAnswer(work: () => Promise<void>): void {
+  const send = () => work().catch((e) => console.error("[skill-up] email failed:", e instanceof Error ? e.message : "unknown"));
   try {
     after(send);
   } catch {

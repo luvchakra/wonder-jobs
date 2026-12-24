@@ -10,7 +10,7 @@ vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant:
 vi.mock("@/server/billing/service", () => ({ tenantPlan: vi.fn(async () => ({ plan: "free" })) }));
 vi.mock("@/server/billing/credentials", () => ({ loadBillingKeys: async () => undefined, adminBillingKey: () => undefined }));
 const mail = vi.hoisted(() => ({ send: vi.fn(async (m: { to: string; subject: string; text: string; html?: string }) => ({ sent: !!m.to })) }));
-vi.mock("@/server/notify", () => ({ sendMail: mail.send }));
+vi.mock("@/server/notify", async (original) => ({ ...(await original<object>()), sendMail: mail.send }));
 vi.mock("@/server/accountEmail", () => ({ accountEmail: async (id: string) => ({ email: `${id}@x.test`, name: "Asha" }) }));
 vi.mock("./courseMedia", () => ({ mediaKeys: async () => ({ id: "i", secret: "s" }) }));
 vi.mock("@/server/jobslake/access", () => ({ isAdminSession: (s: { email?: string }) => s.email === "admin@x.test" }));
@@ -58,6 +58,7 @@ const buys = async (who = asha, code?: string) => {
 const isOpen = async (who = asha) => (await coursesOpenTo(who))!.some((c) => c.slug === course.slug);
 
 beforeEach(async () => {
+  vi.unstubAllEnvs();
   resetTablesForTests();
   rz.orders.clear();
   mail.send.mockClear();
@@ -200,6 +201,37 @@ describe("refunds", () => {
     await declineRefund(id);
     expect(await isOpen()).toBe(true);
     await expect(askRefund(asha, id, "")).rejects.toThrow(/already answered/);
+  });
+});
+
+describe("a refund request", () => {
+  const alerts = () => mail.send.mock.calls.map(([m]) => m).filter((m) => m.subject.includes("refund"));
+
+  it("is emailed to every admin once, without the buyer or their reason", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("JOBSLAKE_ADMIN_EMAILS", "one@x.test, two@x.test");
+    const id = await buys();
+    await askRefund(asha, id, "Too basic");
+    await askRefund(asha, id, "Too basic");
+    await vi.waitFor(() => expect(alerts()).toHaveLength(2));
+    await new Promise((f) => setTimeout(f, 20));
+    expect(alerts().map((m) => m.to)).toEqual(["one@x.test", "two@x.test"]);
+    const { text, html } = alerts()[0];
+    expect(text).toContain(`${course.title} for ₹399`);
+    expect(text).toContain("/platform/jobs-lake/course-sales");
+    expect(`${text}${html}`).not.toMatch(/asha|Too basic/i);
+  });
+
+  it("is still taken when the alert can't be sent, and alerts nobody outside the live site", async () => {
+    await askRefund(asha, await buys(), "");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("JOBSLAKE_ADMIN_EMAILS", "one@x.test");
+    const id = await buys(ravi);
+    await vi.waitFor(() => expect(mail.send).toHaveBeenCalledTimes(2)); // the two receipts
+    expect(alerts()).toEqual([]);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mail.send.mockRejectedValueOnce(new Error("mailbox down"));
+    expect(await askRefund(ravi, id, "")).toMatchObject({ status: "refund_requested" });
   });
 });
 
