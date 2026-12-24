@@ -2302,6 +2302,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "sap-basics",
+    title: "SAP Basics",
+    area: "SAP",
+    summary: "Understand what SAP S/4HANA does, how a company is set up in it, and how to find your way around as a new user.",
+    level: "beginner",
+    interests: ["sap", "operations"],
+    skills: ["SAP", "SAP S/4HANA", "ERP", "SAP Fiori", "Master Data"],
+    status: "live",
+    modules: [
+      {
+        title: "How SAP works",
+        lessons: [
+          { id: "1.1", title: "What SAP is and why companies run on it", goal: "Explain what an ERP system is, name the main SAP products, and tell SAP S/4HANA from the older SAP ECC.", seconds: 131, file: "1-1-what-sap-is-and-why-companies-run-on-it" },
+          { id: "1.2", title: "The main areas and how they connect", goal: "Name the main areas of SAP and follow one customer order through them to the accounts.", seconds: 122, file: "1-2-the-main-areas-and-how-they-connect" },
+          { id: "1.3", title: "How a company is set up", goal: "Explain client, company code, plant, storage location, sales organisation and purchasing organisation, and find them on a document.", seconds: 119, file: "1-3-how-a-company-is-set-up" },
+          { id: "1.4", title: "Master data and transaction data", goal: "Tell master data from transaction data, describe a material and a business partner, and read a document number.", seconds: 122, file: "1-4-master-data-and-transaction-data" },
+        ],
+      },
+      {
+        title: "Find your way around",
+        lessons: [
+          { id: "2.1", title: "Log on and move around", goal: "Log on, use the SAP Fiori launchpad, and start tasks in SAP GUI with transaction codes.", seconds: 115, file: "2-1-log-on-and-move-around" },
+          { id: "2.2", title: "Find and display data", goal: "Use search help, selection screens and variants to find data, then sort, filter and export a list.", seconds: 103, file: "2-2-find-and-display-data" },
+          { id: "2.3", title: "Create and trace a document", goal: "Create a document, act on messages and errors, and trace it with document flow and change history.", seconds: 111, file: "2-3-create-and-trace-a-document" },
+          { id: "2.4", title: "Roles in an SAP team and how to keep learning", goal: "Describe the roles in an SAP team, choose a path, and practise safely with reliable sources.", seconds: 101, file: "2-4-roles-in-an-sap-team-and-how-to-keep-learning" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "sap-finance-basics",
     title: "SAP Finance Basics",
     area: "SAP",
@@ -2387,6 +2417,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Outbound delivery and goods issue", goal: "Follow a delivery through picking, packing and goods issue, and say what goods issue posts.", seconds: 118, file: "2-2-outbound-delivery-and-goods-issue" },
           { id: "2.3", title: "Billing", goal: "Create an invoice from a delivery, choose between a credit memo and a debit memo, and read the posting to finance.", seconds: 125, file: "2-3-billing" },
           { id: "2.4", title: "Returns, credit, reports and errors", goal: "Process a customer return, explain a credit block, find open documents, and name the cause of four typical errors.", seconds: 126, file: "2-4-returns-credit-reports-and-errors" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "sap-security-and-authorizations-basics",
+    title: "SAP Security and Authorizations Basics",
+    area: "SAP",
+    summary: "How SAP decides who can do what: users, roles, authorization objects, segregation of duties and audits.",
+    level: "intermediate",
+    interests: ["sap", "cybersecurity", "identity"],
+    skills: ["SAP Security", "SAP Authorizations", "Segregation of Duties", "SAP GRC", "Access Control"],
+    status: "live",
+    modules: [
+      {
+        title: "Users and roles",
+        lessons: [
+          { id: "1.1", title: "How SAP decides who can do what", goal: "Trace an access decision from the user, through the role and the profile, to the field values that are checked.", seconds: 114, file: "1-1-how-sap-decides-who-can-do-what" },
+          { id: "1.2", title: "Manage users in SAP", goal: "Read a user master record, choose the right user type, lock and unlock a user, and explain how password rules work.", seconds: 104, file: "1-2-manage-users-in-sap" },
+          { id: "1.3", title: "Roles: single, composite and derived", goal: "Explain what a role holds, follow the steps from the role menu to the generated profile, and use derived roles for organisational levels.", seconds: 112, file: "1-3-roles-single-composite-and-derived" },
+          { id: "1.4", title: "Find out why access failed", goal: "Use the failed-check display and the authorization trace to find what is missing, and write an access request that can be approved.", seconds: 100, file: "1-4-find-out-why-access-failed" },
+        ],
+      },
+      {
+        title: "Control and audit",
+        lessons: [
+          { id: "2.1", title: "Access in SAP Fiori", goal: "Explain how catalogs, spaces and pages, and backend authorizations come together in one business role.", seconds: 111, file: "2-1-access-in-sap-fiori" },
+          { id: "2.2", title: "Segregation of duties in SAP", goal: "Recognise a conflict between two SAP tasks, and decide whether to remove it or to add a mitigating control.", seconds: 110, file: "2-2-segregation-of-duties-in-sap" },
+          { id: "2.3", title: "Critical and emergency access", goal: "Identify the powerful standard users and profiles that must be controlled, and describe emergency access that is logged and reviewed.", seconds: 115, file: "2-3-critical-and-emergency-access" },
+          { id: "2.4", title: "Joiners, movers, leavers and audits", goal: "Apply the joiner, mover and leaver steps in SAP, run a periodic access review, and prepare the evidence that auditors ask for.", seconds: 102, file: "2-4-joiners-movers-leavers-and-audits" },
         ],
       },
     ],
