@@ -13,6 +13,7 @@ import { CourseCard, CourseCover, CourseRail } from "@/components/skillup/Course
 import { PathStrip } from "@/components/skillup/PathStrip";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
 import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
+import { CourseHandsOn } from "@/components/skillup/handson/CourseHandsOn";
 import { finishedLearning } from "@/components/skillup/learnTime";
 import { useStudy } from "@/components/skillup/study/useStudy";
 import { CourseCommunity } from "@/components/network/related";
@@ -262,6 +263,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
           {typeof loaded === "string" && <p className="border-t border-line px-4 py-3 text-[13px] text-ink-3">{loaded}</p>}
         </section>
         <div className="flex min-w-0 flex-col gap-6">
+          <CourseHandsOn course={course} />
           {study && <CourseResources course={course} study={study} />}
           {!course.locked && <CourseAids course={course} study={study} />}
           {course.bought && <MyCoursePurchase slug={course.slug} />}
