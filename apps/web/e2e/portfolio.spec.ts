@@ -1,0 +1,129 @@
+import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { randomBytes } from "node:crypto";
+import { CLEANUP_TIMEOUT_MS, createTestAccount, removeTestAccount, signInThroughUI, skipOnboardingIfShown, supabaseConfigured, type TestAccount } from "./fixtures/auth";
+import { openApp } from "./fixtures/sample";
+
+/**
+ * My portfolio (WJ-1120), from the owner's editor to a stranger's browser: the page is nobody's until Publish in the
+ * preview, then a visitor with no account sees it, picture included, without what the owner kept back; another member
+ * finds it from the owner's network profile and from a community they share; Unpublish closes the link.
+ *
+ * It runs on a local build without Supabase (each browser its own tenant), and against a deployment on real, disposable
+ * wj-e2e-*@example.com accounts, where it also proves the portfolio tables are there (migration 0065) and that a page
+ * survives the trip through the database unchanged (Publish refuses any page but the one previewed). The accounts and
+ * the community are deleted at the end.
+ */
+const REAL = supabaseConfigured();
+const LOCAL = !REAL && (!process.env.PLAYWRIGHT_BASE_URL || process.env.E2E_LEGACY_EMAIL === "1");
+const token = `zq${randomBytes(3).toString("hex")}`;
+const WORK = `Checkout redesign ${token}`;
+const PRIVATE_NOTE = `Kept for connections ${token}`;
+
+type Person = { ctx: BrowserContext; page: Page };
+
+test.describe("My portfolio", () => {
+  test.describe.configure({ timeout: 240_000 });
+  const accounts: TestAccount[] = [];
+  const contexts: BrowserContext[] = [];
+
+  test.beforeEach(async ({}, info) => {
+    info.skip(info.project.name !== "chromium", "Desktop Chromium");
+    info.skip(!REAL && !LOCAL, "BLOCKED: needs Supabase admin credentials to create disposable accounts");
+  });
+  test.afterAll(async ({ browser }) => {
+    test.setTimeout(CLEANUP_TIMEOUT_MS);
+    for (const c of contexts) await c.close().catch(() => {});
+    for (const a of accounts) await removeTestAccount(browser, a);
+  });
+
+  async function person(browser: Browser, name: string): Promise<Person> {
+    const ctx = await browser.newContext();
+    contexts.push(ctx);
+    const page = await ctx.newPage();
+    if (REAL) {
+      const account = await createTestAccount(`pf-${name.toLowerCase()}`);
+      accounts.push(account);
+      await signInThroughUI(page, account);
+      await skipOnboardingIfShown(page);
+      await page.goto("/app/career-dna");
+      await page.locator("#name").fill(`${name} Foliotest`);
+      await page.locator("#headline").fill("Product Designer");
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(page.getByText("Career Profile updated")).toBeVisible();
+      await page.goto("/app/network/profile");
+    } else await openApp(page, "/app/network/profile");
+    await page.getByRole("button", { name: "Join the network" }).click();
+    await expect(page.getByText("You're on the network")).toBeVisible({ timeout: 30_000 });
+    return { ctx, page };
+  }
+
+  test("PORTFOLIO-001 nothing is public before Publish; then visitors and members see what they may, until it is unpublished", async ({ browser }) => {
+    const [owner, member] = await Promise.all([person(browser, "Asha"), person(browser, "Ravi")]);
+    const { page } = owner;
+
+    // A picture and two entries: one for anyone, one the owner keeps for connections.
+    const picture = await page.screenshot({ type: "jpeg" });
+    const added = await page.request.post("/api/portfolio/media", { multipart: { file: { name: "work.jpg", mimeType: "image/jpeg", buffer: picture } } });
+    expect(added.status(), await added.text()).toBe(200);
+    // The Career Profile reaches the server a moment after it is saved in the browser; the address comes from its name.
+    let draft = { slug: "", audience: {} };
+    await expect.poll(async () => (draft = (await (await page.request.get("/api/portfolio")).json()).draft).slug, { timeout: 30_000 }).not.toBe("");
+    const entry = { detail: "", url: "" };
+    const saved = await page.request.put("/api/portfolio", {
+      data: { draft: { ...draft, work: [{ ...entry, id: "w1", title: WORK, image: (await added.json()).id }], achievements: [{ ...entry, id: "a1", title: PRIVATE_NOTE, image: "" }], audience: { ...draft.audience, highlights: "connections" } } },
+    });
+    expect(saved.status(), await saved.text()).toBe(200);
+    const address = `/p/${draft.slug}`;
+
+    const visitor = await browser.newContext();
+    contexts.push(visitor);
+    const open = await visitor.newPage();
+    expect((await open.goto(address))?.status()).toBe(404);
+
+    // The owner looks at it as a visitor would, and publishes from there.
+    await page.goto("/app/network/portfolio");
+    await expect(page.getByText("Not published. Only you can see this.")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Preview and publish" }).filter({ visible: true }).click();
+    const preview = page.getByRole("dialog", { name: "Preview of your portfolio" });
+    await expect(preview.getByText(WORK)).toBeVisible();
+    await expect(preview.getByText(PRIVATE_NOTE)).toHaveCount(0);
+    await preview.getByRole("button", { name: "Publish", exact: true }).click();
+    await expect(page.getByText("Your portfolio is live")).toBeVisible({ timeout: 30_000 });
+
+    // Someone with the link and no account.
+    expect((await open.goto(address))?.status()).toBe(200);
+    await expect(open.getByText(WORK)).toBeVisible();
+    await expect(open.getByText(PRIVATE_NOTE)).toHaveCount(0);
+    expect(await open.content()).not.toContain(PRIVATE_NOTE);
+    const src = await open.locator(`img[src^="${address}/media/"]`).getAttribute("src");
+    expect((await open.request.get(src!)).headers()["content-type"]).toBe("image/jpeg");
+
+    // Another member: from the owner's network profile, and from a community they share.
+    const { profile } = await (await page.request.get("/api/network/me")).json();
+    await member.page.goto(`/app/network/${profile.publicId}`);
+    await expect(member.page.getByRole("link", { name: "View portfolio" })).toHaveAttribute("href", address, { timeout: 30_000 });
+    const made = await page.request.post("/api/network/communities", { data: { name: `Folio check ${token}`, about: "A test, deleted in a moment.", confirmed: true } });
+    expect(made.status(), await made.text()).toBe(200);
+    const community = `/api/network/communities/${(await made.json()).community.id}`;
+    try {
+      expect((await member.page.request.post(community, { data: { action: "join" } })).status()).toBe(200);
+      const { members } = await (await member.page.request.get(`${community}/members`)).json();
+      expect(members.map((m: { portfolio?: string }) => m.portfolio).filter(Boolean)).toEqual([draft.slug]);
+    } finally {
+      expect((await page.request.delete(community)).status()).toBe(200);
+    }
+
+    expect((await page.request.post("/api/portfolio", { data: { action: "unpublish" } })).status()).toBe(200);
+    expect((await open.goto(address))?.status()).toBe(404);
+  });
+
+  test("PORTFOLIO-002 the ways in: the sidebar, Network's icons and You", async ({ browser }) => {
+    const { page } = await person(browser, "Meera");
+    await page.goto("/app/network");
+    const links = page.locator('a[href="/app/network/portfolio"]').filter({ visible: true });
+    // The sidebar's own and Network's icon.
+    await expect.poll(() => links.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+    await page.goto("/app/you");
+    await expect(page.getByRole("link", { name: /My portfolio/ }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  });
+});

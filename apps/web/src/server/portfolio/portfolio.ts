@@ -143,9 +143,14 @@ const statusOf = async (r: PortfolioRow | undefined): Promise<PortfolioStatus | 
 
 export async function myPortfolio(s: Session): Promise<MyPortfolio> {
   const [row, sources] = await ready(() => Promise.all([portfolios().one({ tenant_id: s.tenantId }), sourcesFor(s.tenantId)]));
+  return { draft: await draftOf(s.tenantId, row, sources), sources, status: await statusOf(row) };
+}
+
+/** Their choices, cleaned. With no address yet (a draft can be saved before the Career Profile has a name), the name gives one. */
+async function draftOf(tenant: string, row: PortfolioRow | undefined, sources: PortfolioSources): Promise<PortfolioDraft> {
   const base = defaultDraft(sources);
-  if (!row) base.slug = await freeSlug(s.tenantId, base.slug);
-  return { draft: cleanDraft(row?.draft, base), sources, status: await statusOf(row) };
+  const draft = cleanDraft(row?.draft, base);
+  return row?.draft && draft.slug ? draft : { ...draft, slug: await freeSlug(tenant, base.slug) };
 }
 
 const takenBy = async (tenant: string, slug: string) => {
@@ -183,7 +188,7 @@ export async function publishPortfolio(s: Session, hash: string, confirmed?: boo
     const row = await portfolios().one({ tenant_id: s.tenantId });
     if (!row) throw new HiringError("Set up your portfolio first.", 409);
     const sources = await sourcesFor(s.tenantId);
-    const draft = cleanDraft(row.draft, defaultDraft(sources));
+    const draft = await draftOf(s.tenantId, row, sources);
     const content = buildPortfolio(draft, sources);
     if (!content.name) throw new HiringError("Add your name to your Career Profile first.", 400);
     if (!content.sections.length) throw new HiringError("There's nothing on the page yet. Add something, or show a section.", 400);

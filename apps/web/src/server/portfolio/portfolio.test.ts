@@ -74,6 +74,16 @@ describe("publishing", () => {
     expect((await viewPortfolio("asha-rao", null)).state).toBe("none");
   });
 
+  it("a draft saved before there was a name gets its address once there is one", async () => {
+    await saveDraft(meera, (await myPortfolio(meera)).draft);
+    expect((await myPortfolio(meera)).draft.slug).toBe("");
+    await career(meera, "Meera Iyer");
+    const { draft, sources } = await myPortfolio(meera);
+    expect(draft.slug).toBe("meera-iyer");
+    await publishPortfolio(meera, portfolioHash(buildPortfolio(draft, sources), draft), true);
+    expect((await viewPortfolio("meera-iyer", null)).state).toBe("open");
+  });
+
   it("one address belongs to one person", async () => {
     await publish(asha);
     await career(ravi, "Asha Rao");
