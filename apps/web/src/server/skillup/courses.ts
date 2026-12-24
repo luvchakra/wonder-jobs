@@ -2482,6 +2482,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "personal-finance-basics",
+    title: "Personal Finance Basics",
+    area: "Finance",
+    summary: "Budget, build an emergency fund, borrow carefully, insure your household and plan for goals. General education, not financial advice.",
+    level: "beginner",
+    interests: ["finance"],
+    skills: ["Personal Finance", "Budgeting", "Financial Literacy", "Financial Planning"],
+    status: "live",
+    modules: [
+      {
+        title: "Take control of your money",
+        lessons: [
+          { id: "1.1", title: "Know what you own, owe and spend", goal: "Work out your net worth and your monthly cash flow from your own records.", seconds: 104, file: "1-1-know-what-you-own-owe-and-spend" },
+          { id: "1.2", title: "Build a budget you can keep", goal: "Give every rupee of income a purpose, include yearly costs, and review the plan each month.", seconds: 104, file: "1-2-build-a-budget-you-can-keep" },
+          { id: "1.3", title: "Build an emergency fund", goal: "Set a target for emergency savings, decide where to keep the money, and build it in stages.", seconds: 101, file: "1-3-build-an-emergency-fund" },
+          { id: "1.4", title: "Borrow carefully and clear debt", goal: "Compare the full cost of a loan, choose a repayment order, and check your credit report.", seconds: 106, file: "1-4-borrow-carefully-and-clear-debt" },
+        ],
+      },
+      {
+        title: "Protect and plan",
+        lessons: [
+          { id: "2.1", title: "Interest, inflation and compounding", goal: "Calculate how interest builds up, and judge what inflation does to buying power.", seconds: 111, file: "2-1-interest-inflation-and-compounding" },
+          { id: "2.2", title: "Protect your household with insurance", goal: "Match each type of insurance to a risk, read the exclusions, and declare facts honestly.", seconds: 106, file: "2-2-protect-your-household-with-insurance" },
+          { id: "2.3", title: "Plan for goals and retirement", goal: "Turn a goal into an amount by a date, test a retirement plan, and understand tax in outline.", seconds: 99, file: "2-3-plan-for-goals-and-retirement" },
+          { id: "2.4", title: "Avoid money fraud and write your plan", goal: "Recognise the signs of fraud, act quickly if it happens, and write a one-page money plan.", seconds: 107, file: "2-4-avoid-money-fraud-and-write-your-plan" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "investing-basics",
     title: "Investing Basics",
     area: "Finance",
