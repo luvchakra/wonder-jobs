@@ -12,6 +12,7 @@ import { useHomeAttention } from "@/lib/useHomeAttention";
 import { describeWords, foundNothing, useJobSearch } from "@/lib/useJobSearch";
 import { PageLoading } from "@/components/common/States";
 import { JobsBoard } from "@/modules/jobs/components/JobsBoard";
+import { blockerInPlaceOfList } from "@/domain/jobs/readiness";
 import { findModeOf, type FindMode } from "@/domain/jobs/findMode";
 import { fullTimeSearchAs, profileSwitch, roleArrival } from "@/modules/jobs/searchAs";
 import { MY_PROFILE } from "@/domain/jobs/profileRefine";
@@ -155,14 +156,16 @@ function JobsHome() {
     const s = useJobsStore.getState();
     if (findModeOf(s.filters) === "part_time" && !s.searchedFor) s.restoreWordsCatalog();
   }, [hydrated]);
-  if (search.readiness.blocker) {
+  const listed = useJobsStore((s) => s.order.length);
+  const blocker = blockerInPlaceOfList({ blocker: search.readiness.blocker, searching: !!search.active, listed, awaitingWords: openedToAsk && (!search.last || !!foundNothing(search.last)) });
+  if (blocker) {
     return (
       <div className="mx-auto max-w-xl pt-2 md:pt-6">
         <p className="mb-3 text-[15px] font-medium text-ink-2">
           {greeting()}
           {firstName ? `, ${firstName}` : ""}
         </p>
-        <ReadinessBlockerCard blocker={search.readiness.blocker} />
+        <ReadinessBlockerCard blocker={blocker} />
       </div>
     );
   }

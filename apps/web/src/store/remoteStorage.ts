@@ -1,6 +1,7 @@
 "use client";
 import type { PersistStorage, StorageValue } from "zustand/middleware";
 import { getClientMode, storageKeyFor, syncsToServer } from "@/lib/mode";
+import { noticeRequired } from "@/lib/privacyNotice";
 
 /**
  * Zustand storage that persists each store as a per-tenant document on the
@@ -51,6 +52,12 @@ let revalidated = false;
 const known = new Set<string>();
 /** Stores changed on this page. The revalidation GET was issued at page start, so its copy of these is older. */
 const touched = new Set<string>();
+/**
+ * The server won't hand over the account's documents until its privacy notice is accepted. Until then a store with no
+ * local copy stays unread, and nothing is written for it: an empty copy saved now would later replace the account's own.
+ * Accepting reloads the page.
+ */
+let awaitingNotice = false;
 
 function local() {
   try {
@@ -169,6 +176,11 @@ function loadAll(): Promise<Record<string, Doc> | null> {
       const early = w?.__wjState;
       if (w) w.__wjState = undefined;
       const res = (await early) ?? (await fetch("/api/state", { cache: "no-store" }));
+      if (noticeRequired(res)) {
+        awaitingNotice = true;
+        setSync("local");
+        return new Promise<null>(() => {});
+      }
       if (!res.ok) {
         setSync("local");
         return null;
@@ -334,7 +346,7 @@ function keepaliveBatches(docs: Record<string, unknown>, sent: Map<string, strin
 async function putDocs(docs: Record<string, unknown>, keepalive: boolean, sent: Map<string, string>): Promise<boolean> {
   try {
     const res = await fetch("/api/state", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ docs }), keepalive });
-    if (!res.ok) return false;
+    if (noticeRequired(res) || !res.ok) return false;
     // A store that changed again while this request was in flight is still unsynced: its newer copy hasn't
     // been sent, so it keeps its dirty mark (and still wins over the server's copy after a reload).
     clearDirty(Object.keys(docs).filter((n) => (serialized.get(n) ?? readLocal(localKey(n))) === sent.get(n) && !pendingSerialize.has(n)));
@@ -394,6 +406,7 @@ export function createRemoteStorage<S>(): PersistStorage<S> {
       });
     },
     setItem(name, value) {
+      if (awaitingNotice && !serialized.has(name)) return;
       bindFlushListeners();
       latest.set(name, value as StorageValue<unknown>);
       scheduleSerialize(name);
@@ -435,6 +448,7 @@ export function __resetRemoteStorage() {
   pushDueBy = null;
   loadAllPromise = null;
   revalidated = false;
+  awaitingNotice = false;
   known.clear();
   touched.clear();
   current = "idle";

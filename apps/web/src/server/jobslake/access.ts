@@ -2,7 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { authConfigured } from "@/lib/auth/config";
 import type { ErrorBody, ErrorCode } from "@/domain/jobslake/protocol";
-import { AuthRequiredError, getSession, type Session } from "@/server/auth";
+import { NOTICE_REQUIRED_STATUS } from "@/domain/privacy/notice";
+import { AuthRequiredError, NOTICE_REQUIRED_MESSAGE, getSession, noticeState, type Session } from "@/server/auth";
 import { authenticateKey, presentedKey } from "./developer";
 import { jobsLakeFlags } from "./flags";
 
@@ -103,12 +104,15 @@ export async function requireApiCaller(req: Request): Promise<Caller | NextRespo
 /**
  * For v1 endpoints a candidate may call: a WonderJobs session or the service token. An admin using
  * WonderJobs is a candidate here too — admin searches go through the admin playground, so a
- * candidate search is never recorded or shaped as an admin one.
+ * candidate search is never recorded or shaped as an admin one. Like every member route, it waits for the privacy notice.
  */
 export async function requireCandidateOrService(req: Request): Promise<Caller | NextResponse> {
   if (hasServiceToken(req)) return { kind: "service" };
   try {
     const s = await getSession();
+    const notice = await noticeState(s.tenantId);
+    if (notice === "required") return jlError("FORBIDDEN", NOTICE_REQUIRED_MESSAGE, NOTICE_REQUIRED_STATUS);
+    if (notice === "unknown") return jlError("INTERNAL", "We couldn't check your account just now. Try again in a minute.", 503);
     return { kind: "candidate", tenantId: s.tenantId };
   } catch (e) {
     if (e instanceof AuthRequiredError) return jlError("UNAUTHORIZED", "Sign in required.", 401);

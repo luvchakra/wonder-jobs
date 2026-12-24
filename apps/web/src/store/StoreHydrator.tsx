@@ -16,6 +16,7 @@ import { getWorkflowService } from "@/services/workflow/service";
 import { getClientMode } from "@/lib/mode";
 import { getSupabaseBrowser } from "@/lib/auth/browser";
 import { WonderJobsAIProvider } from "@/services/ai/service";
+import { PrivacyNoticeGate } from "@/components/privacy/PrivacyNoticeGate";
 import { SchedulerRunner } from "@/components/automation/SchedulerRunner";
 import { setJobsLakeCapability } from "@/services/jobs/jobsLakeMode";
 
@@ -134,6 +135,8 @@ export function StoreHydrator({ children }: { children: React.ReactNode }) {
     <>
       {hydrated && <SchedulerRunner />}
       {children}
+      {/* Here, not in the app's shell, so onboarding and the first module pick ask too: the server refuses until it's accepted. */}
+      <PrivacyNoticeGate />
     </>
   );
 }

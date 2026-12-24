@@ -15,7 +15,7 @@ vi.mock("@/server/auth", async () => {
       throw e;
     }
   };
-  return { AuthRequiredError, getSession, requireSession };
+  return { AuthRequiredError, getSession, requireSession, noticeState: async () => "accepted" };
 });
 vi.mock("@/lib/auth/config", () => ({ authConfigured: () => true }));
 /* Connectors: deterministic, one job per source that's asked. */
