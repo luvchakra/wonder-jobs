@@ -4,6 +4,7 @@ import { ModuleFind, type FacetSpec, type FacetValues, type FindRun } from "@/wo
 import { call } from "@/wonderworks/api";
 import { applyFacets, FEE_BANDS, FOCUS, LANGUAGES, MODE_LABEL, MODES, type Mode, type TherapistListing } from "../domain";
 import { TherapistCard } from "./Listing";
+import { UrgentHelp } from "./UrgentHelp";
 
 const SORTS = { relevance: "Relevance", date: "Newest", fee: "Lowest fee" };
 
@@ -46,6 +47,7 @@ export function TherapistsFind() {
       idle={{ title: "Find a practitioner", body: "Type a language, a way of working or a name, add a city under Refine for in-person sessions, and press Search." }}
       needWords="Type a language, a way of working or a name."
       aiReads="nothing"
+      notice={<UrgentHelp className="mb-3" />}
       dictateHint="Listening — say a language or approach, e.g. “Hindi, CBT”."
     />
   );

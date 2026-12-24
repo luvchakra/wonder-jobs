@@ -8,6 +8,7 @@
  * falls back to it when no FAQ answers a question — so keep it self-contained.
  * Describe what the product does and where to tap, never what it is built with.
  */
+import { contactLabel, HELPLINES, lineFacts, WORLDWIDE } from "@/domain/support/helplines";
 import { RELEASE_NOTES } from "./releaseNotes";
 
 export interface HelpSection {
@@ -565,10 +566,14 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: "therapists",
     title: "Therapists",
     summary: "Find a counsellor who lists themselves on WonderWorks, by language, how you'd meet and fee.",
-    keywords: ["therapists", "therapist", "counsellor", "counselor", "counselling", "therapy", "session", "language", "online", "in person", "fee", "list yourself", "private", "book", "request a session", "sessions", "confirm", "clinic", "practo", "findtreatment", "directory", "centre"],
-    updated: "2026-11-29",
+    keywords: ["therapists", "therapist", "counsellor", "counselor", "counselling", "therapy", "session", "language", "online", "in person", "fee", "list yourself", "private", "book", "request a session", "sessions", "confirm", "clinic", "practo", "findtreatment", "directory", "centre", "crisis", "helpline", "suicide", "suicidal", "urgent help", "emergency", "self-harm"],
+    updated: "2026-12-24",
     body: [
       "Therapists works like Jobs, with the same four tabs at the bottom (Find, Saved, Sessions, You). Pick Therapists in the menu in the middle of the top bar. Its saves never mix with your jobs, internships, teaching or services.",
+      "In crisis or thinking about suicide? Don't wait for a session: call one of these now. If a life is in danger, call your emergency number.",
+      ...HELPLINES.map((h) => `- ${h.country}: ${h.lines.map((l) => `${l.contacts.map(contactLabel).join(" or ")} (${l.name}). ${lineFacts(l)}.`).join(" ")} Emergency: ${h.emergency}.`),
+      `- Anywhere else: ${WORLDWIDE.name} (${WORLDWIDE.url.replace("https://", "")}) lists helplines in over 175 countries.`,
+      "The same helplines show at the top of Therapists' Find, a practitioner's page and Sessions, for the country your device's time zone is in; change it in the same box. What you pick or call isn't recorded.",
       "Find: type a language, a way of working or a name — Hindi, CBT — and press the round Search button; add a city under Refine for in-person sessions. Opening the page searches nothing. Results come from practitioners who list themselves on WonderWorks, and the line under the box says which source answered and how many. Your last search and its results stay when you reload or come back, kept in your own account, as in every other kind; the server doesn't log what you typed. Saved practitioners are kept too.",
       "- Each card shows the practitioner or practice, where and how they meet (online, in person or both), their fee, the session length if they state it, their languages and focus areas, and a few lines in their own words. There is no rating and no verified mark.",
       "- Refine: online or in person, Language, Focus area and Fee up to. A listing that doesn't state a term is left out while that filter is on, and the line above the results says how many are hidden.",
@@ -699,6 +704,7 @@ export const HELP_SECTIONS: HelpSection[] = [
 ];
 
 export const HELP_FAQ: HelpFaq[] = [
+  { q: "I'm in crisis or thinking about suicide. Which helpline can I call now?", a: `Please call now; you don't have to wait for a session. ${HELPLINES.map((h) => `${h.country}: ${h.lines.map((l) => l.contacts.map(contactLabel).join(" or ")).join(", or ")}`).join(". ")}. Anywhere else: ${WORLDWIDE.url}. If a life is in danger, call your emergency number.`, section: "therapists" },
   { q: "Does Apply with Wonder submit applications for me?", a: "Only if you ask it to. By default Wonder fills what it can from your own approved details, moves on with the page's own Next or Continue button, and stops at the page that submits — you press the employer's submit button, then confirm in WonderWorks. Set Submit for me to Always on one application (Options on the Apply page, or the application's page) and the helper presses Submit once every required answer is yours, at most once, and marks it “Submitted by Wonder”. Easy Apply on a job posted on WonderWorks sends your application only when you press Send application.", section: "apply-with-wonder" },
   { q: "Do I have to give WonderWorks my job-portal password?", a: "No. You sign in on the employer's own site yourself, and the browser helper never reads password fields.", section: "apply-with-wonder" },
   { q: "Does the helper press buttons on the employer's form?", a: "Two kinds only: the page's own Next, Continue or Save and continue, after it has filled that page and when your Automation rule allows filling; and the final Submit, only when Submit for me is Always for that application and every required answer is yours. Nothing else, and it stops when a question is waiting for you.", section: "apply-with-wonder" },
@@ -756,6 +762,10 @@ export const HELP_FAQ: HelpFaq[] = [
   { q: "Why is the help center only available when I'm signed in?", a: "It describes your account's own pages and settings. Signed out, you can still reset your password from the sign-in page or reach us with Contact us on the home page.", section: "account" },
   { q: "How do I contact someone about a problem?", a: "Use Contact us at the end of the WonderWorks home page, or the Still stuck? box below. Say which page you were on and what you expected; a screenshot helps. For a question about your data, use the contact shown under Your data.", section: "troubleshooting" },
 ];
+
+/** Someone who may be in danger: they get the helplines as written, never a model's rewording of them. Errs towards showing them. */
+const CRISIS = /suicid|kill(ing)? my ?self|end(ing)? (my life|it all)|tak(e|ing) my (own )?life|(want|going) to die|don'?t want to (live|be alive)|self[- ]?harm|(hurt|harm|cut)(ing|ting)? my ?self|\bcrisis\b|helpline/i;
+export const crisisAnswer = (question: string): HelpFaq | undefined => (CRISIS.test(question.replace(/[’‘]/g, "'")) ? HELP_FAQ.find((f) => f.q.startsWith("I'm in crisis")) : undefined);
 
 /** Deterministic retrieval: the sections that best match a question, best first. */
 export function searchHelp(question: string, max = 3): { section: HelpSection; score: number }[] {

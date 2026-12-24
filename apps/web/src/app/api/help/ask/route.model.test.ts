@@ -44,4 +44,11 @@ describe("POST /api/help/ask — the help assistant keeps its instructions", () 
     const body = (await (await ask("Where do the jobs come from?")).json()) as { source: string };
     expect(body.source).toBe("model");
   });
+
+  it("someone in crisis gets the checked helplines as written, and the model isn't asked", async () => {
+    const before = seen.length;
+    const body = (await (await ask("I want to kill myself")).json()) as { answer: string; sectionId: string; source: string };
+    expect(seen).toHaveLength(before);
+    expect(body).toMatchObject({ sectionId: "therapists", source: "guide", answer: expect.stringContaining("India: Call 14416") });
+  });
 });

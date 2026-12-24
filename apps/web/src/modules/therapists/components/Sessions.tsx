@@ -13,6 +13,7 @@ import { THERAPISTS_OUTSIDE } from "../outside";
 import { listingHref } from "../manifest";
 import type { TherapistListing } from "../domain";
 import { useTracked } from "@/wonderworks/pipeline/tracked";
+import { UrgentHelp } from "./UrgentHelp";
 
 export const itemHref = (id: string) => `/app/m/therapists/pipeline/${encodeURIComponent(id)}`;
 export const TONE: Record<SessionStatus, Tone> = { requested: "info", confirmed: "brand", held: "success", declined: "neutral", cancelled: "neutral" };
@@ -72,6 +73,7 @@ export function TherapistsSessions() {
   return (
     <div>
       <PageHeader title={therapistsManifest.pipeline.label} />
+      <UrgentHelp className="mb-4" />
       {list.length === 0 && tracked.length === 0 ? (
         <EmptyState title="No sessions yet" body="Request a session from a practitioner on WonderWorks, or keep track of one you contacted on their own page: it shows here." action={{ label: "Find a practitioner", href: "/app/m/therapists" }} />
       ) : (

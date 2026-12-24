@@ -7,6 +7,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { MarketingFooter } from "@/components/landing/Sections";
 import { MODULES } from "@/modules/registry";
+import { UrgentHelp } from "@/modules/therapists/components/UrgentHelp";
 import { ModuleIconTile } from "@/wonderworks/brand/tiles";
 import { distinctText, excerpt } from "@/wonderworks/listing/share";
 import { SharedListingView, present } from "@/wonderworks/listing/SharedListingView";
@@ -72,6 +73,7 @@ export default async function SharedListingPage({ params, searchParams }: Props)
           <SharedCourse course={taught.course} lesson={taught.lesson} start={start} code={readShareCode(r)} />
         ) : l ? (
           <>
+            {l.module === "therapists" && <UrgentHelp className="mb-4" />}
             <SharedListingView l={l} tile={m && <ModuleIconTile m={m} />}>
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <Link href={`/sign-up?next=${next}`} className="wj-gradient-bg wj-press inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-6 text-[15px] font-semibold text-white shadow-brand hover:brightness-105">

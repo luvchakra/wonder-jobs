@@ -10,6 +10,7 @@ import { MODE_LABEL } from "../domain";
 import { clientMay, DECLINE_REASONS, requestLabel, sessionLabel, STAGE_OF, STATUS_LABEL } from "../sessions";
 import { useTherapistsStore } from "../store";
 import { TONE, useMySessions } from "./Sessions";
+import { UrgentHelp } from "./UrgentHelp";
 
 const BACK = { href: "/app/m/therapists/pipeline", label: "Sessions" };
 
@@ -64,6 +65,7 @@ export function TherapistsSession({ id }: { id: string }) {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader back={BACK} title={r.practitioner} description={r.title} />
+      <UrgentHelp className="mb-4" />
       <section className="wj-card space-y-3 p-4">
         <Badge tone={TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
         <dl className="space-y-2 text-[14px]">
