@@ -4,6 +4,9 @@
 # every module's Find and emails the admins. The site is never called. "Run workflow" by hand starts an Import now
 # (mode=all) or Import this module (mode=module), as the admin's buttons do (they dispatch this workflow).
 #
+# GitHub drops most scheduled triggers, so the site's timer (/api/cron/collection-timer, on Vercel's cron) starts this
+# workflow every 3 hours with mode=scheduled; the schedule below is only its backup and does nothing right after a run.
+#
 # Repository secrets (Settings → Secrets and variables → Actions): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and
 # SECRET_ENCRYPTION_KEY (the exact value the site uses); variable SITE_URL. That's all: the gateway's tokens are derived
 # from the encryption key, and email and every source's key come from Admin → Keys in the same database.
@@ -12,7 +15,7 @@ name: Gateway collection
 
 on:
   schedule:
-    - cron: "41 */3 * * *" # every 3 hours
+    - cron: "41 */3 * * *" # every 3 hours (backup)
   workflow_dispatch:
     inputs:
       mode:
