@@ -122,10 +122,12 @@ export interface CronRun {
 }
 
 export const MAX_CRON_RUNS = 60;
+/** Of one job, so the hourly ones never push the daily ones off the list. */
+export const MAX_RUNS_PER_JOB = 12;
 
 /**
  * The platform's cron jobs as `vercel.json` declares them (a unit test holds the two together). Times are UTC. The gateway
- * collection is one job here; the timer that starts it is COLLECTION_CRONS (domain/gateway/budget.ts).
+ * collection and the reminders are one job each here; their timers are COLLECTION_CRONS (domain/gateway/budget.ts) and REMINDER_CRONS.
  */
 export const CRON_JOBS = [
   { id: "scheduled-runs", runner: "vercel", path: "/api/cron/scheduled-runs", schedule: "0 2 * * *", label: "Daily run", description: "Candidates' saved schedules, follow-up and interview reminders, activity digests, billing reconciliation and retention purges." },
@@ -135,9 +137,17 @@ export const CRON_JOBS = [
   // Runs on the GitHub Actions runner itself (.github/workflows/gateway-collect.yml, owner 2026-11-06: moved off Vercel for
   // CPU use); the route is the fallback the workflow calls until the runner's secrets are set.
   { id: "gateway-collect", runner: "github", workflow: "gateway-collect.yml", path: "/api/cron/gateway-collect", schedule: "41 */3 * * *", label: "Gateway collection", description: "Collects the gateway sources that are live and due (robots and permission checked again each time), carries on an unfinished Setup job and, when switched on below, tests and activates the sources waiting on Sources → Import. When anything new arrives, every module's Find is refreshed with it. Vercel's timer starts it every 3 hours on the GitHub Actions runner (gateway-collect.yml); GitHub's own schedule is the backup; Import now on Sources → Import starts the same run." },
-  // Called by GitHub Actions (.github/workflows/reminders.yml): Vercel's plan runs its own crons once a day.
-  { id: "reminders", runner: "github", workflow: "reminders.yml", path: "/api/cron/reminders", schedule: "17 * * * *", label: "Reminders", description: "Interview and follow-up reminders between daily runs, so one due this evening isn't raised tomorrow morning. Called by GitHub Actions; the daily run raises them too." },
+  // Its timer is REMINDER_CRONS; GitHub Actions (.github/workflows/reminders.yml) calls it too, as the backup.
+  { id: "reminders", runner: "github", workflow: "reminders.yml", path: "/api/cron/reminders", schedule: "17 * * * *", label: "Reminders", description: "Interview and follow-up reminders between daily runs, so one due this evening isn't raised tomorrow morning. Vercel's timer runs it every hour; GitHub Actions is the backup, and the daily run raises them too." },
 ] as const satisfies readonly { id: CronRun["job"]; runner: "vercel" | "github"; /** The GitHub Actions workflow that runs it (runner "github"). */ workflow?: string; path: string; schedule: string; label: string; description: string }[];
+
+/**
+ * The reminders' timer as vercel.json declares it: one cron per hour, since Vercel's free plan runs each once a day (and
+ * allows 100). GitHub's own hourly schedule ran only about every 7 hours. Each tick may land anywhere in its hour.
+ */
+export const REMINDER_CRONS = Array.from({ length: 24 }, (_, h) => ({ path: "/api/cron/reminders", schedule: `17 ${h} * * *` }));
+/** Raised this much early, so a reminder goes before its time instead of at the first check after it. */
+export const REMINDER_EARLY_MS = 3_600_000;
 
 // "30 1 * * *" → "Daily at 01:30 UTC"; minute 17 every third hour → "Every 3 hours at :17"; every hour → "Every hour at :17"; anything else as written.
 export function describeCron(expr: string): string {

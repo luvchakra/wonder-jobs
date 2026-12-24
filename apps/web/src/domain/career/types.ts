@@ -84,7 +84,8 @@ export interface Notification {
     | "application_status"
     | "materials_ready"
     | "job_closed"
-    | "recruiter_message";
+    | "recruiter_message"
+    | "booking_update";
   title: string;
   body: string;
   href: string;

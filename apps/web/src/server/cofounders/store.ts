@@ -9,7 +9,8 @@
 import { table } from "../db/table";
 import { HiringError } from "../hiring";
 import { capabilityDecision } from "../modules/responses";
-import { deliver, type Notice } from "../notifications/deliver";
+import type { Notice } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
 import type { Capability } from "@/domain/automation/policy";
 import { COFOUNDERS, type Commitment, type ConnKind, type ConnStatus, type Decision, type EndReason, type OpenRole, type ProfileField, type Role, type Stage, type Tier, type TeamRole } from "@/modules/cofounders/domain";
 
@@ -51,14 +52,13 @@ export async function gate(tenant: string, capability: Capability, confirmed: bo
   if (d === "ask" && !confirmed) throw new HiringError(`Check what goes, then press Send.`, 409);
 }
 
-/** Discreet on purpose: a lock screen may show it, so it names no one and nothing personal. */
-export async function tell(tenant: string, title: string, href = "/app/m/cofounders/pipeline"): Promise<void> {
-  const n: Notice = { category: "application_status", module: COFOUNDERS, title, body: "Open WonderWorks to see it.", href, action: "Open" };
-  try {
-    await deliver(tenant, n);
-  } catch {
-    // The move stands; a bell or push that couldn't go is not worth failing it for.
-  }
+/**
+ * Discreet on purpose: a lock screen may show it, so it names no one and nothing personal. A connection's news stays in the
+ * bell; a message (`conversation`: which one) is also pushed, or emailed when no push reached them, spaced per conversation.
+ */
+export async function tell(tenant: string, title: string, conversation?: string): Promise<void> {
+  const n: Notice = { category: conversation ? "recruiter_message" : "application_status", module: COFOUNDERS, title, body: "Open WonderWorks to see it.", href: "/app/m/cofounders/pipeline", action: "Open" };
+  await tellLater({ tenantId: tenant, notice: n, opts: conversation ? { email: { key: `cofounders:${conversation}` } } : {} });
 }
 
 /**

@@ -1,5 +1,5 @@
-# Interview and follow-up reminders between Vercel's once-a-day runs (Vercel's plan allows daily crons only).
-# Calls /api/cron/reminders every hour with the same CRON_SECRET Vercel's crons use; the route is idempotent,
+# The backup for the interview and follow-up reminders: Vercel's timer (apps/web/vercel.json) runs them every hour, and
+# GitHub starts scheduled runs late or not at all. Calls /api/cron/reminders every hour with the same CRON_SECRET Vercel's crons use; the route is idempotent,
 # so a missed or doubled call changes nothing. Needs the repository secret CRON_SECRET (same value as on Vercel).
 name: Reminders
 
@@ -26,7 +26,7 @@ jobs:
       - name: Raise due reminders
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "::warning::CRON_SECRET isn't set as a repository secret, so reminders run only with Vercel's daily cron."
+            echo "::warning::CRON_SECRET isn't set as a repository secret, so only Vercel's timer runs reminders."
             exit 0
           fi
           curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/reminders"

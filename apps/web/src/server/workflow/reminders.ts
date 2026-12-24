@@ -38,21 +38,21 @@ export interface ReminderReport {
   notices: { notice: Pick<Notification, "category" | "title" | "body" | "href">; key: string; channels?: ReminderChannel[] }[];
 }
 
-export function isDueForReminder(followUp: Pick<ApplicationFollowUp, "dueAt" | "done" | "kind" | "remind">, now: number, leads: Record<ApplicationFollowUp["kind"], number> = LEAD_TIME): boolean {
+export function isDueForReminder(followUp: Pick<ApplicationFollowUp, "dueAt" | "done" | "kind" | "remind">, now: number, leads: Record<ApplicationFollowUp["kind"], number> = LEAD_TIME, earlyMs = 0): boolean {
   if (followUp.done) return false;
   // The candidate's own reminder (Calendar) wins over the default lead; one with no ways picked is no reminder.
   const lead = reminderLeadMs(followUp.remind, leads[followUp.kind]);
   const dueIn = new Date(followUp.dueAt).getTime() - now;
   if (lead === null || !Number.isFinite(dueIn)) return false;
-  return dueIn <= lead && dueIn >= -OVERDUE_GRACE;
+  return dueIn <= lead + earlyMs && dueIn >= -OVERDUE_GRACE;
 }
 
 /**
  * Raises every reminder this tenant is due, writes them into the career document, and returns what to
- * push. Returns an empty report when there is nothing to say — silence is the common case and the
+ * push. `earlyMs`: also those due within this long, for a check that only comes every so often. Returns an empty report when there is nothing to say — silence is the common case and the
  * right one.
  */
-export async function raiseDueReminders(tenantId: string, now: Date = new Date(), leads: Record<ApplicationFollowUp["kind"], number> = LEAD_TIME): Promise<ReminderReport> {
+export async function raiseDueReminders(tenantId: string, now: Date = new Date(), leads: Record<ApplicationFollowUp["kind"], number> = LEAD_TIME, earlyMs = 0): Promise<ReminderReport> {
   const report: ReminderReport = { tenantId, raised: 0, notices: [] };
   const [applicationsDoc, jobsDoc, career] = await Promise.all([
     readClientState<ApplicationsDoc>(tenantId, "wj.applications"),
@@ -71,7 +71,7 @@ export async function raiseDueReminders(tenantId: string, now: Date = new Date()
 
   for (const app of applications) {
     for (const f of app.followUps ?? []) {
-      if (reminded.has(f.id) || !isDueForReminder(f, now.getTime(), leads)) continue;
+      if (reminded.has(f.id) || !isDueForReminder(f, now.getTime(), leads, earlyMs)) continue;
       reminded.add(f.id);
       const job = jobs[app.jobId];
       const company = job?.company ?? "employer";

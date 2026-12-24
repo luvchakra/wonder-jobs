@@ -3,7 +3,8 @@
  * 2026-10-25): how long before, and which ways — in the app (the bell), push, email. Every way they pick is used
  * (unlike the default reminders, where email only goes when no push reached them). With no reminder set, the
  * platform's lead time and their Notifications & email choices apply as before; no ways picked means no reminder.
- * The server checks every hour, so a reminder arrives within the hour before its time.
+ * The server checks every hour and sends what would fall due before its next check, so a reminder goes up to an hour early
+ * rather than late.
  */
 export type ReminderChannel = "app" | "push" | "email";
 
