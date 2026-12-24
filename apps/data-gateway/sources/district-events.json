@@ -20,6 +20,5 @@
   "maxPagesPerRun": 40,
   "crawlDelayMs": 1000,
   "retentionHours": 336,
-  "minIntervalMinutes": 60,
-  "switchedOff": { "at": "2026-12-24T00:00:00.000Z", "reason": "district.in has answered our collection server 403 (Access Denied) for every page, robots.txt included, since 2026-12-08" }
+  "minIntervalMinutes": 60
 }
