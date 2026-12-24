@@ -70,8 +70,9 @@ export default defineConfig({
         // Build first: NEXT_PUBLIC_* vars are inlined into the client bundle at build time, so a stale
         // `.next` from a differently-configured build would silently test the wrong backend.
         command: `next build && next start -p ${PORT}`,
-        // A throwaway key when none is set, so the browser helper can be issued its session token here; never a real secret.
-        env: { ...process.env, WJ_E2E_FIXTURE_JOBS: process.env.NEXT_PUBLIC_SUPABASE_URL ? "" : "1", SECRET_ENCRYPTION_KEY: process.env.SECRET_ENCRYPTION_KEY || "e2e-only-not-a-secret-key-0123456789", JOBSLAKE_LOCAL_ADMIN: "1", WJ_E2E_LEGACY_EMAIL: "1" },
+        // Throwaway keys when none are set, so the browser helper can be issued its session token here and the cron routes
+        // check theirs; never real secrets.
+        env: { ...process.env, WJ_E2E_FIXTURE_JOBS: process.env.NEXT_PUBLIC_SUPABASE_URL ? "" : "1", SECRET_ENCRYPTION_KEY: process.env.SECRET_ENCRYPTION_KEY || "e2e-only-not-a-secret-key-0123456789", CRON_SECRET: process.env.CRON_SECRET || "e2e-only-cron-secret", JOBSLAKE_LOCAL_ADMIN: "1", WJ_E2E_LEGACY_EMAIL: "1" },
         url: baseURL,
         timeout: 180_000,
         reuseExistingServer: false,
