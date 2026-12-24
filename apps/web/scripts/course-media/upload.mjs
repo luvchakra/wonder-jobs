@@ -4,6 +4,7 @@
  *
  * New files are added and files already there are left alone. A file that differs from the bucket's stops the whole
  * upload before anything is written, unless the branch lists it in REPLACE. Nothing is ever deleted.
+ * An upload that would take the bucket over MAX_BYTES also stops before anything is written.
  * With no sealed files it only checks the keys and says the public key to seal with.
  */
 import { createHash } from "node:crypto";
@@ -15,6 +16,12 @@ import { bucket } from "./bucket.mjs";
 
 /** `<course>/<file>`, plain characters only. */
 export const PATH = /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
+/**
+ * The most this bucket may hold (owner, 2026-12-24: nothing may cost money without asking). Cloudflare stores 10 GB free for the
+ * whole account, shared with the owner's other apps, whose use this job can't see. Raise it only when the owner agrees.
+ */
+export const MAX_BYTES = 3e9;
+const gb = (n) => `${(n / 1e9).toFixed(2)} GB`;
 const md5 = (b) => createHash("md5").update(b).digest("hex");
 
 export function sealedPaths(dir) {
@@ -30,7 +37,7 @@ export function sealedPaths(dir) {
     .sort();
 }
 
-export async function upload(dir, pair, store) {
+export async function upload(dir, pair, store, { max = MAX_BYTES } = {}) {
   const paths = sealedPaths(dir);
   const listed = join(dir, "REPLACE");
   const replace = new Set(existsSync(listed) ? readFileSync(listed, "utf8").split("\n").map((l) => l.trim()).filter(Boolean) : []);
@@ -38,20 +45,25 @@ export async function upload(dir, pair, store) {
   const todo = [];
   const differs = [];
   let same = 0;
+  let bytes = 0;
+  for (const f of there.values()) bytes += f.size;
   for (const path of paths) {
     const data = open(pair, path, readFileSync(join(dir, `${path}.box`)));
-    const etag = there.get(path);
-    if (etag !== undefined) {
+    const old = there.get(path);
+    if (old) {
       // A file sent in parts has an ETag that isn't its MD5, so it's compared by reading it.
-      if ((etag.includes("-") ? md5(await store.read(path)) : etag) === md5(data)) {
+      if ((old.etag.includes("-") ? md5(await store.read(path)) : old.etag) === md5(data)) {
         same++;
         continue;
       }
       if (!replace.has(path)) differs.push(path);
     }
-    todo.push({ path, replace: etag !== undefined });
+    todo.push({ path, replace: Boolean(old) });
+    bytes += data.length - (old?.size ?? 0);
   }
   if (differs.length) throw new Error(`Nothing was uploaded. Already in the bucket with other contents: ${differs.join(", ")}. Seal again with --replace to replace them`);
+  // Written so that a size the bucket didn't give (NaN) also stops the upload.
+  if (todo.length && !(bytes <= max)) throw new Error(`Nothing was uploaded. The bucket would hold ${gb(bytes)}, over its limit of ${gb(max)}. Ask the owner before raising MAX_BYTES: storage past Cloudflare's free 10 GB is charged`);
   const queue = [...todo];
   await Promise.all(
     Array.from({ length: 4 }, async () => {
@@ -62,7 +74,7 @@ export async function upload(dir, pair, store) {
   const missing = paths.filter((p) => !after.has(p));
   if (missing.length) throw new Error(`Not in the bucket after the upload: ${missing.join(", ")}`);
   const replaced = todo.filter((t) => t.replace).length;
-  return { added: todo.length - replaced, replaced, same, total: after.size };
+  return { added: todo.length - replaced, replaced, same, total: after.size, bytes };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -74,7 +86,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const pair = keyPairFrom(secret);
     say("notice", "public key", pair.publicKey);
     const r = await upload(process.argv[2] ?? "sealed", pair, bucket({ id, secret }));
-    say("notice", "result", `added ${r.added}, replaced ${r.replaced}, already there ${r.same}, files in bucket ${r.total}`);
+    say("notice", "result", `added ${r.added}, replaced ${r.replaced}, already there ${r.same}, files in bucket ${r.total}, ${gb(r.bytes)} of ${gb(MAX_BYTES)}`);
   } catch (e) {
     say("error", "result", e.message);
     process.exitCode = 1;

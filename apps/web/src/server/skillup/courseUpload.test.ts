@@ -41,7 +41,7 @@ beforeEach(async () => {
     if (path) return res.end(files.get(path));
     const from = Number(url.searchParams.get("continuation-token") ?? 0);
     const all = [...files].sort();
-    const page = all.slice(from, from + 2).map(([k, v]) => `<Contents><Key>${k}</Key><ETag>&quot;${md5(v)}&quot;</ETag></Contents>`);
+    const page = all.slice(from, from + 2).map(([k, v]) => `<Contents><Key>${k}</Key><ETag>&quot;${md5(v)}&quot;</ETag><Size>${v.length}</Size></Contents>`);
     const more = from + 2 < all.length;
     res.end(`<R><IsTruncated>${more}</IsTruncated>${page.join("")}${more ? `<NextContinuationToken>${from + 2}</NextContinuationToken>` : ""}</R>`);
   });
@@ -89,7 +89,7 @@ describe("course uploads", () => {
     for (const n of [1, 2, 3, 4, 5]) files.set(`old/${n}.mp4`, Buffer.from(`old ${n}`));
     put("old/5.mp4", "old 5");
     put("new/1-1.mp4", "film");
-    expect(await upload(dir, pair, store)).toEqual({ added: 1, replaced: 0, same: 1, total: 6 });
+    expect(await upload(dir, pair, store)).toEqual({ added: 1, replaced: 0, same: 1, total: 6, bytes: 29 });
     expect(files.get("new/1-1.mp4")!.toString()).toBe("film");
     expect(calls.filter((c) => c.startsWith("PUT"))).toEqual(["PUT new/1-1.mp4"]);
   });
@@ -101,8 +101,16 @@ describe("course uploads", () => {
     await expect(upload(dir, pair, store)).rejects.toThrow("Nothing was uploaded");
     expect(calls.some((c) => c.startsWith("PUT"))).toBe(false);
     writeFileSync(join(dir, "REPLACE"), "a/study.json\n");
-    expect(await upload(dir, pair, store)).toEqual({ added: 1, replaced: 1, same: 0, total: 2 });
+    expect(await upload(dir, pair, store)).toEqual({ added: 1, replaced: 1, same: 0, total: 2, bytes: 10 });
     expect(files.get("a/study.json")!.toString()).toBe("second");
+  });
+
+  it("write nothing when the bucket would go over its limit", async () => {
+    files.set("old/1.mp4", Buffer.from("12345"));
+    put("new/1-1.mp4", "678901");
+    await expect(upload(dir, pair, store, { max: 10 })).rejects.toThrow("over its limit");
+    expect(calls.some((c) => c.startsWith("PUT"))).toBe(false);
+    expect(await upload(dir, pair, store, { max: 11 })).toMatchObject({ added: 1, bytes: 11 });
   });
 
   it("refuse a branch that holds an unsealed file", async () => {
@@ -112,6 +120,6 @@ describe("course uploads", () => {
   });
 
   it("with no files only check the bucket", async () => {
-    expect(await upload(join(dir, "none"), pair, store)).toEqual({ added: 0, replaced: 0, same: 0, total: 0 });
+    expect(await upload(join(dir, "none"), pair, store)).toEqual({ added: 0, replaced: 0, same: 0, total: 0, bytes: 0 });
   });
 });

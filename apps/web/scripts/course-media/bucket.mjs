@@ -48,12 +48,12 @@ export function bucket(keys, { origin = ORIGIN, fetch: get = fetch, wait = 1500 
     return r;
   };
   return {
-    /** Every file in the bucket: path → ETag. */
+    /** Every file in the bucket: path → its ETag and size. */
     async list() {
       const all = new Map();
       for (let token = null; ; ) {
         const xml = await must(await ask("GET", "", { query: { "list-type": "2", ...(token ? { "continuation-token": token } : {}) } }), "Listing").text();
-        for (const [, c] of xml.matchAll(/<Contents>(.*?)<\/Contents>/gs)) all.set(tag(c, "Key"), (tag(c, "ETag") ?? "").replace(/"/g, ""));
+        for (const [, c] of xml.matchAll(/<Contents>(.*?)<\/Contents>/gs)) all.set(tag(c, "Key"), { etag: (tag(c, "ETag") ?? "").replace(/"/g, ""), size: Number(tag(c, "Size")) });
         token = tag(xml, "IsTruncated") === "true" ? tag(xml, "NextContinuationToken") : null;
         if (!token) return all;
       }
