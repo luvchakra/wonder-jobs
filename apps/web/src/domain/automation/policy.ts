@@ -132,7 +132,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   "cofounders.invite": { key: "cofounders.invite", label: "Invite someone to your team", description: "When you press Invite on someone's profile, ask them to join your team. Ask me shows it first; Off turns it off.", risk: "low", external: true, default: "ask" },
   "cofounders.message": { key: "cofounders.message", label: "Send messages to co-founders", description: "Once interest is mutual, a message you write and send goes to the other person or the team at once. Ask me shows it first; Off turns messaging off.", risk: "low", external: true, default: "automatic" },
   "cofounders.share_contact": { key: "cofounders.share_contact", label: "Share your contact details", description: "When you press Share contact in a mutual connection, your email goes to the other side. Ask me shows it first; Off never shares it.", risk: "medium", external: true, default: "ask" },
-  // Buy, Sell & Rent: payment happens off WonderWorks, so none of these moves money. Publishing and messaging are the
+  // Buy & Sell: payment happens off WonderWorks, so none of these moves money. Publishing and messaging are the
   // person's own press and go at once; an offer, accepting one and sharing contact details reach someone about money or
   // give out personal details, so they ask first and show what goes. Never run without the person's own press.
   "marketplace.publish": { key: "marketplace.publish", label: "Publish listings in one tap", description: "When you press Publish on a listing, put it in Find at once. Ask me shows it first; Off keeps your listings as drafts.", risk: "low", external: true, default: "automatic" },

@@ -2,7 +2,7 @@
 import { moduleStore } from "@/wonderworks/store";
 import type { MarketListing, Persona } from "./domain";
 
-/** Buy, Sell & Rent's own saves, searches and details (wj.m.marketplace), separate from every other module's stores. */
+/** Buy & Sell's own saves, searches and details (wj.m.marketplace), separate from every other module's stores. */
 export const useMarketplaceStore = moduleStore("marketplace");
 
 /** The person's area, or null until they save it. */

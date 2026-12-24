@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent's own WorksLake sources: a separate dataset (module = 'marketplace'), so none of these ever answers a Jobs,
+ * Buy & Sell's own WorksLake sources: a separate dataset (module = 'marketplace'), so none of these ever answers a Jobs,
  * Internships, Teaching, Services, Therapists, Events or Co-founders search and none of theirs ever answers this one
  * (server/jobslake/registry.ts::listSources).
  *

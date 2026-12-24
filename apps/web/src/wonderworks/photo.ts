@@ -1,5 +1,5 @@
 /**
- * A listing photo (Buy, Sell & Rent's photos, Events' cover) made ready in the browser: decoded (turned upright by its own orientation), scaled to at most 1600 px on
+ * A listing photo (Buy & Sell's photos, Events' cover) made ready in the browser: decoded (turned upright by its own orientation), scaled to at most 1600 px on
  * its long side and saved as a JPEG. Phone photos are often over 4.5 MB, which is more than a serverless request may carry,
  * and re-drawing them drops their location data before anything leaves the device (the server strips metadata again).
  */

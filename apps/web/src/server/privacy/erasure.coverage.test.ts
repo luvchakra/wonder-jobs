@@ -257,7 +257,7 @@ async function aWorldWithAsha() {
   await cofounderMessage(asha, c.id, "Hello Ravi");
   await cofounderMessage(ravi, c.id, "Hello Asha");
 
-  // Buy, Sell & Rent: a listing with a photo, a conversation, and a report.
+  // Buy & Sell: a listing with a photo, a conversation, and a report.
   const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.from([0xff, 0xe0, 0x00, 0x04, 0x4a, 0x46]), Buffer.from([0xff, 0xda, 0x00, 0x02, 0x01, 0x02, 0xff, 0xd9])]);
   const L = { title: "Study table", description: "Solid wood study table, two drawers, lightly used.", category: "Furniture", price: 3500, condition: "Used", area: "Indiranagar" };
   const mine = await saveListing(asha, L);

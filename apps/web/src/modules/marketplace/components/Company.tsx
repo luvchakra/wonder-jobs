@@ -24,14 +24,14 @@ import { ScamWarning } from "./ScamWarning";
 
 type Mine = MarketListing & { state: ListingState };
 const BACK = { href: "/app/m/marketplace/you", label: "You" };
-const SETTINGS = { href: "/app/m/marketplace/you/profile#settings", label: "Buy, Sell & Rent → You" };
+const SETTINGS = { href: "/app/m/marketplace/you/profile#settings", label: "Buy & Sell → You" };
 const STATE: Record<ListingState, { label: string; tone: Tone }> = { draft: { label: "Draft", tone: "neutral" }, open: { label: "Live", tone: "success" }, sold: { label: "Sold", tone: "brand" }, hidden: { label: "Hidden after reports", tone: "danger" }, closed: { label: "Closed", tone: "neutral" } };
 const url = (id: string) => `/api/m/marketplace/listings/${encodeURIComponent(id)}`;
 
 /**
  * My listings, the selling side (Deals' "My listings" section): your items by state, a form to add one, photos, and Publish
  * (your own press; a listing is a draft and invisible until then). Prohibited items, contact details in the text and more than
- * three new listings a day are refused by the server, which says why. Rentals aren't open yet.
+ * three new listings a day are refused by the server, which says why. Rentals aren't taken.
  */
 export function MarketplaceCompany() {
   const [list, setList] = useState<Mine[] | null>(null);
@@ -227,7 +227,7 @@ function Editor({ initial, onDone }: { initial: Mine | null; onDone: () => void 
           )}
         </div>
       </Field>
-      <p className="text-[12px] text-ink-4">Rentals aren&apos;t open yet. Weapons, drugs, stolen goods, live animals and similar items aren&apos;t allowed.</p>
+      <p className="text-[12px] text-ink-4">Items for sale only, no rentals. Weapons, drugs, stolen goods, live animals and similar items aren&apos;t allowed.</p>
       <div className="flex gap-2">
         <Button type="submit" loading={busy} full>
           Save
