@@ -93,13 +93,21 @@ describe("scheduled searches count across every module (2026-11-02)", () => {
 });
 
 describe("launch gift (owner, 2026-11-28)", () => {
-  const gift = { on: true, plan: "max" as const, days: 30, since: "2026-11-28" };
+  const gift = { on: true, plan: "max" as const, days: 30, since: "2026-11-28", freeUntil: "" };
   const now = new Date("2026-12-10T00:00:00Z");
   it("runs a month from sign-up, or from the gift's start for older accounts", () => {
     expect(launchGiftUntil(gift, "2026-12-05T10:00:00Z", now)).toBe("2027-01-04T10:00:00.000Z");
     expect(launchGiftUntil(gift, "2025-01-01T00:00:00Z", now)).toBe("2026-12-28T00:00:00.000Z");
     // Unknown creation date: from the gift's start, never an endless "from now".
     expect(launchGiftUntil(gift, undefined, now)).toBe("2026-12-28T00:00:00.000Z");
+  });
+  it("is free for every account until the free-for-everyone day, India time, and longer when its own days end later", () => {
+    const all = { ...gift, freeUntil: "2027-03-31" };
+    expect(launchGiftUntil(all, "2025-01-01T00:00:00Z", now)).toBe("2027-03-31T18:29:59.000Z");
+    expect(launchGiftUntil(all, undefined, now)).toBe("2027-03-31T18:29:59.000Z");
+    expect(launchGiftUntil(all, "2027-03-20T00:00:00Z", now)).toBe("2027-04-19T00:00:00.000Z");
+    expect(launchGiftUntil(all, "2025-01-01T00:00:00Z", new Date("2027-03-31T18:30:00Z"))).toBeNull();
+    expect(launchGiftUntil({ ...all, on: false }, undefined, now)).toBeNull();
   });
   it("ends, and is nothing when switched off", () => {
     expect(launchGiftUntil(gift, "2026-11-01T00:00:00Z", new Date("2026-12-29T00:00:00Z"))).toBeNull();
@@ -108,7 +116,10 @@ describe("launch gift (owner, 2026-11-28)", () => {
   it("is kept field by field from the stored config, defaults on", () => {
     expect(mergePlansConfig({}).launchGift).toEqual(DEFAULT_LAUNCH_GIFT);
     expect(mergePlansConfig({ launchGift: { on: false, days: 0, plan: "gold" } }).launchGift).toEqual({ ...DEFAULT_LAUNCH_GIFT, on: false });
-    expect(launchGiftLine(mergePlansConfig({}))).toBe("Launch gift: your first month of Max is free. No card needed.");
+    expect(mergePlansConfig({ launchGift: { freeUntil: "2027-02-31" } }).launchGift?.freeUntil).toBe("2027-03-31");
+    expect(mergePlansConfig({ launchGift: { freeUntil: "" } }).launchGift?.freeUntil).toBe("");
+    expect(launchGiftLine(mergePlansConfig({}), now)).toBe("Launch gift: Max is free until 31 March 2027. No card needed.");
+    expect(launchGiftLine(mergePlansConfig({}), new Date("2027-04-01T00:00:00Z"))).toBe("Launch gift: your first month of Max is free. No card needed.");
     expect(launchGiftLine(mergePlansConfig({ launchGift: { on: false } }))).toBeNull();
   });
 });

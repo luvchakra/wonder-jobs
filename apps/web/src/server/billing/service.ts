@@ -8,7 +8,7 @@ import { sha256Hex } from "../crypto";
 import { recordServerAudit } from "../audit";
 import { isErased } from "../privacy/records";
 import { tenantCreatedAt } from "../supabase";
-import { BILLING_PROVIDER_IDS, missingBillingEnv, razorpayConfig, stripeConfig } from "./config";
+import { BILLING_PROVIDER_IDS, missingBillingEnv, onTestKeys, razorpayConfig, stripeConfig } from "./config";
 import { loadBillingKeys } from "./credentials";
 import { entryFor } from "./ledger";
 import { automaticDiscount, hasActivePromotionCode } from "./live";
@@ -105,7 +105,7 @@ export async function entitlement(tenantId: string): Promise<Entitlement> {
     const test = await readTestPlan(tenantId).catch(() => undefined);
     // A real subscription always wins; a testing plan only fills in where nothing is paid for.
     if (test && paid.plan === "free" && !paid.subscription && (test.byAdmin || !(await paymentsLive(config)))) return { plan: test.plan, reason: `Testing ${config.plans[test.plan]?.label ?? test.plan} — no payment` };
-    // The launch gift: nothing paid for (or a paid plan ended), so the first month is on the gift's plan, free.
+    // The launch gift: nothing paid for (or a paid plan ended), so the account is on the gift's plan, free, until the gift ends.
     if (paid.plan === "free") {
       const gift = config.launchGift ?? DEFAULT_LAUNCH_GIFT;
       const until = gift.on ? launchGiftUntil(gift, (await tenantCreatedAt(tenantId)) ?? undefined) : null;
@@ -139,7 +139,7 @@ export type CheckoutStart =
   /** Standard Checkout: one order for one paid month; the amount is the plan's own price, set on the server. */
   | { provider: "razorpay"; mode: "order"; orderId: string; amount: number; currency: string; keyId: string; planLabel: string };
 
-export async function startCheckout(input: { tenantId: string; email?: string; provider: BillingProviderId; origin: string; plan?: PaidPlanId }): Promise<CheckoutStart> {
+export async function startCheckout(input: { tenantId: string; email?: string; provider: BillingProviderId; origin: string; plan?: PaidPlanId; /** A platform admin, who may try the provider's test keys. */ admin?: boolean }): Promise<CheckoutStart> {
   const { tenantId, provider, origin } = input;
   const plan: PaidPlanId = input.plan ?? "pro";
   // During the launch gift no plan can be bought: it opens the day the gift ends (owner, 2026-12-03). Plan & billing
@@ -149,6 +149,7 @@ export async function startCheckout(input: { tenantId: string; email?: string; p
   await loadBillingKeys();
   const missing = missingBillingEnv(provider);
   if (missing.length) throw new BillingError("This payment provider isn't set up on this deployment yet", 503);
+  if (!input.admin && onTestKeys(provider)) throw new BillingError("Paid plans aren't open yet. Nothing was charged.", 503);
   const config = await getPlansConfig();
   const ref = config.priceRefs[plan][provider];
   const prepaid = provider === "razorpay" && !ref;

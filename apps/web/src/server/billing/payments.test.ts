@@ -145,7 +145,7 @@ describe("Razorpay's checkout window", () => {
       return new Response(JSON.stringify({ id: "sub_W1", status }));
     });
     vi.stubGlobal("fetch", fetchMock);
-    const started = await startCheckout({ tenantId: "tenant-w", provider: "razorpay", origin: "https://x" });
+    const started = await startCheckout({ admin: true, tenantId: "tenant-w", provider: "razorpay", origin: "https://x" });
     expect(started).toEqual({ provider: "razorpay", mode: "subscription", url: "https://rzp.io/i/w", subscriptionId: "sub_W1", keyId: KEYS.RAZORPAY_KEY_ID, planLabel: "Pro" });
     expect(JSON.stringify(started)).not.toContain(KEYS.RAZORPAY_KEY_SECRET);
 
@@ -200,7 +200,7 @@ describe("Standard Checkout: a paid month through an order", () => {
     await setBillingKeys(KEYS);
     const orders = new Map<string, Order>();
     const fetchMock = razorpay(orders);
-    const started = await startCheckout({ tenantId: "tenant-o", provider: "razorpay", origin: "https://x" });
+    const started = await startCheckout({ admin: true, tenantId: "tenant-o", provider: "razorpay", origin: "https://x" });
     expect(started).toMatchObject({ provider: "razorpay", mode: "order", orderId: "order_1", amount: 49_900, currency: "INR", keyId: KEYS.RAZORPAY_KEY_ID, planLabel: "Pro" });
     expect(JSON.stringify(started)).not.toContain(KEYS.RAZORPAY_KEY_SECRET);
     const created = JSON.parse(String((fetchMock.mock.calls.find((c) => String(c[0]).endsWith("/orders"))![1] as RequestInit).body));
@@ -231,7 +231,7 @@ describe("Standard Checkout: a paid month through an order", () => {
   it("the webhook alone settles an order the browser never confirmed", async () => {
     await setBillingKeys(KEYS);
     razorpay(new Map());
-    await startCheckout({ tenantId: "tenant-wh", provider: "razorpay", origin: "https://x", plan: "max" });
+    await startCheckout({ admin: true, tenantId: "tenant-wh", provider: "razorpay", origin: "https://x", plan: "max" });
     const start = "2026-11-06T05:00:00.000Z";
     const body = JSON.stringify({ event: "order.paid", created_at: 1793940000, payload: { order: { entity: { id: "order_1", amount: 129_900, amount_paid: 129_900, currency: "INR", notes: { tenant_id: "tenant-wh", plan: "max", period_start: start } } }, payment: { entity: { amount: 129_900, currency: "INR" } } } });
     await handleWebhook("razorpay", body, new Headers({ "x-razorpay-signature": hmacSha256Hex(KEYS.RAZORPAY_WEBHOOK_SECRET, body) }));
@@ -251,8 +251,8 @@ describe("Standard Checkout: a paid month through an order", () => {
     await setBillingKeys(KEYS);
     const orders = new Map<string, Order>();
     razorpay(orders);
-    await startCheckout({ tenantId: "tenant-r1", provider: "razorpay", origin: "https://x" });
-    await startCheckout({ tenantId: "tenant-r2", provider: "razorpay", origin: "https://x" });
+    await startCheckout({ admin: true, tenantId: "tenant-r1", provider: "razorpay", origin: "https://x" });
+    await startCheckout({ admin: true, tenantId: "tenant-r2", provider: "razorpay", origin: "https://x" });
     orders.set("order_1", { ...orders.get("order_1")!, status: "paid", amount_paid: 49_900 });
     orders.set("order_2", { ...orders.get("order_2")!, created_at: Math.floor(Date.now() / 1000) - 8 * 86_400 });
     const report = await reconcileSubscriptions();
