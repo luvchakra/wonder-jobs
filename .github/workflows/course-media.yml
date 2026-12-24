@@ -3,7 +3,7 @@
 # to a short-lived branch media/skillup-<id>, and this opens them and uploads them. Only sealed files are ever in this
 # public repository. The branch is removed after a successful upload.
 #
-# Needs the repository secrets COURSE_MEDIA_WRITE_KEY_ID and COURSE_MEDIA_WRITE_SECRET: an R2 API token with
+# Needs the repository secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY: an R2 API token with
 # Object Read & Write for the bucket skillup-courses-media-apac alone.
 # "Run workflow" on main uploads nothing: it checks the keys and shows the public key.
 name: Course media
@@ -43,8 +43,8 @@ jobs:
           node-version: 22
       - name: Open and upload
         env:
-          COURSE_MEDIA_WRITE_KEY_ID: ${{ secrets.COURSE_MEDIA_WRITE_KEY_ID }}
-          COURSE_MEDIA_WRITE_SECRET: ${{ secrets.COURSE_MEDIA_WRITE_SECRET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node app/apps/web/scripts/course-media/upload.mjs media/sealed
 
   tidy:
