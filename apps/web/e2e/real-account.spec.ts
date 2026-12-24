@@ -3,12 +3,13 @@ import { CLEANUP_TIMEOUT_MS, createTestAccount, removeTestAccount, signInThrough
 import { openDescription } from "./utils/jobPage";
 
 /**
- * Signed-in journeys against a real deployment (PLAYWRIGHT_BASE_URL) with real sources, real AI and
- * the real Supabase project — the production walk-through behind docs/checklists. Every account is a
- * disposable, pre-confirmed `wj-e2e-*@example.com` user created here and deleted afterwards; nothing
- * is ever submitted to an employer (the guided session stops before the candidate's own confirmation).
- * Without Supabase admin credentials the journeys are BLOCKED, not faked.
+ * Signed-in journeys with real job sources: every night on a local build and its throwaway database, or against the
+ * deployment PLAYWRIGHT_BASE_URL names (the live part of e2e-nightly.yml, started by hand only), where it also checks that
+ * the deployment has its push and AI keys. Every account is a disposable, pre-confirmed `wj-e2e-*@example.com` user
+ * created here and deleted afterwards; nothing is ever submitted to an employer (the guided session stops before the
+ * candidate's own confirmation). Without Supabase admin credentials the journeys are BLOCKED, not faked.
  */
+const LIVE = !!process.env.PLAYWRIGHT_BASE_URL;
 
 const NAME = "Riya Test Candidate";
 
@@ -21,7 +22,7 @@ async function freshSignedIn(browser: Browser, tag: string): Promise<{ page: Pag
   return { page, account, close: () => ctx.close() };
 }
 
-test.describe("Real account — production walk-through", () => {
+test.describe("Real account walk-through", () => {
   test.describe.configure({ mode: "serial", timeout: 300_000 });
   const accounts: TestAccount[] = [];
 
@@ -43,11 +44,14 @@ test.describe("Real account — production walk-through", () => {
     await signInThroughUI(page, account);
     await skipOnboardingIfShown(page);
     for (const p of ["/platform/jobs-lake", "/platform/jobs-apply"]) expect((await page.goto(p))?.status()).toBe(404);
-    const push = await (await page.request.get("/api/push/subscribe")).json();
-    expect(push.configured).toBe(true);
-    expect(push.publicKey).toMatch(/^B[A-Za-z0-9_-]{86}$/);
-    const ai = await (await page.request.get("/api/ai/keys")).json();
-    expect(ai.platform.configured).toBe(true);
+    if (LIVE) {
+      // The deployment's own keys: a local build has none.
+      const push = await (await page.request.get("/api/push/subscribe")).json();
+      expect(push.configured).toBe(true);
+      expect(push.publicKey).toMatch(/^B[A-Za-z0-9_-]{86}$/);
+      const ai = await (await page.request.get("/api/ai/keys")).json();
+      expect(ai.platform.configured).toBe(true);
+    }
     const { url } = await (await page.request.get("/api/calendar/link")).json();
     const feed = await page.request.get(url);
     expect(feed.status()).toBe(200);

@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 
 /**
- * Playwright global setup: before every run, delete the throwaway data earlier runs left in the test
+ * Playwright global setup: before every run, delete the throwaway data earlier runs left in its
  * Supabase project — so a run killed halfway (no afterEach, no afterAll) can't pile up state that breaks
  * the next one.
  *
@@ -16,7 +16,7 @@ import { randomBytes } from "node:crypto";
  * - WorksLake sources the admin journeys add, named "Remotive API <ms>", "Credentialed <ms>",
  *   "Audited <ms>" (e2e/jobslake.spec.ts).
  * Nothing else. It does nothing without Supabase admin credentials, and leaves the production project
- * alone unless E2E_ALLOW_PRODUCTION=true (pre-launch only: see docs/testing/README.md).
+ * alone unless E2E_ALLOW_PRODUCTION=true (the nightly's hand-started live part only: see docs/testing/README.md).
  */
 
 export const TEST_EMAIL = /^wj-e2e-[a-z0-9-]+@example\.com$/;
@@ -31,13 +31,13 @@ export function isProductionSupabase(url: string | undefined): boolean {
   return !!url && FORBIDDEN_SUPABASE_REFS.some((ref) => url.includes(ref));
 }
 
-/** Pre-launch switch (owner, 2026-10-16): the app isn't live, so E2E may create disposable accounts in
- *  the production project when this is "true". Turn it off at launch. */
+/** Set only by the nightly's hand-started live part: it may create disposable accounts in the production project.
+ *  Every other run uses a throwaway database (owner, 2026-12-24). */
 export function productionAllowed(): boolean {
   return process.env.E2E_ALLOW_PRODUCTION === "true";
 }
 
-/** Whether E2E may write to this Supabase project: any project but production, or production pre-launch. */
+/** Whether E2E may write to this Supabase project: any project but production, or production in the live part. */
 export function supabaseUsable(url: string | undefined): boolean {
   return !!url && (!isProductionSupabase(url) || productionAllowed());
 }

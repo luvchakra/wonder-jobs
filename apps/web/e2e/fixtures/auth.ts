@@ -15,7 +15,7 @@ let cachedAdmin: SupabaseClient | null | undefined;
 /** Null when the environment this test run inherited has no Supabase admin credentials — every
  *  account-dependent spec checks this and reports BLOCKED rather than faking a pass (see AGENTS note:
  *  "If a feature is absent, report NOT_APPLICABLE or BLOCKED; do not fake coverage"). Also null for the
- *  production project unless E2E_ALLOW_PRODUCTION=true (pre-launch only). */
+ *  production project unless E2E_ALLOW_PRODUCTION=true (the nightly's hand-started live part only). */
 function adminClient(): SupabaseClient | null {
   if (cachedAdmin !== undefined) return cachedAdmin;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
