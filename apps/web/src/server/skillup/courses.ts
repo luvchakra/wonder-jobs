@@ -2661,5 +2661,35 @@ export const COURSES: readonly Course[] = [
       },
     ],
   },
+  {
+    slug: "company-analysis-and-valuation",
+    title: "Company Analysis and Valuation",
+    area: "Finance",
+    summary: "Study a business, its returns and its cash, then estimate a range of values. General education, not investment advice.",
+    level: "intermediate",
+    interests: ["finance", "data"],
+    skills: ["Valuation", "Business Valuation", "Company Valuation", "Discounted Cash Flow", "DCF", "Equity Research", "Financial Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand the company",
+        lessons: [
+          { id: "1.1", title: "Understand the business first", goal: "Describe how a company earns its money, and what could change that, before you look at any figures.", seconds: 105, file: "1-1-understand-the-business-first" },
+          { id: "1.2", title: "Growth, margins and return on capital", goal: "Measure how fast a company grows, how much profit it keeps, and what it earns on the money invested.", seconds: 106, file: "1-2-growth-margins-and-return-on-capital" },
+          { id: "1.3", title: "Financial strength and quality of profit", goal: "Check whether a company can carry its debt, and whether its reported profit turns into cash.", seconds: 102, file: "1-3-financial-strength-and-quality-of-profit" },
+          { id: "1.4", title: "The value of money over time", goal: "Convert money received in the future into its value today, and compare two choices fairly.", seconds: 99, file: "1-4-the-value-of-money-over-time" },
+        ],
+      },
+      {
+        title: "Estimate its value",
+        lessons: [
+          { id: "2.1", title: "Free cash flow and a discounted cash flow", goal: "Forecast the cash a company can release, and turn it into a value for the business and for its owners.", seconds: 120, file: "2-1-free-cash-flow-and-a-discounted-cash-flow" },
+          { id: "2.2", title: "Discount rate and final value", goal: "Estimate the discount rate and the final value, and show how much they change the answer.", seconds: 108, file: "2-2-discount-rate-and-final-value" },
+          { id: "2.3", title: "Compare with multiples", goal: "Use the prices of similar companies as a second check, and know what a multiple can't tell you.", seconds: 104, file: "2-3-compare-with-multiples" },
+          { id: "2.4", title: "Give a range and write it up", goal: "Present a value as a range with its assumptions, test your own bias, and explain what you don't know.", seconds: 118, file: "2-4-give-a-range-and-write-it-up" },
+        ],
+      },
+    ],
+  },
   ...WRITTEN_COURSES.map(listed),
 ];
