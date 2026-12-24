@@ -4,7 +4,7 @@ import { placeOf, readArrow, type Kind, type Vec } from "@/domain/skills/bloch";
 import { cn } from "@/lib/cn";
 import { createBall, type Ball } from "./ball";
 
-export const KIND: Record<Kind, string> = { definite: "text-ink-3", superposition: "text-warning-600", entangled: "text-brand-700" };
+export const KIND: Record<Kind, string> = { definite: "text-ink-2", superposition: "text-warning-600", entangled: "text-brand-700" };
 
 const SPIN = 0.2;
 const KEYS: Record<string, [across: number, down: number]> = { ArrowLeft: [SPIN, 0], ArrowRight: [-SPIN, 0], ArrowUp: [0, SPIN], ArrowDown: [0, -SPIN] };

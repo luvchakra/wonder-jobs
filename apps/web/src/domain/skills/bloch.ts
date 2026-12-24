@@ -8,7 +8,13 @@ export type Vec = readonly [x: number, y: number, z: number];
 export type FixedGate = "X" | "Y" | "Z" | "H" | "S" | "T";
 export type TurnGate = "RX" | "RY" | "RZ";
 export type PairGate = "CNOT" | "CZ" | "SWAP";
-export type Step = { gate: FixedGate; q: number } | { gate: TurnGate; q: number; degrees: number } | { gate: PairGate; control: number; target: number };
+export type Step = { gate: FixedGate; q: number } | { gate: TurnGate; q: number; degrees: number } | { gate: PairGate; control: number; target: number } | Measure | { gate: "DIVIDER" };
+/**
+ * A measurement. Its luck, a number from 0 up to 1, is drawn when it's added and kept with it, and the result follows
+ * from the luck and the odds at that point: stepping back and forth can't change it, and once the gates before it change
+ * it is right for the new odds.
+ */
+export type Measure = { gate: "MEASURE"; q: number; luck: number };
 export type QubitCount = 1 | 2 | 3;
 
 export const FIXED_GATES: readonly FixedGate[] = ["X", "Y", "Z", "H", "S", "T"];
@@ -27,6 +33,8 @@ interface Complex {
 type Matrix = readonly [readonly [Complex, Complex], readonly [Complex, Complex]];
 
 const PI = Math.PI;
+/** A result this unlikely is only rounding in the arithmetic. */
+const NONE = 1e-9;
 const AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1], h: [Math.SQRT1_2, 0, Math.SQRT1_2] } as const satisfies Record<string, Vec>;
 const FIXED: Record<FixedGate, { axis: keyof typeof AXES; turn: number; says: string }> = {
   X: { axis: "x", turn: PI, says: "half a turn around the green x line. Top and bottom swap, so |0⟩ becomes |1⟩." },
@@ -39,6 +47,7 @@ const FIXED: Record<FixedGate, { axis: keyof typeof AXES; turn: number; says: st
 const TURN_AXIS: Record<TurnGate, "x" | "y" | "z"> = { RX: "x", RY: "y", RZ: "z" };
 const LINE = { x: "green x", y: "purple y", z: "blue up-down" };
 
+const isMeasure = (s: Step): s is Measure => s.gate === "MEASURE";
 const isPair = (s: Step): s is Extract<Step, { gate: PairGate }> => "control" in s;
 
 /** The gate's matrix after a share `t` of its turn. A fixed gate carries the phase that makes it the textbook matrix at 1. */
@@ -54,9 +63,9 @@ function matrix(axis: Vec, turn: number, phase: number, t: number): Matrix {
   ];
 }
 
-/** Which qubit a step turns, around what, and how far. SWAP trades places instead of turning. */
+/** Which qubit a step turns, around what, and how far. Nothing for a SWAP, a measurement or a divider: they don't turn. */
 function turnOf(step: Step): { q: number; control?: number; axis: Vec; turn: number; phase: number } | null {
-  if (step.gate === "SWAP") return null;
+  if (step.gate === "SWAP" || step.gate === "DIVIDER" || isMeasure(step)) return null;
   if (isPair(step)) return { q: step.target, control: step.control, axis: step.gate === "CNOT" ? AXES.x : AXES.z, turn: PI, phase: PI / 2 };
   if ("degrees" in step) return { q: step.q, axis: AXES[TURN_AXIS[step.gate]], turn: (step.degrees * PI) / 180, phase: 0 };
   const g = FIXED[step.gate];
@@ -68,8 +77,27 @@ export function startState(n: number): State {
   return { re: Array.from({ length: size }, (_, i) => (i ? 0 : 1)), im: new Array<number>(size).fill(0) };
 }
 
-/** The state after a share `t` (0 to 1) of a step. A SWAP happens at once, at the end. */
+const chanceOfOne = (state: State, q: number) => state.re.reduce((sum, re, i) => sum + (i & (1 << q) ? re * re + state.im[i] * state.im[i] : 0), 0);
+
+/** What a measurement gives on this state: by the odds, and never a result that has no chance. */
+export function resultOf(state: State, m: Measure): 0 | 1 {
+  const p = chanceOfOne(state, m.q);
+  if (p < NONE) return 0;
+  if (p > 1 - NONE) return 1;
+  return m.luck < p ? 1 : 0;
+}
+
+/** The state left by a result: the parts that disagree with it are gone, and the rest add up to 100% again. */
+function collapse(state: State, q: number, result: 0 | 1): State {
+  const keep = (i: number) => ((i >> q) & 1) === result;
+  const size = Math.sqrt(state.re.reduce((sum, re, i) => sum + (keep(i) ? re * re + state.im[i] * state.im[i] : 0), 0));
+  const cut = (xs: number[]) => xs.map((x, i) => (keep(i) ? x / size : 0));
+  return { re: cut(state.re), im: cut(state.im) };
+}
+
+/** The state after a share `t` (0 to 1) of a step. A SWAP or a measurement happens at once, at the end. */
 export function applyStep(state: State, step: Step, t = 1): State {
+  if (isMeasure(step)) return t < 1 ? state : collapse(state, step.q, resultOf(state, step));
   const re = [...state.re];
   const im = [...state.im];
   const turn = turnOf(step);
@@ -117,8 +145,6 @@ export function arrow(state: State, q: number): Vec {
 
 export const lengthOf = (v: Vec) => Math.hypot(...v);
 const NEARLY = 1e-6;
-/** A result this unlikely is only rounding in the arithmetic. */
-const NONE = 1e-9;
 
 export type Kind = "definite" | "superposition" | "entangled";
 
@@ -178,9 +204,15 @@ export function readState(state: State): { results: string[]; entangled: number 
   };
 }
 
-export const stepName = (s: Step) => (isPair(s) ? `${s.gate} on q${s.control} and q${s.target}` : `${s.gate}${"degrees" in s ? ` ${s.degrees}°` : ""} on q${s.q}`);
+export function stepName(s: Step): string {
+  if (s.gate === "DIVIDER") return "divider";
+  if (isMeasure(s)) return `measurement of q${s.q}`;
+  return isPair(s) ? `${s.gate} on q${s.control} and q${s.target}` : `${s.gate}${"degrees" in s ? ` ${s.degrees}°` : ""} on q${s.q}`;
+}
 
 export function explain(s: Step): string {
+  if (s.gate === "DIVIDER") return "Divider: marks off a stage of the circuit. It changes nothing.";
+  if (isMeasure(s)) return `Measuring q${s.q}: the result is 0 or 1, by the odds, and the qubit stays there.`;
   if (isPair(s)) {
     if (s.gate === "CNOT") return `CNOT, control q${s.control}, target q${s.target}: wherever q${s.control} is 1, q${s.target} gets an X.`;
     if (s.gate === "CZ") return `CZ on q${s.control} and q${s.target}: flips the sign of the part where both are 1. Like Z, it doesn't show in the odds until an H follows.`;
@@ -190,8 +222,21 @@ export function explain(s: Step): string {
   return `${s.gate} on q${s.q}: ${FIXED[s.gate].says}`;
 }
 
+/** What a measurement gave, and what it settled for the qubits entangled with the one measured. */
+function effectOfMeasure(before: State, after: State, m: Measure): string {
+  const result = resultOf(before, m);
+  const p = chanceOfOne(before, m.q);
+  if (p < NONE || p > 1 - NONE) return `q${m.q} is ${result}: the only result it could give.`;
+  const linked = Array.from({ length: Math.log2(before.re.length) }, (_, q) => q).filter((q) => q !== m.q && lengthOf(arrow(before, q)) < 1 - NEARLY);
+  const settled = linked.map((q) => ({ q, now: readArrow(arrow(after, q)) })).filter(({ now }) => now.kind === "definite");
+  const also = settled.map(({ q, now }) => `q${q} is ${now.one ? 1 : 0}`).join(" and ");
+  return `q${m.q} came out ${result}.${also ? ` That settled its partner${settled.length > 1 ? "s" : ""} too: ${also}.` : lengthOf(arrow(before, m.q)) < 1 - NEARLY ? ` q${m.q} is no longer entangled.` : ""}`;
+}
+
 /** What a step did to the results: superposition, entanglement, the odds. */
-export function effectOf(before: State, after: State): string {
+export function effectOf(before: State, after: State, step?: Step): string {
+  if (step?.gate === "DIVIDER") return "";
+  if (step && isMeasure(step)) return effectOfMeasure(before, after, step);
   const [a, b] = [readState(before), readState(after)];
   const said: string[] = [];
   if (b.entangled > a.entangled) said.push(`${b.entangled === 3 ? "All three" : "Two"} qubits are now entangled.`);
@@ -232,15 +277,29 @@ export interface Circuit {
   t: number;
   /** The last step was played, not jumped to: its line and path stay on the ball. */
   played: boolean;
+  /** What the last press did, where the step's own words don't say it. */
+  note?: string;
+  /** How often the measurement the page is on has given 0 and 1, once it's been measured again. */
+  tally?: readonly [zeros: number, ones: number];
+  /** The circuits before each change, latest last: what Undo goes back to. */
+  past: readonly { n: QubitCount; steps: readonly Step[] }[];
 }
 export type Action =
   | { do: "add"; step: Step }
   | { do: "jump"; to: number }
   | { do: "back" }
   | { do: "forward" }
-  | { do: "play" }
+  /** Playing from the start is a new run: each measurement gets new luck from `luck`, by its place in the circuit. */
+  | { do: "play"; luck: readonly number[] }
+  /** Measures again where the page is, on a measurement. */
+  | { do: "measure"; luck: number }
+  /** Takes out one gate, wherever it is, and stands at the end of the circuit that's left. */
+  | { do: "remove"; at: number }
+  /** Puts back the circuit as it was before the last change, whatever that was. */
   | { do: "undo" }
   | { do: "clear" }
+  /** One qubit and an empty circuit. */
+  | { do: "reset" }
   | { do: "qubits"; n: QubitCount }
   | { do: "preset"; preset: Preset }
   /** Time passing, in milliseconds. */
@@ -248,17 +307,26 @@ export type Action =
   /** Straight to the end of what is playing: for people who ask for less motion. */
   | { do: "finish" };
 
-export const EMPTY: Circuit = { n: 1, steps: [], pos: 0, goal: 0, t: 0, played: false };
+export const EMPTY: Circuit = { n: 1, steps: [], pos: 0, goal: 0, t: 0, played: false, past: [] };
 const TURN_MS = 850;
+/** A divider is passed almost at once. */
+const DIVIDER_MS = 200;
 /** A breath between two steps played one after the other, as a share of a turn. */
 const PAUSE = 0.4;
 /** Enough for any lesson; the strip scrolls sideways. */
 export const MAX_STEPS = 40;
 
-const still = (c: Circuit, pos: number, steps = c.steps): Circuit => {
-  const at = Math.max(0, Math.min(pos, steps.length));
-  return { ...c, steps, pos: at, goal: at, t: 0, played: false };
+const MAX_UNDO = 50;
+
+const still = (c: Circuit, pos: number, note?: string): Circuit => {
+  const at = Math.max(0, Math.min(pos, c.steps.length));
+  return { ...c, pos: at, goal: at, t: 0, played: false, note, tally: undefined };
 };
+/** The circuit changed to another, at rest at its end, with the one before it kept for Undo. */
+const change = (c: Circuit, n: QubitCount, steps: readonly Step[], note?: string): Circuit =>
+  still({ ...c, n, steps, past: [...c.past, { n: c.n, steps: c.steps }].slice(-MAX_UNDO) }, steps.length, note);
+/** The step the page is on: the one turning, or the last one done; -1 at the start. */
+export const currentStep = (c: Circuit) => (c.pos < c.goal ? c.pos : c.pos - 1);
 
 export function circuit(c: Circuit, a: Action): Circuit {
   const playing = c.pos < c.goal;
@@ -266,28 +334,53 @@ export function circuit(c: Circuit, a: Action): Circuit {
     case "add": {
       // After stepping back, a new gate replaces the steps that came next.
       const kept = c.steps.slice(0, c.goal);
-      if (kept.length >= MAX_STEPS) return c;
-      return { ...c, steps: [...kept, a.step], goal: kept.length + 1 };
+      if (kept.length >= MAX_STEPS) return { ...c, note: `A circuit holds ${MAX_STEPS} steps. Remove one to add another.` };
+      const next = change(c, c.n, [...kept, a.step]);
+      // The gates before it that are still playing play on.
+      return { ...next, pos: c.pos, t: c.t, played: c.played };
+    }
+    case "remove": {
+      const gone = c.steps[a.at];
+      if (!gone) return c;
+      return change(c, c.n, c.steps.filter((_, i) => i !== a.at), `Removed ${stepName(gone)}.`);
     }
     case "jump":
       return still(c, a.to);
     case "back":
       return still(c, playing ? c.pos : c.pos - 1);
     case "forward":
-      return playing || c.pos >= c.steps.length ? c : { ...c, goal: c.pos + 1, t: 0 };
-    case "play":
-      return c.steps.length ? { ...(c.pos >= c.steps.length ? still(c, 0) : c), goal: c.steps.length } : c;
-    case "undo":
-      return still(c, c.pos, c.steps.slice(0, -1));
+      return playing || c.pos >= c.steps.length ? c : { ...c, goal: c.pos + 1, t: 0, note: undefined, tally: undefined };
+    case "play": {
+      if (!c.steps.length) return c;
+      const again = !playing && (c.pos === 0 || c.pos >= c.steps.length);
+      const run = again ? { ...still(c, 0), steps: c.steps.map((s, i) => (isMeasure(s) ? { ...s, luck: a.luck[i] ?? s.luck } : s)) } : c;
+      return { ...run, goal: run.steps.length, note: undefined, tally: undefined };
+    }
+    case "measure": {
+      const m = c.steps[c.pos - 1];
+      if (playing || !m || !isMeasure(m)) return c;
+      const before = stateAfter(c.n, c.steps.slice(0, c.pos - 1));
+      const next = { ...m, luck: a.luck };
+      const count = [...(c.tally ?? (resultOf(before, m) ? [0, 1] : [1, 0]))] as [number, number];
+      count[resultOf(before, next)]++;
+      const note = `Measured ${count[0] + count[1]} times: 0 came up ${count[0]}, and 1 came up ${count[1]}.`;
+      return { ...still(c, c.pos, note), steps: c.steps.map((s, i) => (i === c.pos - 1 ? next : s)), tally: count };
+    }
+    case "undo": {
+      const last = c.past.at(-1);
+      return last ? still({ ...c, ...last, past: c.past.slice(0, -1) }, last.steps.length, "Undone.") : c;
+    }
     case "clear":
-      return { ...EMPTY, n: c.n };
+      return c.steps.length ? change(c, c.n, []) : c;
+    case "reset":
+      return c.steps.length || c.n > 1 ? change(c, 1, []) : c;
     case "qubits":
-      return a.n === c.n ? c : { ...EMPTY, n: a.n };
+      return a.n === c.n ? c : change(c, a.n, []);
     case "preset":
-      return { ...EMPTY, n: a.preset.n, steps: a.preset.steps, goal: a.preset.steps.length };
+      return { ...change(c, a.preset.n, a.preset.steps), pos: 0 };
     case "frame": {
       if (!playing) return c;
-      const t = c.t + a.ms / TURN_MS;
+      const t = c.t + a.ms / (c.steps[c.pos].gate === "DIVIDER" ? DIVIDER_MS : TURN_MS);
       const more = c.pos + 1 < c.goal;
       return t >= (more ? 1 + PAUSE : 1) ? { ...c, pos: c.pos + 1, t: 0, played: true } : { ...c, t };
     }
@@ -300,18 +393,24 @@ export function circuit(c: Circuit, a: Action): Circuit {
 const TRAIL = 40;
 
 /** Everything the page shows for a circuit at this moment. */
-export function sceneOf(c: Circuit): { state: State; arrows: Vec[]; turning?: { q: number; axis: Vec; trail: Vec[] }; says: string } {
+export function sceneOf(c: Circuit): { /** The result of each measurement done so far, by its place in the circuit. */ results: ReadonlyMap<number, 0 | 1>; state: State; arrows: Vec[]; turning?: { q: number; axis: Vec; trail: Vec[] }; says: string } {
   const playing = c.pos < c.goal;
   const t = Math.min(1, c.t);
-  const shownStep = playing ? c.pos : c.pos - 1;
+  const shownStep = currentStep(c);
   const step = c.steps[shownStep];
   const before = stateAfter(c.n, c.steps.slice(0, Math.max(0, shownStep)));
   const state = step ? applyStep(before, step, playing ? t : 1) : before;
   const turn = step && (playing || c.played) ? turnOf(step) : null;
+  const results = new Map<number, 0 | 1>();
+  c.steps.slice(0, c.pos).reduce((s, x, i) => {
+    if (isMeasure(x)) results.set(i, resultOf(s, x));
+    return applyStep(s, x);
+  }, startState(c.n));
   return {
+    results,
     state,
     arrows: Array.from({ length: c.n }, (_, q) => arrow(state, q)),
     turning: turn && step ? { q: turn.q, axis: turn.axis, trail: Array.from({ length: Math.floor((playing ? t : 1) * TRAIL) + 1 }, (_, i) => arrow(applyStep(before, step, i / TRAIL), turn.q)) } : undefined,
-    says: step ? `Step ${shownStep + 1}. ${explain(step)}${playing ? "" : ` ${effectOf(before, state)}`}` : `${c.n === 1 ? "The qubit starts" : `All ${c.n} qubits start`} at |0⟩, the arrow straight up. ${c.steps.length ? "Play the circuit, or go forward one step." : "Tap a gate below, or a circuit to try: it plays straight away."}`,
+    says: `${c.note ? `${c.note} ` : ""}${step ? `${c.tally ? "This time" : `Step ${shownStep + 1}. ${explain(step)}`}${playing ? "" : ` ${effectOf(before, state, step)}`}`.trimEnd() : `${c.n === 1 ? "The qubit starts" : `All ${c.n} qubits start`} at |0⟩, the arrow straight up. ${c.steps.length ? "Play the circuit, or go forward one step." : "Tap a gate below, or a circuit to try: it plays straight away."}`}`,
   };
 }

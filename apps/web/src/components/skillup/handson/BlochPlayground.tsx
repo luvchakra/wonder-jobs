@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useReducer, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Play, SkipBack } from "lucide-react";
-import { circuit, EMPTY, explain, FIXED_GATES, oddsOf, PAIR_GATES, PRESETS, readState, sceneOf, stepName, TURN_GATES, type Circuit, type QubitCount, type State, type Step } from "@/domain/skills/bloch";
+import { ChevronLeft, ChevronRight, Gauge, Play, SkipBack, Trash2 } from "lucide-react";
+import { circuit, currentStep, EMPTY, explain, FIXED_GATES, MAX_STEPS, oddsOf, PAIR_GATES, PRESETS, readState, sceneOf, stepName, TURN_GATES, type Circuit, type QubitCount, type State, type Step } from "@/domain/skills/bloch";
 import { Button, IconButton } from "@/components/common/Button";
 import { Chip, Segmented } from "@/components/common/Input";
 import { Fold } from "@/components/common/Fold";
@@ -13,6 +13,9 @@ const PINNED = "sticky z-10 top-[calc(var(--wj-top-h,4rem)+var(--row,0px)-var(--
 
 /** Beside the circuit, the odds stay under the balls as the learner scrolls to the gates. */
 const PINNED_ODDS = "@2xl:sticky @2xl:top-[calc(min(24vh,260px)+6.5rem)] [@media(max-height:700px)]:!static";
+
+/** The luck of a run's measurements. Drawn here, in the press: the circuit's own code stays the same every time. */
+const newLuck = () => Array.from({ length: MAX_STEPS }, () => Math.random());
 
 /** Three qubits to turn, and a circuit to build and play (owner's Bloch sphere playground, 2026-12-24). */
 export default function BlochPlayground() {
@@ -43,22 +46,22 @@ export default function BlochPlayground() {
           <QubitBall key={q} q={q} arrow={arrow} turning={scene.turning?.q === q ? scene.turning : undefined} turned={turned} crowded={c.n === 3} />
         ))}
       </ul>
-      <p aria-live="polite" aria-atomic className="mt-2 min-h-[7rem] rounded-[12px] bg-bg-soft px-3 py-2.5 leading-snug text-ink sm:min-h-[4rem]">
+      <p aria-live="polite" aria-atomic className="mt-2 min-h-[7.5rem] rounded-[12px] bg-bg-soft px-3 py-2.5 leading-snug text-ink sm:min-h-[4rem]">
         {scene.says}
       </p>
       <div className="@container mt-4">
         <div className="grid gap-x-6 gap-y-5 @2xl:grid-cols-[minmax(0,1fr)_240px]">
           <div className="min-w-0">
             <h3 className="text-[15px] font-semibold text-ink">Circuit</h3>
-            <Strip c={c} onJump={(to) => act({ do: "jump", to })} />
+            <Strip c={c} results={scene.results} onJump={(to) => act({ do: "jump", to })} onRemove={(at) => act({ do: "remove", at })} onMeasure={() => act({ do: "measure", luck: Math.random() })} />
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Button size="sm" disabled={!c.steps.length} icon={<Play className="size-4" aria-hidden />} onClick={() => act({ do: "play" })}>
+              <Button size="sm" disabled={!c.steps.length} icon={<Play className="size-4" aria-hidden />} onClick={() => act({ do: "play", luck: newLuck() })}>
                 Play all
               </Button>
               <IconButton size="lg" label="Back to the start" variant="outline" disabled={!c.pos && !playing} onClick={() => act({ do: "jump", to: 0 })} icon={<SkipBack className="size-4" aria-hidden />} />
               <IconButton size="lg" label="Back one step" variant="outline" disabled={!c.pos && !playing} onClick={() => act({ do: "back" })} icon={<ChevronLeft className="size-5" aria-hidden />} />
               <IconButton size="lg" label="Forward one step" variant="outline" disabled={playing || c.pos >= c.steps.length} onClick={() => act({ do: "forward" })} icon={<ChevronRight className="size-5" aria-hidden />} />
-              <Button size="sm" variant="ghost" disabled={!c.steps.length} onClick={() => act({ do: "undo" })}>
+              <Button size="sm" variant="ghost" disabled={!c.past.length} onClick={() => act({ do: "undo" })}>
                 Undo
               </Button>
               <Button size="sm" variant="ghost" disabled={!c.steps.length} onClick={() => act({ do: "clear" })}>
@@ -68,8 +71,7 @@ export default function BlochPlayground() {
                 size="sm"
                 variant="ghost"
                 onClick={() => {
-                  act({ do: "qubits", n: 1 });
-                  act({ do: "clear" });
+                  act({ do: "reset" });
                   setTurned((n) => n + 1);
                 }}
               >
@@ -86,14 +88,14 @@ export default function BlochPlayground() {
               ))}
             </div>
           </div>
-          <Results state={scene.state} />
+          <Results state={scene.state} measured={c.steps.flatMap((s, i) => (s.gate === "MEASURE" && scene.results.has(i) ? [`q${s.q} = ${scene.results.get(i)}`] : []))} />
         </div>
       </div>
       <div className="mt-5 grid gap-2">
         <Fold title="How to read the balls">
           <Pairs items={READING} />
         </Fold>
-        <Fold title="The gates as turns">
+        <Fold title="What each gate does">
           <Pairs items={TURNS} />
         </Fold>
       </div>
@@ -135,6 +137,14 @@ function Gates({ n, onQubits, onAdd }: { n: QubitCount; onQubits: (n: QubitCount
           <span className="w-10 tabular-nums text-ink">{degrees}°</span>
         </label>
       </div>
+      <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
+        <Button variant="secondary" aria-label={`Measure q${q}`} title={explain({ gate: "MEASURE", q, luck: 0 })} icon={<Gauge className="size-4" aria-hidden />} onClick={() => onAdd({ gate: "MEASURE", q, luck: Math.random() })} className="px-3 font-semibold">
+          Measure
+        </Button>
+        <Button variant="secondary" aria-label="Add divider" title={explain({ gate: "DIVIDER" })} icon={<span className="h-4 border-l-2 border-dashed border-current" aria-hidden />} onClick={() => onAdd({ gate: "DIVIDER" })} className="px-3 font-semibold">
+          Divider
+        </Button>
+      </div>
       {n > 1 && (
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           {/* Picking the other end's qubit swaps the two. */}
@@ -168,9 +178,18 @@ const Gate = ({ name, step, onAdd }: { name: string; step: Step; onAdd: (step: S
 
 const ROW = 44;
 
-/** The circuit, one column a step: press one to go to that point. Steps not played yet are pale. */
-function Strip({ c, onJump }: { c: Circuit; onJump: (to: number) => void }) {
+/** The circuit, one column a step: press one to go to that point, and to take that gate out. Steps not played yet are pale. */
+function Strip({ c, results, onJump, onRemove, onMeasure }: { c: Circuit; results: ReadonlyMap<number, 0 | 1>; onJump: (to: number) => void; onRemove: (at: number) => void; onMeasure: () => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const focusOn = useRef<number | null>(null);
+  const at = currentStep(c);
+  const current = c.steps[at];
+  // Taking out a gate can take the focused column or button with it: the keyboard goes on from the column now in its place.
+  useEffect(() => {
+    if (focusOn.current === null) return;
+    box.current?.querySelectorAll("button")[Math.min(focusOn.current, c.steps.length)]?.focus({ preventScroll: true });
+    focusOn.current = null;
+  }, [c.steps]);
   // Only the strip moves, sideways: the page stays where the learner is.
   useEffect(() => {
     const on = box.current?.querySelector<HTMLElement>('[aria-current="step"]');
@@ -181,9 +200,17 @@ function Strip({ c, onJump }: { c: Circuit; onJump: (to: number) => void }) {
     else if (from + width > seen + room) box.current.scrollLeft = from + width - room + 8;
   }, [c.pos, c.steps]);
   const qubits = Array.from({ length: c.n }, (_, k) => k);
-  const column = (to: number, label: string, cell: (q: number) => React.ReactNode, link?: [number, number]) => (
+  const column = (to: number, label: string, cell: (q: number) => React.ReactNode, link?: [number, number], divider?: boolean) => (
     <li key={to} className="shrink-0">
-      <button type="button" aria-current={c.pos === to ? "step" : undefined} onClick={() => onJump(to)} className={cn("relative block min-w-[44px] rounded-[10px] hover:bg-bg-soft", c.pos === to && "bg-brand-100 hover:bg-brand-100", to > c.pos && "opacity-50")}>
+      <button type="button" aria-current={c.pos === to ? "step" : undefined} onClick={() => onJump(to)}
+        aria-keyshortcuts={to ? "Delete" : undefined}
+        onKeyDown={(e) => {
+          if (!to || (e.key !== "Delete" && e.key !== "Backspace")) return;
+          e.preventDefault();
+          focusOn.current = to;
+          onRemove(to - 1);
+        }}
+        className={cn("relative block min-w-[44px] rounded-[10px] hover:bg-bg-soft", c.pos === to && "bg-brand-100 hover:bg-brand-100", to > c.pos && "opacity-50")}>
         <span className="sr-only">{label}</span>
         {link && <span aria-hidden className="absolute left-1/2 w-0.5 -translate-x-1/2 bg-brand-600" style={{ top: Math.min(...link) * ROW + ROW / 2, height: Math.abs(link[0] - link[1]) * ROW }} />}
         {qubits.map((q) => (
@@ -192,32 +219,71 @@ function Strip({ c, onJump }: { c: Circuit; onJump: (to: number) => void }) {
             <span className="relative">{cell(q)}</span>
           </span>
         ))}
+        {divider && <span aria-hidden className="absolute inset-y-0 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-ink-3" />}
       </button>
     </li>
   );
   return (
-    <div ref={box} className="relative mt-1 overflow-x-auto pb-2">
-      <div className="flex w-max">
-        <div aria-hidden className="pr-2 text-[13px] text-ink-3">
-          {qubits.map((q) => (
-            <span key={q} className="flex items-center" style={{ height: ROW }}>
-              q{q}
-            </span>
-          ))}
+    <>
+      <div ref={box} className="relative mt-1 overflow-x-auto pb-2">
+        <div className="flex w-max">
+          <div aria-hidden className="pr-2 text-[13px] text-ink-3">
+            {qubits.map((q) => (
+              <span key={q} className="flex items-center" style={{ height: ROW }}>
+                q{q}
+              </span>
+            ))}
+          </div>
+          <ol aria-label="Steps" className="flex">
+            {column(0, "Go to the start", () => (
+              <span className="bg-surface px-0.5 text-[12px] text-ink-3">|0⟩</span>
+            ))}
+            {c.steps.map((s, i) => column(i + 1, `Go to after step ${i + 1}: ${stepName(s)}${results.has(i) ? `, result ${results.get(i)}` : ""}`, (q) => <Mark step={s} q={q} result={results.get(i)} />, "control" in s ? [s.control, s.target] : undefined, s.gate === "DIVIDER"))}
+          </ol>
         </div>
-        <ol aria-label="Steps" className="flex">
-          {column(0, "Go to the start", () => (
-            <span className="bg-surface px-0.5 text-[12px] text-ink-3">|0⟩</span>
-          ))}
-          {c.steps.map((s, i) => column(i + 1, `Go to after step ${i + 1}: ${stepName(s)}`, (q) => <Mark step={s} q={q} />, "control" in s ? [s.control, s.target] : undefined))}
-        </ol>
       </div>
-    </div>
+      {/* Always its full height, so the gates below never move under a finger. */}
+      <div className="flex min-h-10 flex-wrap items-center gap-2 text-[13px] text-ink-3">
+        {current ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Trash2 className="size-4" aria-hidden />}
+            onClick={() => {
+              if (c.steps.length === 1) focusOn.current = 0;
+              onRemove(at);
+            }}
+          >
+            {/* A measurement has a second button beside this one, and a phone is narrow. */}
+            <span>
+              Remove <span className={cn(current.gate === "MEASURE" && "sr-only")}>{stepName(current)}</span>
+            </span>
+          </Button>
+        ) : c.steps.length ? (
+          "Tap a step to go to it or remove it."
+        ) : (
+          "The gates you add show here."
+        )}
+        {current?.gate === "MEASURE" && c.pos === c.goal && (
+          <Button size="sm" variant="secondary" onClick={onMeasure}>
+            Measure again
+          </Button>
+        )}
+      </div>
+    </>
   );
 }
 
 /** A step's sign on one qubit's wire. */
-function Mark({ step, q }: { step: Step; q: number }) {
+function Mark({ step, q, result }: { step: Step; q: number; /** A measurement's, once it's done. */ result?: 0 | 1 }) {
+  if (step.gate === "DIVIDER") return null;
+  if (step.gate === "MEASURE")
+    return step.q === q ? (
+      <span className={cn("flex h-8 min-w-[34px] items-center justify-center gap-1 rounded-[8px] border-[1.5px] px-1.5 text-[14px] font-semibold", result === undefined ? "border-ink-3 bg-surface text-ink-2" : "border-ink bg-ink text-white")}>
+        <Gauge className="size-4" aria-hidden />
+        {result}
+      </span>
+    ) : null;
   if (!("control" in step)) {
     if (step.q !== q) return null;
     return <span className="grid h-8 min-w-[34px] place-items-center rounded-[8px] border-[1.5px] border-brand-600 bg-surface px-1.5 text-[13px] font-semibold text-brand-700">{"degrees" in step ? `${step.gate} ${step.degrees}°` : step.gate}</span>;
@@ -229,13 +295,14 @@ function Mark({ step, q }: { step: Step; q: number }) {
 }
 
 /** The chance of every result if all the qubits were measured now, and the amplitude behind it. */
-function Results({ state }: { state: State }) {
+function Results({ state, measured }: { state: State; /** What each measurement so far gave, in order. */ measured: string[] }) {
   const { results, entangled } = readState(state);
   return (
     <section aria-label="Measurement odds" className={cn("min-w-0 self-start", PINNED_ODDS)}>
       <h3 className="text-[15px] font-semibold text-ink">Measurement odds</h3>
       <p className={cn("mt-1 text-[13px] font-semibold", results.length > 1 ? KIND.superposition : KIND.definite)}>{results.length > 1 ? `Superposition of ${results.length} possible results.` : `Definite: ${results[0]} every time.`}</p>
       {state.re.length > 2 && <p className={cn("text-[13px] font-semibold", entangled ? KIND.entangled : KIND.definite)}>{entangled ? "Entangled: the qubits can't be described one by one." : "Not entangled: each qubit has its own arrow."}</p>}
+      {measured.length > 0 && <p className="text-[13px] font-semibold text-ink">Measured: {measured.join(", ")}</p>}
       <ul className="mt-2 grid gap-1.5">
         {oddsOf(state).map((o) => (
           <li key={o.label} className="grid grid-cols-[48px_minmax(0,1fr)_40px] items-center gap-x-2 text-[13px] tabular-nums">
@@ -281,4 +348,6 @@ const TURNS: [string, string][] = [
   ["CNOT", "an X on the target where the control is 1"],
   ["CZ", "a sign flip where both are 1"],
   ["SWAP", "two qubits trade places"],
+  ["Measure", "gives 0 or 1 by the odds and leaves the qubit there, with any partner it settles"],
+  ["Divider", "a dashed line between stages: it changes nothing"],
 ];
