@@ -2332,6 +2332,96 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "strategy-for-leaders",
+    title: "Strategy for Leaders",
+    area: "Leadership",
+    summary: "Read your market, choose where to compete, and turn the strategy into goals, budgets and quarterly reviews.",
+    level: "advanced",
+    interests: ["management"],
+    skills: ["Strategic Planning", "Business Strategy", "Strategic Thinking", "Strategy Execution", "OKRs", "Competitive Analysis", "Leadership"],
+    status: "live",
+    modules: [
+      {
+        title: "Choose",
+        lessons: [
+          { id: "1.1", title: "What a strategy is, and is not", goal: "Tell a strategy from a vision, a target or a plan, and name the challenge that yours must answer.", seconds: 99, file: "1-1-what-a-strategy-is-and-is-not" },
+          { id: "1.2", title: "Read your market", goal: "Group customers by need, compare rivals and substitutes, and estimate the size of a market.", seconds: 101, file: "1-2-read-your-market" },
+          { id: "1.3", title: "Find your advantage", goal: "Test what you do better than rivals, and check with unit numbers that it earns money.", seconds: 107, file: "1-3-find-your-advantage" },
+          { id: "1.4", title: "Make the choice", goal: "Compare real options, test what must be true, and state what you will not do.", seconds: 106, file: "1-4-make-the-choice" },
+        ],
+      },
+      {
+        title: "Deliver",
+        lessons: [
+          { id: "2.1", title: "The one-page strategy", goal: "Write a strategy on one page that helps people to decide, and test whether they understand it.", seconds: 105, file: "2-1-the-one-page-strategy" },
+          { id: "2.2", title: "From strategy to goals", goal: "Turn a strategy into objectives and key results, and check that the teams' goals add up.", seconds: 116, file: "2-2-from-strategy-to-goals" },
+          { id: "2.3", title: "Move money and people to the priorities", goal: "Shift budget and key people to match the strategy, release money in stages, and explain a cut honestly.", seconds: 110, file: "2-3-move-money-and-people-to-the-priorities" },
+          { id: "2.4", title: "Review and adjust", goal: "Run a quarterly strategy review, read leading and lagging measures, and decide when to continue, adjust or stop.", seconds: 105, file: "2-4-review-and-adjust" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "leading-change",
+    title: "Leading Change",
+    area: "Leadership",
+    summary: "Make the case for a change, plan the first ninety days, work with resistance and make the new way last.",
+    level: "intermediate",
+    interests: ["management"],
+    skills: ["Change Management", "Change Leadership", "Organizational Change", "Transformation", "Business Transformation", "Leadership"],
+    status: "live",
+    modules: [
+      {
+        title: "Prepare the change",
+        lessons: [
+          { id: "1.1", title: "Why change fails, and what you own", goal: "Name the common reasons why a change fails, and list the parts that a leader can't hand over.", seconds: 106, file: "1-1-why-change-fails-and-what-you-own" },
+          { id: "1.2", title: "Make the case", goal: "Write a short case for change that says why, why now, and what happens if nothing changes.", seconds: 96, file: "1-2-make-the-case" },
+          { id: "1.3", title: "Who is affected, and how", goal: "Build an impact map that shows what changes for each group, how much, and what support it needs.", seconds: 101, file: "1-3-who-is-affected-and-how" },
+          { id: "1.4", title: "Build a coalition and plan ninety days", goal: "Choose a small group to lead the change with you, and write a ninety-day plan with clear decision points.", seconds: 101, file: "1-4-build-a-coalition-and-plan-ninety-days" },
+        ],
+      },
+      {
+        title: "Make it last",
+        lessons: [
+          { id: "2.1", title: "Tell people", goal: "Tell people what is known, what is not known, and when they will hear more.", seconds: 100, file: "2-1-tell-people" },
+          { id: "2.2", title: "Work with resistance", goal: "Find the reason behind resistance, decide what to change in the plan, and hold the line fairly.", seconds: 100, file: "2-2-work-with-resistance" },
+          { id: "2.3", title: "Lead through job losses with respect", goal: "Prepare a restructure properly, tell people directly and kindly, and support those who leave and those who stay.", seconds: 113, file: "2-3-lead-through-job-losses-with-respect" },
+          { id: "2.4", title: "Make it stick", goal: "Turn a change into a habit with routines, a few measures, and a date when the old way ends.", seconds: 91, file: "2-4-make-it-stick" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "executive-communication",
+    title: "Executive Communication",
+    area: "Leadership",
+    summary: "Brief executives and boards, answer hard questions, lead town halls and communicate in a crisis.",
+    level: "intermediate",
+    interests: ["management", "communication"],
+    skills: ["Executive Communication", "Board Presentations", "Executive Presence", "Crisis Communication", "Internal Communications", "Leadership", "Communication"],
+    status: "live",
+    modules: [
+      {
+        title: "Inform and persuade upwards",
+        lessons: [
+          { id: "1.1", title: "Think like an executive audience", goal: "Find the decision your senior audience must make, and open with your conclusion.", seconds: 104, file: "1-1-think-like-an-executive-audience" },
+          { id: "1.2", title: "The one-page briefing paper", goal: "Write a one-page paper that lets senior people compare options and make a decision.", seconds: 107, file: "1-2-the-one-page-briefing-paper" },
+          { id: "1.3", title: "Present to a board or leadership team", goal: "Use a short slot well, handle interruptions, and make each number mean something.", seconds: 100, file: "1-3-present-to-a-board-or-leadership-team" },
+          { id: "1.4", title: "Answer hard questions", goal: "Respond honestly when you don't know, when the numbers are bad, and when a senior person disagrees.", seconds: 104, file: "1-4-answer-hard-questions" },
+        ],
+      },
+      {
+        title: "Speak for the organisation",
+        lessons: [
+          { id: "2.1", title: "Set a message people can repeat", goal: "Write one clear sentence for your organisation, support it, and check that people can repeat it.", seconds: 111, file: "2-1-set-a-message-people-can-repeat" },
+          { id: "2.2", title: "Town halls and all-hands meetings", goal: "Plan a meeting for the whole organisation that gives meaning, takes real questions and leads to action.", seconds: 113, file: "2-2-town-halls-and-all-hands-meetings" },
+          { id: "2.3", title: "Communicate in a crisis", goal: "Issue a first statement with facts, action, advice and the next update, through one spokesperson.", seconds: 112, file: "2-3-communicate-in-a-crisis" },
+          { id: "2.4", title: "Presence in person and online", goal: "Use voice, pace, brevity and reliable facts so that people listen to you and trust what you say.", seconds: 106, file: "2-4-presence-in-person-and-online" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "sap-basics",
     title: "SAP Basics",
     area: "SAP",
