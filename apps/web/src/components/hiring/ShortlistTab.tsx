@@ -13,7 +13,7 @@ const TONE: Record<ShortlistStatus, "neutral" | "brand" | "success" | "warning">
  * a hiring manager (or owner) reads the report and decides — Interview or Pass. What each person can press comes
  * from their role, and the server checks it again.
  */
-export function ShortlistTab({ orgId, canEdit, canDecide, refresh }: { orgId: string; canEdit: boolean; canDecide: boolean; refresh: number }) {
+export function ShortlistTab({ orgId, verified, canEdit, canDecide, refresh }: { orgId: string; verified: boolean; canEdit: boolean; canDecide: boolean; refresh: number }) {
   const [entries, setEntries] = useState<ShortlistView[] | null>(null);
   const [filter, setFilter] = useState<"all" | "reported">(canDecide && !canEdit ? "reported" : "all");
   const load = useCallback(() => {
@@ -60,7 +60,7 @@ export function ShortlistTab({ orgId, canEdit, canDecide, refresh }: { orgId: st
             <li key={e.id} className="rounded-[16px] border border-line bg-surface p-4">
               <div className="flex flex-wrap items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold text-ink">{e.candidate?.displayName ?? "No longer open to recruiters"}</p>
+                  <p className="text-[15px] font-semibold text-ink">{e.candidate?.displayName ?? (verified ? "No longer open to recruiters" : "Shown once your company is verified")}</p>
                   <p className="text-[12px] text-ink-3">{[e.candidate?.headline, e.jobTitle ? `for ${e.jobTitle}` : "", `updated ${relativeTime(e.updatedAt)}`].filter(Boolean).join(" · ")}</p>
                 </div>
                 <Badge tone={TONE[e.status]}>{SHORTLIST_STATUS_LABEL[e.status]}</Badge>

@@ -33,6 +33,7 @@ describe("talent suggested for a job", () => {
 
   it("only for the caller's own workspace's job, and only people open to recruiters", async () => {
     const { org } = await H.createWorkspace(owner, { name: "Acme" });
+    await H.setCompanyVerified(org.id, true); // only a verified company reaches candidates
     const { org: theirs } = await H.createWorkspace(other, { name: "Beta" });
     const job = await H.saveJob(owner, org.id, { ...base, jobType: "full_time" });
     const theirJob = await H.saveJob(other, theirs.id, { ...base, jobType: "full_time" });

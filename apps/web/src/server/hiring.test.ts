@@ -22,8 +22,12 @@ const seeker: Session = { userId: "u-seek", tenantId: "u-seek", email: "seek@me.
 const job = { title: "Platform Engineer", location: "Bengaluru", workMode: "hybrid" as const, description: "Build and run our Kubernetes platform with the team, on call one week a month.", skills: ["Kubernetes", "Go"], applyUrl: "https://acme.com/jobs/1" };
 const profile = { displayName: "Sam S.", headline: "SRE with Kubernetes", seniority: "senior", yearsExperience: 7, skills: ["Kubernetes", "Terraform"], locations: ["Bengaluru"], workModes: ["hybrid"], summary: "" };
 
-async function workspace() {
+const setVerified = (id: string, verified: boolean) => table<{ id: string; verified: boolean }>("hiring_orgs").update({ id }, { verified });
+
+/** A company with its team; verified unless told otherwise, since only a verified one reaches candidates. */
+async function workspace(verified = true) {
   const { org } = await H.createWorkspace(owner, { name: "Acme" });
+  await setVerified(org.id, verified);
   for (const [s, role] of [
     [hm, "hiring_manager"],
     [rec, "recruiter"],
@@ -123,7 +127,7 @@ describe("jobs", () => {
     expect(j.status).toBe("draft");
     expect(await H.openJobs()).toEqual([]);
     await H.setJobStatus(hm, orgId, j.id, "open");
-    expect((await H.openJobs()).map((x) => [x.job.title, x.org.name, x.org.verified])).toEqual([["Platform Engineer", "Acme", false]]);
+    expect((await H.openJobs()).map((x) => [x.job.title, x.org.name, x.org.verified])).toEqual([["Platform Engineer", "Acme", true]]);
     await H.setJobStatus(owner, orgId, j.id, "closed");
     expect(await H.openJobs()).toEqual([]);
   });
@@ -185,6 +189,37 @@ describe("talent, shortlist and reports", () => {
   });
 });
 
+describe("only a verified company reaches candidates", () => {
+  const refused = { status: 403, message: expect.stringMatching(/Verify your company first/) };
+
+  it("refuses an unverified company every way to a job seeker, its Owner included", async () => {
+    const orgId = await workspace(false);
+    const j = await H.saveJob(hm, orgId, job);
+    await stateStore.put("u-seek", "wj.avatar", { data: Buffer.from("photo").toString("base64"), type: "image/png", updatedAt: "2026-11-20" });
+    const file = await resumeFileStore().save("u-seek", { filename: "sam.pdf", mime: "application/pdf", bytes: Buffer.from("%PDF-1.4 sam") });
+    await H.saveMyTalentProfile(seeker, { ...profile, showPhoto: true, resumeFileId: file.id });
+    for (const s of [owner, rec]) {
+      await expect(H.findTalent(s, orgId, "kubernetes", "")).rejects.toMatchObject(refused);
+      await expect(H.suggestTalentForJob(s, orgId, j.id)).rejects.toMatchObject(refused);
+      await expect(H.talentPhoto(s, orgId, "u-seek")).rejects.toMatchObject(refused);
+      await expect(H.talentResume(s, orgId, "u-seek")).rejects.toMatchObject(refused);
+      await expect(H.addToShortlist(s, orgId, "u-seek", "")).rejects.toMatchObject(refused);
+      await expect(H.startConversation(s, orgId, "u-seek", "Hi")).rejects.toMatchObject(refused);
+    }
+    await setVerified(orgId, true);
+    expect((await H.talentResume(rec, orgId, "u-seek")).bytes.toString()).toBe("%PDF-1.4 sam");
+  });
+
+  it("a company that loses its verification keeps its shortlist without the people's details", async () => {
+    const orgId = await workspace();
+    await H.saveMyTalentProfile(seeker, profile);
+    await H.addToShortlist(rec, orgId, "u-seek", "Strong");
+    await H.updateWorkspace(owner, orgId, { name: "Someone Else" });
+    await expect(H.findTalent(rec, orgId, "kubernetes", "")).rejects.toMatchObject(refused);
+    expect((await H.listShortlist(rec, orgId)).map((e) => [e.note, e.candidate])).toEqual([["Strong", null]]);
+  });
+});
+
 describe("messages", () => {
   it("lets a recruiter write to an open candidate, and the candidate reply, decline or block", async () => {
     const orgId = await workspace();
@@ -232,7 +267,6 @@ describe("talent profile", () => {
 describe("company details", () => {
   it("a verified company that changes its name or website goes back to unverified; saving the same details doesn't", async () => {
     const orgId = await workspace();
-    await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: orgId }, { verified: true });
     expect((await H.updateWorkspace(owner, orgId, { name: "Acme" })).verified).toBe(true);
     expect((await H.updateWorkspace(owner, orgId, { name: "Acme Corp" })).verified).toBe(false);
     await expect(H.updateWorkspace(rec, orgId, { name: "Mine now" })).rejects.toThrow(/can't do that/);
@@ -272,6 +306,17 @@ describe("verifying a company", () => {
     expect(workEmailMatches("owner@notacme.com", "acme.com")).toBe(false);
     expect(workEmailMatches("owner@gmail.com", "gmail.com")).toBe(false);
     expect(workEmailMatches(undefined, "acme.com")).toBe(false);
+  });
+
+  it("never counts a mail provider in any country, a throwaway address or a shared ending as a company", () => {
+    for (const d of ["yahoo.fr", "hotmail.co.uk", "live.in", "outlook.de", "yahoo.com.br", "qq.com", "mailinator.com", "yopmail.com", "web.de"]) expect([d, workEmailMatches(`a@${d}`, d)]).toEqual([d, false]);
+    expect(workEmailMatches("a@team.mailinator.com", "team.mailinator.com")).toBe(false);
+    expect(workEmailMatches("a@acme.co.in", "https://co.in")).toBe(false);
+    expect(workEmailMatches("a@acme.co.uk", "co.uk")).toBe(false);
+    // Real companies under those endings still do.
+    expect(workEmailMatches("a@acme.co.in", "acme.co.in")).toBe(true);
+    expect(workEmailMatches("a@golive.in", "golive.in")).toBe(true);
+    expect(workEmailMatches("a@acme.net", "https://www.acme.net")).toBe(true);
   });
 
   it("verifies at once by the Owner's own work email, and only an Owner", async () => {
