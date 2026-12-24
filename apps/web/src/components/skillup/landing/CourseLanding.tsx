@@ -131,7 +131,7 @@ function About(p: LandingProps & { series: CourseSeries | undefined }) {
         </p>
       </header>
 
-      <aside aria-label="Take this course" className="z-10 pt-4 lg:sticky lg:top-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-6 lg:self-start lg:pt-8">
+      <aside aria-label="Take this course" className="z-10 pt-4 lg:sticky lg:top-[calc(1.25rem+var(--tabs,0px))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-6 lg:self-start lg:pt-8">
         <CourseOfferCard {...p} written={written} />
       </aside>
 

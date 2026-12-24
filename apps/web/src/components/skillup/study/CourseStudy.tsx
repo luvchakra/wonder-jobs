@@ -78,7 +78,7 @@ export function CourseResources({ course, study }: { course: Course; study: Stud
   const all = study.files.find((f) => f.name.endsWith(".zip"));
   const href = (name: string) => `/api/skill-up/study/file?course=${encodeURIComponent(course.slug)}&file=${encodeURIComponent(name)}`;
   return (
-    <section id="resources" aria-labelledby="resources-title" className="min-w-0 scroll-mt-20 rounded-[18px] border border-line bg-surface p-4 md:p-5">
+    <section id="resources" aria-labelledby="resources-title" className="min-w-0 scroll-mt-[calc(5rem+var(--tabs,0px))] rounded-[18px] border border-line bg-surface p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2 id="resources-title" className="text-[17px] font-semibold text-ink">
           Resources
