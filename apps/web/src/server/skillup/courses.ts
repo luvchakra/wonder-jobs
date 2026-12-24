@@ -2302,6 +2302,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "leadership-skills",
+    title: "Leadership Skills",
+    area: "Leadership",
+    summary: "Lead yourself, then others: emotional intelligence, trust, influence, coaching and a team that speaks up.",
+    level: "beginner",
+    interests: ["management"],
+    skills: ["Leadership", "Leadership Development", "Team Leadership", "Emotional Intelligence", "Coaching", "Influencing", "Interpersonal Skills"],
+    status: "live",
+    modules: [
+      {
+        title: "Lead yourself",
+        lessons: [
+          { id: "1.1", title: "What leaders do", goal: "Explain what leadership produces, tell it apart from management, and find which part is missing in a team.", seconds: 105, file: "1-1-what-leaders-do" },
+          { id: "1.2", title: "Know yourself as a leader", goal: "Name your strengths and how they can be overused, ask for useful feedback on yourself, and act on it.", seconds: 95, file: "1-2-know-yourself-as-a-leader" },
+          { id: "1.3", title: "Emotional intelligence at work", goal: "Notice and name an emotion under pressure, choose your response, and ask about other people's feelings with care.", seconds: 91, file: "1-3-emotional-intelligence-at-work" },
+          { id: "1.4", title: "Adapt your style", goal: "Choose between directing, coaching, supporting and delegating by looking at the person's skill, their confidence and the risk.", seconds: 103, file: "1-4-adapt-your-style" },
+        ],
+      },
+      {
+        title: "Lead others",
+        lessons: [
+          { id: "2.1", title: "Build trust", goal: "Build trust through reliability, competence and openness, and repair it after a mistake.", seconds: 102, file: "2-1-build-trust" },
+          { id: "2.2", title: "Influence without authority", goal: "Win support from people who don't report to you by using a shared goal, evidence and a small first step.", seconds: 99, file: "2-2-influence-without-authority" },
+          { id: "2.3", title: "Coach with questions", goal: "Hold a short coaching conversation that moves from the goal to a next step the person chooses.", seconds: 96, file: "2-3-coach-with-questions" },
+          { id: "2.4", title: "Make it safe to speak up", goal: "Invite bad news with specific questions, respond so that people speak up again, and treat mistakes fairly.", seconds: 98, file: "2-4-make-it-safe-to-speak-up" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "sap-basics",
     title: "SAP Basics",
     area: "SAP",
@@ -2657,6 +2687,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Count costs and taxes", goal: "Find every charge, see what a yearly fee does over twenty years, and work out what's left after tax.", seconds: 102, file: "2-2-count-costs-and-taxes" },
           { id: "2.3", title: "Build steady habits", goal: "Explain what regular investing can and can't do, and set rules that prevent panic and chasing.", seconds: 114, file: "2-3-build-steady-habits" },
           { id: "2.4", title: "Write a plan and check who you deal with", goal: "Put your goal, limits and rules on one page, and verify a firm before you pay it.", seconds: 111, file: "2-4-write-a-plan-and-check-who-you-deal-with" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "stock-markets-and-trading-basics",
+    title: "Stock Markets and Trading Basics",
+    area: "Finance",
+    summary: "How markets, orders and prices work, what trading really costs, and how to control risk. General education, not investment advice.",
+    level: "beginner",
+    interests: ["finance"],
+    skills: ["Stock Market", "Trading", "Equity Trading", "Technical Analysis", "Derivatives", "Financial Markets"],
+    status: "live",
+    modules: [
+      {
+        title: "How the market works",
+        lessons: [
+          { id: "1.1", title: "How a stock market works", goal: "Explain what a share is, who handles a trade, and when you own what you bought.", seconds: 106, file: "1-1-how-a-stock-market-works" },
+          { id: "1.2", title: "Orders and prices", goal: "Read an order book, choose between order types, and explain spread and slippage.", seconds: 98, file: "1-2-orders-and-prices" },
+          { id: "1.3", title: "What moves prices", goal: "Explain how results, interest rates and news move prices, and adjust for dividends, splits and bonus shares.", seconds: 106, file: "1-3-what-moves-prices" },
+          { id: "1.4", title: "Read a price chart, and know its limits", goal: "Read candles, volume and an average on a chart, and judge how weak the evidence for prediction is.", seconds: 97, file: "1-4-read-a-price-chart-and-know-its-limits" },
+        ],
+      },
+      {
+        title: "Cost, risk and control",
+        lessons: [
+          { id: "2.1", title: "The real cost of trading and borrowing to trade", goal: "Work out the charges on a trade, and show how borrowing multiplies a loss.", seconds: 104, file: "2-1-the-real-cost-of-trading-and-borrowing-to-trade" },
+          { id: "2.2", title: "Futures and options: why most individuals lose", goal: "Explain futures and options, and use the regulator's figures to judge the odds.", seconds: 112, file: "2-2-futures-and-options-why-most-individuals-lose" },
+          { id: "2.3", title: "Control risk", goal: "Work out a position size from a chosen loss, and explain why large losses are hard to recover.", seconds: 98, file: "2-3-control-risk" },
+          { id: "2.4", title: "Test on paper, avoid fraud, and decide", goal: "Test a method without money, keep a journal, recognise fraud, and decide whether to trade.", seconds: 104, file: "2-4-test-on-paper-avoid-fraud-and-decide" },
         ],
       },
     ],

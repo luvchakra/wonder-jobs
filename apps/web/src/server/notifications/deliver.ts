@@ -39,7 +39,7 @@ export async function addToBell(tenantId: string, notice: Notice, now = new Date
   const doc = await readClientStateVersioned<{ notifications?: Notification[] }>(tenantId, "wj.career");
   // No career document yet (an account that never opened the app): nothing to add to; push and email still go.
   if (!doc) return;
-  await writeClientState(tenantId, "wj.career", doc.version, { notifications: addNotification(doc.state.notifications ?? [], notice, newId("ntf"), now.toISOString(), NOTIFICATION_CAP) }, { merge: true });
+  await writeClientState(tenantId, "wj.career", doc.version, { notifications: addNotification(doc.state.notifications ?? [], notice, newId("ntf"), now.toISOString(), NOTIFICATION_CAP) }, { merge: true, base: doc.state });
 }
 
 /** The nudge for something already in the bell: push, then email if no push reached anyone. */
