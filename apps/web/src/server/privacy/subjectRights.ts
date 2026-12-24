@@ -8,7 +8,7 @@ import { listSubscriptions } from "../push/subscriptions";
 import { billingStore, MemoryBillingStore } from "../billing/store";
 import { MemoryResumeFileStore, resumeFileStore } from "../resume/files";
 import { cancelUnpaidSubscriptions } from "../billing/service";
-import { consentHistory, forgetConsentsInMemory, privacyRequests, recordPrivacyRequest } from "./records";
+import { consentHistory, forgetConsentsInMemory, forgetNoticeAccepted, privacyRequests, recordPrivacyRequest } from "./records";
 import type { Session } from "../auth";
 import { ACCOUNT_DATA } from "./accountData";
 import { contactMessages } from "../feedback/feedback";
@@ -135,6 +135,7 @@ export async function eraseAccount(session: Session): Promise<EraseResult> {
       if (files instanceof MemoryResumeFileStore) files.removeTenant(tenantId);
       forgetConsentsInMemory(tenantId);
     }
+    forgetNoticeAccepted(tenantId);
   } catch (e) {
     routeFailed("privacy erasure failed", e);
     return { ok: false, status: 500, error: "Your account couldn't be fully deleted just now. Try again in a minute; if it keeps failing, contact us with the topic “Privacy request” and we'll finish it." };

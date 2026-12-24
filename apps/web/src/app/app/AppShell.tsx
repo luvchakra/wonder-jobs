@@ -12,7 +12,6 @@ import { useHydration } from "@/store/hydration";
 import { useCareerStore } from "@/store/career";
 import { useAuthStore } from "@/store/auth";
 import { PageLoading } from "@/components/common/States";
-import { PrivacyNoticeGate } from "@/components/privacy/PrivacyNoticeGate";
 import { useHelperSaves } from "@/components/extension/useHelperSaves";
 import { useScrollBars } from "@/wonderworks/chrome/useScrollBars";
 import { isJobsPage } from "@/modules/jobs/manifest";
@@ -69,7 +68,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <MobileNav />
-      <PrivacyNoticeGate />
       <Toaster />
     </StoreHydrator>
   );

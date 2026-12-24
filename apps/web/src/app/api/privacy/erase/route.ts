@@ -13,14 +13,14 @@ const Body = z.object({ confirm: z.literal(ERASE_PHRASE) }).strict();
 
 /** What deleting this account will do, in the person's own numbers: shown in the warning before they confirm. */
 export async function GET() {
-  const session = await requireSession();
+  const session = await requireSession({ beforeNotice: true });
   if (session instanceof NextResponse) return session;
   return NextResponse.json({ preview: await erasePreview(session.tenantId) }, { headers: { "cache-control": "no-store" } });
 }
 
 /** Delete the account and its data (GDPR Art. 17, DPDP s.12). See `eraseAccount` for what is kept and why. */
 export async function POST(req: Request) {
-  const session = await requireSession();
+  const session = await requireSession({ beforeNotice: true });
   if (session instanceof NextResponse) return session;
   const rl = rateLimit(`privacy-erase:${session.tenantId}`, { capacity: 3, refillPerSec: 1 / 600 });
   if (!rl.ok) return NextResponse.json({ error: "Too many attempts. Try again in a few minutes." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });

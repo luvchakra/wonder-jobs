@@ -2,6 +2,7 @@ import { test, expect, type APIRequestContext, type Locator, type Page } from "@
 import { CLEANUP_TIMEOUT_MS, createTestAccount, removeTestAccount, signInThroughUI, skipOnboardingIfShown, supabaseConfigured, type TestAccount } from "./fixtures/auth";
 import { openDescription } from "./utils/jobPage";
 import { expectKind } from "./utils/findMode";
+import { PRIVACY_NOTICE_VERSION } from "../src/content/privacy";
 
 /**
  * WorksLake journeys WJ-JL-001..040 (WorksLake spec §88). Everything here runs against real sources —
@@ -24,6 +25,8 @@ import { expectKind } from "./utils/findMode";
 
 const ADMIN = "/api/jobs-lake/admin";
 const PORTAL = "/platform/jobs-lake";
+/** A member's search waits for the privacy notice, so a test that searches by request accepts it first. */
+const acceptNotice = async (request: APIRequestContext) => expect((await request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age: "adult" } })).status()).toBe(200);
 const REMOTIVE_API = {
   endpoint: "https://remotive.com/api/remote-jobs?limit=30",
   queryParam: "search",
@@ -188,6 +191,7 @@ test.describe("WorksLake admin", () => {
 
   test("WJ-JL-020/022 health and source contribution come from recorded runs", async ({ page, request }) => {
     test.setTimeout(120_000);
+    await acceptNotice(request);
     // The WonderJobs client's own sequence: a search, then per-source relevant/strong counts.
     const search = await (await request.post("/api/jobs-lake/v1/search", { data: { query: { text: "product designer", locations: [] }, searchMode: "fast", limit: 50 } })).json();
     const ok = search.sources.find((s: { outcome: string }) => s.outcome === "ok");
@@ -230,6 +234,7 @@ test.describe("WorksLake protocol", () => {
 
   test("WJ-JL-028/035/036/037 REST results are valid canonical opportunities with provenance; failures stay per source", async ({ request }) => {
     test.setTimeout(90_000);
+    await acceptNotice(request);
     const r = await (await request.post("/api/jobs-lake/v1/search", { data: { query: { text: "engineer", locations: ["Remote"] }, searchMode: "balanced", limit: 100 } })).json();
     expect(r.protocolVersion).toBe("1.0");
     expect(r.metadata.sourcesPlanned).toBeGreaterThan(0);
@@ -251,6 +256,7 @@ test.describe("WorksLake protocol", () => {
 
   test("WJ-JL-004 the stream emits real events, ending with the full response", async ({ request }) => {
     test.setTimeout(90_000);
+    await acceptNotice(request);
     const res = await request.post("/api/jobs-lake/v1/search/stream", { data: { query: { text: "designer", locations: [] }, searchMode: "fast", limit: 30 } });
     expect(res.headers()["content-type"]).toContain("ndjson");
     const events = (await res.text()).trim().split("\n").map((l) => JSON.parse(l));
