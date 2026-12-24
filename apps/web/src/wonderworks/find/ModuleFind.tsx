@@ -76,6 +76,8 @@ export interface ModuleFindProps<L extends { id: string }> {
    * words where listings are people (Co-founders); nothing where a search says something about someone's health (Therapists).
    */
   aiReads?: "search" | "words" | "nothing";
+  /** Always shown between the search box and the results (e.g. Therapists' crisis helplines). */
+  notice?: React.ReactNode;
   /** The skills a listing asks for, so a course can say how many of the results ask for what it teaches. Keep it stable. */
   skillsOf?: (l: L) => string[];
 }
@@ -99,7 +101,7 @@ const NONE: string[] = [];
 const NO_VALUES: FacetValues = {};
 const set = (v: FacetValues) => Object.values(v).filter((x) => x !== undefined && x !== "").length;
 
-export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks, coursesAbout, skillsOf, aiReads = "search" }: ModuleFindProps<L>) {
+export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks, coursesAbout, skillsOf, aiReads = "search", notice }: ModuleFindProps<L>) {
   const store = moduleStore(module);
   const recent = store((s) => s.recentSearches);
   const forget = store((s) => s.forgetSearch);
@@ -344,6 +346,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
         )}
       </div>
 
+      {notice}
       {error ? (
         <ErrorState title="Couldn't search" body={error} />
       ) : !run ? (

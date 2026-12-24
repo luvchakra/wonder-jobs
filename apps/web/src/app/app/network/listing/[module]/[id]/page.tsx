@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MODULES } from "@/modules/registry";
+import { UrgentHelp } from "@/modules/therapists/components/UrgentHelp";
 import { ModuleIconTile } from "@/wonderworks/brand/tiles";
 import { SharedListingView } from "@/wonderworks/listing/SharedListingView";
 import { BackButton } from "@/components/network/community";
@@ -33,6 +34,7 @@ export default async function NetworkListingPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <BackButton fallback="/app/network" label="Back" className="mb-3" />
+      {l?.module === "therapists" && <UrgentHelp className="mb-4" />}
       {l ? (
         <SharedListingView l={l} tile={m && <ModuleIconTile m={m} />}>
           {m && (

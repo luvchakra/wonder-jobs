@@ -17,6 +17,7 @@ import { feeLabel, lengthLabel, modesLabel, telHref, type TherapistListing } fro
 import { useTherapistsStore } from "../store";
 import { FIT, useMatch } from "./Listing";
 import { RequestSession } from "./Request";
+import { UrgentHelp } from "./UrgentHelp";
 import { shareOf } from "../share";
 import { THERAPISTS_OUTSIDE } from "../outside";
 import { OutsideTracker } from "@/wonderworks/listing/OutsideProgress";
@@ -75,6 +76,7 @@ function Page({ l }: { l: TherapistListing }) {
       share={shareOf(l)}
       back={FIND}
       title={l.title}
+      notice={<UrgentHelp className="mb-4" />}
       actions={
         <Button variant="outline" size="sm" icon={<Bookmark className="size-4" fill={saved ? "currentColor" : "none"} aria-hidden />} aria-pressed={saved} onClick={() => toggle(l.id, l)}>
           {saved ? "Saved" : "Save"}

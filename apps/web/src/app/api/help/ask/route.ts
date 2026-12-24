@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { leaksInstructions, SYSTEM_GUARD } from "@/server/ai/systemPrompts";
 import { z } from "zod";
-import { HELP_FAQ, HELP_SECTIONS, bestFaq, searchHelp } from "@/content/help";
+import { HELP_FAQ, HELP_SECTIONS, bestFaq, crisisAnswer, searchHelp } from "@/content/help";
 import { rateLimit } from "@/server/rateLimit";
 import { requireSession } from "@/server/auth";
 import { loadPlatformAI, platformAI } from "@/server/providers/platform";
@@ -30,6 +30,8 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Ask a short question." }, { status: 400, headers: NO_STORE });
   const question = parsed.data.question;
+  const crisis = crisisAnswer(question);
+  if (crisis) return NextResponse.json({ answer: crisis.a, sectionId: crisis.section, sectionTitle: HELP_SECTIONS.find((s) => s.id === crisis.section)!.title, source: "guide" }, { headers: NO_STORE });
   const hits = searchHelp(question, 3);
   if (!hits.length) return NextResponse.json({ answer: "I couldn't find that in the guide. Try different words, or browse the sections below.", sectionId: null, sectionTitle: null, source: "guide" }, { headers: NO_STORE });
   const best = hits[0].section;
