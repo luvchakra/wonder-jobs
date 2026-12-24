@@ -67,7 +67,7 @@ describe("platform notification settings (Admin → Settings → Notifications)"
     expect(c.channels).toEqual({ push: false, email: true });
     expect(c.topics.matches.allowed).toEqual({ push: true, email: false });
     expect([c.messageEmailEveryMin, c.interviewLeadHours, c.followUpLeadHours]).toEqual([5, 48, 6]);
-    expect(Object.keys(c.topics)).toEqual(["messages", "interviews", "follow_ups", "matches", "searches", "applications", "saved_jobs"]);
+    expect(Object.keys(c.topics)).toEqual(["messages", "bookings", "interviews", "follow_ups", "matches", "searches", "applications", "saved_jobs"]);
     // A kind kept only in the bell can't be allowed push or email, whatever is saved.
     expect(cleanNotifyAdmin({ topics: { applications: { allowed: { push: true, email: true }, defaults: { push: true } } } }).topics.applications).toEqual({ allowed: { push: false, email: false }, defaults: { push: false, email: false } });
     // Saved before reminders were split: both kinds of reminder keep it.

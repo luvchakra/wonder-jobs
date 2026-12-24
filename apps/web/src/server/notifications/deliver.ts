@@ -2,7 +2,8 @@
  * How the server tells a person something (owner, 2026-10-22): the bell first — it's the record — then a push
  * to every browser they turned notifications on in, and an email when no push reached them — each only as far
  * as their choices (domain/notifications/prefs.ts) and the platform's settings (admin.ts) allow. Email is held to
- * one per key per `emailEveryMs` (a conversation's messages, say), so a busy thread doesn't fill an inbox.
+ * one per key per `emailEveryMs` (a conversation's messages, say), so a busy thread doesn't fill an inbox, and all of them
+ * together to a number a day (allowance.ts).
  * Nothing here throws: a message or a reminder is never lost because a channel had a bad minute.
  */
 import { addNotification, NOTIFICATION_CAP } from "@/domain/career/notifications";
@@ -16,6 +17,7 @@ import { readClientStateVersioned, writeClientState } from "@/server/clientState
 import { newId } from "@/lib/ids";
 import { topicOf } from "@/domain/notifications/prefs";
 import { bellFilter, loadNotifyContext } from "./prefs";
+import { takeNoticeEmail } from "./allowance";
 import { siteUrl } from "@/lib/siteUrl";
 
 const MAILED = "wj.mailed" as const;
@@ -26,6 +28,8 @@ export type Notice = Omit<Notification, "id" | "at" | "read">;
 export interface NudgeOptions {
   /** Email when no push reached them: one per key per `everyMs` (default: only ever once). */
   email?: { key: string; everyMs?: number };
+  /** What push and email say instead of the title, when the title is only for the person signed in. */
+  discreetTitle?: string;
 }
 
 export interface DeliveryOutcome {
@@ -43,7 +47,8 @@ export async function addToBell(tenantId: string, notice: Notice, now = new Date
 }
 
 /** The nudge for something already in the bell: push, then email if no push reached anyone. */
-export async function nudge(tenantId: string, notice: Notice, opts: NudgeOptions = {}, now = new Date()): Promise<DeliveryOutcome> {
+export async function nudge(tenantId: string, told: Notice, opts: NudgeOptions = {}, now = new Date()): Promise<DeliveryOutcome> {
+  const notice = opts.discreetTitle ? { ...told, title: opts.discreetTitle } : told;
   // Their choices for this kind of notification, inside the platform's settings (Admin → Settings → Notifications).
   const topic = topicOf(notice.category);
   const ctx = await loadNotifyContext(tenantId);
@@ -83,6 +88,7 @@ async function emailOnce(tenantId: string, notice: Notice, key: string, everyMs:
     if (last && (everyMs === undefined || now.getTime() - Date.parse(last) < everyMs)) return false;
     const to = await accountEmail(tenantId);
     if (!to) return false;
+    if (!(await takeNoticeEmail(topicOf(notice.category)))) return false;
     const mail = noticeEmail(notice, to.name, reason);
     const r = await sendMail({ to: to.email, subject: notice.title, ...mail });
     if (!r.sent) return false;

@@ -9,6 +9,7 @@ import { listTenantsWithDueReminders } from "./dueTenants";
 import { raiseDueReminders } from "./reminders";
 import { reminderLeads } from "@/domain/notifications/admin";
 import { loadNotifyAdmin } from "@/server/notifications/admin";
+import { REMINDER_EARLY_MS } from "@/domain/scheduler/settings";
 import { runEventReminders } from "@/server/events/calendar";
 
 export interface ReminderPassReport {
@@ -26,7 +27,7 @@ export async function runReminderPass(now: Date, maxTenants: number, deadline: n
   for (const tenantId of await listTenantsWithDueReminders(now, maxTenants)) {
     if (Date.now() > deadline) break;
     try {
-      const r = await raiseDueReminders(tenantId, now, leads);
+      const r = await raiseDueReminders(tenantId, now, leads, REMINDER_EARLY_MS);
       if (!r.raised) continue;
       report.tenants++;
       report.raised += r.raised;

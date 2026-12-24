@@ -18,7 +18,7 @@ import { table } from "../db/table";
 import { HiringError } from "../hiring";
 import { blockPerson, fileReport, hiddenFrom } from "../modules/safety";
 import { capabilityDecision } from "../modules/responses";
-import { deliver } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
 import { stateStore } from "../state";
 import { touchTenant } from "../supabase";
 
@@ -77,13 +77,12 @@ export const toProfile = (r: ProfileRow): NetworkProfile => ({
   updatedAt: r.updated_at,
 });
 
-/** Discreet on purpose: a lock screen may show it, so it names no one. */
-export async function tell(tenant: string, title: string, href: string): Promise<void> {
-  try {
-    await deliver(tenant, { category: "recruiter_message", title, body: "Open WonderWorks to see it.", href, action: "Open" });
-  } catch {
-    // The change stands; a bell or push that couldn't go is not worth failing it for.
-  }
+/**
+ * Discreet on purpose: a lock screen may show it, so it names no one. Only a message (`conversation`: which one) is ever
+ * emailed, when no push reached them, spaced per conversation.
+ */
+export async function tell(tenant: string, title: string, href: string, conversation?: string): Promise<void> {
+  await tellLater({ tenantId: tenant, notice: { category: "recruiter_message", title, body: "Open WonderWorks to see it.", href, action: "Open" }, opts: conversation ? { email: { key: `network:${conversation}` } } : {} });
 }
 
 export const audit = (tenant: string, capability: Capability, id: string, event: string) => recordServerAudit(tenant, { actionId: `${capability}:${id}`, actionType: capability as never, event, detail: id });

@@ -13,6 +13,7 @@ export const NOTIFICATION_ACTION: Record<Notification["category"], string> = {
   materials_ready: "Review draft",
   job_closed: "See saved jobs",
   recruiter_message: "Open message",
+  booking_update: "Open",
 };
 
 const sameMessage = (a: Pick<Notification, "category" | "title" | "body">, b: Pick<Notification, "category" | "title" | "body">) => a.category === b.category && a.title === b.title && a.body === b.body;

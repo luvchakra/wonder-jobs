@@ -14,7 +14,7 @@ import { Chip } from "@/components/common/Input";
 import { NOTIFY_TOPICS, topicOf, type NotifyTopic } from "@/domain/notifications/prefs";
 
 /** Each kind's chip, short. */
-const TOPIC_CHIP: Record<NotifyTopic, string> = { messages: "Messages", interviews: "Interviews", follow_ups: "Follow-ups", matches: "Matches", searches: "Searches", applications: "Applications", saved_jobs: "Saved jobs" };
+const TOPIC_CHIP: Record<NotifyTopic, string> = { messages: "Messages", bookings: "Bookings", interviews: "Interviews", follow_ups: "Follow-ups", matches: "Matches", searches: "Searches", applications: "Applications", saved_jobs: "Saved jobs" };
 import { EmptyState, PageLoading } from "@/components/common/States";
 import { NeedsAttention, useAttentionRows } from "./NeedsAttention";
 
