@@ -76,6 +76,8 @@ Dataset `jobs`. Source of truth: `server/jobslake/registry.ts`, `domain/jobs/sou
 
 ### Current sources
 
+**Terms:** what each source's own terms say about commercial use, read 2026-12-24, is in [JOB_SOURCE_TERMS.md](JOB_SOURCE_TERMS.md). Where a note below differs, that file is newer.
+
 | Source | Kind | Access | Status | Notes |
 |---|---|---|---|---|
 | WonderWorks employers | WonderWorks | own | **Live** | Companies' own postings; unverified companies say so |
