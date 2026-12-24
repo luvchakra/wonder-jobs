@@ -123,7 +123,10 @@ export interface CronRun {
 
 export const MAX_CRON_RUNS = 60;
 
-/** The platform's cron jobs as `vercel.json` declares them (a unit test holds the two together). Times are UTC. */
+/**
+ * The platform's cron jobs as `vercel.json` declares them (a unit test holds the two together). Times are UTC. The gateway
+ * collection is one job here; the timer that starts it is COLLECTION_CRONS (domain/gateway/budget.ts).
+ */
 export const CRON_JOBS = [
   { id: "scheduled-runs", runner: "vercel", path: "/api/cron/scheduled-runs", schedule: "0 2 * * *", label: "Daily run", description: "Candidates' saved schedules, follow-up and interview reminders, activity digests, billing reconciliation and retention purges." },
   { id: "jobslake-companies", runner: "vercel", path: "/api/cron/jobslake-companies", schedule: "30 1 * * *", label: "Company refresh", description: "WorksLake's company directory from the last two weeks of postings, their posting counts and missing logos." },
@@ -131,7 +134,7 @@ export const CRON_JOBS = [
   { id: "application-reminders", runner: "vercel", path: "/api/cron/application-reminders", schedule: "30 3 * * *", label: "Application reminders", description: "Deletes career-site applications past their site's retention period, then reminds hiring teams of applications with no decision for two days (every two days, at most three times)." },
   // Runs on the GitHub Actions runner itself (.github/workflows/gateway-collect.yml, owner 2026-11-06: moved off Vercel for
   // CPU use); the route is the fallback the workflow calls until the runner's secrets are set.
-  { id: "gateway-collect", runner: "github", workflow: "gateway-collect.yml", path: "/api/cron/gateway-collect", schedule: "41 */3 * * *", label: "Gateway collection", description: "Collects the gateway sources that are live and due (robots and permission checked again each time), carries on an unfinished Setup job and, when switched on below, tests and activates the sources waiting on Sources → Import. When anything new arrives, every module's Find is refreshed with it. Runs every 3 hours on the GitHub Actions runner (gateway-collect.yml), not on Vercel; Import now on Sources → Import starts the same run." },
+  { id: "gateway-collect", runner: "github", workflow: "gateway-collect.yml", path: "/api/cron/gateway-collect", schedule: "41 */3 * * *", label: "Gateway collection", description: "Collects the gateway sources that are live and due (robots and permission checked again each time), carries on an unfinished Setup job and, when switched on below, tests and activates the sources waiting on Sources → Import. When anything new arrives, every module's Find is refreshed with it. Vercel's timer starts it every 3 hours on the GitHub Actions runner (gateway-collect.yml); GitHub's own schedule is the backup; Import now on Sources → Import starts the same run." },
   // Called by GitHub Actions (.github/workflows/reminders.yml): Vercel's plan runs its own crons once a day.
   { id: "reminders", runner: "github", workflow: "reminders.yml", path: "/api/cron/reminders", schedule: "17 * * * *", label: "Reminders", description: "Interview and follow-up reminders between daily runs, so one due this evening isn't raised tomorrow morning. Called by GitHub Actions; the daily run raises them too." },
 ] as const satisfies readonly { id: CronRun["job"]; runner: "vercel" | "github"; /** The GitHub Actions workflow that runs it (runner "github"). */ workflow?: string; path: string; schedule: string; label: string; description: string }[];

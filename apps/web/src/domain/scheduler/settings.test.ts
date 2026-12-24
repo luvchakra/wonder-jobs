@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { COLLECTION_CRONS } from "@/domain/gateway/budget";
 import { CRON_JOBS, SCHEDULER_DEFAULTS, cleanScheduler, describeCron, nextCronRun } from "./settings";
 
 describe("scheduler settings", () => {
@@ -13,7 +14,9 @@ describe("scheduler settings", () => {
 
   it("lists exactly the crons vercel.json declares", () => {
     const vercel = JSON.parse(readFileSync(join(__dirname, "../../../vercel.json"), "utf8")) as { crons: { path: string; schedule: string }[] };
-    expect(CRON_JOBS.filter((j) => j.runner === "vercel").map((j) => ({ path: j.path, schedule: j.schedule }))).toEqual(vercel.crons);
+    expect(CRON_JOBS.filter((j) => j.runner === "vercel").map((j) => ({ path: j.path as string, schedule: j.schedule as string })).concat(COLLECTION_CRONS)).toEqual(vercel.crons);
+    // Vercel's free plan refuses a deployment with a cron that runs more than once a day.
+    for (const c of vercel.crons) expect(c.schedule).toMatch(/^\d{1,2} \d{1,2} \* \* \*$/);
     // Each one GitHub Actions runs has the schedule its own workflow says, and names the route (the fallback the gateway
     // workflow calls; the one Reminders calls).
     for (const j of CRON_JOBS.filter((x) => x.runner === "github")) {

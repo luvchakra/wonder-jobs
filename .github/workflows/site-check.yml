@@ -21,12 +21,16 @@ jobs:
     env:
       SITE: ${{ vars.SITE_URL || 'https://works.wonderapps.biz' }}
     steps:
-      - name: What does District answer from here
+      - name: The home page and the database answer
         run: |
-          curl -sS https://api.ipify.org; echo
-          for ua in "WorksLakeGateway/1.0 (authorized public-source collection)" "curl/8"; do
-            for u in https://www.district.in/robots.txt https://www.district.in/events/ https://cdn.district.in/sitemap/event-detail-pages.xml; do
-              curl -sS -D /tmp/h -o /tmp/b --compressed -A "$ua" --max-time 30 -w "%{http_code} %{size_download} $u [$ua]\n" "$u" || true
-              grep -i "^server\|^cf-\|^x-\|^retry" /tmp/h || true; head -c 300 /tmp/b | tr '\n' ' '; echo
+          # Down means down three times, a minute apart: one slow answer is not an outage.
+          for path in / /api/health; do
+            for try in 1 2 3; do
+              code=$(curl -sS -o /dev/null --max-time 30 -w '%{http_code}' "$SITE$path") || true
+              echo "$path answered ${code:-nothing} (try $try)"
+              [ "$code" = 200 ] && continue 2
+              [ "$try" = 3 ] || sleep 60
             done
+            echo "::error::The live site is down: $path answered ${code:-nothing} three times."
+            exit 1
           done
