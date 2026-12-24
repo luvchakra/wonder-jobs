@@ -14,12 +14,13 @@ export type NudgeChannel = "push" | "email";
 
 const ALL = ["bell", "push", "email"] as const;
 export const NOTIFY_TOPICS = [
-  { id: "messages", label: "Messages", hint: "A company writes to you about a job, or a candidate replies", channels: ALL },
+  { id: "messages", label: "Messages", hint: "A company, a candidate, a connection, a co-founder, a buyer or a seller writes to you", channels: ALL },
+  { id: "bookings", label: "Bookings and deals", hint: "A booking, session, demo class, event or deal of yours changes, or an event is coming up", channels: ALL },
   { id: "interviews", label: "Interview reminders", hint: "Before an interview on one of your job applications", channels: ALL },
   { id: "follow_ups", label: "Follow-up reminders", hint: "When a follow-up or thank-you is due", channels: ALL },
   { id: "matches", label: "Strong matches", hint: "Jobs that fit you; push and email for scheduled searches", channels: ALL },
   { id: "searches", label: "Search results and problems", hint: "How a search went, or that it needs you; push and email for scheduled searches", channels: ALL },
-  { id: "applications", label: "Updates in every module", hint: "An application, booking, session, RSVP, deal or connection changes, or an AI draft is ready", channels: ["bell"] },
+  { id: "applications", label: "Updates in every module", hint: "An application or connection changes, or an AI draft is ready", channels: ["bell"] },
   { id: "saved_jobs", label: "Saved jobs closing", hint: "A job you saved is no longer open", channels: ["bell"] },
 ] as const satisfies readonly { id: string; label: string; hint: string; channels: readonly NotifyChannel[] }[];
 
@@ -30,9 +31,10 @@ const TOPIC = Object.fromEntries(NOTIFY_TOPICS.map((t) => [t.id, t])) as Record<
 /** Whether a kind of notification can go this way at all. */
 export const hasChannel = (topic: NotifyTopic, channel: NotifyChannel) => (TOPIC[topic].channels as readonly NotifyChannel[]).includes(channel);
 
-/** Everything in the bell; messages and reminders also by push and email; matches and searches by push (the daily activity email covers them). */
+/** Everything in the bell; messages, bookings and reminders also by push and email; matches and searches by push (the daily activity email covers them). */
 export const DEFAULT_NOTIFY_PREFS: NotifyPrefs = {
   messages: { bell: true, push: true, email: true },
+  bookings: { bell: true, push: true, email: true },
   interviews: { bell: true, push: true, email: true },
   follow_ups: { bell: true, push: true, email: true },
   matches: { bell: true, push: true, email: false },
@@ -62,6 +64,8 @@ export function topicOf(category: Notification["category"]): NotifyTopic {
   switch (category) {
     case "recruiter_message":
       return "messages";
+    case "booking_update":
+      return "bookings";
     case "interview_upcoming":
       return "interviews";
     case "follow_up_due":

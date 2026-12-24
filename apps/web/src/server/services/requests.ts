@@ -15,7 +15,8 @@
  */
 import type { Session } from "../auth";
 import { HiringError, requirePermission } from "../hiring";
-import { deliver, type Notice } from "../notifications/deliver";
+import type { Notice } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
 import { capabilityDecision, emailTeam, events, listings, newId, now, orgs, record, responses as allResponses, type ResponseRow as Row } from "../modules/responses";
 import { money } from "@/wonderworks/listing/terms";
 import { readTerms, SERVICES, type Lane } from "@/modules/services/domain";
@@ -29,15 +30,10 @@ export const requestDecision = (tenantId: string) => capabilityDecision(tenantId
 export const bookDecision = (tenantId: string) => capabilityDecision(tenantId, "services.book");
 
 const laneOf = (attrs: unknown): Lane => readTerms(attrs).lane ?? "local";
-const notice = (title: string, body: string, id: string): Notice => ({ category: "application_status", module: SERVICES, title, body, href: `${BOOKINGS}/${encodeURIComponent(id)}`, action: "Open Bookings" });
+const notice = (title: string, body: string, id: string): Notice => ({ category: "booking_update", module: SERVICES, title, body, href: `${BOOKINGS}/${encodeURIComponent(id)}`, action: "Open Bookings" });
 
-async function tell(tenantId: string, n: Notice) {
-  try {
-    await deliver(tenantId, n);
-  } catch {
-    // The move stands; a bell or push that couldn't go is not worth failing it for.
-  }
-}
+/** In their bell, then a push, or an email when no push reached them. */
+const tell = (tenantId: string, n: Notice) => tellLater({ tenantId, notice: n, opts: { email: { key: `services:${n.href}`, everyMs: 0 } } });
 
 /** Only the row still as it was read changes, so two presses at once apply once. */
 async function move(r: ResponseRow, where: Record<string, string>, to: { status?: ServiceStatus; deal?: Deal }): Promise<void> {

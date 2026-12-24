@@ -39,7 +39,7 @@ export function CourseReviews({ course, reviews: r, reload }: { course: Course; 
   const [reporting, setReporting] = useState<StoredReview>();
   const shown = all ? r.reviews : r.reviews.slice(0, FIRST);
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-20">
+    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-[calc(5rem+var(--tabs,0px))]">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id="reviews-title" className="flex items-center gap-2 text-[20px] font-semibold tracking-tight text-ink">
           {r.average ? (

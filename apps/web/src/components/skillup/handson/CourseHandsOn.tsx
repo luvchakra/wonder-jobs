@@ -58,7 +58,7 @@ export function CourseHandsOn({ course }: { course: Course }) {
   const box = useRef<HTMLElement>(null);
   const { full, toggle } = useFullScreen(box);
   return (
-    <section ref={box} id="hands-on" aria-labelledby="hands-on-title" data-full={full || undefined} className={cn("group/full min-w-0 bg-surface", full ? "fixed inset-0 z-[120] overflow-y-auto px-4 pb-6 md:px-8" : "scroll-mt-20 rounded-[18px] border border-line p-4 md:p-5")}>
+    <section ref={box} id="hands-on" aria-labelledby="hands-on-title" data-full={full || undefined} className={cn("group/full min-w-0 bg-surface", full ? "fixed inset-0 z-[120] overflow-y-auto px-4 pb-6 md:px-8" : "scroll-mt-[calc(5rem+var(--tabs,0px))] rounded-[18px] border border-line p-4 md:p-5")}>
       <div className={cn("flex min-h-10 items-center justify-between gap-3", full && "sticky top-0 z-10 -mx-4 bg-surface px-4 py-2 md:-mx-8 md:px-8")}>
         <h2 id="hands-on-title" className="text-[17px] font-semibold text-ink">
           Hands on

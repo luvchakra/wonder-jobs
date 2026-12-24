@@ -6,13 +6,14 @@ import { Button, IconButton } from "@/components/common/Button";
 import { Chip, Segmented } from "@/components/common/Input";
 import { Fold } from "@/components/common/Fold";
 import { cn } from "@/lib/cn";
+import { UNDER_TABS } from "@/components/skillup/pinned";
 import { KIND, QubitBall } from "./QubitBall";
 
-/** Under the app's top bar, and its module row where there is one; both slide away on a phone. On a desktop there is no bar. In full screen, under the section's own title row. Not on a phone on its side, where the balls would fill the screen. */
-const PINNED = "sticky z-10 top-[calc(var(--wj-top-h,4rem)+var(--row,0px)-var(--wj-top-hidden,0px))] lg:top-0 [[data-module-row]_&]:[--row:3.25rem] [@media(max-height:520px)]:static group-data-full/full:!top-14";
+/** Under the app's top bar and a series' tabs. In full screen, under the section's own title row. Not on a phone on its side, where the balls would fill the screen. */
+const PINNED = cn("sticky z-10 [@media(max-height:520px)]:static group-data-full/full:!top-14", UNDER_TABS);
 
 /** Beside the circuit, the odds stay under the balls as the learner scrolls to the gates. */
-const PINNED_ODDS = "@2xl:sticky @2xl:top-[calc(min(24vh,260px)+6.5rem)] [@media(max-height:700px)]:!static group-data-full/full:!static";
+const PINNED_ODDS = "@2xl:sticky @2xl:top-[calc(min(24vh,260px)+6.5rem+var(--tabs,0px))] [@media(max-height:700px)]:!static group-data-full/full:!static";
 
 /** The luck of a run's measurements. Drawn here, in the press: the circuit's own code stays the same every time. */
 const newLuck = () => Array.from({ length: MAX_STEPS }, () => Math.random());

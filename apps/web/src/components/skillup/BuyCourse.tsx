@@ -26,7 +26,7 @@ type Start = { state: "owned" } | { state: "pay"; orderId: string; amount: numbe
 
 /** The course's price and one press to buy it, with room for a coupon. */
 export function BuyCourse({ course, offer, code, bare }: { /** Inside a card of its own. */ bare?: boolean; course: Course; offer: CourseOffer; /** A coupon that came with the link. */ code?: string }) {
-  const box = bare ? "scroll-mt-20" : "mb-4 max-w-xl scroll-mt-20 rounded-[16px] border border-line bg-surface p-4";
+  const box = bare ? "scroll-mt-[calc(5rem+var(--tabs,0px))]" : "mb-4 max-w-xl scroll-mt-[calc(5rem+var(--tabs,0px))] rounded-[16px] border border-line bg-surface p-4";
   const [typing, setTyping] = useState(!!code);
   const [typed, setTyped] = useState(code ?? "");
   const [applied, setApplied] = useState<{ code: string; amount: number }>();

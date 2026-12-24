@@ -89,7 +89,7 @@ export async function sendMessage(s: Session, connectionId: string, body: string
   const row: MsgRow = { id: newId("nm"), connection_id: c.id, sender_tenant: s.tenantId, body: text, created_at: now() };
   await msgs().insert(row);
   await audit(s.tenantId, "network.message", row.id, "MESSAGE_SENT");
-  await tell(other(c, s.tenantId), "You have a new message from a connection", `/app/network/messages/${c.id}`);
+  await tell(other(c, s.tenantId), "You have a new message from a connection", `/app/network/messages/${c.id}`, c.id);
   return toMsg(row, s.tenantId);
 }
 
