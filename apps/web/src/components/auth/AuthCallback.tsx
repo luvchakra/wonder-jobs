@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { getSupabaseBrowser, rememberUser } from "@/lib/auth/browser";
+import { emailChangeNotice } from "@/lib/auth/emailChange";
 import { friendlyAuthError, isOtherBrowserError } from "@/lib/auth/friendly";
 import { PageLoading } from "@/components/common/States";
 import { Button } from "@/components/common/Button";
@@ -30,10 +31,13 @@ export function AuthCallback() {
       setError({ title: "We couldn't sign you in", message: friendlyAuthError(m), action: { href: recovery ? "/forgot-password" : "/sign-in", label: recovery ? "Send a new link" : "Back to sign in" } });
     };
     if (!sb) return fail("Sign-in isn't configured on this deployment.");
-    if (params.get("error_description")) return fail(params.get("error_description")!.replace(/\+/g, " "));
+    const emailChange = params.get("flow") === "email";
+    if (params.get("error_description") && !emailChange) return fail(params.get("error_description")!.replace(/\+/g, " "));
     const tokenHash = params.get("token_hash");
     const type = params.get("type");
     (async () => {
+      const notice = emailChange ? emailChangeNotice({ code, error: params.get("error_description") ?? params.get("error") }) : null;
+      if (notice) return setError({ ...notice, action: { href: "/app/profile", label: "Go to your account" } });
       if (tokenHash && type) {
         // Token-hash links (recovery, magic link, email confirmation) work on any device: no PKCE verifier needed.
         const { data, error: err } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: type as "recovery" | "magiclink" | "signup" | "email" | "invite" | "email_change" });
@@ -45,6 +49,14 @@ export function AuthCallback() {
       }
       if (code) {
         const { data, error: err } = await sb.auth.exchangeCodeForSession(code);
+        if (emailChange && (err || !data.session)) {
+          // Both links are opened, so the change is made. If this browser is signed in, its session picks up the new address.
+          const { data: again } = await sb.auth.refreshSession();
+          if (!again.session) return setError({ title: "Your sign-in email is changed", message: "Sign in with your new address to continue.", action: { href: "/sign-in", label: "Sign in" } });
+          rememberUser(again.session.user.id);
+          window.location.href = next;
+          return;
+        }
         if (err || !data.session) return fail(err?.message ?? "This link is no longer valid. Request a new one.");
         rememberUser(data.session.user.id);
       } else {
