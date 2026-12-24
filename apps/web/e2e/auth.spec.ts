@@ -89,8 +89,10 @@ test.describe("AUTH — landing and sign-up UI (no account needed)", () => {
     await page.getByLabel("Email").fill(uniqueTestEmail("nouser"));
     await page.getByLabel("Password", { exact: true }).fill("definitely-wrong-password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("alert")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole("alert")).not.toContainText(/stack|exception|at Object\./i);
+    // Next's own route announcer is an (empty) alert too, on the page or not depending on how fast the answer comes.
+    const alert = page.locator('[role="alert"]:not(#__next-route-announcer__)');
+    await expect(alert).toBeVisible({ timeout: 15_000 });
+    await expect(alert).not.toContainText(/stack|exception|at Object\./i);
     await expect(page).toHaveURL(/\/sign-in/);
   });
 
