@@ -2482,6 +2482,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "personal-finance-basics",
+    title: "Personal Finance Basics",
+    area: "Finance",
+    summary: "Budget, build an emergency fund, borrow carefully, insure your household and plan for goals. General education, not financial advice.",
+    level: "beginner",
+    interests: ["finance"],
+    skills: ["Personal Finance", "Budgeting", "Financial Literacy", "Financial Planning"],
+    status: "live",
+    modules: [
+      {
+        title: "Take control of your money",
+        lessons: [
+          { id: "1.1", title: "Know what you own, owe and spend", goal: "Work out your net worth and your monthly cash flow from your own records.", seconds: 104, file: "1-1-know-what-you-own-owe-and-spend" },
+          { id: "1.2", title: "Build a budget you can keep", goal: "Give every rupee of income a purpose, include yearly costs, and review the plan each month.", seconds: 104, file: "1-2-build-a-budget-you-can-keep" },
+          { id: "1.3", title: "Build an emergency fund", goal: "Set a target for emergency savings, decide where to keep the money, and build it in stages.", seconds: 101, file: "1-3-build-an-emergency-fund" },
+          { id: "1.4", title: "Borrow carefully and clear debt", goal: "Compare the full cost of a loan, choose a repayment order, and check your credit report.", seconds: 106, file: "1-4-borrow-carefully-and-clear-debt" },
+        ],
+      },
+      {
+        title: "Protect and plan",
+        lessons: [
+          { id: "2.1", title: "Interest, inflation and compounding", goal: "Calculate how interest builds up, and judge what inflation does to buying power.", seconds: 111, file: "2-1-interest-inflation-and-compounding" },
+          { id: "2.2", title: "Protect your household with insurance", goal: "Match each type of insurance to a risk, read the exclusions, and declare facts honestly.", seconds: 106, file: "2-2-protect-your-household-with-insurance" },
+          { id: "2.3", title: "Plan for goals and retirement", goal: "Turn a goal into an amount by a date, test a retirement plan, and understand tax in outline.", seconds: 99, file: "2-3-plan-for-goals-and-retirement" },
+          { id: "2.4", title: "Avoid money fraud and write your plan", goal: "Recognise the signs of fraud, act quickly if it happens, and write a one-page money plan.", seconds: 107, file: "2-4-avoid-money-fraud-and-write-your-plan" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "investing-basics",
     title: "Investing Basics",
     area: "Finance",
@@ -2507,6 +2537,36 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Count costs and taxes", goal: "Find every charge, see what a yearly fee does over twenty years, and work out what's left after tax.", seconds: 102, file: "2-2-count-costs-and-taxes" },
           { id: "2.3", title: "Build steady habits", goal: "Explain what regular investing can and can't do, and set rules that prevent panic and chasing.", seconds: 114, file: "2-3-build-steady-habits" },
           { id: "2.4", title: "Write a plan and check who you deal with", goal: "Put your goal, limits and rules on one page, and verify a firm before you pay it.", seconds: 111, file: "2-4-write-a-plan-and-check-who-you-deal-with" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "financial-modelling-basics",
+    title: "Financial Modelling Basics",
+    area: "Finance",
+    summary: "Build a linked three-statement forecast in a spreadsheet, check it, test scenarios and support a decision.",
+    level: "intermediate",
+    interests: ["finance", "data"],
+    skills: ["Financial Modelling", "Financial Modeling", "Financial Forecasting", "Forecasting", "Scenario Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Build the forecast",
+        lessons: [
+          { id: "1.1", title: "What a model is and how to lay it out", goal: "Explain what a financial model does, and lay one out with separate inputs, calculations and outputs.", seconds: 115, file: "1-1-what-a-model-is-and-how-to-lay-it-out" },
+          { id: "1.2", title: "Assumptions and a sales forecast", goal: "Write assumptions with a source, and build a sales forecast from the things that drive it.", seconds: 105, file: "1-2-assumptions-and-a-sales-forecast" },
+          { id: "1.3", title: "Costs, people and operating profit", goal: "Forecast variable, fixed and step costs, and calculate operating profit and its margin.", seconds: 110, file: "1-3-costs-people-and-operating-profit" },
+          { id: "1.4", title: "Working capital, equipment and loans", goal: "Calculate working capital from days, spread equipment cost over its life, and build a loan schedule.", seconds: 111, file: "1-4-working-capital-equipment-and-loans" },
+        ],
+      },
+      {
+        title: "Link, check and use it",
+        lessons: [
+          { id: "2.1", title: "Link the three statements", goal: "Link profit, cash flow and the balance sheet, so that one change moves through all three.", seconds: 118, file: "2-1-link-the-three-statements" },
+          { id: "2.2", title: "Check a model and find errors", goal: "Build automatic checks, trace the cause of an imbalance, and find errors that a balance check misses.", seconds: 112, file: "2-2-check-a-model-and-find-errors" },
+          { id: "2.3", title: "Scenarios and sensitivity", goal: "Test how results change under different assumptions, and show which inputs matter most.", seconds: 112, file: "2-3-scenarios-and-sensitivity" },
+          { id: "2.4", title: "Present the model and support a decision", goal: "Compare the options fairly, and present the answer, the assumptions and the risks on one page.", seconds: 111, file: "2-4-present-the-model-and-support-a-decision" },
         ],
       },
     ],
