@@ -130,7 +130,7 @@ export async function setListingAction(by: string, module: string, listingId: st
   const entry: ModerationEntry = { module, listingId, ...(title || state.entries[key]?.title ? { title: (title || state.entries[key]?.title)!.slice(0, 160) } : {}), action, by, ...(reason.trim() ? { reason: reason.trim().slice(0, 500) } : {}), at: new Date().toISOString() };
   state.entries[key] = entry;
   await save(state);
-  // Buy, Sell & Rent also marks a listing three people reported on its own row: showing it again takes that off.
+  // Buy & Sell also marks a listing three people reported on its own row: showing it again takes that off.
   const post = action === "restored" ? postOf(module, listingId) : null;
   if (post?.table === "marketplace_listings") await table<MarketRow>("marketplace_listings").update({ id: post.id, state: "hidden" }, { state: "open" });
   await audit(by, `listing.${action}`, undefined, { module, listingId, reason: entry.reason });
@@ -227,7 +227,7 @@ export interface ModerationRow {
   posted: boolean;
 }
 
-/** Buy, Sell & Rent's own Report files a listing under its bare id; Find and every action here know it as `mk_<id>`. */
+/** Buy & Sell's own Report files a listing under its bare id; Find and every action here know it as `mk_<id>`. */
 const findIdOf = (module: string, id: string) => (module === "marketplace" && !id.startsWith("mk_") ? `mk_${id}` : id);
 
 /** Every reported or acted-on listing, newest first: the report count and reasons (never who), and any decision. */

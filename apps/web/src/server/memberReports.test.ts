@@ -137,7 +137,7 @@ describe("reports about people, posts and messages", () => {
     expect(await C.listDiscussions(kunal, c.id)).toHaveLength(1);
   });
 
-  it("co-founder and Buy, Sell & Rent reports are there too; a reported conversation's messages aren't read out", async () => {
+  it("co-founder and Buy & Sell reports are there too; a reported conversation's messages aren't read out", async () => {
     const at = new Date().toISOString();
     await cofounders.msgs().insert({ id: "m1", connection_id: "c1", sender_tenant: "u-asha", body: "Pay me first", created_at: at });
     await cofounders.reports().insert({ id: "r1", reporter_tenant: "u-kunal", subject_kind: "message", subject_id: "m1", reason: "Asks for money", created_at: at });
@@ -154,7 +154,7 @@ describe("reports about people, posts and messages", () => {
     expect((await memberQueue()).find((r) => r.text === "a private line")).toMatchObject({ kind: "message", name: "Sana" });
   });
 
-  it("a Buy, Sell & Rent listing hidden by reports can be shown again, and stays shown", async () => {
+  it("a Buy & Sell listing hidden by reports can be shown again, and stays shown", async () => {
     const at = new Date().toISOString();
     await market.listings().insert({ id: "l1", seller_tenant: "u-s", seller_name: "Sana", seller_verified: false, title: "Study table", description: "", area: "", attrs: {}, state: "open", created_at: at, updated_at: at });
     for (const r of ["u-1", "u-2", "u-3"]) await reportMarketListing(person(r), "l1", "Looks like a scam");
