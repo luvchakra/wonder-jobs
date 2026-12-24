@@ -1,27 +1,42 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const db = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => ({ rpc: db.rpc }) }));
+vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
 
+import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
+import { stateStore } from "@/server/state";
 import { DAILY_NOTICE_EMAILS, takeNoticeEmail } from "./allowance";
 
-beforeEach(() => {
-  db.rpc.mockReset();
+const TODAY = new Date("2026-12-24T10:00:00Z");
+const KEY = "wj.noticecount" as const;
+const used = (sent: number) => stateStore.put(PLATFORM_TENANT, KEY, { day: "2026-12-24", sent, by: "x" });
+const count = async () => ((await stateStore.get(PLATFORM_TENANT, KEY))?.state as { sent: number }).sent;
+
+beforeEach(async () => {
+  vi.restoreAllMocks();
+  await stateStore.remove(PLATFORM_TENANT, KEY);
 });
 
 describe("the day's notification emails", () => {
-  it("stops at the limit, a little later for reminders, and leaves room for sign-in emails", async () => {
-    db.rpc.mockImplementation(async (_f: string, a: { p_max: number }) => ({ data: 220 < a.p_max, error: null }));
-    expect(await takeNoticeEmail("messages")).toBe(false);
-    expect(await takeNoticeEmail("bookings")).toBe(false);
-    expect(await takeNoticeEmail("interviews")).toBe(true);
-    expect(db.rpc).toHaveBeenCalledWith("notice_email_take", { p_max: DAILY_NOTICE_EMAILS.reminders });
+  it("stops at the limit, a little later for reminders, and starts again the next day", async () => {
+    await used(DAILY_NOTICE_EMAILS.most - 1);
+    expect(await takeNoticeEmail("messages", TODAY)).toBe(true);
+    expect(await takeNoticeEmail("messages", TODAY)).toBe(false);
+    expect(await takeNoticeEmail("bookings", TODAY)).toBe(false);
+    expect(await takeNoticeEmail("interviews", TODAY)).toBe(true);
+    await used(DAILY_NOTICE_EMAILS.reminders);
+    expect(await takeNoticeEmail("follow_ups", TODAY)).toBe(false);
+    expect(await takeNoticeEmail("messages", new Date("2026-12-25T00:01:00Z"))).toBe(true);
     // The mailbox sends 500 a day by SMTP, sign-in emails included.
     expect(DAILY_NOTICE_EMAILS.reminders).toBeLessThanOrEqual(250);
   });
 
+  it("counts emails sent at the same moment one by one", async () => {
+    await Promise.all([1, 2, 3].map(() => takeNoticeEmail("messages", TODAY)));
+    expect(await count()).toBe(3);
+  });
+
   it("still sends when the count can't be kept", async () => {
-    db.rpc.mockResolvedValue({ data: null, error: { message: "down" } });
-    expect(await takeNoticeEmail("messages")).toBe(true);
+    vi.spyOn(stateStore, "get").mockRejectedValue(new Error("down"));
+    expect(await takeNoticeEmail("messages", TODAY)).toBe(true);
   });
 });
