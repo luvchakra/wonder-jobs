@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent Find: one search of WorksLake's Marketplace dataset (module = 'marketplace'), turned into listings with
+ * Buy & Sell Find: one search of WorksLake's Marketplace dataset (module = 'marketplace'), turned into listings with
  * their terms, and the per-source provenance the person sees ("searched X across Y"). Anyone the viewer blocked, or who
  * blocked them, and the viewer's own listings never appear.
  */

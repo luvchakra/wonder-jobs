@@ -1,5 +1,5 @@
 /**
- * eBay's Browse API as a Buy, Sell & Rent source (US, UK, Australia, Canada and the larger EU marketplaces): live fixed-price
+ * eBay's Browse API as a Buy & Sell source (US, UK, Australia, Canada and the larger EU marketplaces): live fixed-price
  * items with the price, condition and link eBay states. Free self-serve keyset (https://developer.ebay.com), 5,000 calls a
  * day. Off until both the Client ID and the Client Secret are set ("Needs setup").
  *

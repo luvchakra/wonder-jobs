@@ -58,7 +58,7 @@ beforeEach(async () => {
   for (const p of [sana, bo, cy, dee]) await policy(p.tenantId);
 });
 
-describe("Buy, Sell & Rent and the person's own data rights", () => {
+describe("Buy & Sell and the person's own data rights", () => {
   it("the export holds the person's own data and nobody else's account id, name, contact or words", async () => {
     await world();
     const out = JSON.stringify(await exportMarketplace("u-sana"));

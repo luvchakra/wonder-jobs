@@ -5,7 +5,7 @@ export type SourceKind = "ats_board" | "json_api" | "mcp" | "feed" | "structured
 
 /**
  * Modules whose listings are job postings. Only they take an ATS board or a schema.org JobPosting page: those connectors
- * read job postings and nothing else, so offering them to Events or Buy, Sell & Rent would add a source that never finds a listing.
+ * read job postings and nothing else, so offering them to Events or Buy & Sell would add a source that never finds a listing.
  */
 export const JOB_POSTING_MODULES: readonly ModuleId[] = ["jobs", "internships", "teaching"];
 

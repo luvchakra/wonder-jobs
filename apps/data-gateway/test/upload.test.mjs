@@ -69,7 +69,7 @@ test("public business listings from open data: services and therapists only, and
   assert.equal(validateSource({ ...base, modules: ["services"], publicBusinesses: true }).publicBusinesses, true);
   assert.ok(validateSource({ ...base, modules: ["therapists"], publicBusinesses: true }));
   assert.throws(() => validateSource({ ...base, modules: ["cofounders"], publicBusinesses: true }), /only for services, therapists and marketplace/);
-  // A shop's or dealer's own public catalogue may feed Buy, Sell & Rent; a private seller never (that needs verified consent).
+  // A shop's or dealer's own public catalogue may feed Buy & Sell; a private seller never (that needs verified consent).
   assert.ok(validateSource({ ...base, modules: ["marketplace"], publicBusinesses: true }));
   assert.throws(() => validateSource({ ...base, modules: ["marketplace"] }), /Sensitive modules require/);
   const src = validateSource({ ...base, modules: ["services"], publicBusinesses: true, organizationOptional: true });

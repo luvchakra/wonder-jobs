@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent conversations, offers and deals: one thread per listing and buyer in `marketplace_threads`.
+ * Buy & Sell conversations, offers and deals: one thread per listing and buyer in `marketplace_threads`.
  *
  * - Starting a conversation, sending a message, making an offer, accepting one and sharing contact details are each the
  *   person's own press, gated by `resolveCapability` (marketplace.message / .offer / .accept / .share_contact, read from

@@ -1,5 +1,5 @@
 /**
- * Photo handling every module shares (Buy, Sell & Rent's listing photos, Events' cover): JPEG, PNG or WebP only, the type
+ * Photo handling every module shares (Buy & Sell's listing photos, Events' cover): JPEG, PNG or WebP only, the type
  * read from the file's own first bytes, and metadata (EXIF, GPS, camera and software tags, text chunks) stripped before
  * anything is stored, so a photo never leaks where it was taken. Storage and who may read a photo stay each module's own.
  */

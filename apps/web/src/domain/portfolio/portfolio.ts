@@ -352,7 +352,7 @@ export function careerSources(dna: CareerDNA): CareerItems {
 
 /**
  * What using a module says about someone, in words fit for a public page. Left out on purpose: Therapists (health is
- * private, so it is never even suggested) and Buy, Sell & Rent (shopping isn't an interest).
+ * private, so it is never even suggested) and Buy & Sell (shopping isn't an interest).
  */
 export const MODULE_INTERESTS: Record<string, string> = {
   events: "Events and meetups",

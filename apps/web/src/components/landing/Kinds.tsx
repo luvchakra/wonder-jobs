@@ -40,7 +40,7 @@ const POINTS: Record<string, { line: string; does: string[] }> = {
   },
   marketplace: {
     line: "Handicrafts and pre-loved items.",
-    does: ["List what you're selling with up to eight photos, a price and its condition; rentals aren't open yet", "Message the seller from the listing, make an offer and agree to meet; track it as Messaged, Offer, Visit, Done", "Report and Block on every listing and conversation, and no phone numbers or links go in a message"],
+    does: ["List what you're selling with up to eight photos, a price and its condition", "Message the seller from the listing, make an offer and agree to meet; track it as Messaged, Offer, Visit, Done", "Report and Block on every listing and conversation, and no phone numbers or links go in a message"],
   },
 };
 

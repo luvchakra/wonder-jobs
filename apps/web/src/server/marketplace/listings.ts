@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent listings: an individual seller's items in `marketplace_listings`, apart from every other module's rows.
+ * Buy & Sell listings: an individual seller's items in `marketplace_listings`, apart from every other module's rows.
  * Publishing is the seller's own press, gated by `resolveCapability` (marketplace.publish; a failed lookup asks) and audited
  * once per listing. The prohibited-items list and the no-contact-details rule run here on the server both when a listing is
  * saved and when it is published; a new account is rate-limited. The one cross-tenant read is open listings (public), minus

@@ -27,8 +27,8 @@ import { ScamWarning } from "./ScamWarning";
 import { shareOf } from "../share";
 
 const noop = () => () => undefined;
-const FIND = { href: "/app/m/marketplace", label: "Buy, Sell & Rent" };
-const SETTINGS = { href: "/app/m/marketplace/you/profile#settings", label: "Buy, Sell & Rent → You" };
+const FIND = { href: "/app/m/marketplace", label: "Buy & Sell" };
+const SETTINGS = { href: "/app/m/marketplace/you/profile#settings", label: "Buy & Sell → You" };
 
 /**
  * One listing's own page, on WonderWorks' listing page (wonderworks/listing/): photos, the head, "From the seller", then the
@@ -58,7 +58,7 @@ export function MarketPage({ id }: { id: string }) {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader back={FIND} title="Listing not found" />
-      <EmptyState title="This listing isn't in your results" body="It may have left your last search. Search again to find it." action={{ label: "Back to Buy, Sell & Rent", href: FIND.href }} />
+      <EmptyState title="This listing isn't in your results" body="It may have left your last search. Search again to find it." action={{ label: "Back to Buy & Sell", href: FIND.href }} />
     </div>
   );
 }

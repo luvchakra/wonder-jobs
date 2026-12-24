@@ -6,14 +6,14 @@ export const listingHref = (id: string) => `/app/m/marketplace/listing/${encodeU
 export const photoSrc = (listingId: string, photoId: string) => `/api/m/marketplace/listings/${encodeURIComponent(listingId)}/photos/${encodeURIComponent(photoId)}`;
 
 /**
- * Buy, Sell & Rent's manifest (docs/WONDERWORKS_PLATFORM.md §4, step 9). People list things to sell; others find, message and
+ * Buy & Sell's manifest (docs/WONDERWORKS_PLATFORM.md §4, step 9). People list things to sell; others find, message and
  * make offers. Sell only for now (rentals touch housing law and wait for the owner's say); no money moves through WonderWorks.
  * The one source is WonderWorks' own listings (server/marketplace/sources.ts); no outside classifieds site is read.
  * Conversations, offers and deals: domain.ts, server/marketplace/threads.ts; anti-scam rules: domain.ts and safety.ts.
  */
 export const marketplaceManifest: ModuleManifest = {
   id: "marketplace",
-  label: "Buy, Sell & Rent",
+  label: "Buy & Sell",
   hint: "Handicrafts & Pre-loved items",
   icon: "Store",
   accent: "peach",

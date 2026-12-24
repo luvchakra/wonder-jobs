@@ -23,7 +23,7 @@ export function refineListings(list: MarketListing[], v: FacetValues, sort: stri
 const search = (query: string, places: string[]) => call<FindRun<MarketListing>>("/api/m/marketplace/search", { body: { query, places } });
 
 /**
- * Buy, Sell & Rent Find: Jobs' Find with this module's own fields. The person's words (what they're looking for) and area,
+ * Buy & Sell Find: Jobs' Find with this module's own fields. The person's words (what they're looking for) and area,
  * searched across the module's own sources (WonderWorks listings). Opening the page searches nothing. Refine: category,
  * condition and a price ceiling.
  */

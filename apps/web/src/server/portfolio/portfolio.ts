@@ -68,7 +68,7 @@ async function ready<T>(work: () => Promise<T>): Promise<T> {
 type CareerDoc = { dna?: CareerDNA; courseLessonsWatched?: string[]; learningPath?: string[]; coursePrefs?: CoursePrefs };
 
 async function moduleUse(tenant: string): Promise<Record<string, ModuleUse>> {
-  // Only the modules that may suggest an interest are read at all (never Therapists or Buy, Sell & Rent).
+  // Only the modules that may suggest an interest are read at all (never Therapists or Buy & Sell).
   const read = await Promise.all(
     Object.keys(MODULE_INTERESTS).map(async (id) => {
       const s = await readClientState<{ saved?: object; responses?: object; recentSearches?: string[] }>(tenant, `wj.m.${id}` as StateStoreName).catch(() => undefined);

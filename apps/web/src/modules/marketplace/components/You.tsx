@@ -15,7 +15,7 @@ const noop = () => () => undefined;
 const MODE_TEXT: Record<PolicyMode, string> = { automatic: "Automatic", ask: "Ask me", off: "Off" };
 const SETTINGS = ["marketplace.message", "marketplace.offer", "marketplace.accept", "marketplace.share_contact", "marketplace.publish"] as const satisfies readonly Capability[];
 
-/** Buy, Sell & Rent → You: Jobs' You page with this module's rows under it: your area, the settings, and My listings. */
+/** Buy & Sell → You: Jobs' You page with this module's rows under it: your area, the settings, and My listings. */
 export function MarketplaceYou() {
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const saved = useMarketplaceStore(selectPersona);
@@ -23,7 +23,7 @@ export function MarketplaceYou() {
   return (
     <YouOverview
       module={{
-        label: "Buy, Sell & Rent",
+        label: "Buy & Sell",
         rows: [
           { href: "/app/m/marketplace/you/profile", label: "Your area", value: mounted && saved?.area ? saved.area : "Add it", icon: MapPin },
           { href: "/app/m/marketplace/you/profile#settings", label: CAPABILITY_META["marketplace.offer"].label, value: mounted ? MODE_TEXT[policy] : "", icon: Zap },
@@ -40,7 +40,7 @@ export function MarketplaceProfile() {
   const saved = useMarketplaceStore(selectPersona);
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Your Buy, Sell & Rent details" back={{ href: "/app/m/marketplace/you", label: "You" }} />
+      <PageHeader title="Your Buy & Sell details" back={{ href: "/app/m/marketplace/you", label: "You" }} />
       {mounted && <AreaForm key={saved ? "saved" : "new"} initial={saved ?? EMPTY_PERSONA} />}
       {mounted && <Settings />}
     </div>
@@ -76,7 +76,7 @@ function Settings() {
   const policy = useAutomationStore((s) => s.policy);
   const setCapability = useAutomationStore((s) => s.setCapability);
   return (
-    <section id="settings" aria-label="Buy, Sell & Rent settings" className="wj-card mt-3 scroll-mt-24 space-y-4 p-4">
+    <section id="settings" aria-label="Buy & Sell settings" className="wj-card mt-3 scroll-mt-24 space-y-4 p-4">
       {SETTINGS.map((key) => {
         const meta = CAPABILITY_META[key];
         return (

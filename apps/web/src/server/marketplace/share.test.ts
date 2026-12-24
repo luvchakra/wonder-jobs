@@ -39,7 +39,7 @@ beforeEach(async () => {
   await writeClientState(seller.tenantId, "wj.automation", POLICY_VERSION, { policy: { ...defaultPolicy(), "marketplace.publish": "automatic" }, defaultLevel: "guided" } as never);
 });
 
-describe("a Buy, Sell & Rent listing's public page (/s/marketplace/<id>)", () => {
+describe("a Buy & Sell listing's public page (/s/marketplace/<id>)", () => {
   it("an open listing of a person has one, with its details and never its photos or the seller's name", async () => {
     const l = await saveListing(seller, L);
     await addPhoto(seller, l.listingId, jpeg);
