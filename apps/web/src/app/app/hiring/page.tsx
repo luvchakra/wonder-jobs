@@ -199,7 +199,7 @@ function HiringPage() {
       {!ws.org.verified && (
         <p className="mb-4 flex flex-wrap items-start gap-x-2 gap-y-1 rounded-[14px] border border-warning-600/30 bg-warning-100/40 px-3 py-2 text-[12px] text-ink-2">
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning-600" aria-hidden />
-          <span className="min-w-0 flex-1">Not verified yet: your open jobs tell job seekers WonderWorks hasn&apos;t checked this company. {can(r, "org.manage") ? "Verifying takes a minute with a work email on your company's domain." : "An Owner can verify it."}</span>
+          <span className="min-w-0 flex-1">Not verified yet: your open jobs say so, and finding candidates opens once the company is verified. {can(r, "org.manage") ? "Verifying takes a minute with a work email on your company's domain." : "An Owner can verify it."}</span>
           {can(r, "org.manage") && (
             <button type="button" onClick={() => setVerifying(true)} className="font-semibold text-brand-600 hover:underline">
               Verify your company →
@@ -224,8 +224,8 @@ function HiringPage() {
       <Tabs value={tab} onChange={(t) => go(t)} items={tabs} label="Hiring" variant="underline" className="mb-4" />
       {tab === "jobs" && <JobsTab orgId={ws.org.id} canEdit={can(r, "jobs.edit")} canManage={can(r, "org.manage")} onApplicants={can(r, "applications.view") ? toApplications : undefined} />}
       {tab === "applications" && <ApplicationsTab orgId={ws.org.id} canDecide={can(r, "applications.decide")} openId={openApplication} jobId={applicationsJob} onJob={toApplications} />}
-      {tab === "talent" && <TalentTab orgId={ws.org.id} onShortlisted={() => setRefresh((n) => n + 1)} onMessaged={(id) => go("messages", id)} />}
-      {tab === "shortlist" && <ShortlistTab orgId={ws.org.id} canEdit={can(r, "shortlist.edit")} canDecide={can(r, "shortlist.decide")} refresh={refresh} />}
+      {tab === "talent" && <TalentTab orgId={ws.org.id} verified={ws.org.verified} onShortlisted={() => setRefresh((n) => n + 1)} onMessaged={(id) => go("messages", id)} />}
+      {tab === "shortlist" && <ShortlistTab orgId={ws.org.id} verified={ws.org.verified} canEdit={can(r, "shortlist.edit")} canDecide={can(r, "shortlist.decide")} refresh={refresh} />}
       {tab === "messages" && <MessagesTab orgId={ws.org.id} openId={openConversation} onOpen={(id) => go("messages", id)} refresh={refresh} />}
       {tab === "team" && <TeamTab orgId={ws.org.id} me={data.me} canManage={can(r, "org.manage")} onLeft={load} />}
     </div>

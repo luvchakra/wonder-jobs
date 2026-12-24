@@ -11,9 +11,15 @@ import { TalentCard, TalentProfileView } from "./TalentCard";
 
 /**
  * Find candidates: only job seekers who turned on "Open to recruiters", showing only what they chose to show.
- * Shortlist one for a job (with a note for the hiring managers) or write to them.
+ * Shortlist one for a job (with a note for the hiring managers) or write to them. Only for a verified company: the
+ * server refuses the rest, and the page's own note above says how to verify.
  */
-export function TalentTab({ orgId, onShortlisted, onMessaged }: { orgId: string; onShortlisted: () => void; onMessaged: (conversationId: string) => void }) {
+export function TalentTab({ verified, ...props }: { orgId: string; verified: boolean; onShortlisted: () => void; onMessaged: (conversationId: string) => void }) {
+  if (!verified) return <p className="rounded-[16px] border border-line bg-surface p-4 text-[14px] text-ink-3">Only verified companies can find candidates and open their résumés. Once this company is verified, you can search here.</p>;
+  return <TalentSearch {...props} />;
+}
+
+function TalentSearch({ orgId, onShortlisted, onMessaged }: { orgId: string; onShortlisted: () => void; onMessaged: (conversationId: string) => void }) {
   const [q, setQ] = useState("");
   const [place, setPlace] = useState("");
   const [matches, setMatches] = useState<TalentMatch[] | null>(null);

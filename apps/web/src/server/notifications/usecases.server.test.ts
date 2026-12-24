@@ -28,7 +28,7 @@ import { GET as settingsGET } from "@/app/api/notify-settings/route";
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
 import { readClientState, writeClientState } from "@/server/clientState";
-import { resetTablesForTests } from "@/server/db/table";
+import { resetTablesForTests, table } from "@/server/db/table";
 import { EMPTY_DNA } from "@/domain/career/types";
 import { PERSIST_VERSION } from "@/server/workflow/snapshot";
 import { raiseDueReminders } from "@/server/workflow/reminders";
@@ -211,6 +211,7 @@ describe("Recruiters, hiring workspaces", () => {
 
   it("N18 / N19 a company's message reaches the candidate; their reply reaches who started the thread", async () => {
     const { org } = await H.createWorkspace(owner, { name: "Acme" });
+    await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified: true });
     const inv = await H.inviteMember(owner, org.id, rec.email!, "recruiter");
     await H.acceptInvite(rec, inv.id);
     await H.saveMyTalentProfile(seeker, profile);
@@ -225,6 +226,7 @@ describe("Recruiters, hiring workspaces", () => {
 
   it("N18 a route's message answers once it's stored; the notification goes after the answer", async () => {
     const { org } = await H.createWorkspace(owner, { name: "Acme" });
+    await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified: true });
     const inv = await H.inviteMember(owner, org.id, rec.email!, "recruiter");
     await H.acceptInvite(rec, inv.id);
     await H.saveMyTalentProfile(seeker, profile);

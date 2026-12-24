@@ -20,7 +20,7 @@ vi.mock("@/server/notify", () => ({ sendMail: vi.fn(async () => ({ sent: true })
 vi.mock("@/server/notifications/deliver", () => ({ deliver: vi.fn(async () => ({ pushed: 0, emailed: false })) }));
 
 import type { Session } from "@/server/auth";
-import { resetTablesForTests } from "@/server/db/table";
+import { resetTablesForTests, table } from "@/server/db/table";
 import { writeClientState } from "@/server/clientState";
 import { defaultPolicy, POLICY_VERSION } from "@/domain/automation/policy";
 import { DEFAULT_TIERS } from "@/domain/network/network";
@@ -272,6 +272,7 @@ async function aWorldWithAsha() {
 
   // Hiring: Asha owns a workspace with Ravi; she posts a job, shortlists and writes to Meera, who is open to recruiters.
   const { org } = await H.createWorkspace(asha, { name: "Acme" });
+  await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified: true }); // only a verified company reaches candidates
   await H.acceptInvite(ravi, (await H.inviteMember(asha, org.id, ravi.email!, "owner")).id);
   const job = await H.saveJob(asha, org.id, { title: "Engineer", location: "Remote", workMode: "remote", description: "Build things with a small team, in TypeScript, for real customers.", applyUrl: "https://acme.test/jobs/1" } as never);
   await H.setJobStatus(asha, org.id, job.id, "open");
