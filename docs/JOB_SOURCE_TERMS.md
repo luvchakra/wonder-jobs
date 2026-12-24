@@ -66,4 +66,4 @@ These are public feeds meant for an employer's own careers page. Their documenta
 - **Other modules use some of the same companies.** Internships and Teaching also ask Adzuna, Internships reads apna, The Muse, Arbeitnow and Remotive, and the same terms apply there.
 - **Passing listings on.** Himalayas and Remotive forbid it. The WorksLake API serves only the ATS sources by default and no API key exists today; keep both off its list (`JOBSLAKE_API_SOURCE_IDS`).
 - **LinkedIn, Indeed, Naukri, foundit and TimesJobs** are registered but never read; see `PARTNER_INTEGRATIONS.md`.
-- Switching off a live source waits for the owner: owner decision `job-sources-terms`.
+- **Owner's decision (2026-12-24):** the seven live sources in section 1 stay on while the owner asks each for permission. Tracked as the owner decision `job-sources-terms`.
