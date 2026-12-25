@@ -7,14 +7,19 @@ import { ShowcaseSection } from "@/components/landing/Showcase";
 import { ControlSection } from "@/components/landing/OutcomeSections";
 import { KindFeatures, PostingSection, SameEverywhere } from "@/components/landing/Kinds";
 import { TrustSection } from "@/components/landing/TrustSection";
+import { publicFreeUntil } from "@/server/billing/freePeriod";
 
 export const metadata: Metadata = {
   title: "Features",
   description: "Everything WonderWorks does, kind by kind: jobs, internships, teaching, talent and services, therapists, co-founders, events and a marketplace — what you can do in each, how it is tracked, and what is the same everywhere.",
 };
 
+// As the home page: the free day is read from the plans.
+export const revalidate = 3600;
+
 /** Page two of two: every feature, stated plainly. Page one is the home page. */
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const freeUntil = await publicFreeUntil();
   return (
     <div className="bg-white text-ink">
       <MarketingNav />
@@ -38,7 +43,7 @@ export default function FeaturesPage() {
         <ProviderSection />
         <PostingSection />
         <TrustSection />
-        <FinalCTA />
+        <FinalCTA freeUntil={freeUntil} />
       </main>
       <MarketingFooter />
     </div>

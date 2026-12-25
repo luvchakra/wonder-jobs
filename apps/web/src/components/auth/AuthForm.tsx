@@ -13,6 +13,7 @@ import { JobTeaser, type PublicJobTeaser } from "./JobTeaser";
 import { getSupabaseBrowser, rememberUser } from "@/lib/auth/browser";
 import { friendlyAuthError } from "@/lib/auth/friendly";
 import { track } from "@/lib/analytics";
+import { FreeNotice } from "@/components/billing/FreeNotice";
 import { cn } from "@/lib/cn";
 import { safeNextPath } from "@/lib/safeRedirect";
 
@@ -26,7 +27,7 @@ const FEATURES = [
 const safeNext = (raw: string | null, fallback: string) => safeNextPath(raw, fallback);
 
 /** Sign-in / sign-up (spec §5.1 "Get Started" / "Already have an account? Sign in"). Email + password, or a magic link. */
-export function AuthForm({ mode, jobTeaser }: { mode: "sign-in" | "sign-up"; jobTeaser?: PublicJobTeaser | null }) {
+export function AuthForm({ mode, jobTeaser, freeUntil }: { mode: "sign-in" | "sign-up"; jobTeaser?: PublicJobTeaser | null; /** Sign-up: the last free day, while everything is free for everyone. */ freeUntil?: string | null }) {
   const params = useSearchParams();
   // A new account first picks the module it's here for (/start); Jobs then asks for the CV (AppShell), other modules don't.
   const next = safeNext(params.get("next"), mode === "sign-up" ? "/start" : "/app");
@@ -130,6 +131,7 @@ export function AuthForm({ mode, jobTeaser }: { mode: "sign-in" | "sign-up"; job
         <div className={cn("mt-5 w-full rounded-[24px] bg-white p-5 text-ink shadow-xl md:w-[420px] md:p-8", jobTeaser ? "md:mt-28" : "md:mt-0")}>
           <h2 className="text-[20px] font-semibold tracking-tight md:text-[22px]">{title}</h2>
           <p className="mt-0.5 text-[13px] text-ink-3">{sub}</p>
+          {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-3 rounded-[12px] bg-brand-50 px-3 py-2 text-[13px]" />}
 
           {sent ? (
             <div role="status" className="mt-6 rounded-[16px] bg-brand-50 p-4 text-sm text-ink-2">

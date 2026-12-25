@@ -105,12 +105,18 @@ export function launchGiftUntil(gift: LaunchGift, accountCreatedAt: string | und
   return until > now.getTime() ? new Date(until).toISOString() : null;
 }
 
-/** The gift in one line, for the landing page and sign-up ("Launch gift: Max is free until 31 March 2027…"), or null when it's off. */
-export function launchGiftLine(cfg: Pick<PlansConfig, "plans" | "launchGift">, now = new Date()): string | null {
+/** The last day everything is free for everyone ("31 March 2027"), or null when there's none or it has passed. */
+export function freeUntilDay(cfg: Pick<PlansConfig, "launchGift">, now = new Date()): string | null {
+  const gift = cfg.launchGift ?? DEFAULT_LAUNCH_GIFT;
+  const end = freeForAllEnd(gift);
+  if (!gift.on || end <= now.getTime()) return null;
+  return new Date(end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+}
+
+/** The gift in one line, for the landing page ("Launch gift: your first month of Max is free…"), or null when it's off. While `freeUntilDay` has a day, pages show FreeNotice instead. */
+export function launchGiftLine(cfg: Pick<PlansConfig, "plans" | "launchGift">): string | null {
   const gift = cfg.launchGift ?? DEFAULT_LAUNCH_GIFT;
   if (!gift.on) return null;
-  const end = freeForAllEnd(gift);
-  if (end > now.getTime()) return `Launch gift: ${cfg.plans[gift.plan].label} is free until ${new Date(end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}. No card needed.`;
   const span = gift.days === 30 ? "first month" : `first ${gift.days} days`;
   return `Launch gift: your ${span} of ${cfg.plans[gift.plan].label} is free. No card needed.`;
 }

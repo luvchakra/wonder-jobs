@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FreeNotice } from "@/components/billing/FreeNotice";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 
 /**
@@ -16,7 +17,7 @@ const WAYS = [
   "Spend less time searching. Wonder reads the sources, names each one, and leaves the choices to you.",
 ];
 
-export function QuietLanding({ gift = null }: { gift?: string | null }) {
+export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string | null; /** The last free day, while everything is free for everyone. */ freeUntil?: string | null }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white text-ink">
       <header className="mx-auto flex w-full max-w-[640px] items-center justify-between px-6 pt-6">
@@ -49,8 +50,8 @@ export function QuietLanding({ gift = null }: { gift?: string | null }) {
             Get started →
           </Link>
         </p>
-        {/* The launch gift (owner, 2026-11-28), one quiet line under the link. */}
-        {gift && <p className="mt-2 text-[14px] text-ink-3">{gift}</p>}
+        {/* Until when it's free (owner, 2026-12-26), else the launch gift (owner, 2026-11-28), quietly under the link. */}
+        {freeUntil ? <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-3" /> : gift && <p className="mt-2 text-[14px] text-ink-3">{gift}</p>}
       </main>
 
       <footer className="mx-auto w-full max-w-[640px] px-6 pb-6 text-[13px] text-ink-4">
