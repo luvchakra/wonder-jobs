@@ -2182,6 +2182,186 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "aws-basics",
+    title: "AWS Basics",
+    area: "Cloud and DevOps",
+    summary: "Run a small application on Amazon Web Services: access, servers, files, networks, databases, functions and cost.",
+    level: "beginner",
+    interests: ["cloud"],
+    skills: ["AWS", "Amazon Web Services", "Amazon Web Services (AWS)", "Amazon EC2", "Amazon S3", "AWS Lambda", "AWS IAM", "Cloud Computing", "Cloud Infrastructure"],
+    status: "live",
+    modules: [
+      {
+        title: "Find your way around",
+        lessons: [
+          { id: "1.1", title: "Accounts, Regions and the console", goal: "Explain what AWS is, how accounts, Regions and Availability Zones fit together, and the three ways to work with it.", seconds: 117, file: "1-1-accounts-regions-and-the-console" },
+          { id: "1.2", title: "Safe access with IAM", goal: "Protect the root user, choose the right identity for people and programs, and read a policy line by line.", seconds: 120, file: "1-2-safe-access-with-iam" },
+          { id: "1.3", title: "Servers with EC2", goal: "Describe the parts of an EC2 instance, start one safely, connect without open SSH, and choose between stop and terminate.", seconds: 113, file: "1-3-servers-with-ec2" },
+          { id: "1.4", title: "Files with S3", goal: "Store files in S3, keep them private, protect them with versions, and move old ones to a cheaper storage class.", seconds: 114, file: "1-4-files-with-s3" },
+        ],
+      },
+      {
+        title: "Run an application",
+        lessons: [
+          { id: "2.1", title: "A network with VPC", goal: "Design a small VPC with public and private subnets, and control its traffic with route tables and security groups.", seconds: 115, file: "2-1-a-network-with-vpc" },
+          { id: "2.2", title: "Databases: RDS and DynamoDB", goal: "Choose between RDS and DynamoDB, plan for failure and mistakes, and design a simple key.", seconds: 121, file: "2-2-databases-rds-and-dynamodb" },
+          { id: "2.3", title: "Lambda, API Gateway and events", goal: "Explain how a Lambda function starts, what it may do, and when to use something else.", seconds: 115, file: "2-3-lambda-api-gateway-and-events" },
+          { id: "2.4", title: "Watch, control cost and put it together", goal: "Monitor an application, control its cost, and explain a complete AWS design.", seconds: 118, file: "2-4-watch-control-cost-and-put-it-together" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "microsoft-azure-basics",
+    title: "Microsoft Azure Basics",
+    area: "Cloud and DevOps",
+    summary: "Run a small application on Microsoft Azure: subscriptions, access, web apps, storage, networks, databases and cost.",
+    level: "beginner",
+    interests: ["cloud"],
+    skills: ["Microsoft Azure", "Azure", "Microsoft Entra ID", "Azure App Service", "Azure Functions", "Azure SQL", "Cloud Computing", "Cloud Infrastructure"],
+    status: "live",
+    modules: [
+      {
+        title: "Find your way around",
+        lessons: [
+          { id: "1.1", title: "Tenants, subscriptions and resource groups", goal: "Describe how Azure is organised, and create a resource group in a suitable region.", seconds: 115, file: "1-1-tenants-subscriptions-and-resource-groups" },
+          { id: "1.2", title: "Safe access with Entra ID and roles", goal: "Give a person, a group or a program only the access that it needs.", seconds: 118, file: "1-2-safe-access-with-entra-id-and-roles" },
+          { id: "1.3", title: "Virtual machines and App Service", goal: "Choose between a virtual machine and App Service, and release a new version through a slot.", seconds: 109, file: "1-3-virtual-machines-and-app-service" },
+          { id: "1.4", title: "Storage accounts", goal: "Choose a storage service, an access tier and a redundancy option, and keep the files private.", seconds: 128, file: "1-4-storage-accounts" },
+        ],
+      },
+      {
+        title: "Run an application",
+        lessons: [
+          { id: "2.1", title: "Virtual networks", goal: "Plan a network with subnets and rules, and choose a load balancing service.", seconds: 124, file: "2-1-virtual-networks" },
+          { id: "2.2", title: "Azure SQL and Cosmos DB", goal: "Choose a database for each kind of data, restore one, and pick a good partition key.", seconds: 128, file: "2-2-azure-sql-and-cosmos-db" },
+          { id: "2.3", title: "Functions and containers", goal: "Choose between Azure Functions, Container Apps and Kubernetes, and set sensible scaling limits.", seconds: 115, file: "2-3-functions-and-containers" },
+          { id: "2.4", title: "Monitor, govern and put it together", goal: "Watch an application, control its cost and rules, and describe it in code.", seconds: 131, file: "2-4-monitor-govern-and-put-it-together" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "google-cloud-basics",
+    title: "Google Cloud Basics",
+    area: "Cloud and DevOps",
+    summary: "Run a small application on Google Cloud: projects, access, servers, storage, networks, BigQuery, Cloud Run and cost.",
+    level: "beginner",
+    interests: ["cloud"],
+    skills: ["Google Cloud Platform", "Google Cloud", "GCP", "BigQuery", "Cloud Run", "Compute Engine", "Cloud Computing", "Cloud Infrastructure"],
+    status: "live",
+    modules: [
+      {
+        title: "Find your way around",
+        lessons: [
+          { id: "1.1", title: "Projects, folders and regions", goal: "Explain how Google Cloud is organised, choose a region, and set up the command line.", seconds: 114, file: "1-1-projects-folders-and-regions" },
+          { id: "1.2", title: "Safe access with IAM", goal: "Give people and programs only the access they need, without using keys.", seconds: 115, file: "1-2-safe-access-with-iam" },
+          { id: "1.3", title: "Virtual machines with Compute Engine", goal: "Choose and create a virtual machine, connect to it safely, and run several as a group.", seconds: 115, file: "1-3-virtual-machines-with-compute-engine" },
+          { id: "1.4", title: "Files with Cloud Storage", goal: "Create a private bucket, choose its location and storage class, and move old files automatically.", seconds: 114, file: "1-4-files-with-cloud-storage" },
+        ],
+      },
+      {
+        title: "Run an application",
+        lessons: [
+          { id: "2.1", title: "A network with VPC", goal: "Plan a network with subnets and firewall rules, and control traffic in and out.", seconds: 114, file: "2-1-a-network-with-vpc" },
+          { id: "2.2", title: "Databases and BigQuery", goal: "Choose between Cloud SQL, Firestore and BigQuery, and keep the data that a query scans small.", seconds: 113, file: "2-2-databases-and-bigquery" },
+          { id: "2.3", title: "Cloud Run and events", goal: "Deploy a container to a web address, control how it scales, and connect services with events.", seconds: 116, file: "2-3-cloud-run-and-events" },
+          { id: "2.4", title: "Monitor, control cost and put it together", goal: "Watch the shop, get an early warning about cost, and explain the whole design.", seconds: 110, file: "2-4-monitor-control-cost-and-put-it-together" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "kubernetes-in-practice",
+    title: "Kubernetes in Practice",
+    area: "Cloud and DevOps",
+    summary: "Go beyond the basics: configuration, traffic, storage, scaling, access, Helm, GitOps and step-by-step troubleshooting.",
+    level: "advanced",
+    interests: ["cloud", "development"],
+    skills: ["Kubernetes", "Helm", "GitOps", "Kubernetes Administration", "Container Orchestration", "Gateway API", "DevOps", "Microservices"],
+    status: "live",
+    modules: [
+      {
+        title: "Run real workloads",
+        lessons: [
+          { id: "1.1", title: "Configuration and secrets", goal: "Pass settings and secrets to a workload in the right way, and make a change take effect.", seconds: 104, file: "1-1-configuration-and-secrets" },
+          { id: "1.2", title: "Bring traffic in", goal: "Route web traffic from outside the cluster to the right service, with TLS.", seconds: 109, file: "1-2-bring-traffic-in" },
+          { id: "1.3", title: "Storage and stateful workloads", goal: "Request storage that outlives a pod, and decide when a workload needs a StatefulSet.", seconds: 105, file: "1-3-storage-and-stateful-workloads" },
+          { id: "1.4", title: "Jobs, CronJobs and DaemonSets", goal: "Run a task once, on a schedule, or on every node.", seconds: 110, file: "1-4-jobs-cronjobs-and-daemonsets" },
+        ],
+      },
+      {
+        title: "Operate the cluster",
+        lessons: [
+          { id: "2.1", title: "Scale and schedule", goal: "Scale a deployment automatically, and keep it available when nodes go away.", seconds: 109, file: "2-1-scale-and-schedule" },
+          { id: "2.2", title: "Access and safe pods", goal: "Give each workload the least access it needs, and restrict what its pods can do.", seconds: 111, file: "2-2-access-and-safe-pods" },
+          { id: "2.3", title: "Package and release with Helm and GitOps", goal: "Release one package to several environments, return to an earlier version, and let Git control the cluster.", seconds: 109, file: "2-3-package-and-release-with-helm-and-gitops" },
+          { id: "2.4", title: "Troubleshoot step by step", goal: "Find the cause of a failing workload in a fixed order, and upgrade a cluster safely.", seconds: 110, file: "2-4-troubleshoot-step-by-step" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "server-automation-with-ansible",
+    title: "Server Automation with Ansible",
+    area: "Cloud and DevOps",
+    summary: "Set up and update many servers the same way: inventory, playbooks, templates, roles, secrets, tests and rolling updates.",
+    level: "intermediate",
+    interests: ["cloud", "development"],
+    skills: ["Ansible", "Configuration Management", "IT Automation", "Automation", "YAML", "Linux Administration", "DevOps"],
+    status: "live",
+    modules: [
+      {
+        title: "First playbooks",
+        lessons: [
+          { id: "1.1", title: "What configuration management does", goal: "Explain drift, desired state and idempotence, and describe how Ansible reaches a server.", seconds: 115, file: "1-1-what-configuration-management-does" },
+          { id: "1.2", title: "Inventory and first commands", goal: "Write an inventory with groups, test the connection, and run a command on several servers.", seconds: 108, file: "1-2-inventory-and-first-commands" },
+          { id: "1.3", title: "Write a playbook", goal: "Write a playbook that installs and configures a web server, and read the result of two runs.", seconds: 105, file: "1-3-write-a-playbook" },
+          { id: "1.4", title: "Variables, facts and templates", goal: "Keep values in group variables, use facts about each server, and generate a settings file from a template.", seconds: 106, file: "1-4-variables-facts-and-templates" },
+        ],
+      },
+      {
+        title: "Automation a team can trust",
+        lessons: [
+          { id: "2.1", title: "Handlers, conditions and loops", goal: "Restart a service only when needed, repeat or skip tasks, and decide what counts as a change or a failure.", seconds: 110, file: "2-1-handlers-conditions-and-loops" },
+          { id: "2.2", title: "Roles and collections", goal: "Organise tasks into a reusable role, set safe defaults, and install collections at pinned versions.", seconds: 107, file: "2-2-roles-and-collections" },
+          { id: "2.3", title: "Secrets and safe runs", goal: "Encrypt secrets with Ansible Vault, keep them out of the output, and preview and limit a change.", seconds: 108, file: "2-3-secrets-and-safe-runs" },
+          { id: "2.4", title: "Test, review and schedule", goal: "Check playbooks automatically, release one server at a time, and run a regular check for drift.", seconds: 112, file: "2-4-test-review-and-schedule" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "observability-in-practice",
+    title: "Observability in Practice",
+    area: "Cloud and DevOps",
+    summary: "Collect metrics, logs and traces with open-source tools, query them, build useful dashboards and send alerts that matter.",
+    level: "intermediate",
+    interests: ["cloud", "development"],
+    skills: ["Observability", "Prometheus", "PromQL", "Grafana", "OpenTelemetry", "Monitoring", "Distributed Tracing", "Site Reliability Engineering"],
+    status: "live",
+    modules: [
+      {
+        title: "Collect and query",
+        lessons: [
+          { id: "1.1", title: "How a metrics system works", goal: "Explain how an application's numbers reach a metrics system, and check that every target is being read.", seconds: 109, file: "1-1-how-a-metrics-system-works" },
+          { id: "1.2", title: "Metric types and good names", goal: "Choose a counter, gauge or histogram, name it well, and keep the number of time series under control.", seconds: 104, file: "1-2-metric-types-and-good-names" },
+          { id: "1.3", title: "Query with PromQL", goal: "Select time series, turn a counter into a rate, and calculate an error ratio for each route.", seconds: 104, file: "1-3-query-with-promql" },
+          { id: "1.4", title: "Latency and percentiles", goal: "Calculate a percentile from a histogram, know its limits, and store a slow query as a recording rule.", seconds: 109, file: "1-4-latency-and-percentiles" },
+        ],
+      },
+      {
+        title: "See, alert and trace",
+        lessons: [
+          { id: "2.1", title: "Dashboards people use", goal: "Design a dashboard that answers one question, reuse it with variables, and keep it in version control.", seconds: 103, file: "2-1-dashboards-people-use" },
+          { id: "2.2", title: "Alert rules and routing", goal: "Write an alert rule, send each alert to the right people, and prevent repeated or unnecessary messages.", seconds: 111, file: "2-2-alert-rules-and-routing" },
+          { id: "2.3", title: "Structured logs", goal: "Write logs that a machine can search, follow one request through them, and control what they contain and cost.", seconds: 114, file: "2-3-structured-logs" },
+          { id: "2.4", title: "Trace a request with OpenTelemetry", goal: "Create spans, pass the context between services, choose a sampling policy, and join traces with metrics and logs.", seconds: 116, file: "2-4-trace-a-request-with-opentelemetry" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "project-management-basics",
     title: "Project Management Basics",
     area: "Management",
