@@ -1,5 +1,5 @@
 import type { FindMode } from "@/domain/jobs/findMode";
-import type { WonderIntentType } from "./intent";
+import type { WonderIntent } from "./intent";
 
 /**
  * A question to answer, told apart from words to search listings for (owner, 2026-12-25: a question typed anywhere gets an
@@ -36,10 +36,6 @@ export function looksLikeQuestion(raw: string): boolean {
   return STARTS.test(q) || (words > 2 && /\?\s*$/.test(q));
 }
 
-/** Requests about the member's own search and applications: answered from their data, ahead of anything a model writes. */
-const OWN: ReadonlySet<WonderIntentType> = new Set(["today_priorities", "application_progress", "missing_skills", "applications_attention", "career_headline", "explain_why_not_shown", "explain_job", "prepare_strongest", "prepare_application"]);
-export const isOwnData = (type: WonderIntentType) => OWN.has(type);
-
 /** The words left when the asking is taken off ("tell me about quantum computing": "quantum computing"), to match courses with. */
 export function questionTopic(raw: string): string {
   return raw
@@ -50,9 +46,17 @@ export function questionTopic(raw: string): string {
     .replace(/[?.!\s]+$/, "");
 }
 
-/** Ask Wonder with a question in it. `answer`: they picked the answer themselves, whatever the words look like. `from`: the module whose Find it was typed in. */
-export function askHref(q: string, o: { answer?: boolean; from?: string } = {}): string {
-  return `/app/ask?q=${encodeURIComponent(q.trim())}${o.answer ? "&answer=1" : ""}${o.from ? `&from=${encodeURIComponent(o.from)}` : ""}`;
+/** An earlier question and its written answer, sent with a follow-up so "why?" makes sense. Never one answered from the member's own data. */
+export interface AskedBefore {
+  q: string;
+  a: string;
+}
+export const BEFORE_MAX = 3;
+export const BEFORE_CHARS = 1200;
+
+/** Ask Wonder with a question in it, answered there. `from`: the module whose Find it was typed in. */
+export function askHref(q: string, o: { from?: string } = {}): string {
+  return `/app/ask?q=${encodeURIComponent(q.trim())}${o.from ? `&from=${encodeURIComponent(o.from)}` : ""}`;
 }
 
 /** The kind of jobs a request's own words name ("part time", "freelance"), else Full Time: never the one opened last. */
@@ -66,6 +70,8 @@ export const jobsSearchHref = (words: string, mode: FindMode) => `/app/jobs?sear
 /** What `/api/ask` returns: a model's answer, or the crisis helplines, or null when none could be written. */
 export interface AskReply {
   answer: string | null;
+  /** The question was about the member's own search or applications: answer it from their data, in their browser. */
+  go?: WonderIntent;
   source?: "model" | "guide";
   /** The Help section the answer rests on, when the question was about using WonderWorks. */
   section?: { id: string; title: string };

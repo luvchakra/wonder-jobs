@@ -26,6 +26,8 @@ export interface SampleOptions {
    * the server, where the helper's decisions are read, and the page reloads so the app shows the same.
    */
   automation?: Partial<AutomationPolicy>;
+  /** Where a sample job's Apply leads instead (job id → address). */
+  applyUrls?: Record<string, string>;
   /** Work history to have instead of the sample's, from the first page on. */
   experience?: (sample: Experience[]) => Experience[];
 }
@@ -45,6 +47,11 @@ export async function openApp(page: Page, next = "/app", opts: SampleOptions = {
     const career = JSON.parse(seed["wj.career"]) as { state: { dna: { history: { experience: Experience[] } } } };
     career.state.dna.history.experience = opts.experience(career.state.dna.history.experience);
     seed["wj.career"] = JSON.stringify(career);
+  }
+  if (opts.applyUrls) {
+    const jobs = JSON.parse(seed["wj.jobs"]) as { state: { jobs: Record<string, { applyUrl: string; companyDomain?: string; lake?: unknown }> } };
+    for (const [id, url] of Object.entries(opts.applyUrls)) jobs.state.jobs[id] = { ...jobs.state.jobs[id], applyUrl: url, companyDomain: undefined, lake: undefined };
+    seed["wj.jobs"] = JSON.stringify(jobs);
   }
   await page.addInitScript(
     ({ userId: id, seed: s }) => {

@@ -14,19 +14,19 @@ export function ItemPage({ back, title, badge, children }: { back: { href: strin
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader back={back} title={title} actions={badge} />
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">{children}</div>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">{children}</div>
     </div>
   );
 }
 
 /** The item page's main column: what it is, then its timeline. */
 export function ItemMain({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-w-0 flex-col gap-4">{children}</div>;
+  return <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1">{children}</div>;
 }
 
-/** The item page's aside: its status and the one action it needs, then folds. */
+/** The item page's aside, left of the main column on a wide screen: its status and the one action it needs, then folds. */
 export function ItemAside({ children }: { children: React.ReactNode }) {
-  return <aside className="flex flex-col gap-4">{children}</aside>;
+  return <aside className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">{children}</aside>;
 }
 
 /** The item's head: the logo, the company and its facts, one line each; `children` (links, actions) go under them. */

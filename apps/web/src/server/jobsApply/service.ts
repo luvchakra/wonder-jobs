@@ -126,7 +126,7 @@ export async function create(tenantId: string, input: z.infer<typeof CreateSchem
   if (active && input.startOver) await mutateSession(tenantId, active.id, (s) => S.cancel(s, now, newNonce()));
 
   // Sensitive answers come from the server's own store, only for groups the candidate turned on — never from the client.
-  let session = S.createSession({ id: `jas_${crypto.randomBytes(9).toString("base64url")}`, tenantId, nonce: newNonce(), destination: dest, pack: { ...input.pack, sensitive: await packSensitive(tenantId) }, mode: input.mode, now, submit: input.submit });
+  let session = S.createSession({ id: `jas_${crypto.randomBytes(9).toString("base64url")}`, tenantId, nonce: newNonce(), destination: dest, pack: { ...input.pack, sensitive: await packSensitive(tenantId) }, mode: input.mode, now, submit: input.submit, guidedChosen: input.guidedChosen });
   // A job board's listing (arbeitnow): open the employer's page its Apply link leads to, not the listing (WJ-315).
   if (dest.type === "aggregator" && isFollowableBoard(dest.domain)) {
     const landed = await resolveListing(dest.url);
@@ -186,7 +186,7 @@ async function mintToken(tenantId: string, id: string): Promise<ApiResult> {
   if (s.status === "READY" || s.stopped) return err(409, "NOT_STARTED", "Start the application first.");
   try {
     const { token, expiresAt } = signHelperToken({ tenantId, sessionId: s.id, nonce: s.tokenNonce });
-    return ok({ token, expiresAt, sessionId: s.id, destination: { url: s.destination.url, domain: s.destination.domain, relatedDomains: s.destination.relatedDomains } });
+    return ok({ token, expiresAt, sessionId: s.id, destination: { url: s.destination.url, domain: s.destination.domain, relatedDomains: s.destination.relatedDomains, type: s.destination.type } });
   } catch {
     return err(503, "NOT_CONFIGURED", "The browser helper isn't configured on this deployment.");
   }
@@ -220,7 +220,7 @@ export function helperView(s: JobsApplySession, fill: FillDecision) {
     stopped: s.stopped,
     jobTitle: s.jobTitle,
     company: s.company,
-    destination: { domain: s.destination.domain, relatedDomains: s.destination.relatedDomains, provider: s.destination.provider },
+    destination: { domain: s.destination.domain, relatedDomains: s.destination.relatedDomains, provider: s.destination.provider, type: s.destination.type },
     approvedDomains: s.approvedDomains,
     fill,
     resume: s.pack.resume ? { filename: s.pack.resume.filename, templateId: s.pack.resume.templateId } : null,
@@ -245,7 +245,10 @@ function plan(s: JobsApplySession, host: string, decision: FillDecision, clicked
   const cloudSubmit = inCloud && !!s.cloud?.headless && s.submitOverride === "on";
   // A verification challenge on the page is the candidate's: the helper fills around it but presses nothing.
   const challenge = !!s.form?.signals.includes("captcha");
-  const submit = submitAllowed && !challenge && (!inCloud || cloudSubmit) && s.mode !== "guided" && !s.wonderSubmittedAt && submitReady(s, filling);
+  // A form reached through a job board was found by following the candidate's own click, not named by WonderWorks:
+  // the helper fills it, and the candidate, who can see whether it is the right job, presses Submit (WJ-1551).
+  const viaBoard = s.listingFollowed?.by === "helper";
+  const submit = submitAllowed && !challenge && !viaBoard && (!inCloud || cloudSubmit) && s.mode !== "guided" && !s.wonderSubmittedAt && submitReady(s, filling);
   return { allowed: true as const, fills: g.mappings.map((m) => ({ fieldId: m.fieldId, ...(m.file ? { file: m.file } : { value: m.value }) })), advance: s.mode !== "guided" && !challenge, submit, cloudSubmit: submit && inCloud };
 }
 
@@ -333,7 +336,7 @@ export async function helperEvents(ctx: HelperCtx, body: z.infer<typeof EventsSc
           s = S.approveDomain(s, e.host, now);
           break;
         case "LISTING_FOLLOWED":
-          s = S.followListing(s, e.url, now, e.note);
+          s = S.followListing(s, e.url, now, e.note, e.by);
           break;
       }
     }

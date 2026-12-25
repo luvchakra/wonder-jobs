@@ -104,7 +104,7 @@ function Templates() {
         </p>
       )}
       {!ready && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-start rounded-[14px] border border-line bg-surface p-4">
           <p className="text-[13px] text-ink-2">
             <strong className="text-ink">Add your work history to build your résumé.</strong> Templates render only what&apos;s in your Career Profile — your roles, education and contact details.
           </p>

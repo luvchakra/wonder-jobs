@@ -43,7 +43,7 @@ export function ReportListing({ module, id, title, what = "listing" }: { module:
   };
   return (
     <>
-      <div className="mt-4 flex justify-center">
+      <div className="mt-4 flex justify-center lg:justify-start">
         <button type="button" onClick={() => setOpen(true)} disabled={sent} className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3 hover:text-danger-600 hover:underline disabled:text-ink-4 disabled:no-underline">
           <Flag className="size-3.5" aria-hidden /> {sent ? "Reported" : `Report this ${what}`}
         </button>

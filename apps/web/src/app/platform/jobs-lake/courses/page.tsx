@@ -89,7 +89,7 @@ function Manager({ data }: { data: Data }) {
   const course = editing ? own.get(editing) : undefined;
 
   return (
-    <div className="flex max-w-5xl flex-col gap-4 pb-24">
+    <div className="flex max-w-4xl flex-col gap-4 pb-24">
       {!data.videosReady && (
         <Note tone="danger">
           Members can&apos;t open video courses until the course video keys are set in <Link href="/platform/jobs-lake/platform-keys" className="font-semibold underline">Platform keys</Link>.

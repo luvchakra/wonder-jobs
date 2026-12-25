@@ -17,7 +17,7 @@ export function TranslatedText({ id, heading, title, text, long, expanded, onTog
   const name = s ? TRANSLATE_LANGUAGES.find((l) => l.id === s.language)!.name : "";
   return (
     <>
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="mt-4 flex items-center justify-between gap-2 lg:justify-start">
         <h2 className="text-[15px] font-semibold text-ink">{heading}</h2>
         {translation.allowed && text.trim() && <LanguageMenu value={s?.language ?? null} busy={s?.status === "loading"} onChange={(v) => void translation.pick(v)} />}
       </div>
