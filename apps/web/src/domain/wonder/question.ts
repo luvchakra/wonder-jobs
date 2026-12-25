@@ -69,4 +69,6 @@ export interface AskReply {
   source?: "model" | "guide";
   /** The Help section the answer rests on, when the question was about using WonderWorks. */
   section?: { id: string; title: string };
+  /** AI is off or at its spending limit (Admin → Ask Wonder AI): what was found without it, never a model's words. */
+  free?: true;
 }

@@ -19,9 +19,11 @@ export const geminiAdapter: ServerProviderAdapter = {
       const detail = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
       throw classifyStatus("gemini", res.status, "Gemini", detail?.error?.message);
     }
-    const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } };
+    const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number } };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim();
     if (!text) throw new ServerProviderError("gemini", "invalid_response", "Gemini returned an empty response.");
-    return { text, model: req.model, inputTokens: data.usageMetadata?.promptTokenCount ?? 0, outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0 };
+    // Thinking is charged as output but counted apart.
+    const outputTokens = (data.usageMetadata?.candidatesTokenCount ?? 0) + (data.usageMetadata?.thoughtsTokenCount ?? 0);
+    return { text, model: req.model, inputTokens: data.usageMetadata?.promptTokenCount ?? 0, outputTokens };
   },
 };

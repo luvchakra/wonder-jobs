@@ -53,7 +53,9 @@ export function AskAnswer({ question }: { question: string }) {
     setReply(undefined);
     setAttempt((n) => n + 1);
   }, []);
-  const failed = error ?? (reply && !reply.answer ? "No answer came back this time." : null);
+  // AI is off or at its spending limit: not a failure, so nothing to try again.
+  const without = !!reply && !reply.answer && !!reply.free;
+  const failed = error ?? (reply && !reply.answer && !without ? "No answer came back this time." : null);
   const waiting = wanted && !reply && !error;
   return (
     <section aria-label="Answer" className="mt-3">
@@ -69,6 +71,8 @@ export function AskAnswer({ question }: { question: string }) {
               Try again
             </Button>
           </div>
+        ) : without ? (
+          <p className="text-[14px] text-ink-2">Written answers are paused right now. Courses on this topic and searches for it are below.</p>
         ) : reply?.answer ? (
           <>
             <div className="flex flex-col gap-2.5 text-[14.5px] leading-relaxed text-ink">
@@ -107,7 +111,7 @@ export function AskAnswer({ question }: { question: string }) {
           </>
         )}
       </div>
-      {reply?.source === "model" && !reply.section && (
+      {((reply?.source === "model" && !reply.section) || without) && (
         <ul className="mt-3">
           <CourseHints query={questionTopic(question)} titles={NO_TITLES} noun="jobs" module="jobs" settled ai={false} />
         </ul>
