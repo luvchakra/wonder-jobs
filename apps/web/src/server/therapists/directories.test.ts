@@ -153,6 +153,14 @@ describe("reading a directory from the gateway", () => {
     expect(gateway.calls[0]).toMatchObject({ sourceNames: [OSM_GATEWAY_NAME] });
   });
 
+  it("a source whose rows are mostly left out is read further, so its practices still fill the page", async () => {
+    const row = { ...SAMHSA, sourceName: dir("overture").gatewayName };
+    gateway.rows = Array.from({ length: 950 }, (_, i) => ({ ...row, id: `o_${i}`, title: i % 3 ? `Shubh Vivah Bureau ${i}` : `Mind Care Counselling Centre ${i}`, organization: "", canonicalUrl: `https://place${i}.example.org/`, attributes: { category: "mental_health", city: "Pune" } }));
+    const jobs = await fetchDirectory(dir("overture"), { query: "", locations: [] }, needsSetup);
+    expect(jobs.length).toBeGreaterThanOrEqual(200);
+    expect(jobs.every((j) => /Mind Care/.test(j.title))).toBe(true);
+  });
+
   it("says Needs setup when the gateway isn't configured, and is one source per directory", async () => {
     gateway.configured = false;
     const s = THERAPISTS_SOURCES.find((x) => x.id === "thp_samhsa")!;
