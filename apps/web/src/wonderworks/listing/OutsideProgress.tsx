@@ -108,7 +108,7 @@ export function OutsideProgress({ flow, value, pipelineHref, onSet, onClear }: {
           </li>
         )}
       </ol>
-      {value?.note && <p className="rounded-[10px] bg-bg-soft px-3 py-2 text-[13px] text-ink-2">{value.note}</p>}
+      {value?.note && <p data-as-written="" className="rounded-[10px] bg-bg-soft px-3 py-2 text-[13px] text-ink-2">{value.note}</p>}
       {next && (
         <Button full onClick={() => record(next)}>
           {next.prompt}

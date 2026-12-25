@@ -1,6 +1,4 @@
-import { ImageResponse } from "next/og";
-import { brandMarkDataUri } from "@/server/brandMark";
-import { envIconBand } from "@/server/envIconBand";
+import { iconImage } from "@/server/brandMark";
 
 export const runtime = "nodejs";
 
@@ -10,25 +8,4 @@ export const runtime = "nodejs";
  * the installed icon without any launcher mask (circle, squircle, rounded square) clipping it.
  * Served at a fixed path so manifest.ts can reference it.
  */
-export function GET() {
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#FFFFFF",
-          position: "relative",
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={brandMarkDataUri()} alt="" width={300} height={300} />
-        {envIconBand(512, Math.round(512 * 0.15))}
-      </div>
-    ),
-    { width: 512, height: 512 },
-  );
-}
+export const GET = () => iconImage(512, 300, { inset: Math.round(512 * 0.15), maskable: true });

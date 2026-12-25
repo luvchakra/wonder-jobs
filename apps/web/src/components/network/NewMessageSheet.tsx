@@ -57,8 +57,8 @@ export function NewMessageSheet({ onClose }: { onClose: () => void }) {
                 >
                   <MemberAvatar m={m} size={40} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-semibold text-ink">{m.name}</span>
-                    {m.headline && <span className="block truncate text-[12px] text-ink-3">{m.headline}</span>}
+                    <span data-as-written="" className="block truncate text-[14px] font-semibold text-ink">{m.name}</span>
+                    {m.headline && <span data-as-written="" className="block truncate text-[12px] text-ink-3">{m.headline}</span>}
                   </span>
                 </button>
               </li>

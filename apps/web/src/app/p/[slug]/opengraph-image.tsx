@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
 import { ACCENTS, ON_ACCENT, templateById } from "@/domain/portfolio/templates";
-import { brandMarkDataUri } from "@/server/brandMark";
+import { previewBrand } from "@/server/brandMark";
 import { portfolioPhoto, viewPortfolio } from "@/server/portfolio/portfolio";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const alt = "A portfolio on WonderWorks";
+export const alt = "A portfolio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -23,6 +23,7 @@ export default async function PortfolioImage({ params }: { params: Promise<{ slu
   const mode = t.palette.mode;
   // next/og reads PNG and JPEG, not WebP.
   const photo = c?.photo ? await portfolioPhoto(slug, null).then((p) => (p.mime === "image/webp" ? null : `data:${p.mime};base64,${p.bytes.toString("base64")}`), () => null) : null;
+  const brand = await previewBrand();
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: ACCENTS[c?.accent ?? "violet"][mode], color: ON_ACCENT[mode] }}>
@@ -34,7 +35,7 @@ export default async function PortfolioImage({ params }: { params: Promise<{ slu
           {photo && <img src={photo} alt="" width={260} height={260} style={{ width: 260, height: 260, borderRadius: 36, objectFit: "cover" }} />}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, fontWeight: 600 }}>
-          <img src={brandMarkDataUri()} alt="" width={44} height={44} />
+          <img src={brand.mark} alt="" width={44} height={44} />
           WonderWorks
         </div>
       </div>

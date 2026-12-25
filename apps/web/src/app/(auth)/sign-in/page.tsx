@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { WORK_MODE_LABEL } from "@/domain/jobs/types";
 import { publicJobTeaser } from "@/server/jobs/teaser";
+import { brandName } from "@/domain/platform/brand";
+import { loadBrand } from "@/server/platform/brand";
 
 /**
  * A shared job link redirects here, so this page's tags are what WhatsApp,
@@ -11,6 +13,7 @@ import { publicJobTeaser } from "@/server/jobs/teaser";
  * "Sign in" — the same real data the page itself teases below the form.
  */
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ next?: string }> }): Promise<Metadata> {
+  const brand = await loadBrand();
   const { next } = await searchParams;
   const job = await publicJobTeaser(next);
   if (!job) return { title: "Sign in" };
@@ -19,7 +22,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   // og:title/og:description on their own, and the root's opengraph-image stays attached.
   return {
     title: `${job.title} · ${job.company}`,
-    description: `${job.location} · ${WORK_MODE_LABEL[job.workMode]}${job.salary ? ` · ${job.salary}` : ""}. Shared from WonderWorks — sign in to see the full listing and your match.`,
+    description: `${job.location} · ${WORK_MODE_LABEL[job.workMode]}${job.salary ? ` · ${job.salary}` : ""}. Shared from ${brandName(brand)} — sign in to see the full listing and your match.`,
   };
 }
 

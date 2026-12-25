@@ -46,7 +46,7 @@ export function CareerSites({ orgId, sites, canManage, onChange }: { orgId: stri
           {sites.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
               <span className="min-w-0 flex-1">
-                <span className="font-semibold text-ink">{s.name}</span>{" "}
+                <span data-as-written="" className="font-semibold text-ink">{s.name}</span>{" "}
                 <span className="text-ink-3">
                   ·{" "}
                   {s.slug ? (

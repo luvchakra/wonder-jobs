@@ -525,7 +525,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
           <div className="flex shrink-0 flex-col items-center gap-1.5">{aside}</div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div>
-              <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{title}</h3>
+              <h3 data-as-written="" className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{title}</h3>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-ink-3">
                 {shown.map((f, i) => (
                   <span key={i} className="line-clamp-3 min-w-0 break-words">
@@ -586,7 +586,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
         <div className="flex shrink-0 flex-col items-center gap-1">{aside}</div>
         <div className="flex min-w-0 flex-1 flex-col">
           {/* The title leads (two lines at most); the facts share the line below it. */}
-          <h3 className={cn("line-clamp-2 font-semibold leading-snug text-ink", premium ? "text-[16px] tracking-tight" : "text-[15px]")}>{title}</h3>
+          <h3 data-as-written="" className={cn("line-clamp-2 font-semibold leading-snug text-ink", premium ? "text-[16px] tracking-tight" : "text-[15px]")}>{title}</h3>
           <p className={cn("flex flex-wrap items-center text-ink-3", premium ? "mt-1 gap-x-3 gap-y-1 text-[13px]" : "mt-0.5 gap-x-1.5 text-[12.5px]")}>
             {shown.map((f, i) => (
               <Fragment key={i}>

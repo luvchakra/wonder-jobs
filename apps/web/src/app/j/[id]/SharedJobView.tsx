@@ -37,7 +37,7 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-4 flex items-start justify-between gap-3 md:mb-6 md:items-end lg:items-center lg:justify-start">
-        <h1 className="min-w-0 flex-1 lg:flex-none lg:shrink text-[22px] font-semibold leading-tight tracking-tight text-ink md:text-[30px]">{job.title}</h1>
+        <h1 data-as-written="" className="min-w-0 flex-1 lg:flex-none lg:shrink text-[22px] font-semibold leading-tight tracking-tight text-ink md:text-[30px]">{job.title}</h1>
         <Button variant="outline" size="sm" icon={<Bookmark className="size-4" aria-hidden />} onClick={needAccount("save this job")}>
           Save
         </Button>
@@ -47,7 +47,7 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
           <div className="flex items-start gap-3">
             <CompanyLogo name={job.company} domain={job.companyDomain} logo size={40} />
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold text-ink">{job.company}</p>
+              <p data-as-written="" className="text-[15px] font-semibold text-ink">{job.company}</p>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-3">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="size-3.5" aria-hidden /> {job.location}
@@ -140,7 +140,7 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
             <div className="flex items-center gap-3">
               <CompanyLogo name={job.company} domain={job.companyDomain} logo size={44} />
               <div>
-                <h2 className="text-[15px] font-semibold text-ink">{job.company}</h2>
+                <h2 data-as-written="" className="text-[15px] font-semibold text-ink">{job.company}</h2>
                 {job.industry && <p className="text-[13px] text-ink-3">{job.industry}</p>}
               </div>
             </div>

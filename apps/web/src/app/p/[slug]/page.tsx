@@ -14,6 +14,8 @@ import { nameOf, talkFor, talkOn } from "@/server/portfolio/talk";
 import { topicsOf } from "@/domain/skills/courseCatalogue";
 import { coursesOpenTo, coursesOpenToAll } from "@/server/skillup/catalogue";
 import { WonderStarMark, WonderStarWord } from "@/wonderworks/brand/Logo";
+import { brandName } from "@/domain/platform/brand";
+import { loadBrand } from "@/server/platform/brand";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,12 +27,13 @@ const see = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const brand = await loadBrand();
   const { view } = await see((await params).slug);
   if (view.state !== "open") return { title: "Portfolio", robots: { index: false, follow: false } };
   const { name, headline } = view.content;
   const title = `${name}'s portfolio`;
   // Listed by search engines only if the member turned that on; never offered for AI training.
-  return { title: { absolute: title }, description: headline || undefined, robots: view.indexable ? { index: true, follow: false } : { index: false, follow: false }, other: { robots: "noai, noimageai" }, openGraph: { title, description: headline || undefined, type: "profile", siteName: "WonderWorks" }, twitter: { card: "summary_large_image", title, description: headline || undefined } };
+  return { title: { absolute: title }, description: headline || undefined, robots: view.indexable ? { index: true, follow: false } : { index: false, follow: false }, other: { robots: "noai, noimageai" }, openGraph: { title, description: headline || undefined, type: "profile", siteName: brandName(brand) }, twitter: { card: "summary_large_image", title, description: headline || undefined } };
 }
 
 /** A member's published portfolio: what they chose to show this visitor, and nothing else (server/portfolio decides). */

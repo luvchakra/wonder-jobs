@@ -80,7 +80,7 @@ export default function InterviewPrepPage({ params }: { params: Promise<{ id: st
                   <t.icon className="size-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-semibold text-ink">{t.title}</span>
+                  <span data-as-written="" className="block text-[14px] font-semibold text-ink">{t.title}</span>
                   <span className="block truncate text-[12px] text-ink-3">{t.line}</span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />

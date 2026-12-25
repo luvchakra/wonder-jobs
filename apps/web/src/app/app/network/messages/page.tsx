@@ -114,7 +114,7 @@ export default function InboxPage() {
                     <Avatar name={r.name} size={48} photo={r.photo} className={r.round ? undefined : "rounded-[12px]"} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex items-baseline gap-2">
-                        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{r.name}</span>
+                        <span data-as-written="" className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{r.name}</span>
                         <span className="shrink-0 text-[11.5px] text-ink-3">{r.at ? relativeTime(r.at) : ""}</span>
                       </span>
                       <span className={cn("self-start rounded-full px-2 py-px text-[10.5px] font-semibold", k.tone)}>{k.tag}</span>

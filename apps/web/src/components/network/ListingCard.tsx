@@ -51,9 +51,9 @@ export function ListingCard({ page, fallback, moduleLabel, link = true }: { page
         <img src={p.image} alt="" loading="lazy" onError={() => setPic(false)} className="aspect-[1.91/1] w-full border-b border-line bg-surface-2 object-cover" />
       )}
       <span className="flex flex-col gap-1 p-3">
-        <span className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{p.title}</span>
+        <span data-as-written="" className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{p.title}</span>
         {(p.by || p.facts) && <span className="line-clamp-2 text-[12.5px] text-ink-2">{[p.by, p.facts].filter(Boolean).join(" · ")}</span>}
-        {p.summary && <span className="line-clamp-3 text-[12.5px] leading-relaxed text-ink-3">{p.summary}</span>}
+        {p.summary && <span data-as-written="" className="line-clamp-3 text-[12.5px] leading-relaxed text-ink-3">{p.summary}</span>}
         <span className="mt-1 flex items-center justify-between text-[12px]">
           <span className="text-ink-3">{moduleLabel}</span>
           {link && <span className="font-semibold text-brand-600">Open</span>}

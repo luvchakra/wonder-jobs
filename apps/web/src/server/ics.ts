@@ -1,4 +1,6 @@
 /** Minimal RFC 5545 (iCalendar) writer — just enough for a read-only feed of real events. */
+import { branded } from "@/lib/brand/current";
+
 
 export interface IcsEvent {
   uid: string;
@@ -30,12 +32,12 @@ function stamp(d: Date): string {
 }
 
 export function buildIcsCalendar(calendarName: string, events: IcsEvent[]): string {
-  const lines: string[] = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//WonderWorks//Calendar Feed//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${escapeText(calendarName)}`, "X-PUBLISHED-TTL:PT30M", "REFRESH-INTERVAL;VALUE=DURATION:PT30M"];
+  const lines: string[] = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${branded("WonderWorks").replace(/[^\p{L}\p{N} ]/gu, "")}//Calendar Feed//EN`, "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${escapeText(branded(calendarName))}`, "X-PUBLISHED-TTL:PT30M", "REFRESH-INTERVAL;VALUE=DURATION:PT30M"];
   const now = stamp(new Date());
   for (const e of events) {
     const end = new Date(e.start.getTime() + e.durationMinutes * 60_000);
     lines.push("BEGIN:VEVENT", `UID:${e.uid}@wonderjobs`, `DTSTAMP:${now}`, `DTSTART:${stamp(e.start)}`, `DTEND:${stamp(end)}`, `SUMMARY:${escapeText(e.summary)}`);
-    if (e.description) lines.push(`DESCRIPTION:${escapeText(e.description)}`);
+    if (e.description) lines.push(`DESCRIPTION:${escapeText(branded(e.description))}`);
     if (e.url) lines.push(`URL:${e.url}`);
     lines.push("END:VEVENT");
   }

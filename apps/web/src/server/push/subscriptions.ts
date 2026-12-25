@@ -9,6 +9,8 @@
 import { platformEnv, withPlatformKeys } from "@/server/jobslake/platformKeys";
 import { getSupabaseAdmin, touchTenant } from "@/server/supabase";
 import { generateVapidKeys, sendPush, type PushSubscription, type VapidKeys } from "./webPush";
+import { branded } from "@/lib/brand/current";
+import { freshBrand } from "@/server/platform/brand";
 
 export interface StoredSubscription extends PushSubscription {
   tenantId: string;
@@ -102,7 +104,8 @@ export async function notifyTenant(tenantId: string, payload: PushPayload): Prom
     console.error("[push] could not read subscriptions", e instanceof Error ? e.message : e);
     return report;
   }
-  const body = JSON.stringify(payload);
+  await freshBrand();
+  const body = JSON.stringify({ ...payload, title: branded(payload.title), body: branded(payload.body) });
   await Promise.all(
     subscriptions.map(async (sub) => {
       const result = await sendPush(sub, body, vapid);

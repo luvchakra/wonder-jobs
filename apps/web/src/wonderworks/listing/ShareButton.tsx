@@ -231,7 +231,7 @@ export function ShareSheet({ title, description, build, onShared, onClose }: { t
       <div className="flex flex-col gap-4">
         {image && shown && (
           <div className="flex justify-center">
-            <div className={cn("relative aspect-[9/16] h-[min(52dvh,560px)] overflow-hidden rounded-[18px] bg-[#312E81] shadow-lg", state === "loading" && "animate-pulse")}>
+            <div className={cn("relative aspect-[9/16] h-[min(52dvh,560px)] overflow-hidden rounded-[18px] bg-[var(--wj-night-2,#312E81)] shadow-lg", state === "loading" && "animate-pulse")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a generated image from our own route; next/image adds nothing here */}
               <img src={image} alt="The image that will be shared" className="size-full object-cover" onError={() => setShown(false)} />
             </div>

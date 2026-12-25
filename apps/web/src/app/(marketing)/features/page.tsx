@@ -7,12 +7,14 @@ import { ShowcaseSection } from "@/components/landing/Showcase";
 import { ControlSection } from "@/components/landing/OutcomeSections";
 import { KindFeatures, PostingSection, SameEverywhere } from "@/components/landing/Kinds";
 import { TrustSection } from "@/components/landing/TrustSection";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 import { publicFreeUntil } from "@/server/billing/freePeriod";
 
-export const metadata: Metadata = {
+const META: Metadata = {
   title: "Features",
   description: "Everything WonderWorks does, kind by kind: jobs, internships, teaching, talent and services, therapists, co-founders, events and a marketplace — what you can do in each, how it is tracked, and what is the same everywhere.",
 };
+export const generateMetadata = () => brandMetadata(META);
 
 // As the home page: the free day is read from the plans.
 export const revalidate = 3600;

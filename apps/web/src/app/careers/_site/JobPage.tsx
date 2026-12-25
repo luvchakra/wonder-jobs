@@ -8,10 +8,13 @@ import type { ShareJob } from "@/domain/jobs/share";
 import { CareersNotice, CareersShell } from "./Shell";
 import { unavailableState } from "./state";
 import { jobFacts, jobPostingJsonLd } from "./meta";
+import { brandName } from "@/domain/platform/brand";
+import { loadBrand } from "@/server/platform/brand";
 
 export async function careerJobMetadata(id: string): Promise<Metadata> {
+  const brand = await loadBrand();
   const r = await getCareerJob(id);
-  if (r.state !== "ok") return { title: "Careers at WonderWorks", robots: { index: false } };
+  if (r.state !== "ok") return { title: `Careers at ${brandName(brand)}`, robots: { index: false } };
   const title = `${r.data.job.title} at ${r.data.job.company}`;
   const description = r.data.job.description.replace(/\s+/g, " ").slice(0, 160);
   return { title, description, openGraph: { title, description, type: "website" } };
@@ -46,7 +49,7 @@ export async function CareerJobPage({ id }: { id: string }) {
       <Link href="/careers" className="inline-flex min-h-10 items-center gap-1 text-[13px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> All positions
       </Link>
-      <h1 className="mt-3 break-words text-[28px] font-semibold tracking-tight sm:text-[34px]">{job.title}</h1>
+      <h1 data-as-written="" className="mt-3 break-words text-[28px] font-semibold tracking-tight sm:text-[34px]">{job.title}</h1>
       <p className="mt-2 text-[14px] text-ink-3">{[job.company, jobFacts(job)].filter(Boolean).join(" · ")}</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <a href="#apply" className="inline-flex h-10 items-center rounded-full bg-brand-600 px-6 text-[14px] font-medium text-white hover:bg-brand-700">
@@ -54,7 +57,7 @@ export async function CareerJobPage({ id }: { id: string }) {
         </a>
         <ShareJobLink job={{ id: job.id, title: job.title, company: job.company, location: job.location, workMode: job.workMode, salaryMin: job.salaryMin, salaryMax: job.salaryMax, currency: job.currency, jobType: job.jobType as ShareJob["jobType"] }} />
       </div>
-      <div className="mt-8 whitespace-pre-line break-words text-[15px] leading-relaxed text-ink-2">{job.description}</div>
+      <div data-as-written="" className="mt-8 whitespace-pre-line break-words text-[15px] leading-relaxed text-ink-2">{job.description}</div>
       {job.skills.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-2" aria-label="Skills">
           {job.skills.map((s) => (

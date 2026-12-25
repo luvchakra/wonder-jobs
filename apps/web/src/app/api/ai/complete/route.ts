@@ -13,6 +13,8 @@ import { countDraft, draftUsage } from "@/server/billing/plansConfig";
 import { draftQuota } from "@/domain/billing/plans";
 import { PROMPT_IDS, type PromptId } from "@/domain/ai/prompts";
 import { leaksInstructions, systemPrompt } from "@/server/ai/systemPrompts";
+import { branded } from "@/lib/brand/current";
+import { freshBrand } from "@/server/platform/brand";
 
 export const runtime = "nodejs";
 
@@ -62,7 +64,8 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request. Reload the page and try again.", kind: "invalid_response" }, { status: 400 });
   const { provider, model, promptId, prompt, maxTokens } = parsed.data;
-  const system = systemPrompt(promptId);
+  await freshBrand();
+  const system = branded(systemPrompt(promptId));
   if (provider === "wonderjobs") {
     await loadPlatformAI();
     if (!platformAI()) return NextResponse.json({ error: "WonderWorks AI isn't connected to a model on this deployment yet.", kind: "not_configured" }, { status: 409 });

@@ -58,7 +58,7 @@ export const ServiceCard = memo(function ServiceCard({ item: l, onOpen }: { item
         </>
       }
       title={
-        <Link href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
+        <Link data-as-written="" href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
           {l.title}
         </Link>
       }

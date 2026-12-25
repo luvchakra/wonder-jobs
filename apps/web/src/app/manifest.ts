@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
+import { brandName, BUILT_IN } from "@/domain/platform/brand";
+import { branded } from "@/lib/brand/current";
 import { envLabel } from "@/lib/envLabel";
+import { loadBrand } from "@/server/platform/brand";
 
 /**
  * Web app manifest — makes WonderWorks installable (Chrome/Edge "Install app", Android "Add to Home screen").
@@ -18,18 +21,20 @@ import { envLabel } from "@/lib/envLabel";
 const ICON_VERSION = 2;
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const h = await headers();
+  const [h, brand] = await Promise.all([headers(), loadBrand()]);
+  const appName = brandName(brand);
   const host = h.get("host") ?? h.get("x-forwarded-host");
   const local = !!host && /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
   const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() || (local ? "http" : "https");
   // A test deployment names itself and versions its icons apart, so its installed app reads "WonderWorks TEST".
   const label = envLabel();
-  const v = label ? `${ICON_VERSION}-${label.toLowerCase()}` : ICON_VERSION;
+  const v = [ICON_VERSION, brand.icon?.v, label?.toLowerCase()].filter(Boolean).join("-");
   return {
     id: "/app",
-    name: label ? `WonderWorks ${label}` : "WonderWorks",
-    short_name: label ? `WW ${label}` : "WonderWorks",
-    description: "WonderWorks scans the market, finds opportunities that actually fit you, and helps you take the next step.",
+    name: label ? `${appName} ${label}` : appName,
+    // Phones cut a long name under the icon, so the label has to come early.
+    short_name: label ? `${brand.shortName ?? (appName === BUILT_IN.name ? "WW" : appName)} ${label}` : (brand.shortName ?? appName),
+    description: brand.description ?? branded("WonderWorks scans the market, finds opportunities that actually fit you, and helps you take the next step."),
     start_url: "/app",
     scope: "/",
     display: "standalone",
@@ -45,14 +50,14 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     // Real screens from the product (the landing page's own captures), for Chrome's richer install sheet.
     screenshots: [
       { src: "/landing/step-4-ready.webp", sizes: "716x958", type: "image/webp", form_factor: "narrow", label: "Ready to apply: résumé, details and answers checked" },
-      { src: "/landing/step-1-search.webp", sizes: "780x620", type: "image/webp", form_factor: "wide", label: "Tell Wonder the role and see the jobs it found" },
+      { src: "/landing/step-1-search.webp", sizes: "780x620", type: "image/webp", form_factor: "wide", label: branded("Tell Wonder the role and see the jobs it found") },
       { src: "/landing/step-6-pipeline.webp", sizes: "780x606", type: "image/webp", form_factor: "wide", label: "Track every application in Pipeline" },
     ],
     related_applications: host ? [{ platform: "webapp", url: `${proto}://${host}/manifest.webmanifest` }] : [],
     prefer_related_applications: false,
     shortcuts: [
       { name: "Find jobs", url: "/app/jobs", description: "Your jobs, ranked by fit" },
-      { name: "Jobs", url: "/app/jobs", description: "See every opportunity Wonder has found" },
+      { name: "Jobs", url: "/app/jobs", description: branded("See every opportunity Wonder has found") },
       { name: "Applications", url: "/app/applications", description: "Track your in-progress applications" },
     ],
   };

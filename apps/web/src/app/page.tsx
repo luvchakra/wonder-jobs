@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { FullLanding } from "@/components/landing/FullLanding";
 import { QuietLanding } from "@/components/landing/QuietLanding";
 import { loadLandingChoice } from "@/server/marketing/landing";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 import { publicPlans } from "@/server/billing/freePeriod";
 import { freeUntilDay, launchGiftLine } from "@/domain/billing/plans";
 
-export const metadata: Metadata = {
+const META: Metadata = {
   title: "WonderWorks — Your next opportunity is out there. Wonder finds it.",
   description: "WonderWorks quietly looks for what you need — work, learning, people, help and things — so your time goes to what matters.",
 };
+export const generateMetadata = () => brandMetadata(META);
 
 // Regenerated at most this often (owner, 2026-11-01: cut Vercel usage); saving the choice in the admin refreshes it at once.
 export const revalidate = 3600;

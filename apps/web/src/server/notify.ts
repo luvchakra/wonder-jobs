@@ -7,7 +7,10 @@
  */
 import nodemailer from "nodemailer";
 import { siteUrl } from "@/lib/siteUrl";
-import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "@/server/email/layout";
+import { EMAIL_COLORS, EMAIL_LOGO, escapeHtml, renderEmailLayout } from "@/server/email/layout";
+import { brandText, renames } from "@/domain/platform/brand";
+import { branded, currentBrand } from "@/lib/brand/current";
+import { brandPicture, freshBrand } from "@/server/platform/brand";
 import { platformEnv, withPlatformKeys } from "@/server/jobslake/platformKeys";
 
 /** The environment variables read here (process.env in the app; a plain object in tests). */
@@ -45,7 +48,7 @@ export interface SmtpConfig {
   port: number;
   user: string;
   pass: string;
-  /** The From header: the mailbox itself, named WonderJobs, unless `CONTACT_FROM_EMAIL` says otherwise. */
+  /** The From header: the mailbox itself, under the product's name, unless `CONTACT_FROM_EMAIL` says otherwise. */
   from: string;
 }
 
@@ -61,7 +64,36 @@ export function smtpConfig(env: Env = withPlatformKeys()): SmtpConfig | null {
   const port = Number(env.SMTP_PORT?.trim() || 465);
   if (!Number.isInteger(port) || port <= 0 || port > 65535) return null;
   // Mailbox providers such as GoDaddy only send as the signed-in mailbox, so that is the default sender.
-  return { host, port, user, pass, from: env.CONTACT_FROM_EMAIL?.trim() || `WonderWorks <${user}>` };
+  return { host, port, user, pass, from: sender(env.CONTACT_FROM_EMAIL?.trim() || `WonderWorks <${user}>`) };
+}
+
+/** The sender under the branding's name. The address stays the mailbox's own: the branding's contact address may be one it can't send as. */
+function sender(from: string): string {
+  const [, name, address] = from.match(/^(.*?)\s*(<[^<>]+>)$/) ?? [];
+  if (!name) return from;
+  const shown = branded(name);
+  // A name with a comma or the like would read as two addresses unless quoted.
+  return shown !== name && /[^\p{L}\p{N} ]/u.test(shown) ? `"${shown.replace(/["\\]/g, "")}" ${address}` : `${shown} ${address}`;
+}
+
+/**
+ * An email's own words under the branding's name, with the logo its heading shows attached. Rendered emails already
+ * have the branding's colours and heading (server/email/layout.ts).
+ */
+async function inBrand<T extends { subject: string; text: string; html?: string }>(mail: T): Promise<T & { attachments?: { filename: string; content: Buffer; contentType: string; cid: string }[] }> {
+  const named = { ...mail, subject: branded(mail.subject), text: branded(mail.text), html: mail.html && brandedHtml(mail.html) };
+  if (!named.html?.includes(`cid:${EMAIL_LOGO}`)) return named;
+  const logo = await brandPicture("logo").catch(() => null);
+  if (!logo) return { ...named, html: named.html.replace(new RegExp(`<img src="cid:${EMAIL_LOGO}" alt="([^"]*)"[^>]*>`), "$1") };
+  return { ...named, attachments: [{ filename: "logo.png", content: logo, contentType: "image/png", cid: EMAIL_LOGO }] };
+}
+
+/** `branded` for markup: the name is escaped, and only the words between tags change, never a link's address. */
+export function brandedHtml(html: string): string {
+  const b = currentBrand();
+  if (!renames(b)) return html;
+  const safe = { ...b, name: b.name && escapeHtml(b.name), assistant: b.assistant && escapeHtml(b.assistant) };
+  return html.replace(/(^|>)([^<]+)/g, (_m, close: string, words: string) => close + brandText(words, safe));
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1"]);
@@ -121,8 +153,9 @@ export async function notifyContactRecipients(payload: ContactNotifyPayload, giv
   });
 
   try {
-    const mail = renderContactEmail(payload, siteUrl().origin);
-    await transport.sendMail({ from: smtp.from, to: recipients, replyTo: payload.email, subject: mail.subject, text: mail.text, html: mail.html });
+    await freshBrand();
+    const mail = await inBrand(renderContactEmail(payload, siteUrl().origin));
+    await transport.sendMail({ from: smtp.from, to: recipients, replyTo: payload.email, subject: mail.subject, text: mail.text, html: mail.html, attachments: mail.attachments });
     return { attempted: true, sent: true, recipients };
   } catch (e) {
     // The provider's error (e.g. "535 Authentication failed") says what to fix; it never contains the password.
@@ -149,6 +182,7 @@ export interface MailMessage {
  * settings nothing is sent and the result says so.
  */
 export async function sendMail(msg: MailMessage, given?: Env): Promise<{ sent: boolean; reason?: string }> {
+  await freshBrand();
   const smtp = smtpConfig(given ?? (await platformEnv()));
   if (!smtp) return { sent: false, reason: "no email provider configured" };
   const secure = smtp.port === 465;
@@ -164,7 +198,8 @@ export async function sendMail(msg: MailMessage, given?: Env): Promise<{ sent: b
     socketTimeout: 15_000,
   });
   try {
-    await transport.sendMail({ from: smtp.from, to: msg.to, replyTo: msg.replyTo, subject: msg.subject, text: msg.text, html: msg.html, headers: msg.headers });
+    const mail = await inBrand(msg);
+    await transport.sendMail({ from: smtp.from, to: mail.to, replyTo: mail.replyTo, subject: mail.subject, text: mail.text, html: mail.html, headers: mail.headers, attachments: mail.attachments });
     return { sent: true };
   } catch (e) {
     console.error("[mail] send failed", e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300));

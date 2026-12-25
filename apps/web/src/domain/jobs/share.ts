@@ -2,6 +2,7 @@ import { WORK_MODE_LABEL, type CanonicalJob } from "./types";
 import { JOB_TYPE_LABEL, jobTypeOf } from "./jobType";
 import { formatSalaryRange } from "@/lib/format";
 import { emailHref, sections, whatsappHref, xPost, type ShareMessage, type ShareSummary } from "@/wonderworks/listing/share";
+import { branded } from "@/lib/brand/current";
 
 /**
  * Sharing a job with someone else (owner, 2026-10-19): a link to its public page on WonderJobs, whose
@@ -35,13 +36,14 @@ export function shareMessage(job: ShareJob, url: string, home: string, summary?:
   const role = `${job.title} at ${job.company}`;
   const facts = shareFacts(job);
   const hook = summary?.hook ?? "";
+  const found = branded("Found with WonderWorks, the AI job-search agent.");
   return {
     subject: `Job you might like: ${role}`,
-    body: sections(["Hi,"], "I came across this role and thought of you:", [role, facts], hook, (summary?.highlights ?? []).map((h) => `• ${h}`), `See the job and apply: ${url}`, ["—", `Found with WonderWorks. ${SHARE_PITCH} ${home}`]),
-    whatsapp: sections([`*${role}*`, facts], hook, "Thought of you for this one. Found with WonderWorks, the AI job-search agent.", url),
-    text: sections([role, facts], hook, "Found with WonderWorks, the AI job-search agent."),
-    x: xPost(role, [facts, hook].filter(Boolean).join("\n"), `${SHARE_HINT} #hiring #jobs`),
-    caption: sections([role, facts], hook, `See the job and apply: ${url}`, [`${SHARE_HINT}.`, "#hiring #jobs #WonderWorks"]),
+    body: sections(["Hi,"], "I came across this role and thought of you:", [role, facts], hook, (summary?.highlights ?? []).map((h) => `• ${h}`), `See the job and apply: ${url}`, ["—", `${branded(`Found with WonderWorks. ${SHARE_PITCH}`)} ${home}`]),
+    whatsapp: sections([`*${role}*`, facts], hook, `Thought of you for this one. ${found}`, url),
+    text: sections([role, facts], hook, found),
+    x: xPost(role, [facts, hook].filter(Boolean).join("\n"), `${branded(SHARE_HINT)} #hiring #jobs`),
+    caption: sections([role, facts], hook, `See the job and apply: ${url}`, [`${branded(SHARE_HINT)}.`, branded("#hiring #jobs #WonderWorks")]),
   };
 }
 

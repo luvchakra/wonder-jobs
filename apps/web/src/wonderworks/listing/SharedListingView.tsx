@@ -17,7 +17,7 @@ export function SharedListingView({ l, tile, children }: { l: ListingShareProps;
         {tile}
         <p className="text-[12px] font-semibold uppercase tracking-wide text-brand-600">{l.noun}</p>
       </div>
-      <h1 className="mt-3 text-[26px] font-semibold leading-tight text-ink">{l.title}</h1>
+      <h1 data-as-written="" className="mt-3 text-[26px] font-semibold leading-tight text-ink">{l.title}</h1>
       {present(l.facts).length > 0 && <p className="mt-2 text-[15px] text-ink-2">{present(l.facts).join(" · ")}</p>}
       {lines.length > 0 && (
         <dl className="mt-4 divide-y divide-line rounded-[14px] border border-line text-[14px]">

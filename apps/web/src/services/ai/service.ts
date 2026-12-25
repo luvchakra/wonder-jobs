@@ -14,6 +14,7 @@ import type { PromptId } from "@/domain/ai/prompts";
 import { parseTranslation, textsToTranslate, translationPrompt, type JobTexts } from "@/domain/translate/translate";
 import { aiHistoryPrompt, rulesAsAIJson, type HistoryDraft } from "@/domain/career/historyImport";
 import { newId } from "@/lib/ids";
+import { branded } from "@/lib/brand/current";
 
 export interface CompletionRequest {
   task: AITask;
@@ -237,7 +238,7 @@ export class TemplateAIService implements AIService {
       skillLine,
       ``,
       `## Experience`,
-      `[Add your recent roles here — company, title, dates and 2–3 measurable outcomes. Wonder doesn't have your employment history yet; import a resume that includes dates, or fill this in directly.]`,
+      branded("[Add your recent roles here — company, title, dates and 2–3 measurable outcomes. Wonder doesn't have your employment history yet; import a resume that includes dates, or fill this in directly.]"),
     ].join("\n");
     return this.run("resume_generation", "resume", contextFor(dna, job), text, runId);
   }
@@ -315,7 +316,7 @@ export class TemplateAIService implements AIService {
           .join(" ")
       : latest
         ? `At ${latest.employer}, as ${latest.title}, ${bullet ? `I ${bullet.charAt(0).toLowerCase()}${bullet.slice(1).replace(/\.$/, "")}` : "[describe the situation and what you did]"}.${metric ? ` The result: ${metric}.` : " [Add the measurable result.]"}`
-        : `[Describe the situation, what you did and the result — Wonder doesn't have your work history yet.]`;
+        : branded("[Describe the situation, what you did and the result — Wonder doesn't have your work history yet.]");
     return this.run(
       "screening_answers",
       "form_answer",

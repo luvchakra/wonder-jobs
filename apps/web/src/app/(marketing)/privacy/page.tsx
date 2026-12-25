@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingPage } from "@/components/landing/MarketingPage";
 import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_VERSION, RETENTION, SUB_PROCESSORS, grievanceContact } from "@/content/privacy";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: "Privacy notice", description: "What WonderWorks stores, why, who processes it, how long it's kept, and your rights under the GDPR and India's DPDP Act." };
+const META: Metadata = { title: "Privacy notice", description: "What WonderWorks stores, why, who processes it, how long it's kept, and your rights under the GDPR and India's DPDP Act." };
+export const generateMetadata = () => brandMetadata(META);
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (

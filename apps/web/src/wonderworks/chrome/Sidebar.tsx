@@ -1,4 +1,5 @@
 "use client";
+import { branded } from "@/lib/brand/current";
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -68,7 +69,7 @@ function NavLink({ item, pathname, collapsed, tint, shortcut }: { item: NavItem;
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? branded(item.label) : undefined}
       className={cn(
         "group flex items-center gap-3 rounded-[12px] px-3 font-medium transition-colors duration-200",
         collapsed ? "h-11 text-[14px]" : "h-[clamp(28px,4.3dvh,36px)] text-[14px]",
@@ -104,7 +105,7 @@ function NetworkLink({ item, pathname, collapsed }: { item: NavItem; pathname: s
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? branded(item.label) : undefined}
       data-network-link
       className={cn(
         "group flex items-center gap-2.5 rounded-[14px] border transition-colors duration-200",
@@ -135,7 +136,7 @@ function CoreLink({ item, tint, pathname, collapsed }: { item: NavItem; tint: Fe
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? branded(item.label) : undefined}
       className={cn(
         "group flex items-center justify-center rounded-[12px] border transition-colors duration-200",
         collapsed ? "size-11 self-center" : "h-[clamp(32px,4.7dvh,36px)] min-w-0 flex-1 gap-1.5 px-1 text-[13px] font-semibold",
