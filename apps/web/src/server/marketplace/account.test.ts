@@ -67,8 +67,9 @@ describe("Buy & Sell and the person's own data rights", () => {
     expect(out).toContain('"photos":1');
     for (const other of ["u-bo", "u-cy", "u-dee", "Bo Lee", "Cy Mehta", "Dee Nair", "From Bo", "Hello from Cy", "From Dee", "bo@", "dee@"]) expect(out).not.toContain(other);
     // As the seller, the buyer's offer stays out; as a buyer, your own offers are in.
-    expect(out).not.toContain("3000");
-    expect(JSON.stringify(await exportMarketplace("u-bo"))).toContain("3000");
+    // The amount as a whole number: a random id can hold the same four digits.
+    expect(out).not.toMatch(/\b3000\b/);
+    expect(JSON.stringify(await exportMarketplace("u-bo"))).toMatch(/\b3000\b/);
     // "Download my data" carries it under its own key.
     expect(((await buildExport(sana)) as Record<string, unknown>).marketplace).toMatchObject({ peopleYouBlocked: 1 });
   });
