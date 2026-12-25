@@ -84,7 +84,7 @@ export function createGateway({ store, env = {}, storage = "local_durable_file",
       // never fetches it itself (OpenStreetMap queries outlast a serverless call; 2026-11-02).
       if (source.externalCollection) {
         if (!testOnly) return { ok: true, skipped: true, code: "EXTERNAL_COLLECTION" };
-        if (!source.lastTest) throw new ApiError(409, "EXTERNAL_COLLECTION", "Collected weekly by the GitHub job (OpenStreetMap collection); nothing delivered yet");
+        if (!source.lastTest) throw new ApiError(409, "EXTERNAL_COLLECTION", "Added. A GitHub collection delivers its records, and none have arrived yet: after the next delivery it can go live");
         return { ok: source.lastTest.ok, discovered: source.lastTest.discovered, valid: source.lastTest.valid };
       }
       if (!testOnly && !source.enabled) throw new ApiError(409, "SOURCE_PAUSED", "Source is not active");

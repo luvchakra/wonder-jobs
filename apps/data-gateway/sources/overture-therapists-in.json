@@ -1,6 +1,7 @@
 {
   "url": "https://overturemaps-us-west-2.s3.amazonaws.com/release/?country=IN&group=mental_health",
   "kind": "json_api",
+  "externalCollection": true,
   "modules": [
     "therapists"
   ],

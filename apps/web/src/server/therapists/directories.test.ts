@@ -16,7 +16,7 @@ vi.mock("@/server/gateway/listings", () => ({
 import type { GatewayListing } from "../../../../data-gateway/src/core.mjs";
 import * as gatewayCore from "../../../../data-gateway/src/core.mjs";
 import { parseStructured } from "../../../../data-gateway/src/collect.mjs";
-import { DIRECTORIES, directoryByKey, placeNames, readDirectoryTags } from "@/modules/therapists/directories";
+import { DIRECTORIES, directoryByKey, placeNames, readDirectoryTags, readsAsPractice } from "@/modules/therapists/directories";
 import { shareOf } from "@/modules/therapists/share";
 import { OSM_GATEWAY_NAME } from "@/wonderworks/find/osm";
 import { fetchDirectory, fetchOsmPractices, rawFromDirectory, runTherapistsSource, THERAPISTS_SOURCES, therapistsSourceAvailable } from "./sources";
@@ -81,6 +81,18 @@ describe("Overture's places and Athena's centres (WJ-981)", () => {
     expect(JSON.stringify(raw)).not.toMatch(/Hill Road|400050/);
     expect(rawFromDirectory(row("City Crisis Line", "crisis_intervention_service;mental_health"), dir("overture"))).toBeNull();
     expect(rawFromDirectory(row("Dr. Anita Sharma", "behavioral_or_mental_health_clinic;mental_health"), dir("overture"))).toBeNull();
+  });
+
+  it("keeps an Overture place only when its name or website says it is a mental-health practice (WORKS-27)", () => {
+    const keep = (name: string, website?: string) => readsAsPractice(name, website);
+    // Names from Overture's 2026-12-16 release, all filed by it under counselling, psychology or addiction treatment.
+    for (const n of ["Sugamya Counselling Centre", "Amitta Psychology Clinic", "Jan Kalyan Nasha Mukti Kendra", "OM Psychiatric Clinic", "Divine Psychiatry by Dr Sandeep Sharma", "Manovikas Clinic", "𝐏𝐬𝐲𝐜𝐡 𝐓𝐡𝐞𝐫𝐚𝐩𝐲 𝐂𝐨𝐮𝐧𝐬𝐞𝐥𝐥𝐢𝐧𝐠 𝐂𝐥𝐢𝐧𝐢𝐜"]) expect(keep(n), n).toBe(true);
+    expect(keep("Mpower - The Centre (Bengaluru)", "https://mpowerminds.com/")).toBe(true);
+    for (const n of ["Kerala Matrimony, part of Matrimony.com group", "Karunya Marriage Bureau", "Bata Shoe Store", "QHT Hair Transplant Clinic", "Samarpan Physiotherapy Clinic", "MICS Immigration Services Inc.", "Annapurna marriage hall", "Rattan Clinic", "Jaspreet Kaur Psychologist", "Psychologist Dr. Priyanka Sharma", "Sangam sexual treatment center"]) expect(keep(n), n).toBe(false);
+    const rehab = listing("overture", "o1", "Come Back Rehab Centre", { location: "Pune, Maharashtra", attributes: { category: "abuse_and_addiction_treatment_center;mental_health", city: "Pune", region: "Maharashtra" } });
+    expect(rawFromDirectory(rehab, dir("overture"))!.description).toBe("Addiction treatment centre in Pune, Maharashtra, India. Listed on Overture Maps.");
+    // Other directories' lists are already only practices.
+    expect(rawFromDirectory(listing("practo", "o2", "Rattan Clinic"), dir("practo"))).not.toBeNull();
   });
 
   it("reads Athena's centre page as a centre", () => {

@@ -76,6 +76,11 @@ export async function setupTodo(): Promise<{ items: SetupItem[]; gatewayConfigur
       continue;
     }
     const mod = g.modules[0] ?? "jobs";
+    // Its records come from a GitHub collection, so a test now would only fail: it waits, without a step to run (WORKS-27).
+    if (g.awaitsDelivery) {
+      items.push({ id: `gateway:${g.id}`, name: g.name, module: mod, moduleLabel: label(mod), dataType: dataTypeOf(mod).type, countries: g.geography, need: "activate", detail: "Gateway: added, waiting for its GitHub collection's next delivery", action: { label: "Open gateway", href: `${LAKE}/gateway` } });
+      continue;
+    }
     items.push({ id: `gateway:${g.id}`, name: g.name, module: mod, moduleLabel: label(mod), dataType: dataTypeOf(mod).type, countries: g.geography, need: "activate", detail: g.lastTest ? (g.lastTest.ok ? `Gateway: tested (${g.lastTest.valid} valid), not active` : "Gateway: last test failed") : "Gateway: added, paused — Test, then Activate", action: { label: "Test & activate", href: `${LAKE}/gateway` }, run: { kind: "activate", sourceId: g.id } });
   }
   // Terms the owner confirmed on the Import page ("terms:<id>") leave the list; the source's own record is unchanged.
