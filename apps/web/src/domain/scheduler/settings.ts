@@ -3,6 +3,8 @@
  * reads these at the start of its run; anything missing or out of range falls back to the default, so a
  * bad value can never stop the cron outright or let it run past Vercel's time limit.
  */
+import { cleanMessage } from "@/domain/platform/crash";
+
 export interface SchedulerSettings {
   /** The daily run (`/api/cron/scheduled-runs`): candidates' saved schedules, reminders and digests. */
   scheduledRuns: { enabled: boolean; maxTenants: number; tenantBudgetSec: number; reminders: boolean; digests: boolean };
@@ -119,6 +121,32 @@ export interface CronRun {
   outcome: "ok" | "skipped" | "failed";
   /** A few counts in words ("3 tenants due · 3 ran"), never a tenant's data. */
   summary: string;
+  /** Which steps failed, how many times, and why. Missing: none did (or the run is from before 2026-12-25). */
+  failedSteps?: FailedStep[];
+}
+
+export interface FailedStep {
+  step: string;
+  times: number;
+  /** The first failure's reason, without anything personal (`cleanMessage`). */
+  why: string;
+}
+
+const MAX_FAILED_STEPS = 12;
+
+/** What an error says; a database error is a plain object with a message. */
+export const errorWords = (e: unknown): string => (e && typeof e === "object" && "message" in e ? String(e.message) : typeof e === "string" ? e : "Unknown error");
+
+/** Failures as the run log keeps them: one entry per step, never whose account it was. */
+export function failedStepsOf(failures: { step: string; error: unknown; times?: number }[]): FailedStep[] {
+  const by = new Map<string, FailedStep>();
+  for (const f of failures) {
+    const times = f.times ?? 1;
+    const seen = by.get(f.step);
+    if (seen) seen.times += times;
+    else by.set(f.step, { step: f.step, times, why: cleanMessage(errorWords(f.error)).slice(0, 200) });
+  }
+  return [...by.values()].slice(0, MAX_FAILED_STEPS);
 }
 
 export const MAX_CRON_RUNS = 60;
