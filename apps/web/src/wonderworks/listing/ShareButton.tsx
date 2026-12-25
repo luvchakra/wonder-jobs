@@ -1,4 +1,5 @@
 "use client";
+import type { LicenceLink } from "./LicenceLinks";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Link2, Loader2, Mail, MessageSquarePlus, Share2, Users } from "lucide-react";
 import { Button } from "@/components/common/Button";
@@ -347,6 +348,8 @@ export interface ListingShareProps extends ListingShareInput {
   originalLabel?: string;
   /** A credit the source's licence asks for (open data: "© OpenStreetMap contributors, ODbL"), shown under the listing. */
   credit?: string;
+  /** The licences and notices that credit must come with, linked under it. */
+  creditLinks?: LicenceLink[];
 }
 
 /**

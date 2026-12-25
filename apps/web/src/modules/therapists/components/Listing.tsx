@@ -11,6 +11,7 @@ import { feeLabel, lengthLabel, matchTherapist, modesLabel, type TherapistListin
 import { listingHref } from "../manifest";
 import { selectProfile, useTherapistsStore } from "../store";
 import { isOpen } from "./Request";
+import { directoryBySource } from "../directories";
 import { shareOf } from "../share";
 
 export function useMatch(l: TherapistListing): TherapistMatch {
@@ -87,7 +88,7 @@ export const TherapistCard = memo(function TherapistCard({ item: l, onOpen }: { 
       summary={l.description.slice(0, 240)}
       summaryTitle={outside ? `From ${l.listedOn ?? "OpenStreetMap"}` : "In their words"}
       status={!outside && requested && <Badge tone="brand">Session requested</Badge>}
-      footnote={`via ${l.sourceName}${l.attribution ? ` · ${l.attribution}` : ""}${l.postedAt ? ` · ${relativeTime(l.postedAt)}` : ""}`}
+      footnote={`via ${directoryBySource(l.sourceId)?.cardCredit ?? `${l.sourceName}${l.attribution ? ` · ${l.attribution}` : ""}`}${l.postedAt ? ` · ${relativeTime(l.postedAt)}` : ""}`}
       actions={<SaveButton saved={saved} onToggle={() => toggle(l.id, l)} noun="practitioner" />}
     />
   );

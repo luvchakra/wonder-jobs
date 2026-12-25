@@ -1,4 +1,5 @@
 "use client";
+import { LicenceLinks } from "@/wonderworks/listing/LicenceLinks";
 import { TranslatedText } from "@/wonderworks/translate/TranslatedText";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -157,19 +158,8 @@ function Page({ l }: { l: TherapistListing }) {
                 <>
                   <p className="text-[13px] text-ink-2">{l.listedOn ? "Listed" : "Mapped"} on {l.sourceName}, not listed by the practice itself and not verified by WonderWorks. Contact them directly; WonderWorks can&apos;t book a session with them.</p>
                   {l.attribution && l.listedOn && <p className="mt-2 text-[12px] text-ink-4">{l.attribution}. Only what it states: the name, kind of practice, place, and a phone or website if it gives one.{directory?.changed ? " WonderWorks selected and reformatted this data." : ""}
-                    {directory?.licences && (
-                      <>
-                        {" "}Licences:{" "}
-                        {directory.licences.map((x, i) => (
-                          <span key={x.href}>
-                            {i > 0 && ", "}
-                            <a href={x.href} target="_blank" rel="noopener noreferrer" className="underline">{x.label}</a>
-                          </span>
-                        ))}
-                        .
-                      </>
-                    )}
                   </p>}
+                  {l.attribution && directory?.licences && <LicenceLinks links={directory.licences} />}
                   {l.attribution && !l.listedOn && (
                     <p className="mt-2 text-[12px] text-ink-4">
                       {l.attribution}, under the{" "}
