@@ -137,7 +137,7 @@ async function main() {
     console.log(`Starting \`next start -p ${port}\` (set BASE=... to audit a server you already started)…`);
     // No Supabase (so the browser is signed in by cookie) and the sample postings; build with the same variables.
     const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "", WJ_E2E_FIXTURE_JOBS: "1" };
-    server = spawn("npx", ["next", "start", "-p", String(port)], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], env });
+    server = spawn("npx", ["next", "start", "-p", String(port)], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], env, detached: true });
     await new Promise((resolve, reject) => {
       let out = "";
       const onData = (d) => {
@@ -186,7 +186,8 @@ async function main() {
     }
   } finally {
     await browser.close();
-    if (server) server.kill();
+    // The whole group: npx's own child is the server, and left running it keeps this process from ever ending.
+    if (server) process.kill(-server.pid);
   }
 
   const byPage = new Map();
