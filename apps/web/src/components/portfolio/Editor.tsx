@@ -119,7 +119,8 @@ export function PortfolioEditor() {
   const photoSrc = sources.hasPhoto && mode.mode === "user" ? avatarUrl(mode.userId, photoVersion) : sources.hasPhoto ? "/api/avatar" : undefined;
   const live = !!status?.slug;
   const same = live && status.hash === hash;
-  const empty = !sources.items.experience?.length && !sources.items.education?.length && !sources.items.work?.length;
+  // Nothing to write from: no history in the Career Profile, and nothing added under Content either.
+  const empty = !sources.items.experience?.length && !sources.items.education?.length && !sources.items.work?.length && !draft.work.length && !draft.achievements.length;
   const badSlug = slugRule(clean.slug) || taken;
   const problem = !content.name ? "Add your name to your Career Profile first." : !content.sections.length ? "There's nothing on the page yet. Add something under Content." : badSlug ? `Address: ${badSlug}` : "";
   const shared = { photoSrc, imageBase: portfolioApi.pictures };
