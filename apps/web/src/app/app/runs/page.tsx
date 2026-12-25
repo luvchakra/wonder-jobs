@@ -65,7 +65,7 @@ export default function RunsPage() {
   }, [history, now]);
 
   return (
-    <div>
+    <div className="mx-auto max-w-4xl">
       <PageHeader
         title="Search history"
         description={week.length ? `Last 7 days: ${week.length} ${week.length === 1 ? "search" : "searches"} · ${formatNumber(week.reduce((n, r) => n + r.summary.jobsRetained, 0))} jobs · ${formatNumber(week.reduce((n, r) => n + r.summary.strongMatches, 0))} strong` : undefined}

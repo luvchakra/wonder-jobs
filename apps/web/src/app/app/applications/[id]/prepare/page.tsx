@@ -161,7 +161,7 @@ export default function PrepareApplicationPage({ params }: { params: Promise<{ i
         }
       />
       <Card className="mb-4" aria-labelledby="wj-pack-summary">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 lg:justify-start lg:gap-5">
           <div className="min-w-0">
             <h2 id="wj-pack-summary" className="flex items-center gap-2 text-[16px] font-semibold text-ink">
               {pack.ready && <CheckCircle2 className="size-5 text-success-600" aria-hidden />}
@@ -292,7 +292,7 @@ export default function PrepareApplicationPage({ params }: { params: Promise<{ i
             )}
           </Card>
           {/* Kept above the bottom bar on phones, so the next step is never cut off. */}
-          <div className="sticky bottom-[calc(var(--wj-mobile-nav-h)+0.5rem)] z-10 mt-4 flex flex-col-reverse gap-2 bg-bg pt-2 sm:flex-row sm:justify-end md:bottom-2">
+          <div className="sticky bottom-[calc(var(--wj-mobile-nav-h)+0.5rem)] z-10 mt-4 flex flex-col-reverse gap-2 bg-bg pt-2 sm:flex-row sm:justify-end md:bottom-2 lg:flex-row-reverse">
             {tab === "resume" && !hasResumeDraft && (!onFile || resumeChoice === "generate") ? (
               <Button size="lg" onClick={() => void generate("resume")} loading={!!busy.resume}>
                 Generate résumé

@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <TopBar />
             {/* The second UI's module row, on a module's Find page only (nothing in the first UI). */}
             <ModuleRow />
-            <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-24 pt-5 md:px-6 md:pb-10 lg:px-8">
+            <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 lg:mx-0 px-4 pb-24 pt-5 md:px-6 md:pb-10 lg:px-8">
               <Gate>
                 <SectionTabs />
                 {children}

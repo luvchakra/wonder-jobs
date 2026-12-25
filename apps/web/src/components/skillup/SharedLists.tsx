@@ -37,7 +37,7 @@ export function SharedList({ title, courses, rows }: { title: string; courses: C
   if (!found.length) return null;
   return (
     <section aria-label={title}>
-      <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
+      <div className="mb-3 flex min-h-8 items-center justify-between lg:justify-start gap-3">
         <h2 className="text-[18px] font-semibold leading-tight tracking-tight text-ink">{title}</h2>
         {found.length > FIRST && (
           <button type="button" onClick={() => setAll((x) => !x)} className="min-h-11 text-[13px] font-semibold text-brand-600 hover:underline">

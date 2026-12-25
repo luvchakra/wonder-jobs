@@ -124,7 +124,7 @@ function CommunityPage({ id }: { id: string }) {
               }
             }}
           />
-          <div className="ml-auto flex items-center gap-1.5 pb-1">
+          <div className="ml-auto lg:ml-0 flex items-center gap-1.5 pb-1">
             {!c.me ? (
               <Button size="sm" onClick={() => act(() => communityApi.join(id), c.joinPolicy === "approval" ? "Request sent" : `You joined ${c.name}`)}>
                 {c.joinPolicy === "approval" ? "Ask to join" : "Join"}
@@ -229,7 +229,7 @@ function CommunityPage({ id }: { id: string }) {
                 </button>
               ))}
               {role && (
-                <Button size="sm" className="ml-auto" onClick={() => setWriting(true)} icon={<Plus className="size-4" aria-hidden />}>
+                <Button size="sm" className="ml-auto lg:ml-0" onClick={() => setWriting(true)} icon={<Plus className="size-4" aria-hidden />}>
                   New discussion
                 </Button>
               )}

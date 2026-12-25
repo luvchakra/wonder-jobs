@@ -116,7 +116,7 @@ export function RolesCard({ open, onToggle, onOpen, onSearch, drafts, setDraft, 
         );
       })}
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-        <p className="min-w-0 flex-1 text-[12px] text-ink-3">{roles.length ? "Another kind of job you'd take?" : "Open to another kind of job? Add it as its own profile."}</p>
+        <p className="min-w-0 flex-1 text-[12px] text-ink-3 lg:flex-none">{roles.length ? "Another kind of job you'd take?" : "Open to another kind of job? Add it as its own profile."}</p>
         <Button
           size="sm"
           variant="outline"

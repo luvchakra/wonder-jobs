@@ -100,12 +100,12 @@ export function ResumeFiles() {
 
   return (
     <section aria-labelledby="resume-files">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 lg:items-center lg:justify-start lg:gap-x-4 lg:gap-y-1">
+        <div className="min-w-0 lg:contents">
           <h2 id="resume-files" className="text-[17px] font-semibold text-ink">
             Your résumé files
           </h2>
-          <p className="text-[13px] text-ink-3">The résumé you already use, as a PDF or Word file (up to 3 MB). It&apos;s stored encrypted and attached to applications exactly as you uploaded it.</p>
+          <p className="text-[13px] text-ink-3 lg:order-1 lg:w-full">The résumé you already use, as a PDF or Word file (up to 3 MB). It&apos;s stored encrypted and attached to applications exactly as you uploaded it.</p>
         </div>
         <input ref={input} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" aria-label="Choose a résumé file" onChange={(e) => onPick(e.target.files?.[0])} />
         <Button size="sm" icon={<FileUp className="size-4" aria-hidden />} loading={busy === "upload"} disabled={files.length >= 5} onClick={() => input.current?.click()}>
