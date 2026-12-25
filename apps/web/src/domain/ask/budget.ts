@@ -29,7 +29,7 @@ export interface AskBudgetDoc {
   limitUsd: number;
   months: Record<string, AskTally>;
   days: Record<string, AskTally>;
-  /** The last call was refused because it could have passed the limit. Cleared by the next one that fits. */
+  /** The last question was refused because it could have passed the limit. Cleared by the next one that fits (not by a short read, which can still fit). */
   stoppedAt?: string;
   updatedAt?: string;
   updatedBy?: string;
@@ -94,7 +94,7 @@ export function holdFor(doc: AskBudgetDoc, call: AskCall, most: number, now: Dat
   const day = askDay(now);
   const spent = doc.months[day.slice(0, 7)]?.micros ?? 0;
   if (spent + most > doc.limitUsd * MICROS) return { ok: false, why: "limit" };
-  return { ok: true, day, doc: add({ ...doc, stoppedAt: undefined }, day, { micros: most, [COUNTED[call]]: 1 }) };
+  return { ok: true, day, doc: add(call === "answer" ? { ...doc, stoppedAt: undefined } : doc, day, { micros: most, [COUNTED[call]]: 1 }) };
 }
 
 /** Corrects what was set aside to what the call cost, on the day it was made. `null`: it was never charged, so it isn't counted. */

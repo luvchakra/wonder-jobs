@@ -41,6 +41,8 @@ describe("Ask Wonder's AI budget", () => {
     expect(reportOf(stopped, new Date("2027-01-02T00:00:00Z")).stoppedAt).toBeUndefined();
     const h = holdFor(stopped, "answer", 1, now);
     expect(h.ok && h.doc.stoppedAt).toBeUndefined();
+    const read = holdFor(stopped, "read", 1, now);
+    expect(read.ok && read.doc.stoppedAt).toBeTruthy();
   });
   it("prices every default model, never one it doesn't know, and counts at most what the text could cost", () => {
     for (const m of ["claude-sonnet-5", "gpt-5-mini", "gemini-3.6-flash", "claude-haiku-4-5-20251001"]) expect(priceOf(m)).toBeDefined();
