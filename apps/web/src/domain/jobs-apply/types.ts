@@ -423,7 +423,9 @@ export interface JobsApplySession {
    */
   finalStep?: { at: string; label: string; waiting: number };
   /** The job board listing whose own Apply link the cloud browser followed to the employer (WJ-315), once. */
-  listingFollowed?: { at: string; from: string; to: string };
+  listingFollowed?: { at: string; from: string; to: string; /** The helper noticed where the candidate's own click on the board led, in their browser. Wonder never presses Submit there. */ by?: "helper" };
+  /** The candidate chose Guide me themselves. Absent on a guided session: it is guided only because no helper was there. */
+  guidedChosen?: boolean;
   /** The candidate's "Submit for me" choice for this application (WJ-249); absent = their account default. */
   submitOverride?: "on" | "off";
   /** When the helper pressed the employer's Submit under that setting — once per job (key submit:{jobId}:me). */

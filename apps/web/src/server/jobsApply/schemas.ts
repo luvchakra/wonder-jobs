@@ -58,6 +58,8 @@ export const CreateSchema = z.object({
   }),
   pack: PackSchema,
   mode: z.enum(["guided", "assisted", "fill"]),
+  /** The candidate picked Guide me themselves; without it a guided session moves to the helper once one is found. */
+  guidedChosen: z.boolean().optional(),
   /** Start a fresh session even though one is in progress for this job ("Start over", §71). */
   startOver: z.boolean().optional(),
   /** The candidate saw the duplicate warning and chose "Continue anyway" (§57). */
@@ -106,7 +108,7 @@ export const HelperEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("RESUME") }).strict(),
   z.object({ type: z.literal("APPROVE_DOMAIN"), host: str(253) }).strict(),
   /** The cloud browser followed a job board listing's own Apply link; where it landed (WJ-315). */
-  z.object({ type: z.literal("LISTING_FOLLOWED"), url: str(2000).url(), note: str(200).optional() }).strict(),
+  z.object({ type: z.literal("LISTING_FOLLOWED"), url: str(2000).url(), note: str(200).optional(), by: z.literal("helper").optional() }).strict(),
 ]);
 
 export const EventsSchema = z.object({ events: z.array(HelperEventSchema).min(1).max(20) }).strict();
