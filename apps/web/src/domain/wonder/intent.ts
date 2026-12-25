@@ -1,11 +1,10 @@
 /**
  * Ask Wonder: a deterministic natural-language-to-action router (spec Phase 3.1/3.3).
  *
- * This is not a chatbot: there is no free-text reply and no hidden reasoning. A typed phrase is
- * matched against a fixed, small set of real actions by pattern; when no pattern matches, a model may
- * name one of the same actions (`checkedAiIntent`, via /api/ai/intent), and anything else falls back to
- * a job search, exactly like the command palette already did before this existed. The caller (CommandPalette) resolves a match against the
- * candidate's own real data before showing anything — this module only decides *which* action a
+ * A typed phrase is matched against a fixed, small set of real actions by pattern. `read.ts` decides whether it is
+ * answered from the member's own data, answered by a model, or searched for; a model asked for an answer may instead name
+ * one of these actions (`checkedAiIntent`, via /api/ask). Either way the action is resolved against the candidate's own
+ * real data before anything is shown (`resolve.ts`, `reply.ts`): this module only decides *which* action a
  * phrase means and what's left of the phrase once the intent words are stripped out.
  */
 
@@ -68,7 +67,8 @@ interface Rule {
 const RULES: Rule[] = [
   {
     type: "today_priorities",
-    test: /\b(focus on|priorit(?:y|ies|ise|ize)|what should i (?:do|work on))\b/i,
+    // Only what to do now: "should I focus on Python or Java" and "what should I do about a bad boss" are questions to answer.
+    test: /\b(?:what|which|where)\b[^?]{0,20}\b(?:should|do|can|must) i (?:be )?(?:focus(?:ing)?|do|work(?:ing)?|start|prioriti[sz]e|tackle)(?: (?:on|with|first|next|now|today|tomorrow|this (?:week|morning|evening)|right now))*\s*[?.!]*$|\bfocus on (?:first|next|now|today|this week)\b|\b(?:my|today'?s|this week'?s)\b.*\bpriorit(?:y|ies)\b|\bpriorit(?:y|ies)\b.*\b(?:today|this week)\b|\bprioriti[sz]e my\b/i,
   },
   {
     type: "application_progress",

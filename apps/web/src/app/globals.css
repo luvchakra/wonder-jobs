@@ -1378,3 +1378,11 @@ html[data-ui="3"],
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
+
+/* Wide screens: every page starts beside the menu, never adrift towards the right (owner, 2026-12-25: "avoid putting
+   content deep into the right"). A page still sets its own width (mx-auto max-w-…); from 1024px it's held to the left. */
+@media (min-width: 1024px) {
+  [data-app-shell] main > .mx-auto {
+    margin-inline: 0;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Circle, ClipboardList, Download, Info, MousePointerClick, PanelsTopLeft, XCircle } from "lucide-react";
+import { HelperSetup } from "./HelperSetup";
 import type { Readiness } from "@/domain/jobs-apply/readiness";
 import type { ApplyDestination } from "@/domain/jobs-apply/types";
 import { PROVIDER_NAME } from "@/domain/jobs-apply/destination";
@@ -71,6 +72,8 @@ export function Preflight(props: {
   desktop: boolean;
   busy: boolean;
   blockedReason?: string;
+  /** The candidate started setting the helper up here. */
+  onSetUpHelper: () => void;
   onStart: () => void;
 }) {
   const { readiness, destination } = props;
@@ -88,7 +91,7 @@ export function Preflight(props: {
   const toDo = readiness.items.filter((i) => i.state === "warn" || i.state === "blocker").length;
   // One card with the choice that matters and Start; documents, the checklist and where the form lives are folded below.
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-3">
+    <div className="mx-auto flex max-w-2xl flex-col gap-3 lg:mx-0">
       <Card aria-labelledby="wj-apply-method">
         <h2 id="wj-apply-method" className="mb-2 text-[15px] font-semibold text-ink">
           How would you like to apply?
@@ -139,14 +142,6 @@ export function Preflight(props: {
             })}
           </div>
         )}
-        {props.method === "helper" && props.helperInstalled === false && (
-          <p className="mt-2 text-[12px] text-ink-2">
-            <Link href="/extension" className="font-medium text-brand-600 hover:underline">
-              Install the browser helper
-            </Link>{" "}
-            — or choose Guide me; nothing is blocked either way.
-          </p>
-        )}
         <p className="mt-2 truncate text-[13px] text-ink-3">
           Résumé: <span className="text-ink-2">{chosen?.label ?? "none yet"}</span>
           {props.hasCover && props.includeCover ? " · with cover letter" : ""}
@@ -170,6 +165,12 @@ export function Preflight(props: {
           <p className="mt-2 text-center text-[11px] text-ink-4">Wonder fills. You review and submit.</p>
         </div>
       </Card>
+
+      {props.desktop && props.helperInstalled === false && props.fillPolicy !== "skip" && (
+        <Fold title="Let Wonder fill the form for you" hint="Set up the browser helper once" open={props.method === "helper"}>
+          <HelperSetup onSetUp={props.onSetUpHelper} />
+        </Fold>
+      )}
 
       <Fold title="Documents" hint={`${chosen ? chosen.label : "No résumé yet"}${props.hasCover ? (props.includeCover ? " · cover letter" : " · no cover letter") : ""}`}>
         <p className="text-[13px] font-medium text-ink-2">Résumé</p>

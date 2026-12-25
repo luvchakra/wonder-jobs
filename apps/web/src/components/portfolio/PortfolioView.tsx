@@ -1,6 +1,7 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { ACCENTS, ON_ACCENT, templateById } from "@/domain/portfolio/templates";
 import { factsOf, figureOf } from "@/domain/portfolio/facts";
+import { sharedRows } from "@/domain/portfolio/rows";
 import type { PortfolioContent, PortfolioItem, PortfolioSection, SectionId } from "@/domain/portfolio/portfolio";
 import { NET_STATUSES } from "@/domain/network/network";
 import { topicsIn } from "@/domain/network/topics";
@@ -144,14 +145,18 @@ const Journey = ({ items }: P) => (
   <ol className={css.journey}>
     {items.map((i) => (
       <li key={i.key}>
-        <p className={css.when}>{i.when}</p>
         <div className={css.itemBody}>
+          {i.when && <p className={css.when}>{i.when}</p>}
           <Name i={i} />
           {i.sub && <p className={css.sub}>{i.sub}</p>}
-          {i.text && <p className={css.text}>{i.text}</p>}
-          <Points i={i} more="More about this role" />
-          {!!i.tags?.length && <p className={css.tags}>{i.tags.join(", ")}</p>}
         </div>
+        {(i.text || !!i.points?.length || !!i.tags?.length) && (
+          <div className={css.detail}>
+            {i.text && <p className={css.text}>{i.text}</p>}
+            <Points i={i} more="More about this role" />
+            {!!i.tags?.length && <p className={css.tags}>{i.tags.join(", ")}</p>}
+          </div>
+        )}
       </li>
     ))}
   </ol>
@@ -165,9 +170,9 @@ const Rows = ({ items }: P) => (
           <Name i={i} />
           {i.sub && <p className={css.sub}>{i.sub}</p>}
           {i.text && <p className={css.text}>{i.text}</p>}
+          {i.when && <p className={css.when}>{i.when}</p>}
           <Proof i={i} />
         </div>
-        {i.when && <p className={css.when}>{i.when}</p>}
       </li>
     ))}
   </ul>
@@ -198,6 +203,9 @@ const BODY: Partial<Record<SectionId, (p: P) => ReactNode>> = { offers: Offers, 
 const MENU: readonly SectionId[] = ["about", "offers", "work", "experience", "highlights", "publications", "courses", "skills", "listings", "education"];
 const MENU_MOST = 5;
 
+/** Past this an About is set in columns; shorter, it's set large across the page. */
+const LONG_ABOUT = 420;
+
 /**
  * A portfolio (owner, 2026-12-25: "a fully functional website or a one pager portal for that particular user … that
  * feel of a CV, but it's not actually a CV"), drawn from its content alone: the live page, the editor's preview and the
@@ -227,6 +235,7 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
     </li>
   ));
   const work = sections.find((s) => s.id === "work");
+  const shares = sharedRows(sections);
   return (
     <div className={`${css.frame} ${portfolioFonts}`} style={vars}>
       <article className={css.page} data-layout={t.layout} data-mode={mode} data-font={c.font} data-photo={c.photo && photoSrc ? "" : undefined} data-tagline={c.tagline ? "" : undefined} id={idOf("top")}>
@@ -282,11 +291,11 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
           {sections.map((s: PortfolioSection) => {
             const Body = BODY[s.id];
             return (
-              <section key={s.id} id={idOf(s.id)} className={css.section} data-section={s.id} data-many={s.items.length > 2 ? "" : undefined}>
+              <section key={s.id} id={idOf(s.id)} className={css.section} data-section={s.id} data-share={shares.get(s.id)}>
                 <h2 className={css.sectionTitle}>{s.title}</h2>
                 <div className={css.sectionBody}>
                   {s.text && (
-                    <div className={css.about}>
+                    <div className={css.about} data-long={s.text.length > LONG_ABOUT ? "" : undefined}>
                       {s.text.split(/\n{2,}/).map((p, i) => (
                         <p key={i}>{p}</p>
                       ))}
@@ -322,8 +331,8 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
             {talk}
           </section>
         )}
+        {dock}
       </article>
-      {dock && <Fragment>{dock}</Fragment>}
     </div>
   );
 }

@@ -322,7 +322,7 @@ export function ScheduleBuilder({ existing, template }: { existing?: { schedule:
         )}
       </Card>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:flex-row-reverse">
         <Button variant="outline" size="lg" href="/app/automation/settings#scheduled">
           Cancel
         </Button>

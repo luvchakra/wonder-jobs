@@ -249,7 +249,7 @@ export function PortfolioEditor() {
 
       {!empty && (
         <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-line bg-surface p-4">
-          <div className="min-w-0 flex-1 basis-60">
+          <div className="min-w-0 flex-1 basis-60 lg:flex-none lg:basis-auto">
             <p className="text-[15px] font-semibold text-ink">{draft.story ? (draft.story.by === "ai" ? "Words by AI, from your entries" : "Put together from your entries") : "Let WonderWorks write your page"}</p>
             <p className="text-[13px] text-ink-2">
               {outgrown.length

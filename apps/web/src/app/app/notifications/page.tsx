@@ -54,7 +54,7 @@ function NotificationsPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3 lg:justify-start lg:gap-5">
         <h1 className="text-[20px] font-semibold text-ink">
           Notifications <span className="text-[14px] font-medium text-ink-3">· {moduleLabel}</span>
         </h1>
@@ -104,7 +104,7 @@ function NotificationsPage() {
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-semibold leading-snug text-ink">{n.title}</p>
                 <p className="mt-0.5 text-[13px] leading-snug text-ink-3">{n.body}</p>
-                <div className="mt-2 flex items-center justify-between gap-2">
+                <div className="mt-2 flex items-center justify-between gap-2 lg:flex-row-reverse lg:justify-end lg:gap-3">
                   <span className="text-[12px] text-ink-4">{relativeTime(n.at)}</span>
                   <Link href={n.href} onClick={() => markRead(n.id)} className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full bg-brand-600 pl-3 pr-2 text-[13px] font-semibold text-white hover:bg-brand-700">
                     {n.action ?? NOTIFICATION_ACTION[n.category] ?? "Open"} <ChevronRight className="size-3.5" aria-hidden />

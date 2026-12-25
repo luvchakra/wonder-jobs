@@ -121,12 +121,17 @@ export function FetchModeLegend() {
 
 export function PageTitle({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 lg:items-center lg:justify-start lg:gap-x-4 lg:gap-y-0">
+      {/* From 1024px the actions sit beside the title and the subtitle goes under both, as PageHeader does. */}
+      <div className="min-w-0 lg:contents">
         <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
-        {subtitle && <p className="mt-1 text-[13px] text-ink-3">{subtitle}</p>}
+        {subtitle && (
+          <div className="mt-1 text-[13px] text-ink-3 lg:order-2 lg:w-full">
+            <div className="max-w-3xl">{subtitle}</div>
+          </div>
+        )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 lg:order-1">{actions}</div>}
     </div>
   );
 }
@@ -135,7 +140,7 @@ export function Panel({ title, action, children, className }: { title?: ReactNod
   return (
     <Card padding="sm" className={cn("min-w-0", className)}>
       {(title || action) && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:justify-start lg:gap-x-4">
           {title && <h2 className="text-[14px] font-semibold text-ink">{title}</h2>}
           {action}
         </div>

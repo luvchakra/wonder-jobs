@@ -46,6 +46,8 @@ export function createSession(input: {
   now: string;
   /** The candidate's "Submit for me" choice for this application (WJ-249); absent = account default. */
   submit?: "on" | "off";
+  /** The candidate chose Guide me themselves, rather than getting it because no helper was found. */
+  guidedChosen?: boolean;
 }): JobsApplySession {
   const { pack, now } = input;
   const s: JobsApplySession = {
@@ -72,6 +74,7 @@ export function createSession(input: {
     startedAt: now,
     updatedAt: now,
     ...(input.submit ? { submitOverride: input.submit } : {}),
+    ...(input.guidedChosen && input.mode === "guided" ? { guidedChosen: true } : {}),
   };
   return audit(s, now, "SESSION_CREATED", "candidate", `Pack ${pack.version} · ${input.mode} mode${input.destination.provider ? ` · ${PROVIDER_NAME[input.destination.provider]}` : ""}`, input.destination.domain);
 }
@@ -311,25 +314,28 @@ export function recordNavigation(s: JobsApplySession, url: string, now: string, 
   return audit(s, now, "NAVIGATION_CHANGED", "helper", verdict === "sso" ? "Signing in with an identity provider" : undefined, host);
 }
 
-/** The candidate reviewed an unexpected destination and chose Continue. */
 /**
  * The cloud browser followed a job board listing's own Apply link (owner decision 2026-10-17, WJ-315): the
  * employer's page becomes the destination, once per application. What was read on the listing (its search and
  * alert forms) is dropped; nothing there was ever the application.
+ *
+ * `by: "helper"`: the candidate opened the board from WonderWorks and pressed its Apply themselves; the helper found
+ * the form that led to, in the same tab or one opened from it. A place that can't be the employer's changes nothing.
  */
-export function followListing(s: JobsApplySession, url: string, now: string, note?: string): JobsApplySession {
+export function followListing(s: JobsApplySession, url: string, now: string, note?: string, by?: "helper"): JobsApplySession {
   assertActive(s);
   if (s.destination.type !== "aggregator" || s.listingFollowed) return s;
   const next = followedDestination(s.destination, url);
   // No Apply link, or it led back to a job board: the candidate finishes on the listing (the page says so).
+  if (!next && by === "helper") return s;
   if (!next) {
     const board = s.destination.domain.replace(/^www\./, "");
     // The worker's note says what it saw; the candidate gets one plain line, never a raw address.
     const detail = note && /just a moment|security|verif|captcha|attention required|access denied/i.test(note) ? `${board} showed a bot check, so Wonder couldn't reach its Apply link` : `${board}'s Apply link didn't lead to the employer's site`;
     return audit({ ...s, failure: "FORM_NOT_FOUND" }, now, "LISTING_FOLLOWED", "wonder", detail, hostOf(url) ?? undefined);
   }
-  const n: JobsApplySession = { ...s, destination: next, listingFollowed: { at: now, from: s.destination.domain, to: next.domain }, form: undefined, formFields: [], fieldMappings: [], interventions: s.interventions.filter((i) => i.status !== "open"), failure: undefined, finalStep: undefined };
-  return audit(n, now, "LISTING_FOLLOWED", "wonder", `Followed ${s.destination.domain}'s Apply link to ${next.domain}`, next.domain);
+  const n: JobsApplySession = { ...s, destination: next, listingFollowed: { at: now, from: s.destination.domain, to: next.domain, ...(by ? { by } : {}) }, form: undefined, formFields: [], fieldMappings: [], interventions: s.interventions.filter((i) => i.status !== "open"), failure: undefined, finalStep: undefined };
+  return audit(n, now, "LISTING_FOLLOWED", by ?? "wonder", by ? `You went from ${s.destination.domain} to the form on ${next.domain}` : `Followed ${s.destination.domain}'s Apply link to ${next.domain}`, next.domain);
 }
 
 /** How a cloud sign-in at the employer's portal went (WJ-316). The audit names the portal and email, never a password. */
@@ -516,8 +522,9 @@ export function cancel(s: JobsApplySession, now: string, nonce: string): JobsApp
 
 export function setMode(s: JobsApplySession, mode: ApplyMode, now: string): JobsApplySession {
   assertActive(s);
-  if (s.mode === mode) return s;
-  return audit({ ...s, mode }, now, "MODE_CHANGED", "candidate", mode);
+  const guidedChosen = mode === "guided" ? true : undefined;
+  if (s.mode === mode) return s.guidedChosen === guidedChosen ? s : { ...s, guidedChosen, updatedAt: now };
+  return audit({ ...s, mode, guidedChosen }, now, "MODE_CHANGED", "candidate", mode);
 }
 
 export function stripFiles(s: JobsApplySession): JobsApplySession {

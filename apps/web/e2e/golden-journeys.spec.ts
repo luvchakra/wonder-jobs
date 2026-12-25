@@ -654,7 +654,8 @@ test.describe("Golden journey — Ask Wonder", () => {
     // The label names a real count, never a static "Applications" nav shortcut.
     await expect(topResult).toContainText(/application.*attention/i);
     await topResult.click();
-    await expect(page).toHaveURL(/\/app\/applications$/);
+    await expect(page).toHaveURL(/\/app\/ask$/);
+    await expect(page.getByRole("article").getByRole("listitem").first()).toBeVisible();
   });
 });
 

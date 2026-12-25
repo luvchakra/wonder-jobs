@@ -26,7 +26,7 @@ export function AskWonderPanel({ active = true, onDone, className }: { active?: 
     setIdx(0);
     onDone();
   };
-  const { results: filtered, go } = useAskWonder(q, close);
+  const { results: filtered, go } = useAskWonder(q, { onGo: close });
   useEffect(() => {
     if (active) {
       const t = setTimeout(() => inputRef.current?.focus(), 30);

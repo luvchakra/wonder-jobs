@@ -60,7 +60,7 @@ export default function ImportPage() {
   };
 
   return (
-    <>
+    <div className="max-w-4xl">
       <PageTitle
         title="Import"
         subtitle="How listings get from sources into Find, for every module. Import now sets up waiting sources, collects, and refreshes Find; the same job runs on its own every few hours. Each module can be imported on its own or paused; each source has Details for what it did lately and the ways to fix or pause it."
@@ -103,7 +103,7 @@ export default function ImportPage() {
           <Archived d={data} reload={reload} />
         </div>
       )}
-    </>
+    </div>
   );
 }
 

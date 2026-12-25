@@ -197,7 +197,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
         </div>
       ) : (
         <section aria-label="Courses found" className="mt-5">
-          <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+          <div className="mb-3 flex min-h-11 items-center justify-between lg:justify-start gap-3">
             <p role="status" className="text-[14px] text-ink-2">
               <span className="font-semibold text-ink">{hits.length}</span> {hits.length === 1 ? "course" : "courses"}
               {typed.trim() && <> for “{typed.trim()}”</>}

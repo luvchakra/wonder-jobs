@@ -176,7 +176,7 @@ export function MobileNav() {
       {/* The second UI: the + lives in the top bar (CreateButton) and the account menu behind the avatar, so the round
           arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Under it, Ask
           Wonder, one tap from every page (owner, 2026-12-25). */}
-      {!barShown && floating && (
+      {!barShown && !boxAtFoot(pathname) && floating && (
         <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-2.5 md:hidden">
           <ToTop />
           {!askHidden(pathname) && (
@@ -187,7 +187,7 @@ export function MobileNav() {
           )}
         </div>
       )}
-      {!barShown && !floating && (
+      {!barShown && !boxAtFoot(pathname) && !floating && (
         <div ref={dial} className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-3 md:hidden">
           <div inert={!open} aria-hidden={!open} className="flex flex-col items-end gap-3">
             {actions.map((a, i) => (
@@ -345,9 +345,11 @@ function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string })
   );
 }
 
-/** Where the Ask button would sit on something else at the screen's foot, or lead to the page already open: Ask Wonder
- * itself, a conversation (its message box) and a running search (its own bar). */
-const askHidden = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`) || pathname.startsWith("/app/runs/");
+/** Ask Wonder and a conversation keep the box you type in at the screen's foot: no round button may cover its Send. */
+const boxAtFoot = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`);
+
+/** A running search has its own bar where the Ask button would sit. */
+const askHidden = (pathname: string) => pathname.startsWith("/app/runs/");
 
 /** Back to the top of the page, shown once the page has scrolled past a screen's worth. */
 function ToTop() {

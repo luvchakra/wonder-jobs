@@ -30,7 +30,7 @@ export function TemplateGallery({ doc, sample, recommendation, selectedId, onUse
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <div className="grid gap-4 lg:max-w-2xl">
         <div className="min-w-0">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Resume builder</p>
           <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-ink sm:text-[30px]">Choose a resume template</h1>
