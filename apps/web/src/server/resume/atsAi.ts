@@ -38,6 +38,7 @@ export function checkedAtsFindings(raw: { kind: string; quotes: string[] }[] | u
 export async function withAiAtsFindings(report: AtsReport, text: string): Promise<AtsReport> {
   if (report.score === 0 || text.trim().length < 200) return report;
   const reply = await assist({
+    feature: "resume",
     task: "ats_review",
     instructions: `Review this résumé text for problems an applicant-tracking system or recruiter would trip on, only of these kinds: ${Object.entries(AI_ATS_KINDS)
       .map(([k, v]) => `"${k}" (${v.title.toLowerCase()})`)

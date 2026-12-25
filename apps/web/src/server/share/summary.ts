@@ -85,6 +85,7 @@ export async function shareSummary(key: string, input: SummaryInput): Promise<Sh
   let value = fallback;
   if (rateLimit("share-summary:model", { capacity: 30, refillPerSec: 0.2 }).ok) {
     const reply = await assist({
+      feature: "share",
       task: "share_summary",
       instructions: [
         `Summarise this ${input.noun} listing for a person a friend is sharing it with.`,

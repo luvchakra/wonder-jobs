@@ -29,6 +29,7 @@ export async function POST(req: Request) {
   const rules = { variants: ruleVariants(query).slice(0, MAX_VARIANTS), fromAi: [] as string[] };
   if (!rateLimit(`variants:${session.tenantId}`, { capacity: 10, refillPerSec: 0.1 }).ok) return NextResponse.json(rules, { headers: { "cache-control": "no-store" } });
   const reply = await assist({
+    feature: "job_match",
     task: "search_variants",
     instructions:
       'A job seeker is searching for a role. Propose up to 4 broader ways employers commonly post the same role or field, from most to least specific, so a search also finds near matches (e.g. without the level, or the field alone). Use only words that appear in the search or the candidate\'s profile; no new words, no locations. Shape: {"queries":["<phrase>", ...]}.',

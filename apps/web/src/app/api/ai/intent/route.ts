@@ -3,7 +3,6 @@ import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { assist } from "@/server/ai/assist";
-import { askMeter } from "@/server/ai/askBudget";
 import { checkedAiIntent, WONDER_INTENT_TYPES } from "@/domain/wonder/intent";
 
 export const runtime = "nodejs";
@@ -30,7 +29,7 @@ const MEANING: Record<string, string> = {
 /**
  * Ask Wonder, read by a model when the rules didn't recognise the request. The model may only name one
  * of Ask Wonder's own actions and quote words the candidate typed; the app then resolves that action
- * against the candidate's real data exactly as for the rules. It counts towards Ask Wonder's spending limit; past it, the rules' reading stands. No free-text reply, no action of its own.
+ * against the candidate's real data exactly as for the rules. Off or past the spending limit, the rules' reading stands. No free-text reply, no action of its own.
  */
 export async function POST(req: Request) {
   const session = await requireSession();
@@ -41,13 +40,13 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ intent: null }, { status: 400 });
   const text = parsed.data.text;
   const reply = await assist({
+    feature: "ask_wonder",
     task: "ask_wonder",
     instructions: `A job seeker typed a request into a job-search app. Choose the one action it asks for, from: ${WONDER_INTENT_TYPES.map((t) => `"${t}" (${MEANING[t]})`).join("; ")}. The subject is the exact words from the request that name the role, job or company, copied verbatim, or "" when there are none. Shape: {"type":"<action>","subject":"<verbatim words or empty>"}.`,
     data: text,
     schema: Reply,
     maxTokens: 120,
     timeoutMs: 5000,
-    meter: askMeter("read"),
   });
   return NextResponse.json({ intent: checkedAiIntent(text, reply) }, { headers: { "cache-control": "no-store" } });
 }
