@@ -832,6 +832,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "generative-ai-basics",
+    title: "Generative AI Basics",
+    area: "AI at work",
+    summary: "Understand how AI writes, draws and speaks, why it makes mistakes, and how to choose the right kind of model.",
+    level: "beginner",
+    interests: ["ai"],
+    skills: ["Generative AI", "Large Language Models", "LLM", "GenAI", "Artificial Intelligence", "AI Literacy"],
+    status: "live",
+    modules: [
+      {
+        title: "How it works",
+        lessons: [
+          { id: "1.1", title: "What generative AI is", goal: "Explain what generative AI is, and tell it apart from search and from fixed rules.", seconds: 104, file: "1-1-what-generative-ai-is" },
+          { id: "1.2", title: "How a language model writes", goal: "Explain tokens, probabilities and temperature, and why the same question gets different answers.", seconds: 102, file: "1-2-how-a-language-model-writes" },
+          { id: "1.3", title: "How a model is made", goal: "Describe the main stages of training, and explain what a knowledge cut-off means.", seconds: 106, file: "1-3-how-a-model-is-made" },
+          { id: "1.4", title: "Context: what the model can see", goal: "List what a model can use in a conversation, and recognise when something has fallen out.", seconds: 101, file: "1-4-context-what-the-model-can-see" },
+        ],
+      },
+      {
+        title: "Use it with judgement",
+        lessons: [
+          { id: "2.1", title: "Why it states false things", goal: "Recognise when a false answer is likely, and check an answer against its source.", seconds: 108, file: "2-1-why-it-states-false-things" },
+          { id: "2.2", title: "Images, sound and video", goal: "Explain in plain words how AI makes media, and use it with consent and clear labels.", seconds: 109, file: "2-2-images-sound-and-video" },
+          { id: "2.3", title: "Choose the right kind of model", goal: "Match the kind of model to a task, and compare quality, cost and speed.", seconds: 105, file: "2-3-choose-the-right-kind-of-model" },
+          { id: "2.4", title: "From chat to assistants, RAG and agents", goal: "Compare four ways to use a model, and choose what to learn next.", seconds: 106, file: "2-4-from-chat-to-assistants-rag-and-agents" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-agents-with-python",
+    title: "AI Agents with Python",
+    area: "AI at work",
+    summary: "Build an agent that uses tools: the loop, memory, the Model Context Protocol, approvals, patterns and tests.",
+    level: "intermediate",
+    interests: ["ai", "development"],
+    skills: ["AI Agents", "Agentic AI", "Model Context Protocol", "MCP", "LLM", "AI Engineering"],
+    status: "live",
+    modules: [
+      {
+        title: "Build the loop",
+        lessons: [
+          { id: "1.1", title: "What an agent is in code", goal: "Tell a workflow from an agent in code, and decide which one a task needs.", seconds: 100, file: "1-1-what-an-agent-is-in-code" },
+          { id: "1.2", title: "Give it tools", goal: "Write a small, clear tool that a model can choose and your code can check.", seconds: 114, file: "1-2-give-it-tools" },
+          { id: "1.3", title: "Write the agent loop", goal: "Write a loop that asks the model, runs its tools and stops safely.", seconds: 111, file: "1-3-write-the-agent-loop" },
+          { id: "1.4", title: "State and memory", goal: "Decide what an agent keeps during a task, between tasks, and not at all.", seconds: 122, file: "1-4-state-and-memory" },
+        ],
+      },
+      {
+        title: "Make it dependable",
+        lessons: [
+          { id: "2.1", title: "Connect tools with MCP", goal: "Build a small MCP server, call its tool from a client, and connect it safely.", seconds: 116, file: "2-1-connect-tools-with-mcp" },
+          { id: "2.2", title: "Limits and approval", goal: "Control what an agent may do, with checks and approval in your own code.", seconds: 120, file: "2-2-limits-and-approval" },
+          { id: "2.3", title: "Patterns: plan, route, split and check", goal: "Choose a pattern for a larger task, and work out what it costs.", seconds: 116, file: "2-3-patterns-plan-route-split-and-check" },
+          { id: "2.4", title: "Test and trace an agent", goal: "Record every step, test the answer and the path, and measure the success rate.", seconds: 116, file: "2-4-test-and-trace-an-agent" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-app-security",
     title: "AI App Security",
     area: "Security",
