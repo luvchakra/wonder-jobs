@@ -2692,6 +2692,156 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "javascript-basics",
+    title: "JavaScript Basics",
+    area: "Software development",
+    summary: "Learn the language of the web: values, functions and arrays, then make a page react to clicks, forms and live data.",
+    level: "beginner",
+    interests: ["development"],
+    skills: ["JavaScript", "JavaScript (Programming Language)", "ES6", "DOM", "Web Development", "Front-End Development", "Frontend", "Full Stack"],
+    status: "live",
+    modules: [
+      {
+        title: "The language",
+        lessons: [
+          { id: "1.1", title: "Values and variables", goal: "Add JavaScript to a page, store values, and show a result in the console.", seconds: 99, file: "1-1-values-and-variables" },
+          { id: "1.2", title: "Make decisions", goal: "Compare values, choose what to do, and handle text from a form safely.", seconds: 105, file: "1-2-make-decisions" },
+          { id: "1.3", title: "Write functions", goal: "Write small functions that take values, return a result, and are easy to test.", seconds: 105, file: "1-3-write-functions" },
+          { id: "1.4", title: "Arrays and objects", goal: "Store a list of products, select from it, and calculate a total.", seconds: 109, file: "1-4-arrays-and-objects" },
+        ],
+      },
+      {
+        title: "Bring a page to life",
+        lessons: [
+          { id: "2.1", title: "Read and change the page", goal: "Find an element, change its text and style, and add new content safely.", seconds: 103, file: "2-1-read-and-change-the-page" },
+          { id: "2.2", title: "Respond to clicks and forms", goal: "Run code when someone clicks or sends a form, and give a clear message.", seconds: 106, file: "2-2-respond-to-clicks-and-forms" },
+          { id: "2.3", title: "Load data with fetch", goal: "Request data, wait for it correctly, and show loading and error messages.", seconds: 109, file: "2-3-load-data-with-fetch" },
+          { id: "2.4", title: "Modules, debugging and a project", goal: "Split code into modules, find a fault step by step, and build a small basket.", seconds: 104, file: "2-4-modules-debugging-and-a-project" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "react-basics",
+    title: "React Basics",
+    area: "Software development",
+    summary: "Build a web app from components: props, state, lists, forms, loading data, custom hooks and tests.",
+    level: "intermediate",
+    interests: ["development"],
+    skills: ["React", "React.js", "ReactJS", "JSX", "React Hooks", "Front-End Development", "Frontend Development", "Frontend", "Full Stack"],
+    status: "live",
+    modules: [
+      {
+        title: "Components and state",
+        lessons: [
+          { id: "1.1", title: "Components and JSX", goal: "Explain why teams use React, and write a small component with JSX.", seconds: 125, file: "1-1-components-and-jsx" },
+          { id: "1.2", title: "Props and composition", goal: "Pass data to components with props, and split a screen into clear parts.", seconds: 114, file: "1-2-props-and-composition" },
+          { id: "1.3", title: "State and events", goal: "Store changing data in state, and update it correctly when the user acts.", seconds: 110, file: "1-3-state-and-events" },
+          { id: "1.4", title: "Lists, keys and conditions", goal: "Show a list with stable keys, and choose what to display for each case.", seconds: 113, file: "1-4-lists-keys-and-conditions" },
+        ],
+      },
+      {
+        title: "Data and larger apps",
+        lessons: [
+          { id: "2.1", title: "Forms and shared state", goal: "Build a form with controlled inputs, and share state between components.", seconds: 124, file: "2-1-forms-and-shared-state" },
+          { id: "2.2", title: "Load data with an effect", goal: "Load data safely with an effect, and show loading, error and empty states.", seconds: 118, file: "2-2-load-data-with-an-effect" },
+          { id: "2.3", title: "Reuse logic and organise the app", goal: "Write a custom hook, share data with context, and arrange files by feature.", seconds: 117, file: "2-3-reuse-logic-and-organise-the-app" },
+          { id: "2.4", title: "Test, check and ship", goal: "Test what users see and do, check accessibility, and prepare a production build.", seconds: 109, file: "2-4-test-check-and-ship" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "web-apis-with-node-js",
+    title: "Web APIs with Node.js",
+    area: "Software development",
+    summary: "Build an API that others can rely on: routes, input checks, a database, sign-in, tests and a safe launch.",
+    level: "intermediate",
+    interests: ["development"],
+    skills: ["Node.js", "NodeJS", "Express", "Express.js", "REST API", "REST APIs", "RESTful APIs", "API Development", "Back-End Development", "Backend Development", "Backend", "Full Stack"],
+    status: "live",
+    modules: [
+      {
+        title: "Design and build",
+        lessons: [
+          { id: "1.1", title: "HTTP and REST", goal: "Read an HTTP request and response, and choose the right method, URL and status code.", seconds: 103, file: "1-1-http-and-rest" },
+          { id: "1.2", title: "Your first API with Express", goal: "Create a small API with Express, and call it from the command line.", seconds: 117, file: "1-2-your-first-api-with-express" },
+          { id: "1.3", title: "Check input and return clear errors", goal: "Validate every request, and return errors that help the caller without exposing internal details.", seconds: 121, file: "1-3-check-input-and-return-clear-errors" },
+          { id: "1.4", title: "Store data in a database", goal: "Save orders safely with parameters and a transaction, and separate the layers of your code.", seconds: 123, file: "1-4-store-data-in-a-database" },
+        ],
+      },
+      {
+        title: "Make it ready for real use",
+        lessons: [
+          { id: "2.1", title: "Sign-in and permission", goal: "Identify the caller, and check on the server what that person may see.", seconds: 124, file: "2-1-sign-in-and-permission" },
+          { id: "2.2", title: "Test an API", goal: "Write unit and integration tests with Node's built-in test runner, including the error cases.", seconds: 119, file: "2-2-test-an-api" },
+          { id: "2.3", title: "Pages, retries and versions", goal: "Return long lists in pages, make a retry safe, and change an API without breaking its clients.", seconds: 124, file: "2-3-pages-retries-and-versions" },
+          { id: "2.4", title: "Run it in production", goal: "Configure, observe, protect and stop an API correctly when real people depend on it.", seconds: 112, file: "2-4-run-it-in-production" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "data-structures-and-algorithms",
+    title: "Data Structures and Algorithms",
+    area: "Software development",
+    summary: "Choose the right way to store and search data, in Python: Big O, hash tables, sorting, trees, graphs and dynamic programming.",
+    level: "intermediate",
+    interests: ["development"],
+    skills: ["Data Structures", "Algorithms", "Data Structures and Algorithms", "DSA", "Big O Notation", "Problem Solving", "Coding Interviews"],
+    status: "live",
+    modules: [
+      {
+        title: "Store data well",
+        lessons: [
+          { id: "1.1", title: "Measure an algorithm: Big O", goal: "Count the steps in a piece of code, and describe how its time and memory grow with the data.", seconds: 100, file: "1-1-measure-an-algorithm-big-o" },
+          { id: "1.2", title: "Lists and hash tables", goal: "Choose between a list, a dictionary and a set, and use them to count, look up and find a pair.", seconds: 99, file: "1-2-lists-and-hash-tables" },
+          { id: "1.3", title: "Stacks, queues and linked lists", goal: "Choose a stack or a queue for a task, match brackets with a stack, and explain when a linked list helps.", seconds: 96, file: "1-3-stacks-queues-and-linked-lists" },
+          { id: "1.4", title: "Two pointers and sliding windows", goal: "Replace a nested loop with two pointers or a sliding window, and explain why the result is linear.", seconds: 99, file: "1-4-two-pointers-and-sliding-windows" },
+        ],
+      },
+      {
+        title: "Search, sort and explore",
+        lessons: [
+          { id: "2.1", title: "Binary search and sorting", goal: "Write a correct binary search, use bisect, and sort records by a key.", seconds: 105, file: "2-1-binary-search-and-sorting" },
+          { id: "2.2", title: "Recursion and trees", goal: "Write a recursive function, read a binary search tree in order, and use a heap for the smallest item.", seconds: 104, file: "2-2-recursion-and-trees" },
+          { id: "2.3", title: "Graphs", goal: "Store a graph as an adjacency list, and choose breadth-first or depth-first search to explore it.", seconds: 104, file: "2-3-graphs" },
+          { id: "2.4", title: "Dynamic programming and a method for problems", goal: "Avoid repeated work with dynamic programming, and use six steps to solve an unfamiliar problem.", seconds: 110, file: "2-4-dynamic-programming-and-a-method-for-problems" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "system-design-basics",
+    title: "System Design Basics",
+    area: "Software development",
+    summary: "Plan a system that stays fast and stays up: load estimates, scaling, databases, caching, queues and failure.",
+    level: "advanced",
+    interests: ["development", "cloud"],
+    skills: ["System Design", "Software Architecture", "Distributed Systems", "Scalability", "Caching", "Message Queues", "Microservices", "Backend"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan and scale",
+        lessons: [
+          { id: "1.1", title: "From a request to a design", goal: "Turn a vague request into clear requirements, and draw a first simple design.", seconds: 101, file: "1-1-from-a-request-to-a-design" },
+          { id: "1.2", title: "Estimate load and storage", goal: "Estimate requests per second, storage and bandwidth from a few stated assumptions.", seconds: 112, file: "1-2-estimate-load-and-storage" },
+          { id: "1.3", title: "Scale the application", goal: "Run an application on several servers, so that it can grow and survive the loss of one.", seconds: 110, file: "1-3-scale-the-application" },
+          { id: "1.4", title: "Choose and scale a database", goal: "Choose a suitable database, and scale it in a sensible order.", seconds: 124, file: "1-4-choose-and-scale-a-database" },
+        ],
+      },
+      {
+        title: "Keep it working",
+        lessons: [
+          { id: "2.1", title: "Caching", goal: "Use a cache to reduce load, and control how old its data can be.", seconds: 117, file: "2-1-caching" },
+          { id: "2.2", title: "Queues and background work", goal: "Move slow work into a queue, and process each message safely.", seconds: 122, file: "2-2-queues-and-background-work" },
+          { id: "2.3", title: "Consistency and failure", goal: "Choose the right consistency for each action, and keep a failure small.", seconds: 125, file: "2-3-consistency-and-failure" },
+          { id: "2.4", title: "A complete design", goal: "Produce a complete one-page design, from requirements to monitoring.", seconds: 124, file: "2-4-a-complete-design" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "digital-marketing-basics",
     title: "Digital Marketing Basics",
     area: "Digital marketing",
