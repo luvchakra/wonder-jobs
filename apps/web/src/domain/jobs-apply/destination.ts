@@ -172,7 +172,7 @@ export function greenhouseFormUrl(url: string): string {
 /** Where a listing's Apply link led: the new destination, keeping the hosts the job already allowed. */
 export function followedDestination(prev: ApplyDestination, url: string): ApplyDestination | null {
   const host = hostOf(url);
-  if (!host || isAggregatorHost(host)) return null;
+  if (!host || isAggregatorHost(host) || SSO_HOSTS.some((d) => hostMatches(host, d))) return null;
   const provider = detectProvider(url);
   const related = new Set<string>([...prev.relatedDomains.filter((d) => !isAggregatorHost(d)), registrableDomain(host)]);
   if (provider) PROVIDER_HOSTS[provider].forEach((d) => related.add(d));

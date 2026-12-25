@@ -1189,11 +1189,34 @@
 
   /** A form with no application behind it: fill it now, offer the button, or stay out of the way, by the candidate's setting. */
   async function offerOrFill() {
+    if (await followedBoard()) return;
     const mode = (await ask("fillMode"))?.mode ?? "ask";
     if (mode === "run") return autoRun();
     // Off: an application system keeps its button (pressing it says where to turn filling on); other sites show nothing.
     if (mode === "skip" && !BUILT_IN) return;
     legacyButton();
+  }
+
+  /* ------------------------------------------------------------ job boards */
+
+  /** The application whose job board this tab came from, until its form is found. */
+  let fromBoard = null;
+
+  /**
+   * The candidate pressed Apply on the job board WonderWorks opened, and this is where it led: an application system,
+   * or on a site they allowed a form asking for their details. From here it is that application's form. False when
+   * WonderWorks says it can't be; the page is then treated like any other.
+   */
+  async function followedBoard() {
+    const sessionId = fromBoard;
+    fromBoard = null;
+    if (!sessionId) return false;
+    const r = await api(sessionId, "/api/jobs-apply/extension/events", "POST", { events: [{ type: "LISTING_FOLLOWED", url: location.href, by: "helper" }] });
+    const to = r?.data?.destination;
+    const here = location.hostname.toLowerCase();
+    if (!to || to.type === "aggregator" || ![to.domain, ...(to.relatedDomains ?? [])].some((d) => here === d || here.endsWith(`.${d}`))) return false;
+    await startSession(sessionId);
+    return true;
   }
 
   /* ------------------------------------------------------------------ start */
@@ -1205,7 +1228,10 @@
     // A third-party frame inside the employer's page (a file picker, a tracker, a bot check): not the
     // application, so it stays out of it entirely rather than reporting the session as "elsewhere".
     if (s?.sessionId && s.offDestination && window.top !== window) return;
-    if (s?.sessionId) {
+    if (s?.sessionId && s.board) {
+      fromBoard = s.sessionId;
+      if (BUILT_IN && window.top === window && (await followedBoard())) return;
+    } else if (s?.sessionId) {
       state.offDestination = !!s.offDestination;
       return startSession(s.sessionId);
     }

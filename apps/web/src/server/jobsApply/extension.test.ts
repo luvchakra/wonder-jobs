@@ -104,6 +104,12 @@ describe("browser helper — structural no-submit guarantee", () => {
   it("Disconnect takes the agreement back, so nothing reconnects by itself", () => {
     expect(readFileSync(path.join(ROOT, "background.js"), "utf8")).toMatch(/local\.remove\(\[STORAGE_KEY, SESSIONS_KEY, AGREEMENT_KEY\]\)/);
   });
+  it("follows a job board only through tabs WonderWorks opened, and only until the form is found (WJ-1551)", () => {
+    const bg = readFileSync(path.join(ROOT, "background.js"), "utf8");
+    expect(bg).toMatch(/if \(bound && \(await readSessions\(\)\)\[bound\]\?\.board\) await bindTab\(tab\.id, bound\);/);
+    expect(bg).toMatch(/if \(sender\?\.tab\?\.id == null \|\| !\(await readSessions\(\)\)\[sessionId\]\?\.board\) return \{ ok: false \};/);
+    expect(bg).toMatch(/known\.board = false;/);
+  });
   it("names only WonderWorks' current address", () => {
     for (const f of [...files, path.join(ROOT, "manifest.json"), path.join(ROOT, "popup/popup.html"), path.join(ROOT, "welcome/welcome.html")]) expect(readFileSync(f, "utf8"), path.relative(ROOT, f)).not.toMatch(/jobs\.wonderapps\.biz/);
   });
