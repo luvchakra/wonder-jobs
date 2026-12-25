@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireSession } from "@/server/auth";
+import { BEFORE_CHARS, BEFORE_MAX } from "@/domain/wonder/question";
 import { answerQuestion } from "@/server/ai/answer";
 import { capabilityDecision } from "@/server/modules/responses";
 import { rateLimit } from "@/server/rateLimit";
@@ -8,7 +9,10 @@ import { rateLimit } from "@/server/rateLimit";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const Body = z.object({ question: z.string().trim().min(2).max(500) });
+const Body = z.object({
+  question: z.string().trim().min(2).max(500),
+  before: z.array(z.object({ q: z.string().max(500), a: z.string().max(BEFORE_CHARS) })).max(BEFORE_MAX).optional(),
+});
 const NO_STORE = { "cache-control": "private, no-store" };
 
 /**
@@ -23,5 +27,5 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Ask a shorter question (up to 500 characters)." }, { status: 400, headers: NO_STORE });
   if ((await capabilityDecision(session.tenantId, "ask_answer")) === "skip") return NextResponse.json({ error: "Answers are off in Automation." }, { status: 403, headers: NO_STORE });
-  return NextResponse.json(await answerQuestion(parsed.data.question), { headers: NO_STORE });
+  return NextResponse.json(await answerQuestion(parsed.data.question, parsed.data.before), { headers: NO_STORE });
 }
