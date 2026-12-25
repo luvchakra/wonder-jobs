@@ -6,12 +6,14 @@
  * A key family is the keys one provider needs together (KEY_FAMILIES: Adzuna's ID and key, USAJOBS' key and email…).
  * Its run reads every source that uses it, in every module (Adzuna: Jobs India, Internships, Teaching…), the way the
  * scheduled refresh reads a source: no words, the newest listings, stored in that module's WorksLake listings and
- * recorded as a run. One run per family at a time; Stop ends it before its next source. Never per user search, never
+ * recorded as a run. A source that answers only a worded search and is metered per request (JSearch) is asked one fixed
+ * sample search instead, named on the page: with no words it made no request, and read as a run that found nothing. One run per family at a time; Stop ends it before its next source. Never per user search, never
  * shown a key's value.
  */
 import { canonicalize, type Observation } from "@/domain/jobslake/canonical";
 import { placeWithCountry } from "@/domain/jobslake/country";
 import type { SourceRun } from "@/domain/jobslake/health";
+import { COVERAGE_FAMILIES, COVERAGE_PLACES } from "@/domain/jobslake/coverage";
 import { validateOpportunity } from "@/domain/jobslake/protocol";
 import { MODULES, type ModuleId } from "@/modules/registry";
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
@@ -28,6 +30,8 @@ export interface KeyRunItem {
   name: string;
   status: "pending" | "running" | "ok" | "empty" | "failed" | "skipped";
   retrieved?: number;
+  /** The sample search it was asked, when it can't be read without words. */
+  asked?: string;
   message?: string;
 }
 export interface KeyRun {
@@ -57,6 +61,8 @@ export const RUN_BUDGET_MS = 40_000;
 /** A run with no progress this long was cut off (its server call ended): it shows as stopped. */
 export const STALE_MS = 3 * 60_000;
 const MAX_RESULTS = 200;
+/** The sample search for a source that needs words: the coverage page's first probe. */
+const SAMPLE = { query: COVERAGE_FAMILIES[0].query, place: COVERAGE_PLACES[0] };
 
 /** The provider's name from its keys' labels: "Adzuna app ID" → "Adzuna". */
 const titleOf = (labels: string[]) => (labels[0] ?? "").replace(/\s+(app id|app key|api key|api token|email|client id|client secret|username|affiliate id|affiliate token|token|appname|\(optional\)).*$/i, "").trim() || labels[0] || "";
@@ -135,7 +141,9 @@ export async function runKeyFamily(family: string, deps: { now?: () => number; b
       if (!s || !(await isAvailable(s))) {
         Object.assign(item, { status: "failed", message: "Needs setup" });
       } else {
-        const r = await runConnector(s, { query: "", locations: [], maxResults: MAX_RESULTS }, "shallow");
+        if (s.onePhrasing) item.asked = `${SAMPLE.query} in ${SAMPLE.place}`;
+        const criteria = s.onePhrasing ? { query: SAMPLE.query, locations: [SAMPLE.place] } : { query: "", locations: [] };
+        const r = await runConnector(s, { ...criteria, maxResults: MAX_RESULTS }, "shallow");
         const jobs = placeWithCountry(r.jobs, s.geography);
         const observations: Observation[] = jobs.map((job) => ({ source: s, job }));
         const opps = canonicalize(observations).opportunities.filter((o) => validateOpportunity(o).length === 0);
