@@ -661,12 +661,12 @@ export default function ApplyWithWonderPage({
         eyebrow="Apply with Wonder"
         title={job.title}
         description={`${job.company} · ${job.location}`}
-        className="mb-3 md:mb-3"
+        actions={
+          <Button variant="outline" size="sm" icon={<Bookmark className="size-4" fill={saved ? "currentColor" : "none"} aria-hidden />} aria-pressed={saved} onClick={() => (saved ? unsaveJob(job.id) : saveJob(job.id))}>
+            {saved ? "Saved" : "Save"}
+          </Button>
+        }
       />
-      {/* Beside the title it belongs to, not across the page from it. */}
-      <Button className="mb-4 md:mb-6" variant="outline" size="sm" icon={<Bookmark className="size-4" fill={saved ? "currentColor" : "none"} aria-hidden />} aria-pressed={saved} onClick={() => (saved ? unsaveJob(job.id) : saveJob(job.id))}>
-        {saved ? "Saved" : "Save"}
-      </Button>
       {desktop && <ApplyStepper current={step} />}
 
       {!loaded || (resumeFilesPending && !resumeOptions.length) ? (

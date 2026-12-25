@@ -91,7 +91,7 @@ export function Preflight(props: {
   const toDo = readiness.items.filter((i) => i.state === "warn" || i.state === "blocker").length;
   // One card with the choice that matters and Start; documents, the checklist and where the form lives are folded below.
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-3">
+    <div className="mx-auto flex max-w-2xl flex-col gap-3 lg:mx-0">
       <Card aria-labelledby="wj-apply-method">
         <h2 id="wj-apply-method" className="mb-2 text-[15px] font-semibold text-ink">
           How would you like to apply?
