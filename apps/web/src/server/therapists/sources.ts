@@ -222,7 +222,10 @@ export async function fetchDirectory(d: Directory, c: SearchCriteria, needsSetup
   const places = [...new Set(c.locations.flatMap(placeNames))].slice(0, 10);
   const out: Job[] = [];
   const seen = new Set<string>();
-  for (let offset = 0; offset < (places.length ? 300 : 200); offset += 100) {
+  const wanted = places.length ? 300 : 200;
+  // A broad source leaves most of its rows out (Overture keeps about four in ten), so its limit counts what is kept.
+  const maxRows = d.mustReadAsPractice ? 1000 : wanted;
+  for (let offset = 0; offset < maxRows && out.length < wanted; offset += 100) {
     const g = await gatewayListings("therapists", { query: "", places, limit: 100, offset, sourceNames: [d.gatewayName] });
     if (!g.configured) throw needsSetup(`${d.name} listings come from the data gateway, which isn't set up on this deployment.`);
     for (const l of g.results) {
