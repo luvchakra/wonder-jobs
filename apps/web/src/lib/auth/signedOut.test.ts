@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pageOwnerCheck } from "./signedOut";
 
-describe("a signed-in page shown again after sign-out (WJ-1520)", () => {
+describe("a signed-in page shown again after sign-out (WJ-1530)", () => {
   it("asks for sign-in when nobody is signed in, whether or not it knew its account yet", () => {
     expect(pageOwnerCheck("u-a", null, true)).toBe("sign-in");
     expect(pageOwnerCheck(null, null, true)).toBe("sign-in");

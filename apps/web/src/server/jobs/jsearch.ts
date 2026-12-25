@@ -12,6 +12,9 @@
  * - Each listing keeps the board it came from ("via LinkedIn") and links to the employer's own site when one of its
  *   apply options is direct, else the board's own apply link.
  *
+ * - Asks `/search-v2`: JSearch removed `/search` in 2026 and answers it with 404 (WJ-1520). v2 has no `page` (it pages by
+ *   cursor; one page is all we ask) and wraps the listings as `data.jobs`.
+ *
  * Terms pending: JSearch collects Google for Jobs listings; neither Google nor the boards have agreed. Confirm
  * JSearch/RapidAPI terms on storing and showing results (docs/EXTERNAL_DATA_SOURCES.md).
  */
@@ -27,6 +30,7 @@ import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { finish, placesToSearch, type SearchCriteria, type SourceFetcher } from "./providers";
 
 export const JSEARCH_HOST = "jsearch.p.rapidapi.com";
+export const JSEARCH_SEARCH_URL = `https://${JSEARCH_HOST}/search-v2`;
 export const JSEARCH_DEFAULT_DAILY_MAX = 20;
 export const JSEARCH_DEFAULT_MONTHLY_MAX = 190;
 /** At most this many countries per search: each is a request against the daily cap. */
@@ -197,7 +201,8 @@ export function rawFromJSearch(j: JSearchJob): RawPosting | null {
 function datePosted(since: string | undefined, now = Date.now()): string {
   if (!since) return "month";
   const days = (now - Date.parse(since)) / 86_400_000;
-  return days <= 1 ? "today" : days <= 3 ? "3days" : days <= 7 ? "week" : "month";
+  // Never "today": JSearch often answers it with nothing while "3days" has the same day's listings; repeats are merged.
+  return days <= 3 ? "3days" : days <= 7 ? "week" : "month";
 }
 
 /** The requests one search makes: one per country its places name, each "<words> in <place(s)>". */
@@ -211,9 +216,9 @@ export function jsearchRequests(c: SearchCriteria, now = Date.now()): { url: str
   }
   const remoteOnly = c.locations.some((l) => /^(remote|anywhere|worldwide)$/i.test(l.trim()));
   return [...byCountry.entries()].slice(0, MAX_COUNTRIES).map(([country, places]) => {
-    const qs = new URLSearchParams({ query: `${words} in ${places.join(" or ")}`, page: "1", num_pages: "1", country, date_posted: datePosted(c.since, now) });
+    const qs = new URLSearchParams({ query: `${words} in ${places.join(" or ")}`, num_pages: "1", country, date_posted: datePosted(c.since, now) });
     if (remoteOnly) qs.set("work_from_home", "true");
-    return { url: `https://${JSEARCH_HOST}/search?${qs}`, country };
+    return { url: `${JSEARCH_SEARCH_URL}?${qs}`, country };
   });
 }
 
@@ -224,6 +229,7 @@ export function refusal(status: number, body: string, key: string): Error {
   const said = providerMessage(body, key);
   if (status === 401 || status === 403)
     return Object.assign(new Error(`JSearch refused the key (${status}${said ? `: ${said}` : ""}). Subscribe the key's RapidAPI account to JSearch's free Basic plan, then press Test on Admin → Keys.`), { code: "SOURCE_NEEDS_SETUP" });
+  if (status === 404) return new Error(`JSearch no longer has the address we ask (404${said ? `: ${said}` : ""}). The key is fine; WonderWorks needs an update.`);
   return new Error(`JSearch responded ${status}${said ? `: ${said}` : ""}`);
 }
 

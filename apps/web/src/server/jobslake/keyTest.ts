@@ -27,8 +27,8 @@ const PROBES: Record<string, Probe> = {
   // Jooble answers 400 to an empty search even with a good key (owner, 2026-11-05), so the test names a common word;
   // it's a connection check, never anyone's search.
   jooble: { needs: ["JOOBLE_API_KEY"], request: (k) => ({ url: `https://jooble.org/api/${encodeURIComponent(k("JOOBLE_API_KEY"))}`, init: { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ keywords: "engineer", page: "1" }) } }) },
-  // One small search (one request off the RapidAPI quota, not off the daily cap): a connection check, never anyone's search.
-  jsearch: { needs: ["JSEARCH_API_KEY"], request: (k) => ({ url: "https://jsearch.p.rapidapi.com/search?query=engineer%20in%20london&page=1&num_pages=1&country=gb&date_posted=today", init: { headers: { "X-RapidAPI-Key": k("JSEARCH_API_KEY"), "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } } }) },
+  // One small search, counted against the daily and monthly caps like any other (`testPlatformKey`): a connection check, never anyone's search.
+  jsearch: { needs: ["JSEARCH_API_KEY"], request: (k) => ({ url: "https://jsearch.p.rapidapi.com/search-v2?query=engineer%20in%20london&num_pages=1&country=gb&date_posted=3days", init: { headers: { "X-RapidAPI-Key": k("JSEARCH_API_KEY"), "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } } }) },
   kaggleToken: { needs: ["KAGGLE_API_TOKEN"], request: (k) => ({ url: "https://www.kaggle.com/api/v1/competitions/list?page=1", init: { headers: { authorization: `Bearer ${k("KAGGLE_API_TOKEN")}` } } }) },
   simplerGrants: { needs: ["SIMPLER_GRANTS_API_KEY"], request: (k) => ({ url: "https://api.simpler.grants.gov/v1/opportunities/search", init: { method: "POST", headers: { "content-type": "application/json", "X-API-Key": k("SIMPLER_GRANTS_API_KEY") }, body: JSON.stringify({ pagination: { page_offset: 1, page_size: 1, sort_order: [{ order_by: "post_date", sort_direction: "descending" }] } }) } }) },
   clist: { needs: ["CLIST_USERNAME", "CLIST_API_KEY"], request: (k) => ({ url: "https://clist.by/api/v4/contest/?limit=1&format=json", init: { headers: { authorization: `ApiKey ${k("CLIST_USERNAME")}:${k("CLIST_API_KEY")}` } } }) },
@@ -72,9 +72,13 @@ export const TESTABLE = new Set(PLATFORM_KEYS.map((k) => k.name).filter((n) => !
 function outcome(status: number, said = ""): KeyTestResult {
   const why = said ? ` It said: “${said}”` : "";
   if (status >= 200 && status < 300) return { ok: true, message: "Works: the provider accepted the key." };
+  if (status === 403 && /not subscribed/i.test(said)) return { ok: false, message: `The key's account isn't subscribed to this service (403). Subscribe it to the provider's free plan, then press Test again.${why}` };
   if (status === 401 || status === 403) return { ok: false, message: `Rejected (${status}): the provider didn't accept the key.${why}` };
   if (status === 429) return { ok: false, message: `Rate limited (429): the key may be fine; try again later.${why}` };
-  return { ok: false, message: `The provider answered ${status}.` };
+  if (status === 404 || status === 410) return { ok: false, message: `The address WonderWorks asks no longer exists at the provider (${status}), so no listings can arrive. The key isn't the problem: WonderWorks needs an update.${why}` };
+  if (status === 402) return { ok: false, message: `The provider wants payment (402): the plan's free allowance may be used up.${why}` };
+  if (status >= 500) return { ok: false, message: `The provider is having trouble (${status}). The key wasn't checked; try again later.${why}` };
+  return { ok: false, message: `The provider didn't accept the test request (${status}), so the key wasn't checked.${why}` };
 }
 
 /**
@@ -114,6 +118,15 @@ export async function testPlatformKey(name: string, fetcher: typeof fetch = fetc
   await loadPlatformKeys(Date.now(), true);
   const missing = probe.needs.filter((n) => !platformKey(n));
   if (missing.length) return { ok: false, message: `Set ${missing.join(" and ")} first.` };
+  if (name === "JSEARCH_API_KEY") {
+    // Its free plan is 200 requests a month, so a Test is counted like a search and refused past the cap.
+    const { takeDaily } = await import("@/server/jobs/jsearch");
+    try {
+      await takeDaily(1);
+    } catch (e) {
+      return { ok: false, message: `Not tested: ${e instanceof Error ? e.message : "couldn't check the limit"}.` };
+    }
+  }
   const { url, init } = probe.request((n) => platformKey(n) ?? "");
   try {
     const res = await fetcher(url, { ...init, signal: AbortSignal.timeout(10_000), redirect: "follow" });
