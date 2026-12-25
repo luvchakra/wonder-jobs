@@ -170,6 +170,11 @@ Never show a candidate anything WonderWorks didn't actually find, compute or rec
 - Default from the candidate's data instead of adding a selector.
 - At most one line of help. No repeated explanations, badges or "why" blocks on list items.
 - When you change a page, its count of visible controls should go down, not up.
+- **Never put buttons or content far to the right** (owner, 2026-12-25: "avoid putting buttons so deep into the right of the page. In general, avoid putting content deep into the right"). From 1024px:
+  - A page starts at the left, beside the menu (`globals.css` holds `main > .mx-auto` there), and is only as wide as it needs: `max-w-4xl` at most for a list whose rows end in a button or switch.
+  - A page's actions sit right beside its title (`PageHeader`, admin's `PageTitle`), a section's beside its heading, and a form's under it at the left, the main one first. Never `justify-between`, `justify-end` or `ml-auto` across a wide page; add `lg:justify-start`.
+  - No column of buttons or options on the right. Where one is needed it goes on the left (`ListingPage`, `ItemPage`).
+  - Exceptions: course pages, laid out like Udemy's at the owner's request; dialogs' footers; the portfolio editor's live preview.
 
 ## Ship fast (pre-launch)
 

@@ -90,7 +90,7 @@ function LookPanel() {
 export default function SettingsPage() {
   const { data, error, reload } = useAdmin<Settings>("settings");
   return (
-    <>
+    <div className="max-w-4xl">
       <PageTitle
         title="Feature switches"
         subtitle="Look and Skill Up tests are set here. Every other switch is read-only: an environment variable, so each change is a deploy-time decision and is reversible without code."
@@ -133,6 +133,6 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
