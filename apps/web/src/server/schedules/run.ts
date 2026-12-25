@@ -83,8 +83,8 @@ export async function runDueModuleSchedules(tenantId: string, now = new Date(), 
 }
 
 /** Every person with module schedules: their due ones run, until the deadline. */
-export async function runModuleSchedulePass(now: Date, limit: number, deadline: number, earlyMs = 0): Promise<{ tenants: number; ran: number; notified: number; failures: { tenantId: string; error: string }[] }> {
-  const out = { tenants: 0, ran: 0, notified: 0, failures: [] as { tenantId: string; error: string }[] };
+export async function runModuleSchedulePass(now: Date, limit: number, deadline: number, earlyMs = 0): Promise<{ tenants: number; ran: number; notified: number; /** Searches that couldn't run (each tries again next time). */ failed: number; failures: { tenantId: string; error: string }[] }> {
+  const out = { tenants: 0, ran: 0, notified: 0, failed: 0, failures: [] as { tenantId: string; error: string }[] };
   for (const tenantId of await stateStore.listTenants("wj.m.schedules", limit)) {
     if (Date.now() > deadline) break;
     try {
@@ -92,6 +92,7 @@ export async function runModuleSchedulePass(now: Date, limit: number, deadline: 
       if (r.ran) out.tenants++;
       out.ran += r.ran;
       out.notified += r.notified;
+      out.failed += r.failed;
     } catch (e) {
       out.failures.push({ tenantId, error: `module schedules: ${e instanceof Error ? e.message : String(e)}` });
     }
