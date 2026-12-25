@@ -15,6 +15,7 @@ import { Button } from "@/components/common/Button";
 import { Card } from "@/components/common/Card";
 import { EmptyState, PageLoading } from "@/components/common/States";
 import { Modal } from "@/components/common/Modal";
+import { SplitPane } from "@/components/common/SplitPane";
 import { Tabs } from "@/components/common/Tabs";
 import { toast } from "@/components/feedback/Toast";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -265,30 +266,37 @@ export function PortfolioEditor() {
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <Card>
-          <Tabs value={tab} onChange={setTab} items={TABS} label="Portfolio" variant="underline" className="mb-5" />
-          {tab === "design" && <DesignTab draft={clean} sources={sources} change={change} {...shared} />}
-          {tab === "content" && (
-            <>
-              <ContentTab draft={draft} sources={sources} change={change} />
-              {!empty && <div className="mt-4 border-t border-line pt-4">{importer("Update from a newer résumé")}</div>}
-              <p className="mt-3 text-[12.5px] text-ink-3">
-                To change what an entry says, edit your{" "}
-                <Link href="/app/career-dna" className="font-medium text-brand-600 hover:underline">
-                  Career Profile
-                </Link>
-                . Your phone number and address never show.
-              </p>
-            </>
-          )}
-          {tab === "sharing" && <SharingTab draft={draft} sources={sources} status={status} slugProblem={badSlug} change={change} onUnpublish={unpublish} busy={busy} onDownload={download} />}
-        </Card>
-        <div className="hidden lg:sticky lg:top-5 lg:block">
-          <Scaled content={content} at={1100} scroll="Your page so far. Press Preview to read it as a visitor" className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...shared} />
-          <div className="mt-3">{buttons()}</div>
-        </div>
-      </div>
+      {/* The sides are as wide as the person drags them (owner, 2026-12-26). */}
+      <SplitPane
+        name="wj-portfolio-split"
+        label="Resize the settings and the page"
+        left={
+          <Card>
+            <Tabs value={tab} onChange={setTab} items={TABS} label="Portfolio" variant="underline" className="mb-5" />
+            {tab === "design" && <DesignTab draft={clean} sources={sources} change={change} {...shared} />}
+            {tab === "content" && (
+              <>
+                <ContentTab draft={draft} sources={sources} change={change} />
+                {!empty && <div className="mt-4 border-t border-line pt-4">{importer("Update from a newer résumé")}</div>}
+                <p className="mt-3 text-[12.5px] text-ink-3">
+                  To change what an entry says, edit your{" "}
+                  <Link href="/app/career-dna" className="font-medium text-brand-600 hover:underline">
+                    Career Profile
+                  </Link>
+                  . Your phone number and address never show.
+                </p>
+              </>
+            )}
+            {tab === "sharing" && <SharingTab draft={draft} sources={sources} status={status} slugProblem={badSlug} change={change} onUnpublish={unpublish} busy={busy} onDownload={download} />}
+          </Card>
+        }
+        right={
+          <div className="hidden lg:sticky lg:top-5 lg:block">
+            <Scaled content={content} at={1100} scroll="Your page so far. Press Preview to read it as a visitor" className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...shared} />
+            <div className="mt-3">{buttons()}</div>
+          </div>
+        }
+      />
       <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 pr-16 md:static md:mt-4 md:pr-0 lg:hidden">
         {buttons("lg")}
       </div>
