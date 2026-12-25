@@ -7,6 +7,34 @@ import { WONDERJOBS_ORIGINS } from "./config.js";
 
 const STORAGE_KEY = "wj.connection";
 
+/* ------------------------------------------------------------- Agreement */
+
+/**
+ * The helper does nothing with anyone's details until they agree, on its own page (welcome/), to what it uses
+ * and why. Until then every request but the ones in BEFORE_AGREEING is refused here, so nothing is read, sent or
+ * filled. Raise the version when what the helper uses changes: everyone is then asked again.
+ */
+const AGREEMENT_KEY = "wj.agreement";
+const AGREEMENT_VERSION = 1;
+const WELCOME_SHOWN_KEY = "wj.welcomeshown";
+const BEFORE_AGREEING = new Set(["agreement", "agree", "showWelcome"]);
+
+async function agreed() {
+  const stored = await chrome.storage.local.get(AGREEMENT_KEY).catch(() => ({}));
+  return stored[AGREEMENT_KEY]?.version === AGREEMENT_VERSION;
+}
+
+/** The page that says what the helper uses and asks for agreement. Unless they asked for it, at most once while the browser is open. */
+async function showWelcome(asked = false) {
+  if (!asked && (await chrome.storage.session.get(WELCOME_SHOWN_KEY).catch(() => ({})))[WELCOME_SHOWN_KEY]) return;
+  await chrome.storage.session.set({ [WELCOME_SHOWN_KEY]: true }).catch(() => undefined);
+  await chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") });
+}
+
+chrome.runtime.onInstalled.addListener(async () => {
+  if (!(await agreed())) await showWelcome();
+});
+
 async function readConnection() {
   const stored = await chrome.storage.local.get(STORAGE_KEY);
   return stored[STORAGE_KEY] ?? null;
@@ -147,7 +175,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 
 /** On a paired session's destination that isn't in the static content-script list, inject the helper — only where the candidate granted access. */
 chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
-  if (info.status !== "complete" || !tab.url || !/^https:/.test(tab.url)) return;
+  if (info.status !== "complete" || !tab.url || !/^https:/.test(tab.url) || !(await agreed())) return;
   const s = await sessionFor(tab.url);
   if (!s) return;
   const origin = new URL(tab.url).origin;
@@ -196,7 +224,7 @@ const EVERYWHERE_ID = "wj-every-site";
 const FILL_MODE_KEY = "wj.fillmode";
 
 async function syncEverywhere() {
-  const granted = await chrome.permissions.contains({ origins: [EVERY_SITE] }).catch(() => false);
+  const granted = (await agreed()) && (await chrome.permissions.contains({ origins: [EVERY_SITE] }).catch(() => false));
   const registered = await chrome.scripting.getRegisteredContentScripts({ ids: [EVERYWHERE_ID] }).catch(() => []);
   if (granted && !registered.length) {
     const builtIn = chrome.runtime.getManifest().content_scripts?.flatMap((c) => c.matches ?? []).filter((m) => m.startsWith("https://")) ?? [];
@@ -234,6 +262,23 @@ async function tellWonderJobsTabs(message) {
 }
 
 const handlers = {
+  /** Whether the person agreed to what the helper uses. Asked by every script before it does anything. */
+  async agreement() {
+    return { ok: await agreed() };
+  },
+  /** Their press of "Agree and turn on", taken only from the helper's own page. */
+  async agree(_payload, sender) {
+    if (!sender?.url?.startsWith(chrome.runtime.getURL("welcome/"))) return { ok: false };
+    await chrome.storage.local.set({ [AGREEMENT_KEY]: { version: AGREEMENT_VERSION, at: new Date().toISOString() } });
+    await syncEverywhere();
+    // WonderWorks tabs already open connect now, without a reload.
+    await tellWonderJobsTabs({ type: "agreed" });
+    return { ok: true };
+  },
+  async showWelcome({ asked }) {
+    await showWelcome(!!asked);
+    return { ok: true };
+  },
   /** Called by the bridge content script running on WonderWorks itself. */
   async storeToken({ origin, token, expiresAt }) {
     if (!token || !origin) return { ok: false };
@@ -293,8 +338,11 @@ const handlers = {
     if (r.data?.created && r.data.application?.id) await tellWonderJobsTabs({ type: "jobSaved", jobId: r.data.jobId, applicationId: r.data.application.id });
     return r;
   },
+  /** Disconnect also takes the agreement back, so nothing reconnects until they agree again. */
   async disconnect() {
-    await chrome.storage.local.remove([STORAGE_KEY, SESSIONS_KEY]);
+    await chrome.storage.local.remove([STORAGE_KEY, SESSIONS_KEY, AGREEMENT_KEY]);
+    await chrome.storage.session.remove([FILL_MODE_KEY, TABS_KEY]).catch(() => undefined);
+    await syncEverywhere();
     return { ok: true };
   },
   /** From the bridge on WonderWorks: a session token minted with the candidate's own cookie. */
@@ -356,7 +404,8 @@ const handlers = {
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const handler = handlers[message?.type];
   if (!handler) return false;
-  handler(message.payload ?? {}, _sender)
+  Promise.resolve(BEFORE_AGREEING.has(message.type) || agreed())
+    .then((ok) => (ok ? handler(message.payload ?? {}, _sender) : { error: "not_agreed" }))
     .then(sendResponse)
     .catch((error) => sendResponse({ error: "failed", detail: String(error?.message ?? error) }));
   return true; // keep the message channel open for the async reply

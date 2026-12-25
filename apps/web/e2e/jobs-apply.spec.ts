@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { openApp } from "./fixtures/sample";
+import { sampleDocs } from "./fixtures/sampleDocs";
 
 /**
  * JobsApply end to end (spec §118–§141). The WonderJobs helper (the real MV3 extension) is loaded
@@ -88,6 +89,12 @@ const test = base.extend<Fixtures>({
     });
     await servePortals(ctx, () => current);
     if (!ctx.serviceWorkers().length) await ctx.waitForEvent("serviceworker", { timeout: 15_000 });
+    // The page the helper opens when it is installed: it does nothing until the candidate agrees there.
+    const isWelcome = (p: Page) => p.url().includes("/welcome/welcome.html");
+    const welcome = ctx.pages().find(isWelcome) ?? (await ctx.waitForEvent("page", { predicate: isWelcome, timeout: 15_000 }));
+    await welcome.getByRole("button", { name: "Agree and turn on" }).click();
+    await expect(welcome.getByRole("heading", { name: "The helper is on" })).toBeVisible();
+    await welcome.close();
     await use(ctx);
     await ctx.close();
     fs.rmSync(ext, { recursive: true, force: true });
@@ -129,6 +136,63 @@ async function sessionJson(page: Page): Promise<string> {
     return full.join("\n");
   });
 }
+
+/* ------------------------------------------------------------- agreement */
+
+test("WJ-1550: the helper reads, sends and fills nothing until the person agrees; Disconnect takes it back", async ({}, info) => {
+  test.skip(info.project.name !== "chromium", "The helper runs in desktop Chromium");
+  test.setTimeout(90_000);
+  const ext = buildTestExtension();
+  const ctx = await chromium.launchPersistentContext("", { executablePath: CHROMIUM, headless: true, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
+  try {
+    await servePortals(ctx, () => "mock-greenhouse.html");
+    const worker = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent("serviceworker", { timeout: 15_000 }));
+    const base = `chrome-extension://${new URL(worker.url()).host}`;
+    const isWelcome = (p: Page) => p.url().startsWith(`${base}/welcome/`);
+    const welcome = ctx.pages().find(isWelcome) ?? (await ctx.waitForEvent("page", { predicate: isWelcome, timeout: 15_000 }));
+    await expect(welcome.getByRole("heading", { name: "Before the helper starts" })).toBeVisible();
+
+    // Signed in, a WonderWorks page and an employer's form open: the helper asks WonderWorks for nothing.
+    const tokens: string[] = [];
+    ctx.on("request", (r) => void (r.url().includes("/api/extension/") && tokens.push(r.url())));
+    const app = await ctx.newPage();
+    await openApp(app, `${BASE}/app`);
+    // The Career Profile on the server, where the helper's answers come from.
+    const career = await app.request.put(`${BASE}/api/state/wj.career`, { data: { state: JSON.parse(sampleDocs()["wj.career"]) } });
+    expect(career.ok()).toBe(true);
+    const employer = await ctx.newPage();
+    await employer.goto("https://boards.greenhouse.io/example/jobs/1");
+    await employer.waitForTimeout(3000);
+    await expect(panel(employer)).toHaveCount(0);
+    await expect(employer.locator("#first_name")).toHaveValue("");
+    expect(tokens).toEqual([]);
+    const side = await ctx.newPage();
+    await side.goto(`${base}/popup/popup.html`);
+    await expect(side.getByRole("button", { name: "Review and turn on" })).toBeVisible();
+    await expect(side.getByRole("button", { name: "Fill the form on this tab" })).toBeHidden();
+    await welcome.getByRole("button", { name: "Not now" }).click();
+    await expect(welcome.getByRole("heading", { name: "The helper stays off" })).toBeVisible();
+
+    // Agreed: the panel turns on by itself and the form is filled.
+    await welcome.getByRole("button", { name: "Back" }).click();
+    await welcome.getByRole("button", { name: "Agree and turn on" }).click();
+    await expect(welcome.getByText("It is connected to your WonderWorks account.")).toBeVisible();
+    await expect(side.getByRole("button", { name: "Fill the form on this tab" })).toBeVisible();
+    await employer.reload();
+    await expect(employer.locator("#first_name")).toHaveValue("Alex", { timeout: 20_000 });
+
+    // Disconnect: off again, and it stays off.
+    await side.getByRole("button", { name: "Disconnect" }).click();
+    await expect(side.getByRole("button", { name: "Review and turn on" })).toBeVisible();
+    await employer.reload();
+    await employer.waitForTimeout(3000);
+    await expect(employer.locator("#first_name")).toHaveValue("");
+    await expect(panel(employer)).toHaveCount(0);
+  } finally {
+    await ctx.close();
+    fs.rmSync(ext, { recursive: true, force: true });
+  }
+});
 
 /* ------------------------------------------------------- golden journeys */
 

@@ -30,8 +30,10 @@ function state(m: FieldMapping): { label: string; tone: "success" | "brand" | "w
   return { label: "Left for you", tone: "neutral", icon: <MinusCircle className="size-4 text-ink-4" aria-hidden /> };
 }
 
+const HELPER_LOST = "Open the employer's page; if you use the WonderWorks helper, reconnect it. Otherwise switch to guided mode, where every value is ready to copy.";
+
 /** "What Wonder did / what it couldn't / what needs you" for the live form (§31, §39, §164). */
-export function SessionProgress({ session, progress, helperConnected, fillDecision, onPair, onOpen, onGuided, onStop }: { session: PublicSession; progress: ApplyProgress; helperConnected: boolean | null; fillDecision?: string; onPair: () => void; onOpen: () => void; onGuided?: () => void; onStop?: () => void }) {
+export function SessionProgress({ session, progress, helperConnected, helperOff, fillDecision, onPair, onOpen, onGuided, onStop }: { session: PublicSession; progress: ApplyProgress; helperConnected: boolean | null; /** Installed, but the person hasn't agreed to what it uses yet. */ helperOff?: boolean; fillDecision?: string; onPair: () => void; onOpen: () => void; onGuided?: () => void; onStop?: () => void }) {
   const form = session.form;
   // Waiting for the form isn't forever: after FORM_WAIT_MS with nothing from the page, say so and offer next steps.
   const [now, setNow] = useState(() => Date.now());
@@ -98,8 +100,8 @@ export function SessionProgress({ session, progress, helperConnected, fillDecisi
         <div className="mt-4 rounded-[14px] bg-surface-2 p-4 text-[13px] text-ink-2">
           {helperConnected === false ? (
             <>
-              <p className="font-medium text-ink">The browser helper isn&apos;t connected to this application.</p>
-              <p className="mt-1">Open the employer&apos;s page; if you use the WonderWorks helper, reconnect it. Otherwise switch to guided mode — every value is ready to copy.</p>
+              <p className="font-medium text-ink">{helperOff ? "The browser helper is off." : "The browser helper isn't connected to this application."}</p>
+              <p className="mt-1">{helperOff ? "Click its icon in your browser's toolbar and choose Review and turn on; this page then connects by itself. Or switch to guided mode, where every value is ready to copy." : HELPER_LOST}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={onPair}>
                   Reconnect helper

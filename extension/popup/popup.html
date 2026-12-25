@@ -14,6 +14,11 @@
       </div>
     </header>
 
+    <section id="agreement" hidden>
+      <p>The helper is off. See what it uses and why, then turn it on.</p>
+      <button id="review" class="primary">Review and turn on</button>
+    </section>
+
     <section id="connected" hidden>
       <dl>
         <div><dt>Name</dt><dd id="name">—</dd></div>
@@ -55,7 +60,7 @@
           <li>✓ On every site, only if you allow it above: notice a form that asks for your details, and fill it the same way</li>
           <li>✓ Upload the résumé you selected</li>
           <li>✓ Press the form's Next / Save and continue after filling a page</li>
-          <li>✓ Remember answers you type to questions it flagged, for next time</li>
+          <li>✓ Remember answers you type to questions it left for you, for next time</li>
           <li>✓ Highlight questions that need you</li>
           <li>✓ Press Submit — only if you turned on Submit applications, once every required answer is yours</li>
           <li>✕ Read your passwords, payment details, or what a page says beyond a form's field labels</li>
@@ -67,12 +72,12 @@
 
     <section id="disconnected" hidden>
       <p>Sign in to WonderWorks in this browser and the extension connects itself — no password, no key to paste.</p>
-      <a class="primary" id="open" href="https://jobs.wonderapps.biz/app" target="_blank" rel="noreferrer">Open WonderWorks</a>
+      <a class="primary" id="open" href="https://works.wonderapps.biz/app" target="_blank" rel="noreferrer">Open WonderWorks</a>
       <button id="retry" class="ghost">Check again</button>
     </section>
 
     <footer>
-      <a href="https://jobs.wonderapps.biz/extension" target="_blank" rel="noreferrer">How it works</a>
+      <a href="https://works.wonderapps.biz/extension" target="_blank" rel="noreferrer">How it works</a>
       <button id="disconnect" class="ghost" hidden>Disconnect</button>
     </footer>
     <script src="popup.js"></script>
