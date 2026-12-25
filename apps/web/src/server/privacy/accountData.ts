@@ -13,6 +13,7 @@ import { eraseMarketplace, exportMarketplace } from "../marketplace/account";
 import { eraseNetwork, exportNetwork } from "../network/account";
 import { eraseCourseInvites, exportCourseInvites } from "../skillup/catalogue";
 import { erasePurchases, exportPurchases } from "../skillup/purchaseStore";
+import { eraseCourseRequests, exportCourseRequests } from "../skillup/courseRequests";
 import { erasePortfolio, exportPortfolio } from "../portfolio/portfolio";
 import { eraseCommunities, exportCommunities } from "../network/communities";
 import { eraseSuspension, exportSuspension } from "../suspensions";
@@ -52,6 +53,8 @@ export const ACCOUNT_DATA: AccountData[] = [
   { key: "courseInvites", export: exportCourseInvites, erase: eraseCourseInvites },
   // Skill Up courses bought. The payments themselves stay in the billing ledger, as the law asks.
   { key: "coursePurchases", export: exportPurchases, erase: erasePurchases },
+  // Courses the person asked for in Skill Up (they also cascade from the tenant row; the export needs them).
+  { key: "courseRequests", export: exportCourseRequests, erase: eraseCourseRequests },
   // A suspension by a platform admin: when and why (what the person is told); the name kept with it goes too.
   { key: "suspension", export: exportSuspension, erase: eraseSuspension },
 ];

@@ -98,6 +98,7 @@ export const ADMIN_MENUS: AdminMenu[] = [
     icon: GraduationCap,
     links: [
       { href: `${LAKE}/courses`, label: "All courses" },
+      { href: `${LAKE}/course-requests`, label: "Requests" },
       { href: `${LAKE}/course-sales`, label: "Sales & coupons" },
       { href: `${LAKE}/skill-up`, label: "Tests & exams" },
       { href: `${LAKE}/learning-analytics`, label: "Analytics" },
