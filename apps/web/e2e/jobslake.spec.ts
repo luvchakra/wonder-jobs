@@ -332,6 +332,8 @@ test.describe("Candidate searches through WorksLake", () => {
     // the search running in this page), retrying if it was swapped mid-click.
     const details = page.locator("#main").getByRole("link", { name: /^Details/ }).first();
     await expect(async () => {
+      // A tap can take longer than the wait below while the server reads the live boards: once the run is open there's no link left to press.
+      if (RUN_URL.test(page.url())) return;
       await details.click({ timeout: 2_000 });
       await page.waitForURL(RUN_URL, { timeout: 5_000 });
     }).toPass({ timeout: 60_000 });
