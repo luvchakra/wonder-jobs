@@ -14,7 +14,7 @@ import { toast } from "@/components/feedback/Toast";
 import { Menu, ReportSheet, type MenuItem } from "@/components/network/FeedCard";
 import { BackButton, CommunityAvatar } from "@/components/network/community";
 import { ListingCard } from "@/components/network/ListingCard";
-import { moduleById } from "@/modules/registry";
+import { attachedLabel } from "@/modules/registry";
 import { MemberAvatar, memberHref } from "@/components/network/parts";
 import { heldToast, RemoveSheet, StateNote } from "@/components/network/moderation";
 
@@ -89,7 +89,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
   }, [laid, folded, replies]);
   const newIds = useMemo(() => laid.filter((l) => l.reply.isNew).map((l) => l.reply.id), [laid]);
 
-  if (failed) return <EmptyState icon={<MessageCircle className="size-6" aria-hidden />} title="Discussion not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
+  if (failed) return <EmptyState page icon={<MessageCircle className="size-6" aria-hidden />} title="Discussion not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
   if (!community || !d || !replies) return <PageLoading />;
   const role = community.me?.status === "member" ? community.me.role : undefined;
   const member = !!role;
@@ -192,7 +192,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
           d.body && <p className="mt-3 whitespace-pre-line break-words text-[14.5px] leading-relaxed text-ink [overflow-wrap:anywhere]">{d.body}</p>
         )}
         {/* The listing it's about, from any module, as rich as in the feed. */}
-        {d.about && <ListingCard page={d.about.page} fallback={d.about.title} moduleLabel={moduleById(d.about.module)?.label ?? ""} />}
+        {d.about && <ListingCard page={d.about.page} fallback={d.about.title} moduleLabel={attachedLabel(d.about.module)} />}
         <div className="mt-3 flex items-center gap-1 border-t border-line pt-1.5">
           <Votes score={d.score} mine={d.myVote} disabled={!member} onVote={(v) => castVote(d.id, d.myVote, v)} />
           <span className="inline-flex min-h-9 items-center gap-1.5 px-2 text-[13px] text-ink-3">

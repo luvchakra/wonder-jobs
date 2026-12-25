@@ -24,12 +24,22 @@ export interface Directory {
   /** The source states each listing's kind in words a client reads (New York's programme types). */
   ownKind?: boolean;
   description: string;
-  /** What the owner still confirms. Never shown to a client. */
+  /** What the owner still confirms ("terms pending: …"), or what they confirmed and when. Never shown to a client. */
   termsPending: string;
   /** Open data's credit, shown on every listing it gave. */
   credit?: string;
+  /** The credit short enough for a card's one line on a phone, naming everyone the full one names. */
+  cardCredit?: string;
+  /** The licences and notices its credit must come with, linked on the practice's page. */
+  licences?: { label: string; href: string }[];
+  /** Its licence asks us to say that we changed the data (we filter it and reword the kind of practice). */
+  changed?: boolean;
   /** Categories the source lists that the module leaves out (crisis services wait on legal review, §7). */
   excludeCategory?: RegExp;
+  /** The source's own category is too broad to trust: a listing stays only if its name or website says it is this kind of practice. */
+  mustReadAsPractice?: boolean;
+  /** What a listing is called when its category says more than `kind`, first match wins. */
+  kindByCategory?: [RegExp, string][];
 }
 
 export const DIRECTORIES: Directory[] = [
@@ -166,12 +176,38 @@ export const DIRECTORIES: Directory[] = [
     geography: ["IN"],
     country: "India",
     kind: "Mental-health practice",
-    description: "Counselling, psychology, psychiatry and addiction-treatment practices in India from Overture Maps' open places data (its mental-health group), businesses only: name, town and region, published phone and own website. Delivered by the gateway's Overture collection, never per search.",
-    termsPending: "terms pending: the Overture attribution wording.",
-    credit: "Source: Overture Maps Foundation (CDLA Permissive 2.0)",
+    description: "Counselling, psychology, psychiatry and addiction-treatment practices in India from Overture Maps' open places data (its mental-health group), businesses only: name, town and region, published phone and own website. Delivered by the data gateway's Overture collection, never per search.",
+    termsPending: "Open data (CDLA Permissive 2.0, Foursquare rows Apache 2.0). The owner confirmed the credit wording on 2026-12-25.",
+    credit: "Overture Maps Foundation, with data from Foursquare",
+    cardCredit: "Overture, Foursquare",
+    licences: [
+      { label: "CDLA Permissive 2.0", href: "https://cdla.dev/permissive-2-0/" },
+      { label: "Apache 2.0", href: "https://www.apache.org/licenses/LICENSE-2.0" },
+      { label: "Foursquare's notice", href: "https://opensource.foursquare.com/places-notice-txt/" },
+    ],
+    changed: true,
     excludeCategory: /crisis/i,
+    mustReadAsPractice: true,
+    kindByCategory: [[/addiction/i, "Addiction treatment centre"]],
   },
 ];
+
+/** Words that say a place offers mental-health care, in its name (English, or the Hindi words such centres use). */
+const CARE_WORDS = /psych(?!ic)|counsel+(?:ing|or)|mental|\bminds?\b|mind ?(?:care|space|ful)|emotional|de-?\s?addiction|addiction|nas+ha\s?-?mukti|\brehab|autism|depression|anxiety|\btherapy (?:cent|clinic|space|services)|child guidance|\bmanas\b|\bmano(?:v|sh|bal)|मानसिक|मनो|नशा मुक्ति/i;
+/** The same, in a website's name. */
+const CARE_SITE = /psych|counsel|mind|mental|rehab|nashamukti|deaddiction/i;
+/** Words that say it is an organisation, not a person: "Jaspreet Kaur Psychologist" has none. */
+const ORGANISATION_WORDS = /\b(?:clinics?|cent(?:re|er)s?|hospitals?|nursing home|institutes?|foundation|trust|society|services|associates|counsel+ing|therapy|psychotherapy|psychology|psychiatry|wellness|well-?being|care|healthcare|kendra|rehab(?:ilitation)?|academy|studio|hub|solutions?|practice|minds?|home|department|llp|pvt|private limited)\b|केंद्र|केन्द्र/i;
+/** Other businesses the map files under counselling: marriage bureaus, admissions and visa advisers, other kinds of clinic. Crisis lines are Urgent help's. */
+const OTHER_BUSINESS = /matri|marriage|vivah|shaadi|wedding|nikah|matchmak|sexolog|\bsex\b|sexual|hair|dental|dentist|physio|ayurved|hom(?:o?eo)|astrolog|vastu|tarot|reiki|pranic|numerolog|career|admission|abroad|overseas|\bvisa\b|immigration|education consult|coaching|tuition|school|college|university|hotel|insurance|\bloans?\b|\bskin\b|ortho|infertil|\bivf\b|diabet|placement|recruit|\bjobs?\b|legal|lawyer|\bcourt\b|internship|orphan|old age|crisis|suicide|helpline/i;
+
+/** Whether a listing's own name and website say it is a mental-health practice run as one (WORKS-27). Unsure means no. */
+export function readsAsPractice(name: string, website?: string): boolean {
+  // Names typed in decorative letters ("𝐏𝐬𝐲𝐜𝐡") read as plain ones.
+  const n = name.normalize("NFKC");
+  if (OTHER_BUSINESS.test(n) || !ORGANISATION_WORDS.test(n)) return false;
+  return CARE_WORDS.test(n) || CARE_SITE.test(/^https?:\/\/([^/?#]+)/i.exec(website ?? "")?.[1] ?? "");
+}
 
 export const directoryByKey = (key: string | undefined) => DIRECTORIES.find((d) => d.key === key);
 export const directoryBySource = (sourceId: string) => DIRECTORIES.find((d) => d.sourceId === sourceId);

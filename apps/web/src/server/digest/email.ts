@@ -7,7 +7,6 @@ const INK = EMAIL_COLORS.ink;
 const MUTED = EMAIL_COLORS.muted;
 const LINE = EMAIL_COLORS.line;
 const BRAND = EMAIL_COLORS.brand600;
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Each section's accent, icon and tint — the icon and title carry meaning, the colour only supports it. */
 const SECTIONS: { key: keyof Pick<Digest, "headsUp" | "keyDetails" | "dependencies" | "goingWell" | "needsImprovement" | "suggestions">; title: string; icon: string; accent: string; tint: string }[] = [
@@ -100,10 +99,8 @@ ${funnel}${matches}${sections}
     "",
     "Every number here comes from your own WonderWorks account.",
   ].join("\n");
-  const preheader = [plural(s.strongMatches, "strong match", "strong matches"), `${s.applied} applied`, period].join(" · ");
   const mail = renderEmailLayout({
     origin: opts.origin,
-    preheader,
     bodyHtml: body,
     bodyText: text,
     reason: "You get this activity digest when there's been activity on your WonderWorks account, at most once a day.",

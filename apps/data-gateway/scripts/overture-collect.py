@@ -288,6 +288,10 @@ def main():
                 last = start + BATCH >= len(chosen)
                 status, body = deliver(site, secret, url, batch, not last, observed_at)
                 ok = status == 200 and body.get("ok") is True
+                if status == 404 and str(body.get("error", "")).startswith("No gateway source reads this URL"):
+                    # Not added from Admin → Sources → Import yet: waiting on the owner, not a failed run (WJ-1032).
+                    print(f"::warning::{country} ({file}): not added yet; add it from Admin → Sources → Import, then run this again")
+                    break
                 if not ok:
                     failed += 1
                     print(f"::error::{country} ({file}): batch at row {start} was refused ({status} {json.dumps(body.get('error') or body.get('results') or '')[:300]}); stopping, the source keeps what it holds")

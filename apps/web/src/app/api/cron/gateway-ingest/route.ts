@@ -3,6 +3,7 @@ import { bearerMatches } from "@/server/crypto";
 import { gatewaySourceModules, gatewayUrlDatasets, ingestByUrl } from "@/server/gateway/admin";
 import { dbUsage, loadSafeguards, usageLevel } from "@/server/jobslake/safeguards";
 import { refreshGatewayListings } from "@/server/jobslake/warm";
+import { settleLoadAlerts } from "@/server/jobslake/loadAlerts";
 import { readJson } from "@/server/jobslake/http";
 
 export const runtime = "nodejs";
@@ -32,5 +33,6 @@ export async function POST(req: Request) {
   // The delivered listings reach Find at once: their modules are refreshed (a paused source's are served once activated).
   const modules = (await Promise.all(results.filter((r) => r.status === 200).map((r) => gatewaySourceModules(r.sourceId)))).flat();
   const stored = modules.length ? ((await refreshGatewayListings(modules).catch(() => null))?.stored ?? {}) : {};
+  await settleLoadAlerts().catch(() => undefined);
   return NextResponse.json({ ok: results.every((r) => r.status === 200 && r.body.ok === true), results, stored });
 }

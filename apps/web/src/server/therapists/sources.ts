@@ -27,7 +27,7 @@ import type { GatewayListing } from "../../../../data-gateway/src/core.mjs";
 import { nearestCity } from "@/wonderworks/find/cities";
 import { OSM_GATEWAY_NAME } from "@/wonderworks/find/osm";
 import { cleanPhone, isPracticeName, osmTags, practiceKind } from "@/modules/therapists/domain";
-import { DIRECTORIES, directoryBySource, directoryTags, placeNames, type Directory } from "@/modules/therapists/directories";
+import { DIRECTORIES, directoryBySource, directoryTags, placeNames, readsAsPractice, type Directory } from "@/modules/therapists/directories";
 
 const EPOCH = "2026-10-30T00:00:00.000Z";
 
@@ -66,7 +66,7 @@ export const THERAPISTS_SOURCES: SourceRecord[] = [
     description: "Counselling, psychotherapy and psychology practices and mental-health clinics mapped in OpenStreetMap (open data, ODbL). Collected weekly by the data gateway, never asked per search. Practices only; no phone, email or address is copied, and nothing about a practice is checked or claimed.",
     status: "active",
     // The licence (ODbL) is clear and the credit is shown; what the owner confirms is where the weekly collection runs.
-    statusReason: "terms pending: confirm the Overpass endpoint. The public overpass-api.de asks commercial use to run its own or a paid server; the gateway source starts paused until you pick one and press Test & Activate.",
+    statusReason: "Open data (ODbL), collected weekly from Geofabrik's free India extract; the gateway source starts paused until you press Test & Activate.",
     roleFamilies: [],
     config: { kind: "builtin" },
     limits: DEFAULT_LIMITS,
@@ -90,7 +90,7 @@ export const THERAPISTS_SOURCES: SourceRecord[] = [
       geography: d.geography,
       description: `${d.description} Nothing about a practice is checked or claimed.`,
       status: "active",
-      statusReason: `${d.termsPending} Its gateway sources start paused until Test & Activate.`,
+      statusReason: `${d.termsPending} Nothing from it shows until its collection is switched on (Sources → Import).`,
       roleFamilies: [],
       config: { kind: "builtin" },
       limits: DEFAULT_LIMITS,
@@ -187,11 +187,13 @@ export function rawFromDirectory(l: GatewayListing, d: Directory): (RawPosting &
   const a = l.attributes;
   const name = str(l.title);
   if (!name || (PERSON_TITLE.test(name) && !isPracticeName(name))) return null;
-  if (d.excludeCategory?.test(str(a.category))) return null;
+  const category = str(a.category);
+  if (d.excludeCategory?.test(category)) return null;
+  if (d.mustReadAsPractice && !readsAsPractice(name, str(a.website))) return null;
   const city = str(a.city) || undefined;
   // A register gives the town and region as fields; a crawled page's place is already "town, region, country".
   const place = city ? [city, str(a.region), d.country].filter(Boolean).join(", ") : str(l.location) || d.country || "";
-  const kind = (d.ownKind ? str(a.kind) : "") || d.kind;
+  const kind = (d.ownKind ? str(a.kind) : "") || d.kindByCategory?.find(([re]) => re.test(category))?.[1] || d.kind;
   const web = /^https:\/\/[^\s]+$/i.test(str(a.website)) ? str(a.website) : undefined;
   const phone = cleanPhone(str(a.phone));
   const said = str(l.description);
@@ -220,7 +222,10 @@ export async function fetchDirectory(d: Directory, c: SearchCriteria, needsSetup
   const places = [...new Set(c.locations.flatMap(placeNames))].slice(0, 10);
   const out: Job[] = [];
   const seen = new Set<string>();
-  for (let offset = 0; offset < (places.length ? 300 : 200); offset += 100) {
+  const wanted = places.length ? 300 : 200;
+  // A broad source leaves most of its rows out (Overture keeps about four in ten), so its limit counts what is kept.
+  const maxRows = d.mustReadAsPractice ? 1000 : wanted;
+  for (let offset = 0; offset < maxRows && out.length < wanted; offset += 100) {
     const g = await gatewayListings("therapists", { query: "", places, limit: 100, offset, sourceNames: [d.gatewayName] });
     if (!g.configured) throw needsSetup(`${d.name} listings come from the data gateway, which isn't set up on this deployment.`);
     for (const l of g.results) {

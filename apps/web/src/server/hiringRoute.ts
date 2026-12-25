@@ -3,6 +3,8 @@ import type { z } from "zod";
 import { requireSession, type Session } from "./auth";
 import { HiringError } from "./hiring";
 import { rateLimit } from "./rateLimit";
+import { cleanPath } from "@/domain/platform/crash";
+import { routeFailed } from "@/server/platform/crash";
 
 /**
  * The one wrapper every hiring route uses: a signed-in session (401 otherwise), a rate limit on writes, a parsed
@@ -27,7 +29,7 @@ export async function hiringRoute<T>(req: Request, run: (s: Session, body: T) =>
     return NextResponse.json(out ?? { ok: true }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[hiring]", e instanceof Error ? e.message : e);
+    routeFailed(cleanPath(new URL(req.url).pathname), e);
     return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });
   }
 }

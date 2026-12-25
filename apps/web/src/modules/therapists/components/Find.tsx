@@ -1,9 +1,11 @@
 "use client";
 import { useMemo } from "react";
 import { ModuleFind, type FacetSpec, type FacetValues, type FindRun } from "@/wonderworks/find/ModuleFind";
+import { countryOfZone } from "@/domain/support/helplines";
 import { call } from "@/wonderworks/api";
 import { applyFacets, FEE_BANDS, FOCUS, LANGUAGES, MODE_LABEL, MODES, type Mode, type TherapistListing } from "../domain";
 import { TherapistCard } from "./Listing";
+import { UrgentHelp } from "./UrgentHelp";
 
 const SORTS = { relevance: "Relevance", date: "Newest", fee: "Lowest fee" };
 
@@ -15,7 +17,8 @@ export function refineTherapists(list: TherapistListing[], v: FacetValues, sort:
   return { kept: sorted, hidden };
 }
 
-const search = (query: string, places: string[]) => call<FindRun<TherapistListing>>("/api/m/therapists/search", { body: { query, places } });
+/** The device's country goes along, so with no city under Refine the practices nearest home come first; it isn't stored. */
+const search = (query: string, places: string[]) => call<FindRun<TherapistListing>>("/api/m/therapists/search", { body: { query, places, country: countryOfZone(Intl.DateTimeFormat().resolvedOptions().timeZone) } });
 
 /**
  * Therapists Find: Jobs' Find with this module's own fields. The client's words (a name, language or way of working)
@@ -45,6 +48,8 @@ export function TherapistsFind() {
       Card={TherapistCard}
       idle={{ title: "Find a practitioner", body: "Type a language, a way of working or a name, add a city under Refine for in-person sessions, and press Search." }}
       needWords="Type a language, a way of working or a name."
+      aiReads="nothing"
+      notice={<UrgentHelp className="mb-3" />}
       dictateHint="Listening — say a language or approach, e.g. “Hindi, CBT”."
     />
   );

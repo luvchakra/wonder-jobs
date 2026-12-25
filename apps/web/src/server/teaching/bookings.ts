@@ -11,7 +11,8 @@
 import type { Session } from "../auth";
 import { table } from "../db/table";
 import { HiringError, requirePermission } from "../hiring";
-import { deliver, type Notice } from "../notifications/deliver";
+import type { Notice } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
 import { capabilityDecision, emailTeam, listings, newId, now, orgDomain, orgs, record, responses as allResponses } from "../modules/responses";
 import { cleanSlots, demoKey, isOpenApplication, readTerms, SCHOOL_MAY, slotLabel, TEACHER_MAY, TEACHING, type BookingStatus, type DemoBooking, type DemoMode, type SlotInput, type TeacherProfile, type TeachingStatus } from "@/modules/teaching/domain";
 
@@ -25,20 +26,15 @@ const toBooking = (r: BookingRow): DemoBooking => ({ id: r.id, responseId: r.res
 
 export const bookDecision = (tenantId: string) => capabilityDecision(tenantId, "teaching.book_demo");
 
-async function tell(tenantId: string, notice: Notice) {
-  try {
-    await deliver(tenantId, notice);
-  } catch {
-    // The move stands; a bell or push that couldn't go is not worth failing it for.
-  }
-}
+/** In their bell, then a push, or an email when no push reached them. */
+const tell = (tenantId: string, responseId: string, notice: Notice) => tellLater({ tenantId, notice, opts: { email: { key: `demo:${responseId}`, everyMs: 0 } } });
 
 async function titles(r: { listing_id: string; org_id: string }) {
   const [p, o] = await Promise.all([listings().one({ id: r.listing_id, org_id: r.org_id, module: TEACHING }), orgs().one({ id: r.org_id })]);
   return { title: p?.title ?? "the teaching job", school: o?.name ?? "The school" };
 }
 
-const notice = (title: string, body: string): Notice => ({ category: "application_status", module: TEACHING, title, body, href: "/app/m/teaching/pipeline", action: "Open Pipeline" });
+const notice = (title: string, body: string): Notice => ({ category: "booking_update", module: TEACHING, title, body, href: "/app/m/teaching/pipeline", action: "Open Pipeline" });
 
 // ---- school side ---------------------------------------------------------------------------------------------------
 
@@ -60,7 +56,7 @@ export async function offerDemo(s: Session, orgId: string, responseId: string, s
   for (const row of rows) await bookings().insert(row);
   await record(r, "demo:offered", s.tenantId, `${rows.length} time${rows.length > 1 ? "s" : ""}`);
   const { title, school } = await titles(r);
-  await tell(r.responder_tenant, notice(`Demo-class times from ${school}`, `${school} offered ${rows.length === 1 ? "a time" : `${rows.length} times`} for a demo class for ${title}. Pick one in Pipeline.`));
+  await tell(r.responder_tenant, r.id, notice(`Demo-class times from ${school}`, `${school} offered ${rows.length === 1 ? "a time" : `${rows.length} times`} for a demo class for ${title}. Pick one in Pipeline.`));
   return rows.map(toBooking);
 }
 
@@ -92,9 +88,9 @@ export async function answerDemo(s: Session, orgId: string, bookingId: string, t
     if (to !== "held") {
       const { title, school } = await titles(r);
       const when = slotLabel(toBooking(b), "Asia/Kolkata");
-      if (to === "confirmed") await tell(r.responder_tenant, notice(`Demo class confirmed by ${school}`, `${school} confirmed your demo class for ${title}: ${when} (IST).`));
-      else if (to === "declined") await tell(r.responder_tenant, notice(`${school} can't do that time`, `${school} declined the demo-class time you asked for (${when} IST) for ${title}. Pick another time in Pipeline.`));
-      else if (b.status !== "proposed") await tell(r.responder_tenant, notice(`Demo class cancelled by ${school}`, `${school} cancelled your demo class for ${title} (${when} IST).`));
+      if (to === "confirmed") await tell(r.responder_tenant, r.id, notice(`Demo class confirmed by ${school}`, `${school} confirmed your demo class for ${title}: ${when} (IST).`));
+      else if (to === "declined") await tell(r.responder_tenant, r.id, notice(`${school} can't do that time`, `${school} declined the demo-class time you asked for (${when} IST) for ${title}. Pick another time in Pipeline.`));
+      else if (b.status !== "proposed") await tell(r.responder_tenant, r.id, notice(`Demo class cancelled by ${school}`, `${school} cancelled your demo class for ${title} (${when} IST).`));
     }
   }
   return toBooking({ ...b, status: to });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { HELP_FAQ, HELP_SECTIONS, bestFaq, searchHelp } from "./help";
+import { HELP_FAQ, HELP_SECTIONS, bestFaq, crisisAnswer, searchHelp } from "./help";
 
 const WEB = path.resolve(__dirname, "../..");
 
@@ -32,6 +32,11 @@ function answer(question: string) {
 }
 
 describe("help guide", () => {
+  it("answers someone in crisis with the helplines as written", () => {
+    for (const q of ["I want to kill myself", "I’m thinking about suicide", "i dont want to live", "I want to end my life", "crisis helpline number"]) expect(crisisAnswer(q)?.a, q).toContain("India: Call 14416");
+    for (const q of ["How do I end a scheduled search?", "Can I delete my account myself?", "How do I request a session?"]) expect(crisisAnswer(q), q).toBeUndefined();
+  });
+
   it("every FAQ points at a real section", () => {
     const ids = new Set(HELP_SECTIONS.map((s) => s.id));
     for (const f of HELP_FAQ) expect(ids.has(f.section), f.q).toBe(true);

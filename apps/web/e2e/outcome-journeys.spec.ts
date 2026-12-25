@@ -53,7 +53,7 @@ async function expectNoHorizontalScroll(page: Page) {
 }
 
 async function askWonder(page: Page, text: string) {
-  const input = page.getByRole("combobox", { name: "Command" });
+  const input = page.getByRole("combobox", { name: "Ask Wonder" });
   // The trigger renders before the client has hydrated; retry until the click actually opens it.
   await expect(async () => {
     await page.keyboard.press("ControlOrMeta+k");
@@ -286,7 +286,7 @@ test.describe("PROGRESS", () => {
 });
 
 test.describe("WONDER", () => {
-  test("WONDER-000 Ask Wonder is a page under You (the top bar's icon is the bell)", async ({ page }) => {
+  test("WONDER-000 Ask Wonder is its own page, also reached from You", async ({ page }) => {
     await openApp(page, "/app/you");
     await page.locator("#main").getByRole("link", { name: /^Ask Wonder/ }).click();
     await expect(page).toHaveURL(/\/app\/ask$/);

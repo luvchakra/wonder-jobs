@@ -1,5 +1,6 @@
 /**
  * The gateway's one scheduled job (Scheduler → Gateway collection), run on the GitHub Actions runner every 3 hours
+ * (started by collectionTimer.ts)
  * (runner.ts, owner 2026-11-06: the collection and Find refresh moved off Vercel) and by an admin's Import now (which
  * starts that runner, or runs here when it isn't set up): the same code either way, so there is one job, not two.
  *  1. When the Scheduler says so, queues the gateway sources waiting on Sources → Import (added, not live; not ones that just
@@ -212,7 +213,10 @@ export async function runGatewayCollection(trigger: "cron" | "admin", origin: st
   await recordImportRun(record);
   // The admins hear about every collection that collected or refreshed anything, like an import (importEmail.ts); a chain
   // is one email, from its last call.
-  if (!continues) await notify(record, earlier);
+  if (!continues) {
+    await notify(record, earlier);
+    await (await import("@/server/jobslake/loadAlerts")).settleLoadAlerts().catch(() => undefined);
+  }
   return { ok: !failed, summary, outcomes, queued, ...(refreshed ? { refreshed } : {}), ...(continues ? { next: { hop: hop + 1, chain: runId.slice("hourly_".length), refresh: refreshLeft } } : {}) };
 }
 

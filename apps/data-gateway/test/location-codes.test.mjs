@@ -33,3 +33,10 @@ test("Therapists' Overture source is valid and keeps only the mental-health grou
   assert.ok(groups.some((g) => g.id === "mental_health"));
   assert.ok(Math.abs(groups.reduce((a, g) => a + g.share, 0) - 1) < 1e-9, "shares still add up to the whole budget");
 });
+
+test("Overture's therapists source is delivered, never fetched: it says so until its first delivery (WORKS-27)", () => {
+  const def = JSON.parse(readFileSync(new URL("../sources/overture-therapists-in.json", import.meta.url), "utf8"));
+  assert.equal(validateSource(def).externalCollection, true);
+  assert.equal(validateSource(def).enabled, false);
+  assert.throws(() => validateSource({ ...def, externalCollection: "yes" }), /externalCollection/);
+});

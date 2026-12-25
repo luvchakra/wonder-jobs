@@ -2,6 +2,7 @@ import { test, expect, type APIRequestContext, type Locator, type Page } from "@
 import { CLEANUP_TIMEOUT_MS, createTestAccount, removeTestAccount, signInThroughUI, skipOnboardingIfShown, supabaseConfigured, type TestAccount } from "./fixtures/auth";
 import { openDescription } from "./utils/jobPage";
 import { expectKind } from "./utils/findMode";
+import { PRIVACY_NOTICE_VERSION } from "../src/content/privacy";
 
 /**
  * WorksLake journeys WJ-JL-001..040 (WorksLake spec §88). Everything here runs against real sources —
@@ -24,6 +25,8 @@ import { expectKind } from "./utils/findMode";
 
 const ADMIN = "/api/jobs-lake/admin";
 const PORTAL = "/platform/jobs-lake";
+/** A member's search waits for the privacy notice, so a test that searches by request accepts it first. */
+const acceptNotice = async (request: APIRequestContext) => expect((await request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age: "adult" } })).status()).toBe(200);
 const REMOTIVE_API = {
   endpoint: "https://remotive.com/api/remote-jobs?limit=30",
   queryParam: "search",
@@ -36,6 +39,16 @@ async function adminReachable(request: APIRequestContext) {
 
 async function removeSource(request: APIRequestContext, id: string) {
   await request.delete(`${ADMIN}/sources/${id}`);
+}
+
+/** The first of these Lever boards that lists at least one job right now, with the name Add source gives it. */
+async function firstListingLeverBoard(request: APIRequestContext, slugs: string[]): Promise<{ slug: string; company: string } | null> {
+  for (const slug of slugs) {
+    const res = await request.get(`https://api.lever.co/v0/postings/${slug}?mode=json&limit=1`, { timeout: 15_000 }).catch(() => null);
+    const list = res?.ok() ? ((await res.json().catch(() => [])) as unknown[]) : [];
+    if (Array.isArray(list) && list.length) return { slug, company: slug.replace(/\b\w/g, (c) => c.toUpperCase()) };
+  }
+  return null;
 }
 
 async function noHorizontalScroll(page: Page) {
@@ -70,7 +83,12 @@ test.describe("WorksLake admin", () => {
     test.setTimeout(120_000);
     // The desktop and phone runs share one server, and a board is one source there (its id is the board's): each
     // run adds its own board, or one would find the other's "already registered".
-    const board = info.project.name === "Mobile Chrome" ? { slug: "palantir", company: "Palantir" } : { slug: "spotify", company: "Spotify" };
+    // Real boards empty out (Spotify's Lever board has had no listings since late Nov 2026), so each run takes the first of
+    // its own boards that lists something today; the two lists never share a board.
+    const boards = info.project.name === "Mobile Chrome" ? ["palantir", "outreach", "whoop"] : ["zoox", "spotify", "voleon"];
+    const board = await firstListingLeverBoard(request, boards);
+    test.skip(!board, `None of ${boards.join(", ")} lists anything on Lever today`);
+    if (!board) return;
     await removeSource(request, `ats_lever_${board.slug}`);
     await page.goto(`${PORTAL}/add`);
     await page.getByLabel("Link to the listings").fill(`https://jobs.lever.co/${board.slug}`);
@@ -80,11 +98,12 @@ test.describe("WorksLake admin", () => {
     await page.getByRole("button", { name: "Save as draft" }).click();
     await page.getByRole("button", { name: "Run test" }).click();
     await expect(page.getByText(/^Test (passed|failed)/)).toBeVisible({ timeout: 60_000 });
-    // A real test only lists checks that ran, with real counts.
+    // A real test only lists checks that ran, with real counts: when Lever doesn't answer, Connection is the only one.
     await expect(page.getByText("Connection", { exact: true })).toBeVisible();
-    await expect(page.getByText("Protocol v1 validation", { exact: true })).toBeVisible();
     const passed = await page.getByText(/^Test passed/).isVisible();
-    test.skip(!passed, `${board.company}'s Lever board didn't pass today; nothing to activate`);
+    if (!passed) await expect(page.getByText(/^Test failed/)).toBeVisible();
+    test.skip(!passed, `${board.company}'s Lever board didn't pass today (${await page.getByText(/^Test failed/).innerText().catch(() => "")}); nothing to activate`);
+    await expect(page.getByText("Protocol v1 validation", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Make it live" }).click();
     await expect(page.getByText(new RegExp(`${board.company} careers is live in Jobs`))).toBeVisible();
@@ -172,6 +191,7 @@ test.describe("WorksLake admin", () => {
 
   test("WJ-JL-020/022 health and source contribution come from recorded runs", async ({ page, request }) => {
     test.setTimeout(120_000);
+    await acceptNotice(request);
     // The WonderJobs client's own sequence: a search, then per-source relevant/strong counts.
     const search = await (await request.post("/api/jobs-lake/v1/search", { data: { query: { text: "product designer", locations: [] }, searchMode: "fast", limit: 50 } })).json();
     const ok = search.sources.find((s: { outcome: string }) => s.outcome === "ok");
@@ -214,6 +234,7 @@ test.describe("WorksLake protocol", () => {
 
   test("WJ-JL-028/035/036/037 REST results are valid canonical opportunities with provenance; failures stay per source", async ({ request }) => {
     test.setTimeout(90_000);
+    await acceptNotice(request);
     const r = await (await request.post("/api/jobs-lake/v1/search", { data: { query: { text: "engineer", locations: ["Remote"] }, searchMode: "balanced", limit: 100 } })).json();
     expect(r.protocolVersion).toBe("1.0");
     expect(r.metadata.sourcesPlanned).toBeGreaterThan(0);
@@ -235,6 +256,7 @@ test.describe("WorksLake protocol", () => {
 
   test("WJ-JL-004 the stream emits real events, ending with the full response", async ({ request }) => {
     test.setTimeout(90_000);
+    await acceptNotice(request);
     const res = await request.post("/api/jobs-lake/v1/search/stream", { data: { query: { text: "designer", locations: [] }, searchMode: "fast", limit: 30 } });
     expect(res.headers()["content-type"]).toContain("ndjson");
     const events = (await res.text()).trim().split("\n").map((l) => JSON.parse(l));
@@ -299,7 +321,10 @@ test.describe("Candidate searches through WorksLake", () => {
   });
 
   async function find(page: Page, request: string) {
-    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST");
+    // Live searches against the real sources: the first page load of a fresh account and the search can each be slow.
+    // The search for these words: a page opened just before (a never-searched account's first visit to Find) may still
+    // send its own search for the latest jobs, with no words, as this page loads (WJ-1034).
+    const lake = page.waitForRequest((r) => r.url().includes("/api/jobs-lake/v1/search") && r.method() === "POST" && !!(r.postDataJSON() as { query?: { text?: string } } | null)?.query?.text, { timeout: 60_000 });
     await page.goto(`/app/jobs?search=${encodeURIComponent(request)}`);
     await page.waitForURL(/\/app\/jobs$/, { timeout: 20_000 });
     // The live status's Details link re-renders as results arrive and becomes the finished search's
@@ -307,9 +332,11 @@ test.describe("Candidate searches through WorksLake", () => {
     // the search running in this page), retrying if it was swapped mid-click.
     const details = page.locator("#main").getByRole("link", { name: /^Details/ }).first();
     await expect(async () => {
+      // A tap can take longer than the wait below while the server reads the live boards: once the run is open there's no link left to press.
+      if (RUN_URL.test(page.url())) return;
       await details.click({ timeout: 2_000 });
-      await page.waitForURL(RUN_URL, { timeout: 3_000 });
-    }).toPass({ timeout: 30_000 });
+      await page.waitForURL(RUN_URL, { timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
     return { card: page.locator("section[aria-labelledby='run-experience-title']"), lake: await lake };
   }
   async function searchEvidence(page: Page): Promise<Locator> {

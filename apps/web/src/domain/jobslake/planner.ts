@@ -84,7 +84,7 @@ const pct = (x: number | null) => (x == null ? "no runs yet" : `${Math.round(x *
 export const FIRST_PARTY_SOURCE = "employers";
 
 export function planSearch(
-req: Pick<SearchRequest, "searchMode" | "sourceIds" | "query" | "filters">, sources: PlannableSource[], health: Record<string, SourceHealth>): SearchPlan {
+req: Pick<SearchRequest, "searchMode" | "sourceIds" | "query" | "filters" | "homeCountry">, sources: PlannableSource[], health: Record<string, SourceHealth>): SearchPlan {
   const scope = locationScope(req.query.locations);
   const skipped: SkippedSource[] = [];
   const eligible: PlannableSource[] = [];
@@ -111,6 +111,13 @@ req: Pick<SearchRequest, "searchMode" | "sourceIds" | "query" | "filters">, sour
   const wanted = [...(req.query.jobTypes ?? []), ...(req.filters?.jobTypes ?? [])];
   const niche = (s: PlannableSource) => (s.jobTypes?.length ? (s.jobTypes.some((t) => wanted.includes(t)) ? -1 : 1) : 0);
   const ranked = eligible.filter((s) => !s.paid).map((s) => ({ s, fit: geographyFit(s, scope), sc: score(health[s.id]) })).sort((a, b) => Number(b.fit) - Number(a.fit) || niche(a.s) - niche(b.s) || b.sc - a.sc || a.s.name.localeCompare(b.s.name));
+  // No place asked for: sources that cover the person's own country lead, so another country's register can't fill the
+  // search before they are asked ("Enough results after wave 1").
+  const home = req.homeCountry;
+  if (home && scope.anywhere) {
+    const away = (s: PlannableSource) => Number(!s.geography.some((g) => g === home || g === "global" || g === "remote"));
+    ranked.sort((a, b) => away(a.s) - away(b.s));
+  }
   const why = (x: (typeof ranked)[number]) => `${x.fit ? "Covers your locations" : "Outside your locations — discovery"} · ${pct(health[x.s.id]?.successRate ?? null)}`;
   // Jobs companies posted on WonderJobs (the only ones open to Easy Apply) are its own listings, read from its own
   // database: always in the first wave, in every mode, beside the strongest sources, and never left for a wave that

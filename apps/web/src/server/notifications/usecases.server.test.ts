@@ -28,7 +28,7 @@ import { GET as settingsGET } from "@/app/api/notify-settings/route";
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
 import { readClientState, writeClientState } from "@/server/clientState";
-import { resetTablesForTests } from "@/server/db/table";
+import { resetTablesForTests, table } from "@/server/db/table";
 import { EMPTY_DNA } from "@/domain/career/types";
 import { PERSIST_VERSION } from "@/server/workflow/snapshot";
 import { raiseDueReminders } from "@/server/workflow/reminders";
@@ -67,7 +67,7 @@ describe("platform notification settings (Admin → Settings → Notifications)"
     expect(c.channels).toEqual({ push: false, email: true });
     expect(c.topics.matches.allowed).toEqual({ push: true, email: false });
     expect([c.messageEmailEveryMin, c.interviewLeadHours, c.followUpLeadHours]).toEqual([5, 48, 6]);
-    expect(Object.keys(c.topics)).toEqual(["messages", "interviews", "follow_ups", "matches", "searches", "applications", "saved_jobs"]);
+    expect(Object.keys(c.topics)).toEqual(["messages", "bookings", "interviews", "follow_ups", "matches", "searches", "applications", "saved_jobs"]);
     // A kind kept only in the bell can't be allowed push or email, whatever is saved.
     expect(cleanNotifyAdmin({ topics: { applications: { allowed: { push: true, email: true }, defaults: { push: true } } } }).topics.applications).toEqual({ allowed: { push: false, email: false }, defaults: { push: false, email: false } });
     // Saved before reminders were split: both kinds of reminder keep it.
@@ -211,6 +211,7 @@ describe("Recruiters, hiring workspaces", () => {
 
   it("N18 / N19 a company's message reaches the candidate; their reply reaches who started the thread", async () => {
     const { org } = await H.createWorkspace(owner, { name: "Acme" });
+    await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified: true });
     const inv = await H.inviteMember(owner, org.id, rec.email!, "recruiter");
     await H.acceptInvite(rec, inv.id);
     await H.saveMyTalentProfile(seeker, profile);
@@ -225,6 +226,7 @@ describe("Recruiters, hiring workspaces", () => {
 
   it("N18 a route's message answers once it's stored; the notification goes after the answer", async () => {
     const { org } = await H.createWorkspace(owner, { name: "Acme" });
+    await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified: true });
     const inv = await H.inviteMember(owner, org.id, rec.email!, "recruiter");
     await H.acceptInvite(rec, inv.id);
     await H.saveMyTalentProfile(seeker, profile);

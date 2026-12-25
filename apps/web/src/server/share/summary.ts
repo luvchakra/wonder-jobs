@@ -10,6 +10,8 @@ export interface SummaryInput {
   facts?: Maybe[];
   lines?: Maybe[];
   details?: string;
+  /** Its description is already one clear line (a course, a lesson): no model is asked. */
+  ownWords?: true;
 }
 
 const HOOK_MAX = 140;
@@ -79,6 +81,7 @@ export async function shareSummary(key: string, input: SummaryInput): Promise<Sh
   const hit = memo.get(key);
   if (hit && Date.now() - hit.at < MEMO_MS) return hit.value;
   const fallback = ruleSummary(input);
+  if (input.ownWords) return fallback;
   let value = fallback;
   if (rateLimit("share-summary:model", { capacity: 30, refillPerSec: 0.2 }).ok) {
     const reply = await assist({

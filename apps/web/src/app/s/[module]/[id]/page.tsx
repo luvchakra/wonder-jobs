@@ -7,15 +7,20 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { MarketingFooter } from "@/components/landing/Sections";
 import { MODULES } from "@/modules/registry";
+import { UrgentHelp } from "@/modules/therapists/components/UrgentHelp";
 import { ModuleIconTile } from "@/wonderworks/brand/tiles";
 import { distinctText, excerpt } from "@/wonderworks/listing/share";
 import { SharedListingView, present } from "@/wonderworks/listing/SharedListingView";
 import { sharedListing } from "@/server/share/listing";
+import { SharedCourse } from "@/components/skillup/SharedCourse";
+import { SKILL_UP_SHARE, sharedHref } from "@/components/skillup/share";
+import { previewText, readShareCode, startOf } from "@/domain/skills/sharing";
+import { sharedCourse } from "@/server/skillup/share";
 
 
 export const runtime = "nodejs";
 
-type Props = { params: Promise<{ module: string; id: string }> };
+type Props = { params: Promise<{ module: string; id: string }>; searchParams: Promise<{ t?: string; r?: string }> };
 
 /** The one thing a visitor does next, in each kind's own words (the same actions the in-app help names). */
 const ACTION: Record<string, string> = {
@@ -28,8 +33,15 @@ const ACTION: Record<string, string> = {
 };
 
 /** The preview card's words: the headline facts first, then as much of the description as fits. */
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { module, id } = await params;
+  const taught = module === SKILL_UP_SHARE ? await sharedCourse(id).catch(() => null) : null;
+  if (taught) {
+    const { course, lesson } = taught;
+    const title = lesson ? `${lesson.title} · ${course.title}` : course.title;
+    const description = previewText(course, lesson, startOf((await searchParams).t, lesson));
+    return { title, description, robots: { index: false }, openGraph: { title, description, type: "website", siteName: "WonderWorks" }, twitter: { card: "summary_large_image", title, description } };
+  }
   const l = await sharedListing(module, id);
   if (!l) return { title: "No longer listed", robots: { index: false } };
   const description = [present(l.facts).join(" · "), excerpt(distinctText(l.title, l.details), 160)].filter(Boolean).join(" — ") || "Found with WonderWorks.";
@@ -42,10 +54,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * one main action is the kind's own (Apply, Request a session, RSVP…); it takes the visitor through sign-in and on to
  * that kind's Find, where the listing is searched for. How it is tracked after is the kind's own Pipeline tab.
  */
-export default async function SharedListingPage({ params }: Props) {
+export default async function SharedListingPage({ params, searchParams }: Props) {
   const { module, id } = await params;
+  const { t, r } = await searchParams;
+  const taught = module === SKILL_UP_SHARE ? await sharedCourse(id).catch(() => null) : null;
+  const start = startOf(t, taught?.lesson);
   // Someone signed in sees it inside the app instead, without the sign-up asks (owner, 2026-11-23).
-  if (authConfigured() && (await getSession().then(() => true, () => false))) redirect(`/app/network/listing/${encodeURIComponent(module)}/${encodeURIComponent(id)}`);
+  if (authConfigured() && (await getSession().then(() => true, () => false))) redirect(taught ? sharedHref(taught.course, taught.lesson, start, readShareCode(r)) : `/app/network/listing/${encodeURIComponent(module)}/${encodeURIComponent(id)}`);
   const l = await sharedListing(module, id);
   const m = l ? MODULES.find((x) => x.id === l.module) : undefined;
   const action = l ? (ACTION[l.module] ?? "Open") : "";
@@ -54,8 +69,11 @@ export default async function SharedListingPage({ params }: Props) {
     <div className="bg-white text-ink">
       <MarketingNav />
       <main id="main" className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:px-6">
-        {l ? (
+        {taught ? (
+          <SharedCourse course={taught.course} lesson={taught.lesson} start={start} code={readShareCode(r)} />
+        ) : l ? (
           <>
+            {l.module === "therapists" && <UrgentHelp className="mb-4" />}
             <SharedListingView l={l} tile={m && <ModuleIconTile m={m} />}>
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <Link href={`/sign-up?next=${next}`} className="wj-gradient-bg wj-press inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-6 text-[15px] font-semibold text-white shadow-brand hover:brightness-105">

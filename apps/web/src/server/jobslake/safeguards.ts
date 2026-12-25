@@ -12,11 +12,18 @@ import { PROSPECT_DATASETS } from "../../../../data-gateway/src/core.mjs";
  *  2. keeps each gateway source to `gatewayMaxPerSource` listings per module (newest kept) and no listing older than
  *     `gatewayMaxAgeDays`; a source's rows in a prospect dataset (WJ-816) are counted apart, against `prospectMaxPerSource`,
  *     so feeding a dataset never costs a module its listings;
- *  3. measures the database against `limitMb` and alerts on Admin → Overview past `alertPercent`.
+ *  3. measures the database against `limitMb` and alerts on Admin → Overview past `alertPercent`;
+ *  4. removes listings posted more than `listingMaxAgeWeeks` weeks ago, in every module whose listings are postings
+ *     (owner, 2026-12-12: "anything more than 4 weeks will be removed from the platform", configurable in weeks,
+ *     default 4), except any a person saved, applied to or responded to; the same threshold keeps such postings from
+ *     being written again (`postedTooLongAgo`). Directory modules (a practice's, a shop's records) have no posting
+ *     date to judge, so only the not-seen rules above apply to them; an event still to come is never removed for age.
  * Every number is the admin's (Settings → Storage); `enabled` false stops the deleting, never the measuring.
  */
 export interface SafeguardSettings {
   enabled: boolean;
+  /** Listing retention: a posting older than this many weeks is removed (owner, 2026-12-12; default 4). */
+  listingMaxAgeWeeks: number;
   staleDays: number;
   gatewayMaxPerSource: number;
   gatewayMaxAgeDays: number;
@@ -30,10 +37,11 @@ export interface SafeguardSettings {
   maxDeletesPerRun: number;
 }
 
-export const SAFEGUARD_DEFAULTS: SafeguardSettings = { enabled: true, staleDays: 21, gatewayMaxPerSource: 5000, gatewayMaxAgeDays: 21, prospectMaxPerSource: 50000, limitMb: 500, dataLimitMb: 500, alertPercent: 70, maxDeletesPerRun: 5000 };
+export const SAFEGUARD_DEFAULTS: SafeguardSettings = { enabled: true, listingMaxAgeWeeks: 4, staleDays: 21, gatewayMaxPerSource: 5000, gatewayMaxAgeDays: 21, prospectMaxPerSource: 50000, limitMb: 500, dataLimitMb: 500, alertPercent: 70, maxDeletesPerRun: 5000 };
 
 /** The allowed range of each number; anything outside is clamped. */
 export const SAFEGUARD_RANGES: Record<Exclude<keyof SafeguardSettings, "enabled">, [number, number]> = {
+  listingMaxAgeWeeks: [1, 52],
   staleDays: [3, 365],
   gatewayMaxPerSource: [100, 200000],
   gatewayMaxAgeDays: [1, 365],
@@ -49,6 +57,8 @@ export interface SafeguardRun {
   opportunitiesDeleted: number;
   opportunitiesKept: number;
   gatewayDeleted: number;
+  /** Of those removed, how many were past the retention threshold (posted more than listingMaxAgeWeeks ago). */
+  agedOut?: number;
   dbBytes: number | null;
   error?: string;
 }
@@ -79,6 +89,7 @@ export async function saveSafeguards(patch: Partial<SafeguardSettings>): Promise
   const d = await readDoc();
   const settings = cleanSafeguards({ ...d.settings, ...patch });
   await stateStore.put(PLATFORM_TENANT, KEY, { ...d, settings });
+  (globalThis as { __wjRetention?: unknown }).__wjRetention = undefined;
   return settings;
 }
 
@@ -111,6 +122,49 @@ export function deletable(rows: { id: string; legacy?: unknown }[], keep: Set<st
       return !legacy.some((l) => typeof l === "string" && keep.has(l));
     })
     .map((r) => r.id);
+}
+
+/**
+ * Modules whose listings are directory records (a practice, a business, a shop's catalogue), not postings: the date a
+ * source gives them is when the record was last updated, so they are never removed for age, only when no source shows
+ * them any more. Prospect datasets (businesses, channels) are directories too.
+ */
+export const DIRECTORY_MODULES: readonly string[] = ["therapists", "services", "marketplace", ...PROSPECT_DATASETS];
+/** The modules whose listings are postings, and so go once older than the retention threshold. */
+export const POSTING_MODULES: readonly string[] = MODULE_IDS.filter((m) => !DIRECTORY_MODULES.includes(m));
+
+const WEEK = 7 * 86_400_000;
+/** Pure: the retention cutoff: a posting dated before it is past the threshold. */
+export function retentionCutoff(s: Pick<SafeguardSettings, "listingMaxAgeWeeks">, now = Date.now()): string {
+  return new Date(now - s.listingMaxAgeWeeks * WEEK).toISOString();
+}
+
+/** Pure: an event whose own start or end date is today or later is still to come, whatever its listing's age. */
+export function stillToCome(attributes: unknown, now = Date.now()): boolean {
+  if (!attributes || typeof attributes !== "object") return false;
+  const a = attributes as { startDate?: unknown; endDate?: unknown };
+  const today = new Date(now).toISOString().slice(0, 10);
+  return [a.endDate, a.startDate].some((d) => typeof d === "string" && Number.isFinite(Date.parse(d)) && d.slice(0, 10) >= today);
+}
+
+/**
+ * Pure: whether a listing is past the retention threshold, judged by its posting date. Undated listings, directory
+ * modules and events still to come are never past it (the not-seen rules handle them).
+ */
+export function postedTooLongAgo(l: { module: string; postedAt?: string | null; attributes?: unknown }, cutoffIso: string, now = Date.now()): boolean {
+  if (!POSTING_MODULES.includes(l.module) || !l.postedAt) return false;
+  const t = Date.parse(l.postedAt);
+  return Number.isFinite(t) && t < Date.parse(cutoffIso) && !stillToCome(l.attributes, now);
+}
+
+/** The cutoff new listings are checked against when written, or null when retention is off (cached for a minute). */
+const rg = globalThis as unknown as { __wjRetention?: { at: number; cutoff: string | null } };
+export async function writeCutoff(now = Date.now()): Promise<string | null> {
+  if (rg.__wjRetention && now - rg.__wjRetention.at < 60_000) return rg.__wjRetention.cutoff;
+  const { settings } = await loadSafeguards().catch(() => ({ settings: SAFEGUARD_DEFAULTS }));
+  const cutoff = settings.enabled ? retentionCutoff(settings, now) : null;
+  rg.__wjRetention = { at: now, cutoff };
+  return cutoff;
 }
 
 /** Every listing id any person saved, applied to or responded to, across Jobs and every module's store. */
@@ -156,7 +210,7 @@ export function overCap(rows: { source_id: string; module: string }[], s: Pick<S
 
 export async function runSafeguards(now = new Date()): Promise<SafeguardRun> {
   const { settings } = await loadSafeguards();
-  const run: SafeguardRun = { at: now.toISOString(), opportunitiesDeleted: 0, opportunitiesKept: 0, gatewayDeleted: 0, dbBytes: null };
+  const run: SafeguardRun = { at: now.toISOString(), opportunitiesDeleted: 0, opportunitiesKept: 0, gatewayDeleted: 0, agedOut: 0, dbBytes: null };
   const sb = getSupabaseAdmin();
   try {
     if (sb && settings.enabled) {
@@ -164,41 +218,54 @@ export async function runSafeguards(now = new Date()): Promise<SafeguardRun> {
       await loadDataDb();
       let budget = settings.maxDeletesPerRun;
       const keep = await referencedIds();
+      const cutoff = retentionCutoff(settings, now.getTime());
       // The same pass in every database that holds listings: the shared or main one, and each module's own (dataDb).
       const homes = dataEvery("jobslake_opportunities").map((h, i) => ({ opps: h.from, gw: dataEvery("gateway_listings")[i].from }));
       for (const home of homes) {
         if (budget <= 0) break;
         const data = (t: DataTable) => (t === "gateway_listings" ? home.gw() : home.opps());
-        // 1. Stale WorksLake listings, except those someone kept.
-        const cutoff = new Date(now.getTime() - settings.staleDays * 86_400_000).toISOString();
-        const { data: stale, error } = await data("jobslake_opportunities").select("id, legacy:data->sourceRecords").lt("last_observed_at", cutoff).order("last_observed_at", { ascending: true }).limit(budget);
-        if (error) throw new Error(`couldn't list stale listings: ${error.message}`);
-        const ids = deletable((stale ?? []) as { id: string; legacy?: unknown }[], keep);
-        run.opportunitiesKept += (stale?.length ?? 0) - ids.length;
-        for (let i = 0; i < ids.length; i += 200) {
-          const { error: e } = await data("jobslake_opportunities").delete().in("id", ids.slice(i, i + 200));
-          if (e) throw new Error(`couldn't remove stale listings: ${e.message}`);
-          run.opportunitiesDeleted += Math.min(200, ids.length - i);
+        /** Deletes these rows, except any someone kept; returns how many went. */
+        const remove = async (t: DataTable, rows: { id: string; legacy?: unknown }[]) => {
+          const ids = deletable(rows, keep);
+          if (t === "jobslake_opportunities") run.opportunitiesKept += rows.length - ids.length;
+          for (let i = 0; i < ids.length; i += 200) {
+            const { error: e } = await data(t).delete().in("id", ids.slice(i, i + 200));
+            if (e) throw new Error(`couldn't remove old listings: ${e.message}`);
+          }
+          budget -= ids.length;
+          if (t === "jobslake_opportunities") run.opportunitiesDeleted += ids.length;
+          else run.gatewayDeleted += ids.length;
+          return ids.length;
+        };
+        // 0. Retention: postings older than the threshold, module by module (each read uses its module index).
+        for (const mod of POSTING_MODULES) {
+          if (budget <= 0) break;
+          const { data: old, error } = await data("jobslake_opportunities").select("id, legacy:data->sourceRecords").eq("module", mod).lt("posted_at", cutoff).limit(budget);
+          if (error) throw new Error(`couldn't list old listings: ${error.message}`);
+          run.agedOut! += await remove("jobslake_opportunities", (old ?? []) as { id: string; legacy?: unknown }[]);
+          if (budget <= 0) break;
+          const { data: gold, error: eg } = await data("gateway_listings").select("id, published:doc->publishedAt, attributes:doc->attributes").eq("module", mod).lt("sort_at", cutoff).limit(budget);
+          if (eg) throw new Error(`couldn't list old gateway listings: ${eg.message}`);
+          const aged = ((gold ?? []) as { id: string; published?: unknown; attributes?: unknown }[]).filter((r) => typeof r.published === "string" && postedTooLongAgo({ module: mod, postedAt: r.published, attributes: r.attributes }, cutoff, now.getTime()));
+          run.agedOut! += await remove("gateway_listings", aged);
         }
-        budget -= ids.length;
-        // 2. Gateway: nothing older than the age limit, and each source to its newest N.
+        if (budget <= 0) break;
+        // 1. Stale WorksLake listings, except those someone kept.
+        const staleCut = new Date(now.getTime() - settings.staleDays * 86_400_000).toISOString();
+        const { data: stale, error } = await data("jobslake_opportunities").select("id, legacy:data->sourceRecords").lt("last_observed_at", staleCut).order("last_observed_at", { ascending: true }).limit(budget);
+        if (error) throw new Error(`couldn't list stale listings: ${error.message}`);
+        await remove("jobslake_opportunities", (stale ?? []) as { id: string; legacy?: unknown }[]);
+        if (budget <= 0) break;
+        // 2. Gateway: nothing not re-seen within the age limit, and each source to its newest N; kept ones stay.
         const ageCut = new Date(now.getTime() - settings.gatewayMaxAgeDays * 86_400_000).toISOString();
-        const { count: aged, error: ea } = await data("gateway_listings").delete({ count: "exact" }).lt("observed_at", ageCut);
-        if (ea) throw new Error(`couldn't remove old gateway listings: ${ea.message}`);
-        run.gatewayDeleted += aged ?? 0;
-        budget -= aged ?? 0;
+        const { data: unseen, error: ea } = await data("gateway_listings").select("id").lt("observed_at", ageCut).limit(budget);
+        if (ea) throw new Error(`couldn't list old gateway listings: ${ea.message}`);
+        await remove("gateway_listings", (unseen ?? []) as { id: string }[]);
         const { data: srcs } = await data("gateway_listings").select("source_id, module").limit(100000);
         for (const { source, module, over: extra } of overCap((srcs ?? []) as { source_id: string; module: string }[], settings)) {
           if (budget <= 0) break;
-          const over = Math.min(extra, budget);
-          const { data: oldest } = await data("gateway_listings").select("id").eq("source_id", source).eq("module", module).order("observed_at", { ascending: true }).limit(over);
-          const del = (oldest ?? []).map((r) => r.id as string);
-          for (let i = 0; i < del.length; i += 200) {
-            const { error: e } = await data("gateway_listings").delete().in("id", del.slice(i, i + 200));
-            if (e) throw new Error(`couldn't trim a gateway source: ${e.message}`);
-          }
-          run.gatewayDeleted += del.length;
-          budget -= del.length;
+          const { data: oldest } = await data("gateway_listings").select("id").eq("source_id", source).eq("module", module).order("observed_at", { ascending: true }).limit(Math.min(extra, budget));
+          await remove("gateway_listings", (oldest ?? []) as { id: string }[]);
         }
       }
     }

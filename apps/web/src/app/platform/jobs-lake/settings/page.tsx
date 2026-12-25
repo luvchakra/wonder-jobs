@@ -93,7 +93,7 @@ export default function SettingsPage() {
     <>
       <PageTitle
         title="Feature switches"
-        subtitle="Look is set here. Every other switch is read-only: an environment variable, so each change is a deploy-time decision and is reversible without code."
+        subtitle="Look and Skill Up tests are set here. Every other switch is read-only: an environment variable, so each change is a deploy-time decision and is reversible without code."
         actions={
           <Link href="/platform/jobs-lake/protocols" className="text-[13px] font-medium text-brand-600 hover:underline">
             WorksLake protocol

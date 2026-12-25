@@ -4,10 +4,16 @@
  *
  * - Asked only on a worded search, once per country the search names (JSearch answers for one country per request,
  *   "us" when none is given, so a place we can't place in a country isn't searched rather than searched in the US).
- * - Every request is counted against a daily cap (JSEARCH_DAILY_MAX, default 150) kept on the platform, so the plan's
- *   quota can't be overspent; past it the source reports "Daily limit reached", never anything invented.
+ * - Every request is counted against a daily cap (JSEARCH_DAILY_MAX, default 20) and a monthly one (JSEARCH_MONTHLY_MAX,
+ *   default 190: the free plan stops at 200 a month) kept on the platform, so the plan's quota can't be overspent; past
+ *   either the source says which limit was reached, never anything invented.
+ * - A refusal says what RapidAPI said ("You are not subscribed to this API."), and a refused key reads "Needs setup"
+ *   (WJ-1170: every request since the key was added was refused, and only the bare status was kept).
  * - Each listing keeps the board it came from ("via LinkedIn") and links to the employer's own site when one of its
  *   apply options is direct, else the board's own apply link.
+ *
+ * - Asks `/search-v2`: JSearch removed `/search` in 2026 and answers it with 404 (WJ-1520). v2 has no `page` (it pages by
+ *   cursor; one page is all we ask) and wraps the listings as `data.jobs`.
  *
  * Terms pending: JSearch collects Google for Jobs listings; neither Google nor the boards have agreed. Confirm
  * JSearch/RapidAPI terms on storing and showing results (docs/EXTERNAL_DATA_SOURCES.md).
@@ -17,13 +23,16 @@ import { countryName } from "@/domain/jobslake/country";
 import type { RawPosting } from "@/services/jobs/normalize";
 import { corePhrase, inferCountry } from "@/services/jobs/normalize";
 import { CITIES } from "@/wonderworks/find/cities";
+import { providerMessage } from "@/server/jobslake/providerMessage";
 import { platformKey } from "@/server/jobslake/platformKeys";
 import { stateStore } from "@/server/state";
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
-import { finish, getJson, placesToSearch, type SearchCriteria, type SourceFetcher } from "./providers";
+import { finish, placesToSearch, type SearchCriteria, type SourceFetcher } from "./providers";
 
 export const JSEARCH_HOST = "jsearch.p.rapidapi.com";
-export const JSEARCH_DEFAULT_DAILY_MAX = 150;
+export const JSEARCH_SEARCH_URL = `https://${JSEARCH_HOST}/search-v2`;
+export const JSEARCH_DEFAULT_DAILY_MAX = 20;
+export const JSEARCH_DEFAULT_MONTHLY_MAX = 190;
 /** At most this many countries per search: each is a request against the daily cap. */
 const MAX_COUNTRIES = 3;
 
@@ -54,15 +63,18 @@ export interface JSearchJob {
 
 export const jsearchAvailable = () => !!platformKey("JSEARCH_API_KEY");
 
-export function dailyMax(env: Record<string, string | undefined> = process.env): number {
-  const n = Number(env.JSEARCH_DAILY_MAX);
-  return Number.isFinite(n) && n >= 0 && (env.JSEARCH_DAILY_MAX ?? "").trim() !== "" ? Math.floor(n) : JSEARCH_DEFAULT_DAILY_MAX;
+function limitFrom(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 && (value ?? "").trim() !== "" ? Math.floor(n) : fallback;
 }
+export const dailyMax = (env: Record<string, string | undefined> = process.env) => limitFrom(env.JSEARCH_DAILY_MAX, JSEARCH_DEFAULT_DAILY_MAX);
+export const monthlyMax = (env: Record<string, string | undefined> = process.env) => limitFrom(env.JSEARCH_MONTHLY_MAX, JSEARCH_DEFAULT_MONTHLY_MAX);
 
-/* ------------------------------------------------------------ daily cap */
+/* ------------------------------------------------------------ daily and monthly caps */
 
 const CAP_KEY = "wj.jsearchcap" as const;
-interface CapDoc { day: string; used: number }
+/** `month`/`monthUsed` are missing on a document written before the monthly cap. */
+interface CapDoc { day: string; used: number; month?: string; monthUsed?: number }
 export interface CapStore { get(): Promise<CapDoc | undefined>; put(d: CapDoc): Promise<void> }
 const platformCap: CapStore = {
   get: async () => (await stateStore.get(PLATFORM_TENANT, CAP_KEY))?.state as CapDoc | undefined,
@@ -75,16 +87,25 @@ export class DailyLimitError extends Error {
   }
 }
 
+export class MonthlyLimitError extends Error {
+  constructor(max: number) {
+    super(`Monthly limit reached (${max} JSearch requests this month); it resumes on the 1st, 00:00 UTC`);
+  }
+}
+
 /**
- * Takes `n` requests from today's allowance (UTC day) before they are made, or throws DailyLimitError when they
- * don't fit. Counted before the request so a failure still counts: JSearch counts it too.
+ * Takes `n` requests from today's and this month's allowance (UTC) before they are made, or throws DailyLimitError or
+ * MonthlyLimitError when they don't fit. Counted before the request so a failure still counts: JSearch may count it too.
  */
-export async function takeDaily(n: number, max = dailyMax(), store: CapStore = platformCap, now = new Date()): Promise<void> {
+export async function takeDaily(n: number, max = dailyMax(), store: CapStore = platformCap, now = new Date(), maxMonth = monthlyMax()): Promise<void> {
   const day = now.toISOString().slice(0, 10);
   const doc = await store.get();
+  const month = day.slice(0, 7);
   const used = doc?.day === day ? doc.used : 0;
+  const monthUsed = doc?.month === month ? (doc.monthUsed ?? 0) : 0;
+  if (monthUsed + n > maxMonth) throw new MonthlyLimitError(maxMonth);
   if (used + n > max) throw new DailyLimitError(max);
-  await store.put({ day, used: used + n });
+  await store.put({ day, used: used + n, month, monthUsed: monthUsed + n });
 }
 
 /* ------------------------------------------------------------ countries */
@@ -180,7 +201,8 @@ export function rawFromJSearch(j: JSearchJob): RawPosting | null {
 function datePosted(since: string | undefined, now = Date.now()): string {
   if (!since) return "month";
   const days = (now - Date.parse(since)) / 86_400_000;
-  return days <= 1 ? "today" : days <= 3 ? "3days" : days <= 7 ? "week" : "month";
+  // Never "today": JSearch often answers it with nothing while "3days" has the same day's listings; repeats are merged.
+  return days <= 3 ? "3days" : days <= 7 ? "week" : "month";
 }
 
 /** The requests one search makes: one per country its places name, each "<words> in <place(s)>". */
@@ -194,10 +216,27 @@ export function jsearchRequests(c: SearchCriteria, now = Date.now()): { url: str
   }
   const remoteOnly = c.locations.some((l) => /^(remote|anywhere|worldwide)$/i.test(l.trim()));
   return [...byCountry.entries()].slice(0, MAX_COUNTRIES).map(([country, places]) => {
-    const qs = new URLSearchParams({ query: `${words} in ${places.join(" or ")}`, page: "1", num_pages: "1", country, date_posted: datePosted(c.since, now) });
+    const qs = new URLSearchParams({ query: `${words} in ${places.join(" or ")}`, num_pages: "1", country, date_posted: datePosted(c.since, now) });
     if (remoteOnly) qs.set("work_from_home", "true");
-    return { url: `https://${JSEARCH_HOST}/search?${qs}`, country };
+    return { url: `${JSEARCH_SEARCH_URL}?${qs}`, country };
   });
+}
+
+interface JSearchAnswer { data?: JSearchJob[] | { jobs?: JSearchJob[] } }
+
+/** A refusal in the provider's own words. A refused key (401/403) is the owner's to fix, so it reads "Needs setup". */
+export function refusal(status: number, body: string, key: string): Error {
+  const said = providerMessage(body, key);
+  if (status === 401 || status === 403)
+    return Object.assign(new Error(`JSearch refused the key (${status}${said ? `: ${said}` : ""}). Subscribe the key's RapidAPI account to JSearch's free Basic plan, then press Test on Admin → Keys.`), { code: "SOURCE_NEEDS_SETUP" });
+  if (status === 404) return new Error(`JSearch no longer has the address we ask (404${said ? `: ${said}` : ""}). The key is fine; WonderWorks needs an update.`);
+  return new Error(`JSearch responded ${status}${said ? `: ${said}` : ""}`);
+}
+
+async function askJSearch(url: string, key: string): Promise<JSearchAnswer> {
+  const res = await fetch(url, { headers: { accept: "application/json", "X-RapidAPI-Key": key, "X-RapidAPI-Host": JSEARCH_HOST }, cache: "no-store" });
+  if (!res.ok) throw refusal(res.status, await res.text().catch(() => ""), key);
+  return (await res.json()) as JSearchAnswer;
 }
 
 export async function fetchJSearch(sourceId: string, c: SearchCriteria, key = platformKey("JSEARCH_API_KEY") ?? "", cap: (n: number) => Promise<void> = (n) => takeDaily(n)): Promise<Job[]> {
@@ -205,8 +244,7 @@ export async function fetchJSearch(sourceId: string, c: SearchCriteria, key = pl
   const requests = jsearchRequests(c);
   if (!requests.length) return [];
   await cap(requests.length);
-  const headers = { "X-RapidAPI-Key": key, "X-RapidAPI-Host": JSEARCH_HOST };
-  const pages = await Promise.all(requests.map((r) => getJson<{ data?: JSearchJob[] | { jobs?: JSearchJob[] } }>(r.url, { headers })));
+  const pages = await Promise.all(requests.map((r) => askJSearch(r.url, key)));
   const jobs = pages.flatMap((p) => (Array.isArray(p.data) ? p.data : p.data?.jobs ?? []));
   const seen = new Set<string>();
   const raws = jobs.filter((j) => j?.job_id && !seen.has(j.job_id) && !!seen.add(j.job_id)).map(rawFromJSearch).filter((r): r is RawPosting => !!r);

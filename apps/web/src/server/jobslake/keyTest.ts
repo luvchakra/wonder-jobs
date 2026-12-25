@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
+import { providerMessage } from "./providerMessage";
 import { loadPlatformKeys, platformKey, PLATFORM_KEYS } from "./platformKeys";
 
 /**
  * Test (Admin → Keys): one small request to the provider with the saved key, so the admin knows the key works before a
- * source relies on it. Never a search on anyone's behalf, never stored; the answer names only the HTTP outcome, never
- * the key. Paired keys (Adzuna, USAJOBS, Flipkart, eBay) test together, whichever of the pair is pressed.
+ * source relies on it. Never a search on anyone's behalf, never stored; the answer names only the HTTP outcome and,
+ * for a refusal, the provider's own short reason, never the key. Paired keys (Adzuna, USAJOBS, Flipkart, eBay) test together, whichever of the pair is pressed.
  */
 export interface KeyTestResult {
   ok: boolean;
@@ -26,8 +27,8 @@ const PROBES: Record<string, Probe> = {
   // Jooble answers 400 to an empty search even with a good key (owner, 2026-11-05), so the test names a common word;
   // it's a connection check, never anyone's search.
   jooble: { needs: ["JOOBLE_API_KEY"], request: (k) => ({ url: `https://jooble.org/api/${encodeURIComponent(k("JOOBLE_API_KEY"))}`, init: { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ keywords: "engineer", page: "1" }) } }) },
-  // One small search (one request off the RapidAPI quota, not off the daily cap): a connection check, never anyone's search.
-  jsearch: { needs: ["JSEARCH_API_KEY"], request: (k) => ({ url: "https://jsearch.p.rapidapi.com/search?query=engineer%20in%20london&page=1&num_pages=1&country=gb&date_posted=today", init: { headers: { "X-RapidAPI-Key": k("JSEARCH_API_KEY"), "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } } }) },
+  // One small search, counted against the daily and monthly caps like any other (`testPlatformKey`): a connection check, never anyone's search.
+  jsearch: { needs: ["JSEARCH_API_KEY"], request: (k) => ({ url: "https://jsearch.p.rapidapi.com/search-v2?query=engineer%20in%20london&num_pages=1&country=gb&date_posted=3days", init: { headers: { "X-RapidAPI-Key": k("JSEARCH_API_KEY"), "X-RapidAPI-Host": "jsearch.p.rapidapi.com" } } }) },
   kaggleToken: { needs: ["KAGGLE_API_TOKEN"], request: (k) => ({ url: "https://www.kaggle.com/api/v1/competitions/list?page=1", init: { headers: { authorization: `Bearer ${k("KAGGLE_API_TOKEN")}` } } }) },
   simplerGrants: { needs: ["SIMPLER_GRANTS_API_KEY"], request: (k) => ({ url: "https://api.simpler.grants.gov/v1/opportunities/search", init: { method: "POST", headers: { "content-type": "application/json", "X-API-Key": k("SIMPLER_GRANTS_API_KEY") }, body: JSON.stringify({ pagination: { page_offset: 1, page_size: 1, sort_order: [{ order_by: "post_date", sort_direction: "descending" }] } }) } }) },
   clist: { needs: ["CLIST_USERNAME", "CLIST_API_KEY"], request: (k) => ({ url: "https://clist.by/api/v4/contest/?limit=1&format=json", init: { headers: { authorization: `ApiKey ${k("CLIST_USERNAME")}:${k("CLIST_API_KEY")}` } } }) },
@@ -68,11 +69,16 @@ export function probeFor(name: string): Probe | undefined {
 /** Every key that has a Test. */
 export const TESTABLE = new Set(PLATFORM_KEYS.map((k) => k.name).filter((n) => !!probeFor(n) || n === "THEIRSTACK_API_KEYS"));
 
-function outcome(status: number): KeyTestResult {
+function outcome(status: number, said = ""): KeyTestResult {
+  const why = said ? ` It said: “${said}”` : "";
   if (status >= 200 && status < 300) return { ok: true, message: "Works: the provider accepted the key." };
-  if (status === 401 || status === 403) return { ok: false, message: `Rejected (${status}): the provider didn't accept the key.` };
-  if (status === 429) return { ok: false, message: "Rate limited (429): the key may be fine; try again later." };
-  return { ok: false, message: `The provider answered ${status}.` };
+  if (status === 403 && /not subscribed/i.test(said)) return { ok: false, message: `The key's account isn't subscribed to this service (403). Subscribe it to the provider's free plan, then press Test again.${why}` };
+  if (status === 401 || status === 403) return { ok: false, message: `Rejected (${status}): the provider didn't accept the key.${why}` };
+  if (status === 429) return { ok: false, message: `Rate limited (429): the key may be fine; try again later.${why}` };
+  if (status === 404 || status === 410) return { ok: false, message: `The address WonderWorks asks no longer exists at the provider (${status}), so no listings can arrive. The key isn't the problem: WonderWorks needs an update.${why}` };
+  if (status === 402) return { ok: false, message: `The provider wants payment (402): the plan's free allowance may be used up.${why}` };
+  if (status >= 500) return { ok: false, message: `The provider is having trouble (${status}). The key wasn't checked; try again later.${why}` };
+  return { ok: false, message: `The provider didn't accept the test request (${status}), so the key wasn't checked.${why}` };
 }
 
 /**
@@ -112,11 +118,25 @@ export async function testPlatformKey(name: string, fetcher: typeof fetch = fetc
   await loadPlatformKeys(Date.now(), true);
   const missing = probe.needs.filter((n) => !platformKey(n));
   if (missing.length) return { ok: false, message: `Set ${missing.join(" and ")} first.` };
+  if (name === "JSEARCH_API_KEY") {
+    // Its free plan is 200 requests a month, so a Test is counted like a search and refused past the cap.
+    const { takeDaily } = await import("@/server/jobs/jsearch");
+    try {
+      await takeDaily(1);
+    } catch (e) {
+      return { ok: false, message: `Not tested: ${e instanceof Error ? e.message : "couldn't check the limit"}.` };
+    }
+  }
   const { url, init } = probe.request((n) => platformKey(n) ?? "");
   try {
     const res = await fetcher(url, { ...init, signal: AbortSignal.timeout(10_000), redirect: "follow" });
-    await res.body?.cancel().catch(() => undefined);
-    return outcome(res.status);
+    if (res.ok) {
+      await res.body?.cancel().catch(() => undefined);
+      return outcome(res.status);
+    }
+    // Why it refused, in its own words ("You are not subscribed to this API."), never with a key in it.
+    const body = await res.text().catch(() => "");
+    return outcome(res.status, probe.needs.reduce((said, n) => providerMessage(JSON.stringify({ message: said }), platformKey(n) ?? ""), providerMessage(body)));
   } catch (e) {
     const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
     return { ok: false, message: timeout ? "Unavailable: the provider didn't answer in 10 s." : "Unavailable: couldn't reach the provider." };

@@ -13,7 +13,8 @@
 import type { Session } from "../auth";
 import { HiringError, requirePermission } from "../hiring";
 import { recordServerAudit } from "../audit";
-import { deliver, type Notice } from "../notifications/deliver";
+import type { Notice } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
 import { capabilityDecision, listings, newId, orgs, record, responses as allResponses, type ResponseRow } from "../modules/responses";
 import { attendeeMay, EVENTS, type Attendee, type MyRsvp, hasStarted, organiserMay, readTerms, STATUS_LABEL, waitlistPlace, whenLabel, type RsvpStatus } from "@/modules/events/domain";
 import { leaveSeat, takeSeat } from "./seats";
@@ -26,15 +27,10 @@ export const rsvpDecision = (tenantId: string) => capabilityDecision(tenantId, "
 export const promoteDecision = (tenantId: string) => capabilityDecision(tenantId, "events.promote");
 export const cancelDecision = (tenantId: string) => capabilityDecision(tenantId, "events.cancel");
 
-const notice = (title: string, body: string): Notice => ({ category: "application_status", module: EVENTS, title, body, href: MY_EVENTS, action: "Open My events" });
+const notice = (title: string, body: string): Notice => ({ category: "booking_update", module: EVENTS, title, body, href: MY_EVENTS, action: "Open My events" });
 
-async function tell(tenantId: string, n: Notice) {
-  try {
-    await deliver(tenantId, n);
-  } catch {
-    // The move stands; a bell or push that couldn't go is not worth failing it for.
-  }
-}
+/** In their bell, then a push, or an email when no push reached them. */
+const telling = (r: Pick<Row, "id" | "responder_tenant">, notice: Notice) => ({ tenantId: r.responder_tenant, notice, opts: { email: { key: `rsvp:${r.id}`, everyMs: 0 } } });
 
 /** Tell each person a seat opened for them, and note it in their RSVP's history. Never throws. */
 export async function announcePromoted(ids: string[], by: string) {
@@ -46,7 +42,7 @@ export async function announcePromoted(ids: string[], by: string) {
     // Once per RSVP: the call that freed the seat is the only one that returns it as promoted.
     await recordServerAudit(r.responder_tenant, { actionId: `events-promote:${r.id}`, actionType: "events.promote", event: "WAITLIST_PROMOTED", detail: by });
     const l = posts.get(r.listing_id);
-    await tell(r.responder_tenant, notice("A seat opened", l ? `You're now going to ${l.title} · ${whenLabel(readTerms(l.attrs).startsAt)} (IST).` : "You're now going to an event you were waiting for."));
+    await tellLater(telling(r, notice("A seat opened", l ? `You're now going to ${l.title} · ${whenLabel(readTerms(l.attrs).startsAt)} (IST).` : "You're now going to an event you were waiting for.")));
   }
 }
 
@@ -141,7 +137,7 @@ export async function markAttendee(s: Session, orgId: string, id: string, to: "a
   if (!organiserMay(r.status, readTerms(l.attrs).startsAt).includes(to)) throw new HiringError(`A ${STATUS_LABEL[r.status].toLowerCase()} RSVP can't be marked ${STATUS_LABEL[to].toLowerCase()} now.`, 409);
   const out = await leaveSeat({ responseId: id, to, orgId });
   await record(r, `status:${to}`, s.tenantId);
-  if (to === "cancelled") await tell(r.responder_tenant, notice("Your RSVP was removed", `The organiser removed your RSVP to ${l.title}.`));
+  if (to === "cancelled") await tellLater(telling(r, notice("Your RSVP was removed", `The organiser removed your RSVP to ${l.title}.`)));
   await announcePromoted(out.promoted, "the organiser's change");
   return out;
 }
@@ -152,7 +148,8 @@ export async function announceChange(s: Session, orgId: string, listingId: strin
   const l = await listings().one({ id: listingId, org_id: orgId, module: EVENTS });
   if (!l) throw new HiringError("That event isn't in this workspace.", 404);
   const live = (await responses().find({ listing_id: listingId, org_id: orgId, module: EVENTS })).filter((r) => r.status === "going" || r.status === "waitlist");
-  for (const r of live) await tell(r.responder_tenant, notice("An event changed", `${l.title} now starts ${whenLabel(readTerms(l.attrs).startsAt)} (IST)${l.location ? ` · ${l.location}` : ""}.`));
+  const changed = notice("An event changed", `${l.title} now starts ${whenLabel(readTerms(l.attrs).startsAt)} (IST)${l.location ? ` · ${l.location}` : ""}.`);
+  await tellLater(...live.map((r) => telling(r, changed)));
   return { told: live.length };
 }
 

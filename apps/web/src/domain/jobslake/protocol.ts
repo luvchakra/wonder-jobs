@@ -37,6 +37,12 @@ export const CATEGORY_LABEL: Record<SourceCategory, string> = {
   government: "Government / public",
 };
 
+/** What kind of source it is, in its module's words: only Jobs has job portals and job aggregators. */
+export function categoryLabel(category: SourceCategory, module: string = "jobs"): string {
+  if (module === "jobs" || category === "government") return CATEGORY_LABEL[category];
+  return { portal: "Listing site", ats: "Organisation's own site", aggregator: "Directory or open data", specialist: "Specialist site" }[category];
+}
+
 export const STATUS_LABEL: Record<SourceStatus, string> = {
   draft: "Draft",
   testing: "Testing",
@@ -204,6 +210,11 @@ export interface SearchRequest {
   cache?: "use" | "refresh";
   /** The WonderWorks module's dataset to search (sources and warm pool). Default "jobs". */
   module?: ModuleId;
+  /**
+   * The country the person is in (ISO code), for a module of local places: with no place asked for, that country's sources
+   * are asked first and its listings come first. Nothing is left out, and a chosen place always decides instead.
+   */
+  homeCountry?: string;
   /** No words on purpose: the latest stored listings. */
   latest?: boolean;
 }

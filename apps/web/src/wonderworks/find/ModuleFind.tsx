@@ -10,6 +10,7 @@ import { useDictation } from "@/lib/dictation";
 import { useUIStore } from "@/store/ui";
 import { moduleStore } from "@/wonderworks/store";
 import type { ModuleId } from "@/wonderworks/manifest";
+import { CourseHints } from "@/components/skillup/CourseHints";
 import { cn } from "@/lib/cn";
 import { useSecondLayout } from "@/lib/ui";
 import { useModuleNav } from "@/wonderworks/chrome/useModuleNav";
@@ -68,6 +69,17 @@ export interface ModuleFindProps<L extends { id: string }> {
   dictateHint: string;
   /** Worldwide only: Refine offers no Location and every search is anywhere (e.g. Scholarships & Projects). */
   global?: boolean;
+  /** What this module is about, in Skill Up's words ("Teaching"): the courses suggested when the search itself names none. */
+  coursesAbout?: string;
+  /**
+   * What a model may read to pick the courses and community (`usePicks`): the words and the listings' titles; only the
+   * words where listings are people (Co-founders); nothing where a search says something about someone's health (Therapists).
+   */
+  aiReads?: "search" | "words" | "nothing";
+  /** Always shown between the search box and the results (e.g. Therapists' crisis helplines). */
+  notice?: React.ReactNode;
+  /** The skills a listing asks for, so a course can say how many of the results ask for what it teaches. Keep it stable. */
+  skillsOf?: (l: L) => string[];
 }
 
 const PAGE = 24;
@@ -89,7 +101,7 @@ const NONE: string[] = [];
 const NO_VALUES: FacetValues = {};
 const set = (v: FacetValues) => Object.values(v).filter((x) => x !== undefined && x !== "").length;
 
-export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks }: ModuleFindProps<L>) {
+export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks, coursesAbout, skillsOf, aiReads = "search", notice }: ModuleFindProps<L>) {
   const store = moduleStore(module);
   const recent = store((s) => s.recentSearches);
   const forget = store((s) => s.forgetSearch);
@@ -203,6 +215,9 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
     return { kept: own, hidden: r.hidden + (r.kept.length - own.length) };
   }, [refine, run, values, sort, isOwn]);
   const visible = kept.slice(0, limit);
+  const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
+  const titles = useMemo(() => (aiReads === "search" ? kept.map((l) => (l as { title?: string }).title ?? "") : NONE), [kept, aiReads]);
+  const hints = <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} settled={!busy} ai={aiReads !== "nothing"} />;
   const pills = facets.filter((f): f is Extract<FacetSpec, { kind: "chips" }> => f.kind === "chips" && !!f.pill).slice(0, 2);
   const corner = facets.find((f): f is Extract<FacetSpec, { kind: "check" }> => f.kind === "check" && !!f.corner);
   const shownValues = more ? editing : values;
@@ -331,6 +346,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
         )}
       </div>
 
+      {notice}
       {error ? (
         <ErrorState title="Couldn't search" body={error} />
       ) : !run ? (
@@ -393,7 +409,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
             summary={`Showing ${kept.length.toLocaleString("en-IN")} ${kept.length === 1 ? noun.one : noun.many} ${forWhat(run.searched.query)}${where === " anywhere" ? "" : where} from ${answered} ${answered === 1 ? "source" : "sources"}${hidden ? ` · ${hidden} hidden by Refine` : ""}`}
             sort={Object.keys(sorts).length > 1 && <SortSelect value={sort} labels={sorts} onChange={setSort} />}
           />
-          <ResultsGrid label={`${noun.one[0].toUpperCase()}${noun.one.slice(1)} results`}>
+          <ResultsGrid label={`${noun.one[0].toUpperCase()}${noun.one.slice(1)} results`} between={hints}>
             {visible.map((l) => (
               <Item key={l.id} item={l} Card={Card} onOpen={setOpen} />
             ))}
@@ -401,6 +417,9 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
           <ShowMore left={kept.length - visible.length} shown={visible.length} onClick={() => setLimit((n) => n + PAGE)} />
         </>
       )}
+
+      {/* No results to sit among: the same row under what the page says. */}
+      {mounted && !busy && !kept.length && <ul className="mt-4">{hints}</ul>}
 
       {/* What the list is from — every source's count a tap away — under the results, out of the way. */}
       {run && !busy && (

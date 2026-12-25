@@ -91,6 +91,15 @@ export function jobsReadiness(input: ReadinessInput): Readiness {
   return { blocker, query: blocker?.kind === "profile" || blocker?.kind === "role" ? "" : query, locations, field, notes };
 }
 
+/**
+ * The step to show in place of the list, if any. An empty profile asks for a CV only while there is nothing to show:
+ * words searched without a profile ("See similar jobs" on a shared job, Ask Wonder) still show their jobs.
+ */
+export function blockerInPlaceOfList(p: { blocker?: ReadinessBlocker; searching: boolean; listed: number; /** Opened to search for words whose outcome (nothing yet, or nothing found) the list itself says. */ awaitingWords: boolean }): ReadinessBlocker | undefined {
+  if (p.blocker?.kind === "profile" && (p.searching || p.listed > 0 || p.awaitingWords)) return undefined;
+  return p.blocker;
+}
+
 /* ------------------------------------------------------------ auto-search */
 
 const SEARCH_STAGES = new Set(["search"]);
@@ -176,3 +185,10 @@ export const SEARCH_ONLY_STAGES = ["profile", "search", "dedupe", "match", "qual
 
 /** A search that ran but no source listed anything for: an outcome to say plainly, not a failure. */
 export const foundNothing = (run: WorkflowRun | undefined) => run?.status === "FAILED" && run.error?.category === "user_action_required" && /^No jobs matched/.test(run.error.message);
+
+/** What an empty list says for the search behind it: "No jobs yet" only where no search has found, or been cut off from, any. */
+export function emptyListCopy(run: WorkflowRun | undefined): { title: string; action: string } {
+  if (run?.status === "FAILED" || run?.status === "STOPPED") return { title: "Your last search didn’t finish", action: "Search again" };
+  if (run && (run.summary.jobsRetained || run.summary.jobsDiscovered) > 0) return { title: "The jobs your last search found aren’t listed here any more", action: "Search again" };
+  return { title: "No jobs yet", action: "Search now" };
+}

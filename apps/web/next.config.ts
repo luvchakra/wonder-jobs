@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { COURSE_MEDIA_ORIGIN } from "./src/domain/skills/courseMedia";
 
 /**
  * Security headers on every response (OWASP Secure Headers).
@@ -33,7 +34,8 @@ function contentSecurityPolicy(): string {
     "frame-src": ["https://vercel.live", "https://api.razorpay.com", "https://checkout.razorpay.com"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
-    "media-src": ["'self'", "blob:"],
+    // The private bucket holding WonderWorks' own courses (Skill Up); captions are read by the server and played from a blob.
+    "media-src": ["'self'", "blob:", COURSE_MEDIA_ORIGIN],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

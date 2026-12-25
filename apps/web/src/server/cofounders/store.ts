@@ -9,7 +9,9 @@
 import { table } from "../db/table";
 import { HiringError } from "../hiring";
 import { capabilityDecision } from "../modules/responses";
-import { deliver, type Notice } from "../notifications/deliver";
+import type { Notice } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
+import { suspendedIds } from "../suspensions";
 import type { Capability } from "@/domain/automation/policy";
 import { COFOUNDERS, type Commitment, type ConnKind, type ConnStatus, type Decision, type EndReason, type OpenRole, type ProfileField, type Role, type Stage, type Tier, type TeamRole } from "@/modules/cofounders/domain";
 
@@ -51,26 +53,25 @@ export async function gate(tenant: string, capability: Capability, confirmed: bo
   if (d === "ask" && !confirmed) throw new HiringError(`Check what goes, then press Send.`, 409);
 }
 
-/** Discreet on purpose: a lock screen may show it, so it names no one and nothing personal. */
-export async function tell(tenant: string, title: string, href = "/app/m/cofounders/pipeline"): Promise<void> {
-  const n: Notice = { category: "application_status", module: COFOUNDERS, title, body: "Open WonderWorks to see it.", href, action: "Open" };
-  try {
-    await deliver(tenant, n);
-  } catch {
-    // The move stands; a bell or push that couldn't go is not worth failing it for.
-  }
+/**
+ * Discreet on purpose: a lock screen may show it, so it names no one and nothing personal. A connection's news stays in the
+ * bell; a message (`conversation`: which one) is also pushed, or emailed when no push reached them, spaced per conversation.
+ */
+export async function tell(tenant: string, title: string, conversation?: string): Promise<void> {
+  const n: Notice = { category: conversation ? "recruiter_message" : "application_status", module: COFOUNDERS, title, body: "Open WonderWorks to see it.", href: "/app/m/cofounders/pipeline", action: "Open" };
+  await tellLater({ tenantId: tenant, notice: n, opts: conversation ? { email: { key: `cofounders:${conversation}` } } : {} });
 }
 
 /**
  * Who the viewer must not see, and who must not see them: people they blocked or who blocked them, the founders of teams
- * they blocked, and the teams they blocked or whose founder blocked them. Blocks are never announced to either side.
+ * they blocked, and the teams they blocked or whose founder blocked them; and anyone suspended, with the teams they founded. Blocks are never announced to either side.
  */
 export async function hiddenFor(viewer: string): Promise<{ people: Set<string>; teams: Set<string> }> {
-  const [mine, theirs] = await Promise.all([blocks().find({ blocker_tenant: viewer }), blocks().find({ kind: "person", blocked_id: viewer })]);
-  const people = new Set<string>([...mine.filter((b) => b.kind === "person").map((b) => b.blocked_id), ...theirs.map((b) => b.blocker_tenant)]);
+  const [mine, theirs, suspended] = await Promise.all([blocks().find({ blocker_tenant: viewer }), blocks().find({ kind: "person", blocked_id: viewer }), suspendedIds(viewer)]);
+  const people = new Set<string>([...mine.filter((b) => b.kind === "person").map((b) => b.blocked_id), ...theirs.map((b) => b.blocker_tenant), ...suspended]);
   const teamsOut = new Set<string>(mine.filter((b) => b.kind === "team").map((b) => b.blocked_id));
   for (const t of teamsOut) for (const f of await founderIds(t)) people.add(f);
   // A team a founder of which blocked the viewer is hidden from the viewer, as that founder is.
-  for (const blocker of theirs.map((b) => b.blocker_tenant)) for (const m of await members().find({ tenant_id: blocker, role: "founder" })) teamsOut.add(m.team_id);
+  for (const blocker of [...theirs.map((b) => b.blocker_tenant), ...suspended]) for (const m of await members().find({ tenant_id: blocker, role: "founder" })) teamsOut.add(m.team_id);
   return { people, teams: teamsOut };
 }

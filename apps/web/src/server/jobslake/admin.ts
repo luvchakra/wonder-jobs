@@ -9,6 +9,7 @@
  * - every URL an admin enters is checked against the SSRF policy before it's stored;
  * - a credential is write-only: stored encrypted, reported masked, never returned.
  */
+import { ALERT_PROMISE, watchLoading } from "./loadWatch";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { ATS_META, detectSource, type AtsPlatform, type Detection } from "@/domain/jobslake/detect";
@@ -281,6 +282,8 @@ export async function testSourceById(id: string, actor: string): Promise<Result<
   if (!src) return err(404, "NOT_FOUND", "No such source.");
   if (src.config.kind === "partnership" && !src.config.connection) return err(409, "SOURCE_NEEDS_SETUP", "Save the partner's endpoint and credential first — until then there's nothing WorksLake is allowed to test.", { sourceId: id });
   const report = await testSource(src, actor);
+  // Asked to wait, the admin hears when the listings are in; the page promises that only when an email can be sent.
+  if (report.waiting && (await watchLoading({ sourceId: id, name: src.name, by: actor }))) report.waiting = `${report.waiting} ${ALERT_PROMISE}`;
   // A draft that has been tested is "Testing" until an admin activates it; nothing else changes status here.
   await jobsLakeStore().putSource({ ...src, lastTest: report, status: src.status === "draft" ? "testing" : src.status, updatedAt: new Date().toISOString() });
   return ok(report);
@@ -305,6 +308,7 @@ export async function activateSource(id: string, actor: string, raw: unknown = {
   if (partner && !(await readCredential(src.secretRef))) return err(403, "FORBIDDEN", "Store the partner's credential first.", { sourceId: id });
   const t = src.lastTest;
   if (!t) return err(409, "VALIDATION_FAILED", "Run a test first — a source is only activated after a passing test.", { sourceId: id });
+  if (t.waiting) return err(409, "VALIDATION_FAILED", "Its listings haven't loaded yet. Test it again once they have.", { sourceId: id });
   if (!t.ok) return err(409, "VALIDATION_FAILED", `The last test failed${t.error ? `: ${t.error}` : ""}. Fix it and test again.`, { sourceId: id });
   if (Date.now() - Date.parse(t.at) > ACTIVATION_WINDOW_MS) return err(409, "VALIDATION_FAILED", "The last passing test is more than 24 hours old. Test again before activating.", { sourceId: id });
   // The agreement is confirmed at every activation of a partner portal (including a resume): it is

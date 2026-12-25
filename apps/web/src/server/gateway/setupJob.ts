@@ -12,9 +12,10 @@
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
 import { refreshGatewayListings } from "@/server/jobslake/warm";
+import { ALERT_PROMISE, watchLoading } from "@/server/jobslake/loadWatch";
 import { sendImportEmail } from "./importEmail";
 import { listImportRuns, recordImportRun, type ImportRun } from "./importRuns";
-import { collectGatewaySource, registerFromCatalogue, setGatewaySource, testGatewaySource } from "./admin";
+import { collectGatewaySource, gatewaySourceModules, registerFromCatalogue, setGatewaySource, testGatewaySource } from "./admin";
 
 export type SetupRun = { kind: "add"; file: string } | { kind: "activate"; sourceId: string } | { kind: "collect"; sourceId: string };
 
@@ -23,7 +24,8 @@ export interface SetupJobItem {
   id: string;
   name: string;
   run: SetupRun;
-  status: "pending" | "running" | "live" | "failed";
+  /** "waiting": added, and its listings come with a later collection. */
+  status: "pending" | "running" | "live" | "failed" | "waiting";
   step?: string;
   message?: string;
   valid?: number;
@@ -112,7 +114,7 @@ export async function startSetupJob(items: { id: string; name: string; run: Setu
  * One item, as the row's button does it: add (if new) → test → activate when the test found valid listings → collect.
  * A "collect" item only collects a live source now (Import this module).
  */
-export async function runSetupItem(run: SetupRun, onStep: (s: string) => void = () => undefined, stepBudgetMs = SETUP_STEP_BUDGET_MS): Promise<{ ok: true; valid: number; sourceId: string } | { ok: false; step: string; message: string }> {
+export async function runSetupItem(run: SetupRun, onStep: (s: string) => void = () => undefined, stepBudgetMs = SETUP_STEP_BUDGET_MS): Promise<{ ok: true; valid: number; sourceId: string } | { ok: false; step: string; message: string; waiting?: { sourceId: string } }> {
   const msg = (b: Record<string, unknown>, fallback: string) => String((b.error as { message?: string } | undefined)?.message ?? fallback);
   if (run.kind === "collect") {
     onStep("Collect");
@@ -129,6 +131,8 @@ export async function runSetupItem(run: SetupRun, onStep: (s: string) => void = 
   }
   onStep("Test");
   const t = await testGatewaySource(sourceId, stepBudgetMs);
+  // Its records come from a GitHub collection that hasn't delivered yet: it was added, and nothing went wrong.
+  if ((t.body.error as { code?: string } | undefined)?.code === "EXTERNAL_COLLECTION") return { ok: false, step: "Test", message: "Added. Its listings come with its next collection; it goes live after that.", waiting: { sourceId } };
   if (t.status >= 300) return { ok: false, step: "Test", message: msg(t.body, `Test failed (${t.status})`) };
   const valid = Number(t.body.valid ?? 0);
   if (!valid) return { ok: false, step: "Test", message: "The test found no valid listings, so it stays paused." };
@@ -141,6 +145,14 @@ export async function runSetupItem(run: SetupRun, onStep: (s: string) => void = 
   return { ok: true, valid: c.ok ? (c.valid ?? valid) : valid, sourceId };
 }
 
+// Loaded when needed: both read the sources, which read this job.
+const settleLoading = async () => (await import("@/server/jobslake/loadAlerts")).settleLoadAlerts();
+async function watchGatewayLoading(gatewayId: string, name: string, by: string): Promise<boolean> {
+  const { sourceIdForGateway } = await import("@/server/jobslake/loading");
+  const sourceId = sourceIdForGateway(name, await gatewaySourceModules(gatewayId));
+  return sourceId ? watchLoading({ sourceId, name, by }) : false;
+}
+
 export interface ContinueDeps {
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
@@ -148,6 +160,8 @@ export interface ContinueDeps {
   refresh?: (modules: string[] | undefined, deadline: number) => Promise<{ stored: Record<string, number>; remaining?: string[] }>;
   /** The "import finished" email (importEmail.ts); tests pass their own. */
   notify?: (run: ImportRun, earlier: ImportRun[]) => Promise<unknown>;
+  /** Tells admins whose source has loaded, or failed to (loadAlerts.ts). */
+  settle?: () => Promise<unknown>;
 }
 
 /**
@@ -164,7 +178,7 @@ export async function continueSetupJob(deps: ContinueDeps = {}): Promise<{ ran: 
   const refresh = deps.refresh ?? ((modules: string[] | undefined, deadline: number) => refreshGatewayListings(modules, new Date(), deadline));
   const job = await readSetupJob();
   if (!job || job.finishedAt) return { ran: 0, left: 0, done: true, more: false };
-  if (job.leaseUntil && Date.parse(job.leaseUntil) > now()) return { ran: 0, left: job.items.filter((i) => i.status !== "live" && i.status !== "failed").length, done: false, more: false };
+  if (job.leaseUntil && Date.parse(job.leaseUntil) > now()) return { ran: 0, left: job.items.filter((i) => i.status === "pending" || i.status === "running").length, done: false, more: false };
   const started = now();
   job.leaseUntil = new Date(started + LEASE_MS).toISOString();
   // An item left "running" by a server that stopped mid-way is tried again.
@@ -191,6 +205,9 @@ export async function continueSetupJob(deps: ContinueDeps = {}): Promise<{ ran: 
       .finally(() => clearInterval(beat));
     if (r.ok) {
       Object.assign(item, { status: "live", valid: r.valid, step: undefined, message: undefined });
+    } else if ("waiting" in r && r.waiting) {
+      Object.assign(item, { status: "waiting", step: undefined, message: r.message });
+      if (job.trigger !== "scheduler" && (await watchGatewayLoading(r.waiting.sourceId, item.name, job.by).catch(() => false))) item.message = `${r.message} ${ALERT_PROMISE}`;
     } else Object.assign(item, { status: "failed", step: r.step, message: r.message.slice(0, 300) });
     item.finishedAt = new Date(now()).toISOString();
     ran++;
@@ -225,6 +242,7 @@ export async function continueSetupJob(deps: ContinueDeps = {}): Promise<{ ran: 
     const record = runFromJob(job);
     await recordImportRun(record);
     await (deps.notify ?? sendImportEmail)(record, earlier);
+    await (deps.settle ?? settleLoading)().catch(() => undefined);
   }
   return { ran, left, done: !!job.finishedAt, refreshed, more: (left > 0 && ran > 0) || !!job.refreshLeft };
 }
@@ -248,6 +266,7 @@ export async function handOnSetupJob(origin: string, secret = process.env.CRON_S
 export function runFromJob(job: SetupJob): ImportRun {
   const live = job.items.filter((i) => i.status === "live").length;
   const failed = job.items.filter((i) => i.status === "failed").length;
+  const waiting = job.items.filter((i) => i.status === "waiting").length;
   return {
     id: job.id,
     kind: job.kind ?? "import",
@@ -258,6 +277,6 @@ export function runFromJob(job: SetupJob): ImportRun {
     finishedAt: job.finishedAt ?? new Date().toISOString(),
     items: job.items.map((i) => ({ id: i.id, name: i.name, status: i.status === "running" ? "pending" : i.status, ...(i.step ? { step: i.step } : {}), ...(i.message ? { message: i.message } : {}), ...(i.valid != null ? { valid: i.valid } : {}) })),
     ...(job.stored ? { stored: job.stored } : {}),
-    summary: `${live} of ${job.items.length} went live${failed ? ` · ${failed} didn't` : ""}${job.stored ? ` · Find refreshed` : ""}`,
+    summary: `${live} of ${job.items.length} went live${failed ? ` · ${failed} didn't` : ""}${waiting ? ` · ${waiting} waiting for a collection` : ""}${job.stored ? ` · Find refreshed` : ""}`,
   };
 }

@@ -77,6 +77,14 @@ describe("network.share_contact (WJ-831)", () => {
   });
 });
 
+describe("network.portfolio (WJ-1120)", () => {
+  it("is a medium-risk, external capability that asks by default, and at every level only runs when set to automatic", () => {
+    expect(CAPABILITY_META["network.portfolio"]).toMatchObject({ risk: "medium", external: true, default: "ask" });
+    for (const level of ["assist", "guided", "autonomous", "continuous"] as const) expect(resolveCapability("network.portfolio", defaultPolicy(), level)).toBe("ask");
+    expect(resolveCapability("network.portfolio", { ...defaultPolicy(), "network.portfolio": "off" }, "continuous")).toBe("skip");
+  });
+});
+
 describe("marketplace.share_contact (WJ-626)", () => {
   it("stays a medium-risk, external capability that asks by default, and says the other side sees it masked until they share back", async () => {
     const { CAPABILITY_META, MODULE_CAPABILITIES } = await import("./policy");

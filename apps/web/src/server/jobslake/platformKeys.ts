@@ -16,7 +16,7 @@ export interface PlatformKeySpec {
   name: string;
   label: string;
   /** Admin → Keys' section: a source's key, or one of the platform's own settings (owner, 2026-11-06: "decommission vercel environment variables as much as possible"). */
-  group?: "sources" | "email" | "ai" | "push" | "runner";
+  group?: "sources" | "email" | "ai" | "push" | "runner" | "courses";
   /** Not a secret (a host, a port, an address list, a model name): shown in full, never masked. */
   plain?: boolean;
   /** Shortest accepted value (default 4; a port is shorter). */
@@ -40,7 +40,7 @@ export const PLATFORM_KEYS: PlatformKeySpec[] = [
   { name: "REDDIT_CLIENT_ID", label: "Reddit app client ID", usedBy: "Co-founders: recent co-founder requests in r/cofounder, r/startups, r/Entrepreneur, r/SideProject and r/StartUpIndia (terms pending: Reddit's Data API terms limit commercial use)", signup: "https://www.reddit.com/prefs/apps", free: true },
   { name: "REDDIT_CLIENT_SECRET", label: "Reddit app client secret", usedBy: "With the Reddit app client ID", signup: "https://www.reddit.com/prefs/apps", free: true },
   { name: "PRODUCTHUNT_TOKEN", label: "Product Hunt developer token", usedBy: "Co-founders: the newest Product Hunt products, as startups (terms pending: its API terms limit commercial use)", signup: "https://www.producthunt.com/v2/oauth/applications", free: true },
-  { name: "JSEARCH_API_KEY", label: "JSearch API key (RapidAPI)", usedBy: "Jobs: Google for Jobs results (LinkedIn, Indeed, Naukri, foundit, TimesJobs, career sites) through JSearch, at most JSEARCH_DAILY_MAX requests a day (default 150). The small free tier needs a RapidAPI account", signup: "https://rapidapi.com/letscrunch/api/jsearch", free: true },
+  { name: "JSEARCH_API_KEY", label: "JSearch API key (RapidAPI)", usedBy: "Jobs: Google for Jobs results (LinkedIn, Indeed, Naukri, foundit, TimesJobs, career sites) through JSearch, at most JSEARCH_DAILY_MAX requests a day (default 20) and JSEARCH_MONTHLY_MAX a month (default 190; the free Basic plan stops at 200). A RapidAPI key works only once its account is subscribed to JSearch: open the link, choose Basic (free) and press Subscribe", signup: "https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch/pricing", free: true },
   { name: "THEIRSTACK_API_KEYS", label: "TheirStack API keys", usedBy: "Jobs: licensed jobs from LinkedIn, Indeed, ATS boards and career sites. Add one or several keys; Wonder takes them in turn and skips one that is out of credits. Keys set in the deployment are used too.", signup: "https://app.theirstack.com/settings/api-key", free: true, multi: true },
   { name: "JOOBLE_API_KEY", label: "Jooble API key", usedBy: "Jobs, Teaching and Internships searches through Jooble", signup: "https://jooble.org/api/about", free: true },
   { name: "KAGGLE_API_TOKEN", label: "Kaggle API token", usedBy: "Scholarships & Projects: Kaggle competitions (Settings → API → Generate New Token, starts KGAT_; replaces the older username + key)", signup: "https://www.kaggle.com/settings/account", free: true },
@@ -53,9 +53,9 @@ export const PLATFORM_KEYS: PlatformKeySpec[] = [
   { name: "RELIEFWEB_APPNAME", label: "ReliefWeb app name", usedBy: "Internships: humanitarian and development internships worldwide from ReliefWeb", signup: "https://apidoc.reliefweb.int/parameters#appname", free: true },
   { name: "CQC_API_KEY", label: "CQC Syndication API key", usedBy: "Therapists: England's registered mental-health and therapy services (practices only). Not built yet: its fetcher waits for the portal's API documentation (see Setup to-do)", signup: "https://api-portal.service.cqc.org.uk", free: true },
   { name: "NHS_SERVICE_SEARCH_KEY", label: "NHS Service Search (v3) key", usedBy: "Therapists: NHS talking-therapies services in England (practices only). Not built yet: access is by onboarding and its cost isn't stated (see Setup to-do)", signup: "https://digital.nhs.uk/developer/api-catalogue/directory-of-healthcare-services", free: false },
-  { name: "FLIPKART_AFFILIATE_ID", label: "Flipkart affiliate tracking ID", usedBy: "Buy, Sell & Rent (India): items from Flipkart. Terms pending: Flipkart's affiliate API terms of use", signup: "https://affiliate.flipkart.com/", free: true },
+  { name: "FLIPKART_AFFILIATE_ID", label: "Flipkart affiliate tracking ID", usedBy: "Buy & Sell (India): items from Flipkart. Terms pending: Flipkart's affiliate API terms of use", signup: "https://affiliate.flipkart.com/", free: true },
   { name: "FLIPKART_AFFILIATE_TOKEN", label: "Flipkart affiliate API token", usedBy: "With the Flipkart tracking ID (generated on the affiliate dashboard)", signup: "https://affiliate.flipkart.com/", free: true },
-  { name: "EBAY_CLIENT_ID", label: "eBay Client ID (App ID)", usedBy: "Buy, Sell & Rent: fixed-price eBay items in the US, UK, Australia, Canada and larger EU marketplaces (5,000 calls a day). Terms pending: the eBay API licence and EPN attribution", signup: "https://developer.ebay.com/my/keys", free: true },
+  { name: "EBAY_CLIENT_ID", label: "eBay Client ID (App ID)", usedBy: "Buy & Sell: fixed-price eBay items in the US, UK, Australia, Canada and larger EU marketplaces (5,000 calls a day). Terms pending: the eBay API licence and EPN attribution", signup: "https://developer.ebay.com/my/keys", free: true },
   { name: "EBAY_CLIENT_SECRET", label: "eBay Client Secret (Cert ID)", usedBy: "With the eBay Client ID (the Production keyset's Cert ID)", signup: "https://developer.ebay.com/my/keys", free: true },
   // Prospect data's live providers (WJ-822, docs/PROSPECT_DATA_API.md): asked only when a WonderArk search names them.
   { name: "GOOGLE_PLACES_API_KEY", label: "Google Places API key", usedBy: "Prospect data: businesses from Google Places (Places API (New) Text Search), 1 paid unit a page; website and phone are billed at Google's Enterprise rate. Terms pending: Google's policies allow storing only the place id and restrict use outside Google's services, so nothing is kept. Test makes one id-only request", signup: "https://console.cloud.google.com/google/maps-apis/credentials", free: false },
@@ -83,6 +83,8 @@ export const PLATFORM_KEYS: PlatformKeySpec[] = [
   { group: "push", name: "VAPID_PRIVATE_KEY", label: "Push private key", usedBy: "With the push public key", signup: "/platform/jobs-lake/platform-keys", free: true },
   { group: "push", name: "VAPID_SUBJECT", plain: true, label: "Push contact (optional)", usedBy: "mailto: address push services can reach; defaults to support@wonderjobs.app", signup: "https://datatracker.ietf.org/doc/html/rfc8292", free: true },
   { group: "runner", name: "GITHUB_DISPATCH_TOKEN", label: "GitHub token for the collection runner", usedBy: "Lets Import now and Import this module start the collection on GitHub Actions. A fine-grained token with Actions: read and write on this repository, nothing else", signup: "https://github.com/settings/personal-access-tokens/new", free: true },
+  { group: "courses", name: "WW_COURSE_MEDIA_KEY_ID", label: "R2 access key ID", usedBy: "Playing Skill Up's course videos from the private bucket skillup-courses-media-apac in WonderWorks' own Cloudflare account. Create an R2 API token there with Object Read only, for that bucket alone", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
+  { group: "courses", name: "WW_COURSE_MEDIA_SECRET", label: "R2 secret access key", usedBy: "With the R2 access key ID. Members see the live courses once both are set", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
 ];
 
 const NAMES = new Set(PLATFORM_KEYS.map((k) => k.name));

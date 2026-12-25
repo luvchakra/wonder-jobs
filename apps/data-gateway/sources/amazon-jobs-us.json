@@ -8,7 +8,7 @@
     "US"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm Amazon's site terms allow reuse of the job listings amazon.jobs publishes (its own careers site's public search feed, no sign-in). Checked 2026-11-29: robots.txt does not disallow /en/search.json; country=USA answered with Amazon's own current postings in the United States (title, place, posted date, description), each linked to its amazon.jobs page. Includes operations, warehouse, delivery, support and corporate roles.",
+  "permissionEvidence": "terms pending: Amazon's conditions of use (read 2026-12-24) allow only \"personal and non-commercial use\" and no data-gathering tools; ask Amazon. Checked 2026-11-29: robots.txt does not disallow /en/search.json; country=USA answered with Amazon's own current postings in the United States (title, place, posted date, description), each linked to its amazon.jobs page. Includes operations, warehouse, delivery, support and corporate roles.",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,

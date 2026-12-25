@@ -5,6 +5,7 @@
  */
 import type { Session } from "../auth";
 import { HiringError } from "../hiring";
+import { suspendedIds } from "../suspensions";
 import { newId } from "@/lib/ids";
 import { cleanTeam, MAX_FOUNDERS, teamMay, viewProfile, type CofounderListing, type ProfileView, type Team, type TeamAction, type TeamRole } from "@/modules/cofounders/domain";
 import { conns, founderIds, members, now, profiles, roleIn, teams, tell, type ConnRow, type TeamRow } from "./store";
@@ -35,12 +36,13 @@ export function teamListing(r: TeamRow, founders: number): CofounderListing {
   return { id: r.id, kind: "team", title: r.name, company: r.idea, location: r.location, terms: { idea: r.idea, stage: r.stage, openRoles: r.open_roles, ...(r.commitment ? { commitment: r.commitment } : {}), ...(r.equity ? { equity: r.equity } : {}), decision: r.decision, founders }, description: r.description, postedAt: r.updated_at, shareable: r.shareable === true, sourceId: WONDERWORKS_COFOUNDERS, sourceName: SOURCE_NAME };
 }
 
-/** Every team that is open (public fields only): the module's other cross-tenant read. */
+/** Every team that is open and has no suspended founder (public fields only): the module's other cross-tenant read. */
 export async function openTeams(limit = 300): Promise<{ id: string; listing: CofounderListing }[]> {
   const rows = await teams().find({ open: true, closed: false }, { order: "updated_at", desc: true, limit });
-  const all = await members().findIn("team_id", rows.map((r) => r.id), { role: "founder" });
+  const [all, suspended] = await Promise.all([members().findIn("team_id", rows.map((r) => r.id), { role: "founder" }), suspendedIds()]);
+  const stopped = new Set(all.filter((m) => suspended.has(m.tenant_id)).map((m) => m.team_id));
   const count = (id: string) => all.filter((m) => m.team_id === id).length;
-  return rows.map((r) => ({ id: r.id, listing: teamListing(r, count(r.id)) }));
+  return rows.filter((r) => !stopped.has(r.id)).map((r) => ({ id: r.id, listing: teamListing(r, count(r.id)) }));
 }
 
 /** Start a team: the creator is its first founder. */

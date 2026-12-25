@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { requireSession } from "@/server/auth";
 import { HiringError } from "@/server/hiring";
 import { applicationResume } from "@/server/careers";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ org: string; id: string }> };
 
-/** The résumé file sent with an Easy Apply application — for people in that workspace who may view applications. Always a download. */
+/** The résumé file sent with an application — for people in that workspace who may view applications. Always a download. */
 export async function GET(_req: Request, ctx: Ctx) {
   const session = await requireSession();
   if (session instanceof NextResponse) return session;
@@ -25,7 +26,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     });
   } catch (e) {
     if (e instanceof HiringError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[hiring] résumé read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("hiring résumé read failed", e);
     return NextResponse.json({ error: "That file couldn't be read just now." }, { status: 503 });
   }
 }

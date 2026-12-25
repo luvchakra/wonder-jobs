@@ -1,4 +1,5 @@
 "use client";
+import { needsConfirm } from "@/wonderworks/pipeline/Act";
 import { memo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Upload, Zap } from "lucide-react";
@@ -97,7 +98,7 @@ export const TeachingCard = memo(function TeachingCard({ item: l, onOpen }: { it
   );
 });
 
-type Sheet = { profile: TeacherProfile; name: string; fileId: string | null; coverNote: string; decision: "run" | "ask" };
+type Sheet = { profile: TeacherProfile; name: string; fileId: string | null; coverNote: string };
 
 /**
  * Apply. On an opening a school posted on WonderWorks: the teacher's press sends their Teaching details and résumé to
@@ -138,10 +139,11 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
 
   if (applied) return card ? null : <Button size={size} full={full} variant="outline" href="/app/m/teaching/pipeline">Applied</Button>;
 
-  const send = async (x: Sheet) => {
+  /** `confirmed`: they saw everything that goes and pressed Send (the sheet). One tap sends without it, and the server may ask for the sheet. */
+  const send = async (x: Sheet, confirmed: boolean) => {
     if (!x.fileId) throw new Error("Choose your résumé.");
     try {
-      await call<{ id: string }>("/api/m/teaching/apply", { body: { postingId: l.postingId, name: x.name, profile: x.profile, coverNote: x.coverNote || undefined, resumeFileId: x.fileId, consent: true, confirmed: x.decision === "ask" } });
+      await call<{ id: string }>("/api/m/teaching/apply", { body: { postingId: l.postingId, name: x.name, profile: x.profile, coverNote: x.coverNote || undefined, resumeFileId: x.fileId, consent: true, confirmed } });
       remember();
       setSheet(null);
       toast.success(`Application sent to ${l.company}`, "Track it in Pipeline.");
@@ -152,6 +154,8 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
         toast.info("You've already applied", `${l.company} has your application.`);
         return;
       }
+      // The server's copy of the setting says Ask me (or it has none yet): show what goes, then Send.
+      if (needsConfirm(e) && !confirmed) return setSheet(x);
       throw e;
     }
   };
@@ -166,9 +170,9 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
     try {
       await useResumeFilesStore.getState().load();
       const files = useResumeFilesStore.getState().files;
-      const x: Sheet = { profile: profile ?? EMPTY_PROFILE, name: dnaName?.trim() ?? "", fileId: files[0]?.id ?? null, coverNote: "", decision };
+      const x: Sheet = { profile: profile ?? EMPTY_PROFILE, name: dnaName?.trim() ?? "", fileId: files[0]?.id ?? null, coverNote: "" };
       // One tap: everything the school needs is there and the teacher chose Automatic.
-      if (decision === "run" && x.name && x.fileId && missingProfile(x.profile).length === 0) await send(x);
+      if (decision === "run" && x.name && x.fileId && missingProfile(x.profile).length === 0) await send(x, false);
       else setSheet(x);
     } catch (e) {
       toast.error("Couldn't send it", (e as Error).message);
@@ -189,7 +193,7 @@ export function ApplyButton({ listing: l, size = "md", full, card }: { listing: 
           Apply
         </Button>
       )}
-      {sheet && <ApplySheet listing={l} sheet={sheet} onClose={() => setSheet(null)} onSend={send} />}
+      {sheet && <ApplySheet listing={l} sheet={sheet} onClose={() => setSheet(null)} onSend={(x) => send(x, true)} />}
     </>
   );
 }

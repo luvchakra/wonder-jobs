@@ -89,7 +89,7 @@ export function useMyThreads() {
 }
 
 /**
- * Deals, Buy, Sell & Rent's Pipeline tab: Messaged · Offer · Visit · Done as tiles with counts, from the person's own
+ * Deals, Buy & Sell's Pipeline tab: Messaged · Offer · Visit · Done as tiles with counts, from the person's own
  * conversations on the server, as a buyer or a seller. Declined and closed ones end under Done with their own badge. My
  * listings (the selling side) is one link away.
  */

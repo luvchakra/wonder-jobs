@@ -1,15 +1,19 @@
 import { z } from "zod";
 import { hiringRoute } from "@/server/hiringRoute";
 import { blockMember, reportMember, requestConnection, viewMember } from "@/server/network/network";
+import { portfolioOf } from "@/server/portfolio/portfolio";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
 
-/** A member's network profile, as this viewer may see it. */
+/** A member's network profile, as this viewer may see it, and their portfolio's address when the viewer may open it. */
 export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  return hiringRoute(req, async (s) => ({ member: await viewMember(s, id) }));
+  return hiringRoute(req, async (s) => {
+    const [member, portfolio] = await Promise.all([viewMember(s, id), portfolioOf(s, id)]);
+    return { member, ...(portfolio ? { portfolio } : {}) };
+  });
 }
 
 const Act = z.discriminatedUnion("action", [

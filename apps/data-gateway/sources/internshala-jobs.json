@@ -10,7 +10,7 @@
     "IN"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm Internshala's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt disallows /job/details/ and /job/search/, not /jobs/ or /job/detail/; its jobs pages link /job/detail/<slug> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation): fresher and entry-level jobs across India.",
+  "permissionEvidence": "terms pending: Internshala's terms (read 2026-12-24, internshala.com/terms) prohibit \"data mining or similar data gathering or extraction methods\" without a written agreement; ask Internshala. Checked 2026-11-29: robots.txt disallows /job/details/ and /job/search/, not /jobs/ or /job/detail/; its jobs pages link /job/detail/<slug> pages, each with a schema.org JobPosting (hiringOrganization, datePosted, jobLocation): fresher and entry-level jobs across India.",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,

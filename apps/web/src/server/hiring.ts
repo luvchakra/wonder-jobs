@@ -27,6 +27,7 @@ import { deliver } from "./notifications/deliver";
 import { can, isOrgRole, type OrgPermission } from "@/domain/org/permissions";
 import { searchTalent, suggestTalent, type TalentMatch } from "@/domain/org/talent";
 import { ORG_ROLE_LABEL } from "@/domain/org/types";
+import { suspendedIds } from "@/server/suspensions";
 import type { Conversation, ConversationStatus, EmployerJob, EmployerJobStatus, Membership, Message, OrgInvite, OrgRole, Organization, ShortlistEntry, ShortlistStatus, TalentProfile } from "@/domain/org/types";
 
 export class HiringError extends Error {
@@ -54,6 +55,15 @@ const members = () => table<MemberRow>("hiring_members");
 const invites = () => table<InviteRow>("hiring_invites");
 const jobs = () => table<JobRow>("employer_jobs");
 const talent = () => table<TalentRow>("talent_profiles");
+/** Job seekers a company may see: those open to recruiters, without anyone suspended. */
+async function seenByCompanies(rows: TalentRow[]): Promise<TalentRow[]> {
+  const suspended = await suspendedIds();
+  return rows.filter((r) => !suspended.has(r.tenant_id));
+}
+const seekerFor = async (tenantId: string): Promise<TalentRow | undefined> => {
+  const r = await talent().one({ tenant_id: tenantId });
+  return r && (await seenByCompanies([r]))[0];
+};
 const shortlist = () => table<ShortlistRow>("hiring_shortlist");
 const conversations = () => table<ConversationRow>("hiring_conversations");
 const messages = () => table<MessageRow>("hiring_messages");
@@ -83,6 +93,16 @@ export async function requirePermission(s: Session, orgId: string, permission: O
   if (!m || !can(m.role, permission)) throw new HiringError("Your role in this workspace can't do that.", 403);
   return m;
 }
+
+/**
+ * Job seekers open to recruiters are shown only to companies WonderWorks has verified (owner, 2026-12-24). Every read of
+ * another person's `talent_profiles` row for a company, and what hangs off it (photo, résumé), goes through this.
+ */
+async function requireTalentAccess(s: Session, orgId: string, permission: OrgPermission): Promise<void> {
+  await requirePermission(s, orgId, permission);
+  if (!(await isVerified(orgId))) throw new HiringError("Verify your company first. Only verified companies can find and contact candidates.", 403);
+}
+const isVerified = async (orgId: string) => (await orgs().one({ id: orgId }))?.verified === true;
 
 export interface Workspace {
   org: Organization;
@@ -155,7 +175,7 @@ export async function updateWorkspace(s: Session, orgId: string, input: { name: 
   const name = input.name.trim();
   const website = normalizeWebsite(input.website) || null;
   const changed = name !== current.name || website !== current.website;
-  const patch: Partial<OrgRow> = { name, website, ...(changed && current.verified ? { verified: false } : {}) };
+  const patch: Partial<OrgRow> = { name, website, ...(changed ? { verified: false } : {}) };
   await orgs().update({ id: orgId }, patch);
   return toOrg({ ...current, ...patch });
 }
@@ -201,7 +221,8 @@ export async function verifyByWorkEmail(s: Session, orgId: string): Promise<Orga
   if (!org) throw new HiringError("That workspace no longer exists.", 404);
   if (!websiteDomain(org.website)) throw new HiringError("Add your company's website first: Hiring → the pencil next to the company.");
   if (!workEmailMatches(s.email, org.website)) throw new HiringError(`Your sign-in email isn't on ${websiteDomain(org.website)}. Sign in with your work email, or ask WonderWorks to review the company.`, 409);
-  await orgs().update({ id: orgId }, { verified: true });
+  // Only for the name and website just checked: a change made meanwhile needs its own check.
+  if (!(await orgs().update({ id: orgId, name: org.name, website: org.website }, { verified: true }))) throw new HiringError("The company's details just changed. Reload and try again.", 409);
   return toOrg({ ...org, verified: true });
 }
 
@@ -217,7 +238,6 @@ export async function requestVerificationReview(s: Session, orgId: string, note:
   const text = note.trim().slice(0, 2000);
   const mail = renderEmailLayout({
     origin: siteUrl().origin,
-    preheader: `${org.name} asks to be verified`,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 10px">Company verification request</div><p style="margin:0 0 6px"><b>${escapeHtml(org.name)}</b> · ${escapeHtml(org.website ?? "")}</p><p style="margin:0 0 6px">Requested by ${escapeHtml(s.email ?? "an Owner without an email")}</p>${text ? `<p style="margin:0 0 6px;white-space:pre-wrap">${escapeHtml(text)}</p>` : ""}<p style="margin:12px 0 0"><a href="${escapeHtml(new URL("/platform/companies", siteUrl().origin).toString())}">Review it in Platform → Companies</a></p>`,
     bodyText: [`Company verification request`, `${org.name} · ${org.website ?? ""}`, `Requested by ${s.email ?? "an Owner without an email"}`, text, `Review it: ${new URL("/platform/companies", siteUrl().origin)}`].filter(Boolean).join("\n\n"),
     reason: "You're getting this because this address receives WonderWorks operator messages.",
@@ -247,7 +267,6 @@ export async function setCompanyVerified(orgId: string, verified: boolean): Prom
   const owners = (await members().find({ org_id: orgId, role: "owner" })).flatMap((m) => (m.email ? [m.email] : []));
   const mail = renderEmailLayout({
     origin: siteUrl().origin,
-    preheader: `${org.name} is verified on WonderWorks`,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 10px">${escapeHtml(org.name)} is verified</div><p style="margin:0">Your open jobs no longer carry the unverified-employer note, so job seekers can apply with confidence.</p>`,
     bodyText: `${org.name} is verified\n\nYour open jobs no longer carry the unverified-employer note, so job seekers can apply with confidence.`,
     reason: "You're getting this because you're an Owner of this hiring workspace on WonderWorks.",
@@ -295,7 +314,6 @@ export function inviteEmail(orgName: string, role: OrgRole, inviter?: string): {
   const line = `${who} to join ${orgName}'s hiring workspace on WonderWorks as ${ORG_ROLE_LABEL[role]}. Sign in with this email address to accept.`;
   return renderEmailLayout({
     origin,
-    preheader: `Join ${orgName} on WonderWorks`,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 10px">Join ${escapeHtml(orgName)} on WonderWorks</div><p style="margin:0 0 16px">${escapeHtml(line)}</p><p style="margin:0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:${EMAIL_COLORS.brand600};color:#ffffff;text-decoration:none;font-weight:600">Open invitation</a></p>`,
     bodyText: [`Join ${orgName} on WonderWorks`, line, `Open invitation: ${link}`].join("\n\n"),
     reason: "You're getting this because someone invited this address to a hiring workspace on WonderWorks. Ignore it if you don't want to join.",
@@ -469,24 +487,24 @@ export async function removeMyTalentProfile(s: Session): Promise<void> {
 }
 
 export async function findTalent(s: Session, orgId: string, query: string, place: string): Promise<TalentMatch[]> {
-  await requirePermission(s, orgId, "talent.search");
-  const all = (await talent().all({ order: "updated_at", desc: true, limit: 1000 })).map(toTalent);
+  await requireTalentAccess(s, orgId, "talent.search");
+  const all = (await seenByCompanies(await talent().all({ order: "updated_at", desc: true, limit: 1000 }))).map(toTalent);
   return searchTalent(all, query, place).slice(0, 50);
 }
 
 /** Suggested for one of the workspace's jobs (domain/org/talent.ts::suggestTalent). */
 export async function suggestTalentForJob(s: Session, orgId: string, jobId: string): Promise<TalentMatch[]> {
-  await requirePermission(s, orgId, "talent.search");
+  await requireTalentAccess(s, orgId, "talent.search");
   const job = await jobs().one({ id: jobId, org_id: orgId });
   if (!job) throw new HiringError("That job isn't in this workspace.", 404);
-  const all = (await talent().all({ order: "updated_at", desc: true, limit: 1000 })).map(toTalent);
+  const all = (await seenByCompanies(await talent().all({ order: "updated_at", desc: true, limit: 1000 }))).map(toTalent);
   return suggestTalent(all, { skills: job.skills ?? [], location: job.location, workMode: job.work_mode }).slice(0, 50);
 }
 
 /** The open profile a workspace member may look at, or a 404 (not open to recruiters, or never was). */
 async function openTalent(s: Session, orgId: string, tenantId: string): Promise<TalentRow> {
-  await requirePermission(s, orgId, "talent.search");
-  const r = /^[A-Za-z0-9_-]{1,80}$/.test(tenantId) ? await talent().one({ tenant_id: tenantId }) : null;
+  await requireTalentAccess(s, orgId, "talent.search");
+  const r = /^[A-Za-z0-9_-]{1,80}$/.test(tenantId) ? await seekerFor(tenantId) : null;
   if (!r) throw new HiringError("This person isn't open to recruiters any more.", 404);
   return r;
 }
@@ -509,12 +527,12 @@ export async function talentResume(s: Session, orgId: string, tenantId: string):
 }
 
 async function visibleTalent(tenantIds: string[]) {
-  return (await talent().findIn("tenant_id", tenantIds)).map(toTalent);
+  return (await seenByCompanies(await talent().findIn("tenant_id", tenantIds))).map(toTalent);
 }
 
 // ---- shortlist and reports -----------------------------------------------------------------------------------
 export interface ShortlistView extends ShortlistEntry {
-  /** What the candidate shows recruiters; null once they stopped being open to recruiters. */
+  /** What the candidate shows recruiters; null once they stopped being open to recruiters, or while the company isn't verified. */
   candidate: TalentProfile | null;
   jobTitle?: string;
 }
@@ -522,14 +540,15 @@ export interface ShortlistView extends ShortlistEntry {
 export async function listShortlist(s: Session, orgId: string): Promise<ShortlistView[]> {
   await requirePermission(s, orgId, "shortlist.view");
   const rows = (await shortlist().find({ org_id: orgId }, { order: "updated_at", desc: true })).map(toShortlist);
-  const people = await visibleTalent([...new Set(rows.map((r) => r.candidateTenant))]);
+  // A company that is no longer verified keeps its notes, without the people's details.
+  const people = (await isVerified(orgId)) ? await visibleTalent([...new Set(rows.map((r) => r.candidateTenant))]) : [];
   const orgJobs = await jobs().find({ org_id: orgId });
   return rows.map((r) => ({ ...r, candidate: people.find((p) => p.tenantId === r.candidateTenant) ?? null, jobTitle: orgJobs.find((j) => j.id === r.jobId)?.title }));
 }
 
 export async function addToShortlist(s: Session, orgId: string, candidateTenant: string, note: string, jobId?: string): Promise<ShortlistEntry> {
-  await requirePermission(s, orgId, "shortlist.edit");
-  if (!(await talent().one({ tenant_id: candidateTenant }))) throw new HiringError("That candidate isn't open to recruiters.", 404);
+  await requireTalentAccess(s, orgId, "shortlist.edit");
+  if (!(await seekerFor(candidateTenant))) throw new HiringError("That candidate isn't open to recruiters.", 404);
   if (jobId && !(await jobs().one({ id: jobId, org_id: orgId }))) throw new HiringError("That job isn't in this workspace.", 404);
   const existing = (await shortlist().find({ org_id: orgId, candidate_tenant: candidateTenant })).find((r) => (r.job_id ?? undefined) === jobId);
   if (existing) throw new HiringError("They're already on the shortlist for that.", 409);
@@ -610,16 +629,16 @@ export async function conversationMessages(s: Session, conversationId: string, p
   const { c, side, member } = await access(s, conversationId, prefer);
   const list = (await messages().find({ conversation_id: c.id }, { order: "created_at" })).map(toMessage);
   const [view] = await views([c]);
-  const candidateOpen = !!(await talent().one({ tenant_id: c.candidate_tenant }));
+  const candidateOpen = !!(await seekerFor(c.candidate_tenant));
   const canSend = side === "candidate" ? c.status !== "blocked" : !!member && can(member.role, "messages.send") && c.status === "open" && candidateOpen;
   return { conversation: view, messages: list, side, canSend, candidateOpen };
 }
 
 /** A recruiter's first message: only to someone open to recruiters, never after they declined or blocked this company. */
 export async function startConversation(s: Session, orgId: string, candidateTenant: string, text: string, jobId?: string, later?: Later): Promise<string> {
-  await requirePermission(s, orgId, "messages.send");
+  await requireTalentAccess(s, orgId, "messages.send");
   const b = body(text);
-  if (!(await talent().one({ tenant_id: candidateTenant }))) throw new HiringError("That candidate isn't open to recruiters.", 404);
+  if (!(await seekerFor(candidateTenant))) throw new HiringError("That candidate isn't open to recruiters.", 404);
   if (jobId && !(await jobs().one({ id: jobId, org_id: orgId }))) throw new HiringError("That job isn't in this workspace.", 404);
   let c = await conversations().one({ org_id: orgId, candidate_tenant: candidateTenant });
   if (c && c.status !== "open") throw new HiringError(c.status === "blocked" ? "This candidate blocked messages from your company." : "This candidate declined this conversation.", 409);
@@ -638,7 +657,7 @@ export async function sendMessage(s: Session, conversationId: string, text: stri
     if (!member || !can(member.role, "messages.send")) throw new HiringError("Your role in this workspace can't send messages.", 403);
     if (c.status !== "open") throw new HiringError(c.status === "blocked" ? "This candidate blocked messages from your company." : "This candidate declined this conversation.", 409);
     // A company writes only while the candidate is still open to recruiters, in a new thread or an old one.
-    if (!(await talent().one({ tenant_id: c.candidate_tenant }))) throw new HiringError("This candidate is no longer open to recruiters.", 409);
+    if (!(await seekerFor(c.candidate_tenant))) throw new HiringError("This candidate is no longer open to recruiters.", 409);
   } else if (c.status === "blocked") {
     throw new HiringError("Unblock this company to write to them.", 409);
   }

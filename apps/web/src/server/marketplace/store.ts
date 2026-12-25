@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent's tables and the steps its server code shares: the capability gate read from the person's own saved
+ * Buy & Sell's tables and the steps its server code shares: the capability gate read from the person's own saved
  * policy, the bell notice (tagged marketplace so only this module's bell shows it) and the rate-limit reads.
  * Tenant isolation: a listing is changed only by its seller_tenant; a thread is read or changed only by its buyer_tenant or
  * seller_tenant (`stand` in threads.ts). Open listings are the one cross-tenant read.
@@ -7,7 +7,8 @@
 import { table } from "../db/table";
 import { HiringError } from "../hiring";
 import { capabilityDecision } from "../modules/responses";
-import { deliver, type Notice } from "../notifications/deliver";
+import type { Notice } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
 import type { Capability } from "@/domain/automation/policy";
 import { MARKETPLACE, type ListingState, type Offer, type ThreadStatus } from "@/modules/marketplace/domain";
 
@@ -30,18 +31,17 @@ export const now = () => new Date().toISOString();
  */
 export async function gate(tenant: string, capability: Capability, confirmed: boolean | undefined, what: string): Promise<void> {
   const d = await capabilityDecision(tenant, capability);
-  if (d === "skip") throw new HiringError(`${what} is turned off in Buy, Sell & Rent → You.`, 403);
+  if (d === "skip") throw new HiringError(`${what} is turned off in Buy & Sell → You.`, 403);
   if (d === "ask" && !confirmed) throw new HiringError("Check what goes, then press Send.", 409);
 }
 
-/** Discreet: a lock screen may show it, so it names no item and no one. */
-export async function tell(tenant: string, title: string, href = "/app/m/marketplace/pipeline"): Promise<void> {
-  const n: Notice = { category: "application_status", module: MARKETPLACE, title, body: "Open WonderWorks to see it.", href, action: "Open" };
-  try {
-    await deliver(tenant, n);
-  } catch {
-    // The move stands; a bell or push that couldn't go is not worth failing it for.
-  }
+/**
+ * In their bell, then a push, or an email when no push reached them: a message (`message`, spaced per conversation) or a
+ * change to the deal. Discreet: a lock screen may show it, so it names no item and no one.
+ */
+export async function tell(tenant: string, threadId: string, title: string, { href = "/app/m/marketplace/pipeline", message = false } = {}): Promise<void> {
+  const n: Notice = { category: message ? "recruiter_message" : "booking_update", module: MARKETPLACE, title, body: "Open WonderWorks to see it.", href, action: "Open" };
+  await tellLater({ tenantId: tenant, notice: n, opts: { email: { key: `${message ? "market" : "deal"}:${threadId}`, everyMs: 0 } } });
 }
 
 export const gone = () => new HiringError("This listing isn't available.", 404);

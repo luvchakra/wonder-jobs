@@ -1,14 +1,15 @@
 import { useJobsStore } from "@/store/jobs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Job } from "@/domain/jobs/types";
-import { StopSignal, type StageContext } from "@/domain/workflow/engine";
+import { WorkflowEngine, StopSignal, type StageContext } from "@/domain/workflow/engine";
+import { defaultPolicy } from "@/domain/automation/policy";
 import type { Evidence, RunConfig } from "@/domain/workflow/types";
 import { canonicalize } from "@/domain/jobslake/canonical";
 import { PROTOCOL_VERSION, type SearchEvent, type SearchResponse } from "@/domain/jobslake/protocol";
 import { contributionBySource, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderjobs";
 
 // The browser search stage runs signed in, against a stubbed network.
-vi.mock("@/lib/mode", () => ({ getClientMode: () => ({ mode: "user", userId: "u1" }), storageKeyFor: (n: string) => n }));
+vi.mock("@/lib/mode", () => ({ getClientMode: () => ({ mode: "user", userId: "u1" }), storageKeyFor: (n: string) => n, syncsToServer: () => false }));
 
 import { searchJobsStream } from "./jobsLakeClient";
 import { setJobsLakeCapability } from "./jobsLakeMode";
@@ -172,6 +173,64 @@ describe("search stage (signed in)", () => {
     expect(st.order).toEqual(["careers_1"]);
     expect(st.matches.careers_1).toBeDefined();
     expect(st.jobs.careers_1.lake?.sightings).toHaveLength(2);
+  });
+
+  it("a search cut off part-way keeps the jobs that had arrived, and says it was cut short", async () => {
+    useJobsStore.setState({ jobs: {}, order: [], matches: {}, closed: {}, searchedFor: "", beforeWords: undefined });
+    const r = response();
+    // The host ended the request: previews arrived, search_completed never did (production, 2026-12-21).
+    const cut = [...events(r).slice(0, 3), { type: "results_preview", results: r.results } as SearchEvent];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => (String(url).endsWith("/search/stream") ? new Response(ndjson(cut)) : new Response("{}")));
+    const { c, evidence, warnings } = ctx();
+    const out = await executors.search(c);
+    expect(out.data).toMatchObject({ jobIds: ["careers_1"], requestId: "req_abcdef01" });
+    expect(evidence.some((e) => e.label === "Search cut short")).toBe(true);
+    expect(warnings.some((w) => /cut short/.test(w))).toBe(true);
+    // The later stages work on them, and the list on screen stays.
+    expect((await executors.dedupe(c)).counts).toMatchObject({ unique: 1 });
+    expect(useJobsStore.getState().order).toEqual(["careers_1"]);
+  });
+
+  it("a failed search ends the run with its own reason, and leaves the jobs on screen alone", async () => {
+    useJobsStore.setState({ order: ["careers_1"], jobs: { careers_1: { id: "careers_1" } as never } });
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("{}", { status: 500 }));
+    const engine = new WorkflowEngine({ executors, getPolicy: defaultPolicy });
+    const run = engine.createRun({ workflowId: "wf", workflowName: "Jobs", workflowVersion: 1, trigger: "manual", config: { ...config, automationLevel: "guided", minMatchThreshold: 60, maxResults: 100 } as RunConfig, stageKeys: ["search", "dedupe", "match", "quality", "rank"] });
+    await engine.start(run.id);
+    expect(run.status).toBe("FAILED");
+    expect(run.error?.message).toMatch(/WorksLake didn't answer/);
+    expect(useJobsStore.getState().order).toEqual(["careers_1"]);
+  });
+
+  describe("a run that carries on after the page reloaded (its working memory gone)", () => {
+    const after = (jobIds: string[]) => {
+      const { c, warnings } = ctx();
+      Object.assign(c.run, { outputs: { dedupe: { data: { jobIds } } } });
+      Object.assign(c, { get: () => undefined, policy: () => "skip" });
+      Object.assign(c.run.config, { minMatchThreshold: 60, maxResults: 100 });
+      return { c, warnings };
+    };
+    const listed = () => {
+      const [found] = crossPosted().map(toCanonicalJob);
+      useJobsStore.setState({ jobs: { [found.id]: found, other: { ...found, id: "other" } }, order: [found.id, "other"], matches: {}, closed: {}, searchedFor: "", beforeWords: undefined });
+    };
+
+    it("keeps this run's jobs listed, and says when some weren't kept", async () => {
+      listed();
+      const { c, warnings } = after(["careers_1", "not_kept"]);
+      expect((await executors.match(c)).counts).toMatchObject({ matched: 1 });
+      await executors.quality(c);
+      await executors.rank(c);
+      // Only what this run found: another search's job in the list isn't passed off as its.
+      expect(useJobsStore.getState().order).toEqual(["careers_1"]);
+      expect(warnings.some((w) => /carries on with the one job/.test(w))).toBe(true);
+    });
+
+    it("with none of them left, the run ends and the list is left alone, never cleared", async () => {
+      listed();
+      await expect((async () => executors.rank(after(["gone"]).c))()).rejects.toThrow(/lost when the page reloaded/);
+      expect(useJobsStore.getState().order).toEqual(["careers_1", "other"]);
+    });
   });
 
   it("Stop ends a search still waiting on WorksLake at once, and nothing else is searched", async () => {

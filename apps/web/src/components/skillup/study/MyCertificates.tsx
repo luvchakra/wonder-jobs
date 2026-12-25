@@ -1,0 +1,45 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Award, ChevronRight } from "lucide-react";
+import type { Certificate } from "@/domain/skills/study";
+
+/** The certificates this member has earned, on the Skill Up page; nothing at all until there is one. */
+export function MyCertificates() {
+  const [list, setList] = useState<Certificate[]>([]);
+  useEffect(() => {
+    let off = false;
+    fetch("/api/skill-up/certificates")
+      .then((r) => (r.ok ? (r.json() as Promise<{ certificates: Certificate[] }>) : null))
+      .then((d) => !off && d && setList(d.certificates))
+      .catch(() => undefined);
+    return () => {
+      off = true;
+    };
+  }, []);
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="certificates" className="mt-8">
+      <h2 id="certificates" className="mb-3 text-[17px] font-semibold text-ink">
+        Your certificates
+      </h2>
+      <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((c) => (
+          <li key={c.code}>
+            <a href={`/certificate/${c.code}`} target="_blank" rel="noopener" className="flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 hover:bg-bg-soft">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand-100 text-brand-700">
+                <Award className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-semibold leading-snug text-ink">{c.course}</span>
+                <span className="block text-[12.5px] text-ink-3">
+                  {new Date(c.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {c.percent}%
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

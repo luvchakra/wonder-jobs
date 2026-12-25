@@ -6,6 +6,7 @@
  * collection; source keys come from Admin → Keys in the same database.
  *
  *   WJ_COVERAGE_BUDGET_MIN  minutes before it stops starting new probes (default 35)
+ *   WJ_KEY_RUN              a key family ("jsearch"): Test its key and run its sources once, as Admin → Keys does, instead of the probes
  *   WJ_RUNNER_CHECK         1 to only load the code and exit (a smoke test; nothing is searched)
  */
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,26 @@ const { runCoverage } = await jiti.import("../src/server/jobslake/coverage.ts");
 if (check) {
   console.log("coverage code loads");
   process.exit(0);
+}
+const keyRun = process.env.WJ_KEY_RUN?.trim();
+if (keyRun) {
+  const { KEY_FAMILIES, testPlatformKey } = await jiti.import("../src/server/jobslake/keyTest.ts");
+  const { startKeyRun, runKeyFamily } = await jiti.import("../src/server/jobslake/keyRuns.ts");
+  const family = KEY_FAMILIES.find((f) => f.id === keyRun);
+  if (!family) {
+    console.error(`Unknown key family. One of: ${KEY_FAMILIES.map((f) => f.id).join(", ")}`);
+    process.exit(2);
+  }
+  console.log(`Test: ${(await testPlatformKey(family.needs[0])).message}`);
+  const started = await startKeyRun(family.id, "GitHub run", {});
+  if (!started.ok) {
+    console.error(started.message);
+    process.exit(1);
+  }
+  const run = await runKeyFamily(family.id);
+  for (const i of run.items) console.log(`${i.name}: ${i.status}, ${i.retrieved ?? 0} listings${i.asked ? ` for "${i.asked}"` : ""}${i.message ? ` (${i.message})` : ""}`);
+  console.log(`${run.status}; ${run.stored ?? 0} stored`);
+  process.exit(run.status === "done" ? 0 : 1);
 }
 const budgetMin = Math.min(55, Math.max(5, Number(process.env.WJ_COVERAGE_BUDGET_MIN) || 35));
 try {

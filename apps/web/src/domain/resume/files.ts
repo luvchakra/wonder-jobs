@@ -11,6 +11,19 @@ export interface UploadedResume {
   uploadedAt: string;
 }
 
+/** The largest résumé file WonderWorks takes, wherever it's uploaded. */
+export const MAX_RESUME_UPLOAD_BYTES = 3 * 1024 * 1024;
+/** What a file picker offers; the server checks the bytes themselves. */
+export const RESUME_ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/** Quick feedback before a résumé is sent: what's plainly wrong with the picked file, or null. */
+export function resumeFileProblem(f: { name: string; size: number }): string | null {
+  if (!/\.(pdf|docx)$/i.test(f.name)) return "Upload a PDF or a Word (.docx) file.";
+  if (f.size === 0) return "That file is empty.";
+  if (f.size > MAX_RESUME_UPLOAD_BYTES) return "That file is over 3 MB. Export a smaller PDF (most résumés are under 1 MB).";
+  return null;
+}
+
 /** Which résumé is the candidate's default: one of their uploaded files, or a résumé generated from a template. */
 export type BaseResumeRef = { kind: "upload"; id: string } | { kind: "saved"; id: string };
 

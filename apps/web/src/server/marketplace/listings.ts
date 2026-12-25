@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent listings: an individual seller's items in `marketplace_listings`, apart from every other module's rows.
+ * Buy & Sell listings: an individual seller's items in `marketplace_listings`, apart from every other module's rows.
  * Publishing is the seller's own press, gated by `resolveCapability` (marketplace.publish; a failed lookup asks) and audited
  * once per listing. The prohibited-items list and the no-contact-details rule run here on the server both when a listing is
  * saved and when it is published; a new account is rate-limited. The one cross-tenant read is open listings (public), minus
@@ -12,6 +12,7 @@ import { hiddenFrom } from "../modules/safety";
 import { newId } from "@/lib/ids";
 import { cleanListing, LIMITS, MARKETPLACE, readTerms, withinLimit, type ListingInput, type ListingState, type MarketListing } from "@/modules/marketplace/domain";
 import { gate, gone, listings, now, photos, type ListingRow } from "./store";
+import { suspendedIds } from "../suspensions";
 import { WONDERWORKS_MARKETPLACE } from "./sources";
 
 const firstName = (n: string) => n.trim().split(/\s+/)[0]?.slice(0, 40) || "A seller";
@@ -25,7 +26,7 @@ export async function myListings(s: Session): Promise<(MarketListing & { state: 
 
 /** Every open listing the viewer may see (public postings), newest first. */
 export async function openMarketListings(viewer: string | null, limit = 300): Promise<ListingRow[]> {
-  const [rows, hidden] = await Promise.all([listings().find({ state: "open" }, { order: "updated_at", desc: true, limit }), viewer ? hiddenFrom(MARKETPLACE, viewer) : Promise.resolve(new Set<string>())]);
+  const [rows, hidden] = await Promise.all([listings().find({ state: "open" }, { order: "updated_at", desc: true, limit }), viewer ? hiddenFrom(MARKETPLACE, viewer) : suspendedIds()]);
   return rows.filter((r) => !hidden.has(r.seller_tenant) && r.seller_tenant !== viewer);
 }
 

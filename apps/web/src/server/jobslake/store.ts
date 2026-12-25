@@ -282,6 +282,10 @@ class SupabaseStore implements JobsLakeStore {
     await loadDataDb(false, WRITE_FRESH_MS);
     // Where the pool lives isn't known yet (dataDb): skip rather than write it to the wrong database.
     if (!dataWritable()) return;
+    // Listing retention (owner, 2026-12-12): a posting already older than the threshold isn't written again.
+    const { postedTooLongAgo, writeCutoff } = await import("./safeguards");
+    const cutoff = await writeCutoff();
+    if (cutoff) opps = opps.filter((o) => !postedTooLongAgo({ module, postedAt: o.postedAt }, cutoff));
     for (let i = 0; i < opps.length; i += 200) {
       const rows = opps.slice(i, i + 200).map((o) => ({ id: opportunityRowId(module, o.id), data: o, employer: o.employer.name, title: o.title, posted_at: o.postedAt, last_observed_at: o.freshness.lastObservedAt, module }));
       const { error } = await this.data("jobslake_opportunities", module).upsert(rows);

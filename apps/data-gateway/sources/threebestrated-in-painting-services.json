@@ -12,7 +12,7 @@
     "IN"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm ThreeBestRated's terms allow automated reading of its public city pages (the owner confirms). Checked 2026-11-29: robots.txt (User-agent *) disallows /employeeaccess/, /status/, /submitreviews* and /cdn-cgi/, not the trade-in-city pages; its sitemap lists them, each a schema.org ItemList of three LocalBusiness (name, town). Only that is read: never phone, email or street.",
+  "permissionEvidence": "terms pending: ThreeBestRated India's terms (threebestrated.in/terms-of-service, read 2026-12-24) permit use only with its authorisation: written permission needed before activating. Checked 2026-11-29: robots.txt (User-agent *) disallows /employeeaccess/, /status/, /submitreviews* and /cdn-cgi/, not the trade-in-city pages; its sitemap lists them, each a schema.org ItemList of three LocalBusiness (name, town). Only that is read: never phone, email or street.",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,

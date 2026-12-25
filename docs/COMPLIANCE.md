@@ -43,6 +43,7 @@ this file — if a control here changes, change the copy in `components/landing/
 | Correction | Art. 16 | s.12 | In-app editing; anything else via contact form topic "Privacy request" | |
 | Erasure | Art. 17 | s.12 | Profile → Your data → Delete account (typed confirmation). Deletes tenant row (cascades every tenant table), contact messages, Supabase Auth user. Refused while a subscription would keep charging. A tombstone (the hashed completed request) stops late webhooks and other devices' still-valid tokens (≤1 h) from re-creating the account: state writes answer 410 | `/api/privacy/erase`, `subjectRights.ts::eraseAccount` |
 | Retention exceptions | Art. 17(3)(b) | s.8(7) | Billing ledger (8 years, no FK so it survives erasure, no profile data) and a hashed request record | migration 0008 |
+| Suspended, then deleted | Art. 6(1)(f), 17(1)(c), 21 | s.8(7) | A keyed one-way code of the email for 12 months, so a suspended person can't sign up again; stated in the notice and the delete warning; an admin can lift it on objection | `server/suspensions.ts`, `content/privacy.ts::SUSPENDED_EMAIL_DAYS` |
 | Storage limitation | Art. 5(1)(e) | s.8(7) | Published schedule; contact messages purged after 24 months by the daily cron | `content/privacy.ts::RETENTION`, `server/privacy/retention.ts` |
 | Processors | Art. 28, 30 | s.8(2) | Published list incl. Razorpay, Stripe, GoDaddy (email), push services | `content/privacy.ts::SUB_PROCESSORS` |
 | Children | Art. 8 | s.9 | 18+ only; confirmed at notice acceptance; terms updated | |

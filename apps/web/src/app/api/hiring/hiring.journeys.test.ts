@@ -20,7 +20,7 @@ const afterAnswer = () => Promise.all(later.splice(0));
 const pushes: { tenant: string; title: string }[] = [];
 vi.mock("@/server/push/subscriptions", () => ({ notifyTenant: vi.fn(async (tenant: string, n: { title: string }) => (pushes.push({ tenant, title: n.title }), { sent: 1 })) }));
 
-import { resetTablesForTests } from "@/server/db/table";
+import { resetTablesForTests, table } from "@/server/db/table";
 import { SOURCE_FETCHERS } from "@/server/jobs/providers";
 import { resumeFileStore } from "@/server/resume/files";
 import { stateStore } from "@/server/state";
@@ -78,12 +78,13 @@ const readThread = (who: Actor, id: string, as?: "org") => call(who, thread.GET,
 const write = (who: Actor, id: string, body: string, as?: "org") => call(who, thread.POST, { path: `/api/conversations/${id}${as ? "?as=org" : ""}`, method: "POST", body: { body }, params: { id } });
 const setConv = (who: Actor, id: string, status: string) => call(who, thread.PATCH, { method: "PATCH", body: { status }, params: { id } });
 
-/** Owner + a hiring manager and a recruiter who accepted their invitations. */
-async function company(name = "Acme") {
+/** Owner + a hiring manager and a recruiter who accepted their invitations; verified, since only a verified company reaches candidates. */
+async function company(name = "Acme", verified = true) {
   const owner = person("owner");
   const manager = person("manager");
   const recruiter = person("recruiter");
   const { org } = await createWorkspace(owner, name);
+  await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified });
   for (const [who, role] of [[manager, "hiring_manager"], [recruiter, "recruiter"]] as const) {
     const inv = await ok(inviteTo(owner, org.id, who.email!, role));
     await ok(answer(who, inv.id, "accept"));
@@ -109,6 +110,22 @@ describe("signed out", () => {
     const p = { org: "org_x", id: "x" };
     const routes: Handler[] = [hiring.GET, hiring.POST, invite.POST, team.GET, team.POST, team.PATCH, team.DELETE, jobs.GET, jobs.POST, jobs.PATCH, talent.GET, shortlist.GET, shortlist.POST, shortlist.PATCH, shortlist.DELETE, orgConvs.GET, orgConvs.POST, myConvs.GET, thread.GET, thread.POST, thread.PATCH, me.GET, me.PUT, me.DELETE, talentPhoto.GET, talentResume.GET];
     for (const r of routes) expect((await call(null, r, { method: "POST", body: {}, params: p })).status).toBe(401);
+  });
+});
+
+/* ---- unverified company --------------------------------------------------------------------------------------- */
+describe("a company WonderWorks hasn't verified", () => {
+  it("is refused at every route that leads to a candidate", async () => {
+    const { orgId, owner, recruiter } = await company("Made Up Co", false);
+    const seeker = person("seeker");
+    await ok(optIn(seeker));
+    const params = { org: orgId, tenant: seeker.tenantId };
+    for (const who of [owner, recruiter]) {
+      const answers = [await search(who, orgId, "kubernetes"), await call(who, talentResume.GET, { params }), await addShort(who, orgId, seeker.tenantId), await startConv(who, orgId, seeker.tenantId, "Hi")];
+      for (const a of answers) expect(a).toMatchObject({ status: 403, body: { error: expect.stringMatching(/Verify your company first/) } });
+      // The photo route answers with a status alone.
+      expect((await talentPhoto.GET(new Request("http://localhost/x"), { params: Promise.resolve(params) })).status).toBe(403);
+    }
   });
 });
 
@@ -207,7 +224,7 @@ describe("job seeker", () => {
   });
 
   it("an open employer job shows up in a job seeker's search; a draft or closed one doesn't", async () => {
-    const { orgId, owner } = await company("Initech");
+    const { orgId, owner } = await company("Initech", false);
     const { id } = await ok(postJob(owner, orgId));
     expect(await employerSearch("platform engineer")).toEqual([]);
     await ok(setJob(owner, orgId, id, "open"));
@@ -530,7 +547,8 @@ describe("walk-through: Owner, Recruiter, Hiring manager and a job seeker", () =
     expect(team1.map((m: { role: string }) => m.role).sort()).toEqual(["hiring_manager", "owner", "recruiter"]);
     // 3. D turns on You → Recruiters.
     await ok(optIn(D));
-    // 4. B finds D, shortlists, reports and messages.
+    // 4. Once the company is verified, B finds D, shortlists, reports and messages.
+    await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified: true });
     const [match] = (await ok(search(B, org.id, "kubernetes", "Bengaluru"))).matches;
     expect(match.profile.tenantId).toBe(D.tenantId);
     const entry = await ok(addShort(B, org.id, D.tenantId, "7 years of Kubernetes", job.id));

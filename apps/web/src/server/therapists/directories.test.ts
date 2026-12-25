@@ -16,7 +16,7 @@ vi.mock("@/server/gateway/listings", () => ({
 import type { GatewayListing } from "../../../../data-gateway/src/core.mjs";
 import * as gatewayCore from "../../../../data-gateway/src/core.mjs";
 import { parseStructured } from "../../../../data-gateway/src/collect.mjs";
-import { DIRECTORIES, directoryByKey, placeNames, readDirectoryTags } from "@/modules/therapists/directories";
+import { DIRECTORIES, directoryByKey, placeNames, readDirectoryTags, readsAsPractice } from "@/modules/therapists/directories";
 import { shareOf } from "@/modules/therapists/share";
 import { OSM_GATEWAY_NAME } from "@/wonderworks/find/osm";
 import { fetchDirectory, fetchOsmPractices, rawFromDirectory, runTherapistsSource, THERAPISTS_SOURCES, therapistsSourceAvailable } from "./sources";
@@ -83,6 +83,18 @@ describe("Overture's places and Athena's centres (WJ-981)", () => {
     expect(rawFromDirectory(row("Dr. Anita Sharma", "behavioral_or_mental_health_clinic;mental_health"), dir("overture"))).toBeNull();
   });
 
+  it("keeps an Overture place only when its name or website says it is a mental-health practice (WORKS-27)", () => {
+    const keep = (name: string, website?: string) => readsAsPractice(name, website);
+    // Names from Overture's 2026-12-16 release, all filed by it under counselling, psychology or addiction treatment.
+    for (const n of ["Sugamya Counselling Centre", "Amitta Psychology Clinic", "Jan Kalyan Nasha Mukti Kendra", "OM Psychiatric Clinic", "Divine Psychiatry by Dr Sandeep Sharma", "Manovikas Clinic", "𝐏𝐬𝐲𝐜𝐡 𝐓𝐡𝐞𝐫𝐚𝐩𝐲 𝐂𝐨𝐮𝐧𝐬𝐞𝐥𝐥𝐢𝐧𝐠 𝐂𝐥𝐢𝐧𝐢𝐜"]) expect(keep(n), n).toBe(true);
+    expect(keep("Mpower - The Centre (Bengaluru)", "https://mpowerminds.com/")).toBe(true);
+    for (const n of ["Kerala Matrimony, part of Matrimony.com group", "Karunya Marriage Bureau", "Bata Shoe Store", "QHT Hair Transplant Clinic", "Samarpan Physiotherapy Clinic", "MICS Immigration Services Inc.", "Annapurna marriage hall", "Rattan Clinic", "Jaspreet Kaur Psychologist", "Psychologist Dr. Priyanka Sharma", "Sangam sexual treatment center"]) expect(keep(n), n).toBe(false);
+    const rehab = listing("overture", "o1", "Come Back Rehab Centre", { location: "Pune, Maharashtra", attributes: { category: "abuse_and_addiction_treatment_center;mental_health", city: "Pune", region: "Maharashtra" } });
+    expect(rawFromDirectory(rehab, dir("overture"))!.description).toBe("Addiction treatment centre in Pune, Maharashtra, India. Listed on Overture Maps.");
+    // Other directories' lists are already only practices.
+    expect(rawFromDirectory(listing("practo", "o2", "Rattan Clinic"), dir("practo"))).not.toBeNull();
+  });
+
   it("reads Athena's centre page as a centre", () => {
     const page = `<script type="application/ld+json">${JSON.stringify({ "@type": ["MedicalClinic", "Hospital"], "@id": "https://www.athenabhs.com/luxus#hospital", name: "Athena Luxus, Delhi", url: "https://www.athenabhs.com/luxus", address: { addressLocality: "New Delhi", addressRegion: "Delhi" } })}</script>`;
     const [found] = parseStructured(page);
@@ -91,6 +103,9 @@ describe("Overture's places and Athena's centres (WJ-981)", () => {
     expect(raw.description).toBe("Mental-health centre in New Delhi, Delhi. Listed on Athena Behavioral Health.");
   });
 });
+
+/** Directories whose open question Kunal has answered. Add one only on the owner's own word. */
+const OWNER_CONFIRMED = new Set(["overture"]);
 
 describe("the NPI Registry (WJ-982)", () => {
   const folder = join(process.cwd(), "..", "data-gateway", "sources");
@@ -141,6 +156,14 @@ describe("reading a directory from the gateway", () => {
     expect(gateway.calls[0]).toMatchObject({ sourceNames: [OSM_GATEWAY_NAME] });
   });
 
+  it("a source whose rows are mostly left out is read further, so its practices still fill the page", async () => {
+    const row = { ...SAMHSA, sourceName: dir("overture").gatewayName };
+    gateway.rows = Array.from({ length: 950 }, (_, i) => ({ ...row, id: `o_${i}`, title: i % 3 ? `Shubh Vivah Bureau ${i}` : `Mind Care Counselling Centre ${i}`, organization: "", canonicalUrl: `https://place${i}.example.org/`, attributes: { category: "mental_health", city: "Pune" } }));
+    const jobs = await fetchDirectory(dir("overture"), { query: "", locations: [] }, needsSetup);
+    expect(jobs.length).toBeGreaterThanOrEqual(200);
+    expect(jobs.every((j) => /Mind Care/.test(j.title))).toBe(true);
+  });
+
   it("says Needs setup when the gateway isn't configured, and is one source per directory", async () => {
     gateway.configured = false;
     const s = THERAPISTS_SOURCES.find((x) => x.id === "thp_samhsa")!;
@@ -149,8 +172,8 @@ describe("reading a directory from the gateway", () => {
     for (const d of DIRECTORIES) {
       const rec = THERAPISTS_SOURCES.find((x) => x.id === d.sourceId)!;
       expect(rec).toMatchObject({ module: "therapists", liveRead: true, name: d.name });
-      // Never says a source's terms are cleared.
-      expect(rec.statusReason).toMatch(/^terms pending: /);
+      // Never says a source's terms are cleared: pending, unless the owner's own confirmation is recorded with its date.
+      expect(rec.statusReason).toMatch(OWNER_CONFIRMED.has(d.key) ? /The owner confirmed the credit wording on \d{4}-\d{2}-\d{2}/ : /^terms pending: /);
       expect(rec.description).not.toMatch(/verified|cleared|approved by/i);
     }
     expect(new Set(THERAPISTS_SOURCES.map((x) => x.id)).size).toBe(THERAPISTS_SOURCES.length);
@@ -188,7 +211,7 @@ describe("the Therapists directory source files", () => {
       expect(s.publicBusinesses, f).toBe(true);
       expect(s.externalRedistributionAllowed, f).toBe(false);
       expect(DIRECTORIES.some((d) => d.gatewayName === s.attribution), f).toBe(true);
-      expect(String(def.permissionEvidence), f).toMatch(/Terms pending: /);
+      expect(String(def.permissionEvidence), f).toMatch(def.attribution === dir("overture").gatewayName ? /The owner confirmed that credit on \d{4}-\d{2}-\d{2}/ : /Terms pending: /);
       // What is kept of a record (its id is only hashed): never an email, a street address or a named person.
       const kept = Object.entries((def.mapping ?? {}) as Record<string, unknown>).filter(([k]) => k !== "id");
       expect(JSON.stringify(kept), f).not.toMatch(/email|street|address_1|authorized_official/i);

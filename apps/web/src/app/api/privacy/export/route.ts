@@ -4,13 +4,14 @@ import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { buildExport } from "@/server/privacy/subjectRights";
 import { recordPrivacyRequest } from "@/server/privacy/records";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** "Download my data" (GDPR Art. 15 & 20, DPDP s.11): everything held about this account, as JSON. */
 export async function GET() {
-  const session = await requireSession();
+  const session = await requireSession({ beforeNotice: true });
   if (session instanceof NextResponse) return session;
   const rl = rateLimit(`privacy-export:${session.tenantId}`, { capacity: 3, refillPerSec: 1 / 1200 });
   if (!rl.ok) return NextResponse.json({ error: "You've just downloaded your data. Try again in a few minutes." }, { status: 429, headers: { "retry-after": String(rl.retryAfterSec) } });
@@ -23,7 +24,7 @@ export async function GET() {
       headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="wonderjobs-data-${data.exportedAt.slice(0, 10)}.json"`, "cache-control": "no-store" },
     });
   } catch (e) {
-    console.error("[privacy] export failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("privacy export failed", e);
     return NextResponse.json({ error: "Your data couldn't be gathered just now. Try again in a minute." }, { status: 500 });
   }
 }

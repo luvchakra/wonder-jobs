@@ -13,6 +13,7 @@ const FIELDS: { key: Exclude<keyof SafeguardSettings, "enabled">; label: string;
   { key: "limitMb", label: "Database limit (ADB)", hint: "The application database's plan size: 500 on Free, 8000 on Pro.", unit: "MB" },
   { key: "dataLimitMb", label: "DDB limit", hint: "Each module's DDB plan size, for its headroom on Databases.", unit: "MB" },
   { key: "alertPercent", label: "Alert at", hint: "Overview warns past this share of the limit.", unit: "%" },
+  { key: "listingMaxAgeWeeks", label: "Remove listings posted more than", hint: "In every module with postings; saved, applied or responded ones stay, and so do events still to come.", unit: "weeks" },
   { key: "staleDays", label: "Remove listings not seen for", hint: "WorksLake listings no source has shown since; saved or applied ones stay.", unit: "days" },
   { key: "gatewayMaxPerSource", label: "Gateway listings per source", hint: "Newest kept; older ones beyond this go.", unit: "max" },
   { key: "prospectMaxPerSource", label: "Prospect rows per source", hint: "A source's rows in the businesses or channels dataset, counted apart from its listings.", unit: "max" },
@@ -50,7 +51,7 @@ export default function StoragePage() {
     setBusy("run");
     const r = await adminFetch<{ run: SafeguardRun }>("storage", { method: "POST", body: JSON.stringify({ run: true }) });
     setBusy(null);
-    if (r.ok) toast.success("Done", `${num(r.data.run.opportunitiesDeleted)} stale listings and ${num(r.data.run.gatewayDeleted)} gateway listings removed${r.data.run.error ? `; ${r.data.run.error}` : ""}.`);
+    if (r.ok) toast.success("Done", `${num(r.data.run.opportunitiesDeleted)} stale listings and ${num(r.data.run.gatewayDeleted)} gateway listings removed${r.data.run.agedOut ? ` (${num(r.data.run.agedOut)} past the age limit)` : ""}${r.data.run.error ? `; ${r.data.run.error}` : ""}.`);
     else toast.error("Couldn't run", r.error.message);
     reload();
   };
@@ -74,7 +75,7 @@ export default function StoragePage() {
         )}
         {data.lastRun && (
           <p className="mt-3 text-[12px] text-ink-3">
-            Last pass {new Date(data.lastRun.at).toLocaleString()}: {num(data.lastRun.opportunitiesDeleted)} stale listings removed ({num(data.lastRun.opportunitiesKept)} kept, saved or applied), {num(data.lastRun.gatewayDeleted)} gateway listings removed{data.lastRun.error ? ` · ${data.lastRun.error}` : ""}.
+            Last pass {new Date(data.lastRun.at).toLocaleString()}: {num(data.lastRun.opportunitiesDeleted)} stale listings removed ({num(data.lastRun.opportunitiesKept)} kept, saved or applied), {num(data.lastRun.gatewayDeleted)} gateway listings removed{data.lastRun.agedOut ? `, ${num(data.lastRun.agedOut)} of them past the age limit` : ""}{data.lastRun.error ? ` · ${data.lastRun.error}` : ""}.
           </p>
         )}
       </Panel>

@@ -8,13 +8,14 @@ import { sha256Hex } from "../crypto";
 import { recordServerAudit } from "../audit";
 import { isErased } from "../privacy/records";
 import { tenantCreatedAt } from "../supabase";
-import { BILLING_PROVIDER_IDS, missingBillingEnv, razorpayConfig, stripeConfig } from "./config";
+import { BILLING_PROVIDER_IDS, missingBillingEnv, onTestKeys, razorpayConfig, stripeConfig } from "./config";
 import { loadBillingKeys } from "./credentials";
 import { entryFor } from "./ledger";
 import { automaticDiscount, hasActivePromotionCode } from "./live";
 import { razorpayCancelAtCycleEnd, razorpayCancelNow, razorpayCreateOrder, razorpayOrder, razorpayPlan, razorpaySubscribe, razorpaySubscriptionStatus, verifyRazorpayCheckout, verifyRazorpayOrder, verifyRazorpaySignature } from "./razorpay";
 import { addMonth, isPrepaid, prepaidRef, prepaidStart } from "@/domain/billing/prepaid";
 import { billingStore, currentSubscription } from "./store";
+import { settleCourseOrder } from "../skillup/purchaseStore";
 import { ProviderError, describeProviderError, stripeCheckout, stripePortal, stripePrice, stripeSubscriptionStatus, verifyStripeSignature } from "./stripe";
 
 /**
@@ -104,7 +105,7 @@ export async function entitlement(tenantId: string): Promise<Entitlement> {
     const test = await readTestPlan(tenantId).catch(() => undefined);
     // A real subscription always wins; a testing plan only fills in where nothing is paid for.
     if (test && paid.plan === "free" && !paid.subscription && (test.byAdmin || !(await paymentsLive(config)))) return { plan: test.plan, reason: `Testing ${config.plans[test.plan]?.label ?? test.plan} — no payment` };
-    // The launch gift: nothing paid for (or a paid plan ended), so the first month is on the gift's plan, free.
+    // The launch gift: nothing paid for (or a paid plan ended), so the account is on the gift's plan, free, until the gift ends.
     if (paid.plan === "free") {
       const gift = config.launchGift ?? DEFAULT_LAUNCH_GIFT;
       const until = gift.on ? launchGiftUntil(gift, (await tenantCreatedAt(tenantId)) ?? undefined) : null;
@@ -138,7 +139,7 @@ export type CheckoutStart =
   /** Standard Checkout: one order for one paid month; the amount is the plan's own price, set on the server. */
   | { provider: "razorpay"; mode: "order"; orderId: string; amount: number; currency: string; keyId: string; planLabel: string };
 
-export async function startCheckout(input: { tenantId: string; email?: string; provider: BillingProviderId; origin: string; plan?: PaidPlanId }): Promise<CheckoutStart> {
+export async function startCheckout(input: { tenantId: string; email?: string; provider: BillingProviderId; origin: string; plan?: PaidPlanId; /** A platform admin, who may try the provider's test keys. */ admin?: boolean }): Promise<CheckoutStart> {
   const { tenantId, provider, origin } = input;
   const plan: PaidPlanId = input.plan ?? "pro";
   // During the launch gift no plan can be bought: it opens the day the gift ends (owner, 2026-12-03). Plan & billing
@@ -148,6 +149,7 @@ export async function startCheckout(input: { tenantId: string; email?: string; p
   await loadBillingKeys();
   const missing = missingBillingEnv(provider);
   if (missing.length) throw new BillingError("This payment provider isn't set up on this deployment yet", 503);
+  if (!input.admin && onTestKeys(provider)) throw new BillingError("Paid plans aren't open yet. Nothing was charged.", 503);
   const config = await getPlansConfig();
   const ref = config.priceRefs[plan][provider];
   const prepaid = provider === "razorpay" && !ref;
@@ -261,7 +263,11 @@ export async function handleWebhook(provider: BillingProviderId, rawBody: string
     // Razorpay's `x-razorpay-event-id` header is NOT covered by its signature, so it can't be the
     // idempotency key: a captured body replayed under a fresh header id would count as new. The signed
     // body's hash is the key instead — a genuine redelivery carries the identical body.
-    event = fromRazorpayEvent(safeJson(rawBody), `body:${sha256Hex(rawBody)}`);
+    const body = safeJson(rawBody);
+    // A Skill Up course's order isn't a subscription: Razorpay is asked about it, and its purchase is settled from that.
+    const course = courseOrderOf(body);
+    if (course) return { status: 200, body: { received: true, outcome: await settleCourseOrder(course) } };
+    event = fromRazorpayEvent(body, `body:${sha256Hex(rawBody)}`);
   }
   if (!event.eventId) return { status: 400, body: { received: false, error: "Event has no id" } };
   return ingest(event, sha256Hex(rawBody));
@@ -273,6 +279,13 @@ function safeJson(s: string): unknown {
   } catch {
     return {};
   }
+}
+
+/** The order id of an `order.paid` event for a Skill Up course. */
+function courseOrderOf(body: unknown): string | undefined {
+  const b = body as { event?: unknown; payload?: { order?: { entity?: { id?: unknown; notes?: { course?: unknown } } } } } | null;
+  const order = b?.event === "order.paid" ? b.payload?.order?.entity : undefined;
+  return typeof order?.id === "string" && typeof order.notes?.course === "string" ? order.id : undefined;
 }
 
 /** Ledger first, then apply. Re-applying a duplicate is harmless and repairs a crash between the two writes. */

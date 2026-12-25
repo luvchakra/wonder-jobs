@@ -2339,4 +2339,200 @@ grant all on wonderjobs.network_community_photos to service_role;
 notify pgrst, 'reload schema';
 `,
   },
+  {
+    name: "0063_contact_messages_tenant_idx.sql",
+    sql: `-- Send feedback (owner, 2026-12-23) keeps members' feedback in contact_messages and lists each member their own:
+-- an index for that read, and for account export and deletion, which filter by the same column.
+create index if not exists contact_messages_tenant_idx on wonderjobs.contact_messages (tenant_id, created_at desc);
+`,
+  },
+  {
+    name: "0064_network_threads_href_idx.sql",
+    sql: `-- Discussions about a course (owner, 2026-12-23: communities linked with Find and courses): the course page reads the
+-- discussions that carry it, by \`href\`. Most discussions carry nothing, so the index leaves those out.
+create index if not exists network_threads_href_idx on wonderjobs.network_threads (href, last_activity_at desc) where href is not null;
+`,
+  },
+  {
+    name: "0065_portfolios.sql",
+    sql: `-- Portfolio pages (owner, 2026-12-23: "make this as a shareable portfolio page, showing your resume and achievements").
+--   portfolios      — one per member: the draft (their choices) and, once they publish, a copy of exactly what the page
+--                     shows. Anything hidden is never in the published copy. \`slug\` is the live address (/p/<slug>).
+--   portfolio_media — the pictures a member adds to their work, encrypted, metadata stripped (server/portfolio/).
+-- Both go with the tenant row.
+create table if not exists wonderjobs.portfolios (
+  tenant_id text primary key references wonderjobs.tenants(id) on delete cascade,
+  id text not null unique,
+  slug text unique,
+  draft jsonb not null,
+  published jsonb,
+  published_hash text,
+  open_to text not null default 'public' check (open_to in ('public', 'network', 'connections')),
+  indexable boolean not null default false,
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists wonderjobs.portfolio_media (
+  id text primary key,
+  tenant_id text not null references wonderjobs.tenants(id) on delete cascade,
+  mime text not null,
+  ciphertext text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists portfolio_media_tenant_idx on wonderjobs.portfolio_media (tenant_id, created_at desc);
+alter table wonderjobs.portfolios enable row level security;
+alter table wonderjobs.portfolio_media enable row level security;
+revoke all on wonderjobs.portfolios from anon, authenticated;
+revoke all on wonderjobs.portfolio_media from anon, authenticated;
+grant all on wonderjobs.portfolios to service_role;
+grant all on wonderjobs.portfolio_media to service_role;
+notify pgrst, 'reload schema';
+`,
+  },
+  {
+    name: "0066_course_purchases.sql",
+    sql: `-- Skill Up courses sold one at a time (owner, 2026-12-23: "take cue from Udemy to implement the course charging model").
+-- One row per Razorpay order: the course, what was charged, and where it stands. A member owns a course while a row of
+-- theirs is paid and not refunded. Server-only like every table: RLS on, nothing granted to anon/authenticated, every
+-- member read filtered by tenant in application code. The row goes with the account; the money stays in billing_ledger.
+create table if not exists wonderjobs.course_purchases (
+  order_id text primary key,
+  tenant_id text not null references wonderjobs.tenants(id) on delete cascade,
+  course text not null,
+  -- Paise (the currency's smallest unit): the course's full price, and what this order charges.
+  list_amount bigint not null check (list_amount > 0),
+  amount bigint not null check (amount > 0),
+  currency text not null,
+  coupon text,
+  -- Made with Razorpay's test keys: no money moved.
+  test boolean not null default false,
+  status text not null check (status in ('created', 'expired', 'paid', 'refund_requested', 'refund_declined', 'refunding', 'refunded')),
+  payment_id text,
+  refund_id text,
+  refund_reason text,
+  -- Lessons opened of the course's lessons when the refund was asked for.
+  lessons_opened integer,
+  lessons_total integer,
+  created_at text not null,
+  paid_at text,
+  refund_requested_at text,
+  refunded_at text
+);
+create index if not exists course_purchases_tenant_idx on wonderjobs.course_purchases (tenant_id, course);
+create index if not exists course_purchases_status_idx on wonderjobs.course_purchases (status, created_at desc);
+create index if not exists course_purchases_coupon_idx on wonderjobs.course_purchases (coupon) where coupon is not null;
+alter table wonderjobs.course_purchases enable row level security;
+revoke all on wonderjobs.course_purchases from anon, authenticated;
+grant all on wonderjobs.course_purchases to service_role;
+notify pgrst, 'reload schema';
+`,
+  },
+  {
+    name: "0067_application_file_size.sql",
+    sql: `-- Résumé files uploaded on careers pages (WORKS-36, 2026-12-24). Anyone can apply there without an account, so what
+-- they may store in a day is limited: the check reads the newest files' sizes and times, never the files.
+-- Additive: one column (null on files kept before it) and one index.
+alter table wonderjobs.job_application_files add column if not exists size_bytes integer;
+create index if not exists job_application_files_created_idx on wonderjobs.job_application_files (created_at desc);
+notify pgrst, 'reload schema';
+`,
+  },
+  {
+    name: "0068_sign_in_emails.sql",
+    sql: `-- Sign-in emails (WJ-1370, WJ-1371).
+-- 1. What was asked for lately, so robots can't use up the emails members need to sign in. Addresses and networks are
+--    kept only as keyed hashes, for two days.
+create table if not exists wonderjobs.sign_in_emails (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  address_hash text not null,
+  network_hash text not null,
+  -- Sent to an address with no confirmed account: these have their own ceiling, so they never use up members' emails.
+  newcomer boolean not null
+);
+create index if not exists sign_in_emails_at_idx on wonderjobs.sign_in_emails (at desc);
+alter table wonderjobs.sign_in_emails enable row level security;
+revoke all on wonderjobs.sign_in_emails from anon, authenticated;
+grant all on wonderjobs.sign_in_emails to service_role;
+
+-- Whether one more sign-in email may be asked for, counted in the same step: 'ok', or which limit is reached.
+create or replace function wonderjobs.sign_in_email_check(p_kind text, p_email text, p_address text, p_network text, p_address_hour int, p_network_hour int, p_newcomer_hour int, p_newcomer_day int)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  is_member boolean;
+  is_newcomer boolean;
+begin
+  -- One at a time, so requests sent together can't all pass on the same count.
+  perform pg_advisory_xact_lock(hashtext('wonderjobs.sign_in_emails'));
+  delete from wonderjobs.sign_in_emails where at < now() - interval '2 days';
+  if (select count(*) from wonderjobs.sign_in_emails where at > now() - interval '1 hour' and address_hash = p_address) >= p_address_hour then return 'address'; end if;
+  if (select count(*) from wonderjobs.sign_in_emails where at > now() - interval '1 hour' and network_hash = p_network) >= p_network_hour then return 'network'; end if;
+  select bool_or(u.email_confirmed_at is not null) into is_member from auth.users u where lower(u.email) = lower(p_email);
+  -- A password reset for an address with no account sends nothing, so it doesn't count against newcomers.
+  is_newcomer := case when p_kind = 'recover' then is_member is false else is_member is not true end;
+  if is_newcomer then
+    if (select count(*) from wonderjobs.sign_in_emails where at > now() - interval '1 hour' and newcomer) >= p_newcomer_hour then return 'newcomers'; end if;
+    if (select count(*) from wonderjobs.sign_in_emails where at > now() - interval '1 day' and newcomer) >= p_newcomer_day then return 'newcomers'; end if;
+  end if;
+  insert into wonderjobs.sign_in_emails (address_hash, network_hash, newcomer) values (p_address, p_network, is_newcomer);
+  return 'ok';
+end
+$$;
+revoke all on function wonderjobs.sign_in_email_check(text, text, text, text, int, int, int, int) from public, anon, authenticated;
+grant execute on function wonderjobs.sign_in_email_check(text, text, text, text, int, int, int, int) to service_role;
+
+-- 2. A changed sign-in email is carried to the member's own rows that hold the old one, so their applications and
+--    requests stay theirs (some are looked up by email), companies' emails reach them, and erasure finds everything.
+--    Sign-in never depends on it: a row that can't be changed is left as it was.
+create or replace function wonderjobs.sign_in_email_changed()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  was text := lower(old.email);
+  now_is text := lower(new.email);
+  r record;
+begin
+  if coalesce(was, '') = '' or coalesce(now_is, '') = '' or was = now_is then return new; end if;
+  -- Row by row: one that clashes (someone applied to the same job from the new address before) doesn't stop the rest.
+  for r in select id from wonderjobs.job_applications where applicant_tenant = new.id::text and lower(email) = was loop
+    begin
+      update wonderjobs.job_applications set email = now_is where id = r.id;
+    exception when others then raise warning 'sign-in email not carried to application %: %', r.id, sqlerrm;
+    end;
+  end loop;
+  for r in select id from wonderjobs.responses where responder_tenant = new.id::text and lower(email) = was loop
+    begin
+      update wonderjobs.responses set email = now_is where id = r.id;
+    exception when others then raise warning 'sign-in email not carried to response %: %', r.id, sqlerrm;
+    end;
+  end loop;
+  begin
+    update wonderjobs.hiring_members set email = now_is where tenant_id = new.id::text and lower(email) = was;
+    -- Courses an admin opened to chosen people, listed by email.
+    update wonderjobs.app_state
+      set state = replace(state::text, to_json(was)::text, to_json(now_is)::text)::jsonb, version = version + 1, updated_at = now()
+      where tenant_id = '__platform__' and store = 'wj.courses' and position(to_json(was)::text in state::text) > 0;
+  exception when others then raise warning 'sign-in email not carried to teams or courses: %', sqlerrm;
+  end;
+  return new;
+exception when others then
+  raise warning 'sign-in email change not carried: %', sqlerrm;
+  return new;
+end
+$$;
+revoke all on function wonderjobs.sign_in_email_changed() from public, anon, authenticated;
+drop trigger if exists wonderjobs_sign_in_email_changed on auth.users;
+create trigger wonderjobs_sign_in_email_changed after update of email on auth.users
+  for each row when (old.email is distinct from new.email) execute function wonderjobs.sign_in_email_changed();
+notify pgrst, 'reload schema';
+`,
+  },
 ];

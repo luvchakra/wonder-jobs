@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "23 22 * * 0" # Mondays 03:53 IST
   workflow_dispatch:
+    inputs:
+      key:
+        description: "Instead of the probes, test one key and run its sources once, as Admin → Keys does (e.g. jsearch)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -48,4 +53,5 @@ jobs:
           SECRET_ENCRYPTION_KEY: ${{ secrets.SECRET_ENCRYPTION_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://works.wonderapps.biz' }}
           WJ_COVERAGE_BUDGET_MIN: "40"
+          WJ_KEY_RUN: ${{ inputs.key }}
         run: node apps/web/scripts/search-coverage.mjs

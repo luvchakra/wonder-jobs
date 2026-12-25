@@ -13,7 +13,7 @@ export const needsConfirm = (e: unknown) => (e as { status?: number }).status ==
  * One press that reaches another person, gated like every one: it runs at once when the setting is Automatic, shows what
  * goes first when it is Ask me, and is off when it is Off (resolveCapability; the server checks it again and fails
  * closed, answering 409 when the browser's copy said Automatic but the saved one says Ask me). Shared by every module
- * whose presses reach someone (Co-founders, Buy, Sell & Rent): `settings` is the module's own You page to turn it on.
+ * whose presses reach someone (Co-founders, Buy & Sell): `settings` is the module's own You page to turn it on.
  */
 export function Act({ capability, label, review, run, done, settings, variant = "primary", size, full, icon }: { capability: Capability; label: string; /** What goes, in a sentence or two: shown before sending when the setting is Ask me. */ review: React.ReactNode; run: (confirmed: boolean) => Promise<unknown>; done?: string; settings: { href: string; label: string }; variant?: ButtonProps["variant"]; size?: ButtonProps["size"]; full?: boolean; icon?: React.ReactNode }) {
   const policy = useAutomationStore((s) => s.policy);

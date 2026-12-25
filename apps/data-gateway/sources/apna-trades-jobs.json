@@ -10,7 +10,7 @@
     "IN"
   ],
   "permission": "terms_permit",
-  "permissionEvidence": "terms pending: confirm apna's terms allow reuse of its job listings. Checked 2026-11-29: robots.txt allows these paths; its driver, delivery, warehouse, electrician, nurse, pharmacist, hotel, retail, bank, insurance and legal job pages link /job/<city>/<title>-<id> pages, each with a schema.org JobPosting (the employer as hiringOrganization, datePosted, jobLocation, baseSalary).",
+  "permissionEvidence": "terms pending: apna's terms (read 2026-12-24, apna.co/terms-and-conditions) don't allow it without written consent: no \"robot, spider, other automated device … to monitor or copy the Platform\"; ask apna. Checked 2026-11-29: robots.txt allows these paths; its driver, delivery, warehouse, electrician, nurse, pharmacist, hotel, retail, bank, insurance and legal job pages link /job/<city>/<title>-<id> pages, each with a schema.org JobPosting (the employer as hiringOrganization, datePosted, jobLocation, baseSalary).",
   "termsReviewed": true,
   "robotsReviewed": true,
   "redistributionAllowed": true,

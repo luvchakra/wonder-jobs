@@ -10,6 +10,7 @@ import {
   ChevronDown,
   CreditCard,
   Database,
+  GraduationCap,
   LayoutDashboard,
   Menu,
   Search,
@@ -37,8 +38,9 @@ const LAKE = "/platform/jobs-lake";
 /**
  * The WonderWorks admin rail (owner, 2026-11-02: "rename, reorganize, merge based on new design. make it generic
  * WonderWorks design, instead of jobs specific terms. keep the menus to minimum while not losing any function").
- * Two sections. Data: where listings come from (Sources), what they are (Listings), and who offers them
- * (Organisations: companies, schools, practices, organisers, shops). Platform: keeping it running (Operations),
+ * Overview also holds Feedback (what members and visitors wrote to us). Three sections. Data: where listings come from (Sources), what they are (Listings), and who offers them
+ * (Organisations: companies, schools, practices, organisers, shops). Learning: Skill Up's courses and
+ * their tests (owner, 2026-12-23: "add section for managing courses") and how they're used (Analytics). Platform: keeping it running (Operations),
  * money (Billing) and settings. Pages that belong to another page are reached from it (SUB_PAGES), not the rail:
  * Add a source from Sources and Import, Storage limits from Databases; DDBs (each module's own data database) are under Sources. Alerts are on Health,
  * source credentials on Source keys, and the WorksLake protocol under Feature switches. Paths keep their old names (`/platform/jobs-lake/...`); only what people read changed.
@@ -48,7 +50,10 @@ export const ADMIN_MENUS: AdminMenu[] = [
     id: "overview",
     label: "Overview",
     icon: LayoutDashboard,
-    links: [{ href: LAKE, label: "Overview" }],
+    links: [
+      { href: LAKE, label: "Overview" },
+      { href: `${LAKE}/feedback`, label: "Feedback" },
+    ],
   },
   {
     id: "sources",
@@ -83,6 +88,18 @@ export const ADMIN_MENUS: AdminMenu[] = [
       { href: `${LAKE}/companies`, label: "Directory" },
       { href: "/platform/companies", label: "Verification" },
       { href: `${LAKE}/ratings`, label: "Ratings" },
+    ],
+  },
+  {
+    id: "courses",
+    section: "Learning",
+    label: "Courses",
+    icon: GraduationCap,
+    links: [
+      { href: `${LAKE}/courses`, label: "All courses" },
+      { href: `${LAKE}/course-sales`, label: "Sales & coupons" },
+      { href: `${LAKE}/skill-up`, label: "Tests & exams" },
+      { href: `${LAKE}/learning-analytics`, label: "Analytics" },
     ],
   },
   {

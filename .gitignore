@@ -1,5 +1,5 @@
 # dependencies
-node_modules/
+node_modules
 .pnp
 .pnp.*
 
@@ -41,3 +41,7 @@ apps/browser-worker/dist
 
 # extension store packages
 dist/
+
+# Local Supabase (the E2E tests' throwaway database)
+apps/web/supabase/.branches/
+apps/web/supabase/.temp/

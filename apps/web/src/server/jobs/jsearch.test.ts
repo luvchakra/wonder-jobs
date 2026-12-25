@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bestApply, countryOf, dailyMax, DailyLimitError, fetchJSearch, jsearchRequests, rawFromJSearch, takeDaily, type CapStore, type JSearchJob } from "./jsearch";
+import { bestApply, countryOf, dailyMax, DailyLimitError, fetchJSearch, monthlyMax, MonthlyLimitError, jsearchRequests, rawFromJSearch, takeDaily, type CapStore, type JSearchJob, JSEARCH_SEARCH_URL } from "./jsearch";
 import { probeFor } from "@/server/jobslake/keyTest";
 import { BUILTIN_SOURCES } from "@/server/jobslake/registry";
 import { NEVER_FOR_API } from "@/server/jobslake/developer";
@@ -56,6 +56,8 @@ describe("JSearch: where it's asked", () => {
     expect(new URL(reqs[0].url).host).toBe("jsearch.p.rapidapi.com");
     expect(q.get("query")).toBe("backend engineer in Bengaluru or Pune");
     expect(q.get("country")).toBe("in");
+    expect(new URL(reqs[0].url).pathname).toBe("/search-v2");
+    expect(q.get("page")).toBeNull();
     expect(q.get("num_pages")).toBe("1");
     expect(q.get("date_posted")).toBe("month");
   });
@@ -64,7 +66,7 @@ describe("JSearch: where it's asked", () => {
     const now = Date.parse("2026-11-05T12:00:00Z");
     const [r] = jsearchRequests({ query: "designer", locations: ["Remote", "Mumbai"], since: "2026-11-04T12:00:00Z" }, now);
     const q = new URL(r.url).searchParams;
-    expect(q.get("date_posted")).toBe("today");
+    expect(q.get("date_posted")).toBe("3days");
     expect(q.get("work_from_home")).toBe("true");
   });
 });
@@ -89,6 +91,11 @@ describe("JSearch: listings", () => {
     });
   });
 
+  it("reads v2's answer, where the listings are in data.jobs", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ status: "OK", data: { jobs: [job()], cursor: "c" } }), { status: 200 })));
+    expect(await fetchJSearch("jsearch", { query: "backend engineer", locations: ["Bengaluru"] }, "rk", async () => {})).toHaveLength(1);
+  });
+
   it("drops a listing with no way to apply, and reads a board-only one as the board's", () => {
     expect(rawFromJSearch(job({ job_apply_link: null, apply_options: [] }))).toBeNull();
     const board = rawFromJSearch(job({ apply_options: null, job_salary_period: null }))!;
@@ -104,16 +111,27 @@ describe("JSearch: daily cap", () => {
     await expect(takeDaily(2, 3, store, day1)).rejects.toBeInstanceOf(DailyLimitError);
     await expect(takeDaily(2, 3, store, day1)).rejects.toThrow(/^Daily limit reached/);
     await takeDaily(1, 3, store, day1);
-    expect(store.doc).toEqual({ day: "2026-11-05", used: 3 });
+    expect(store.doc).toEqual({ day: "2026-11-05", used: 3, month: "2026-11", monthUsed: 3 });
     await takeDaily(3, 3, store, new Date("2026-11-06T00:01:00Z"));
-    expect(store.doc).toEqual({ day: "2026-11-06", used: 3 });
+    expect(store.doc).toEqual({ day: "2026-11-06", used: 3, month: "2026-11", monthUsed: 6 });
   });
 
-  it("defaults to 150 a day; JSEARCH_DAILY_MAX overrides it", () => {
-    expect(dailyMax({})).toBe(150);
+  it("stops at the month's cap too, starts again on the 1st, and reads a document from before the monthly cap", async () => {
+    const store = memoryCap();
+    store.doc = { day: "2026-12-21", used: 10 };
+    await takeDaily(4, 10, store, new Date("2026-12-24T10:00:00Z"), 5);
+    await expect(takeDaily(2, 10, store, new Date("2026-12-25T10:00:00Z"), 5)).rejects.toBeInstanceOf(MonthlyLimitError);
+    await takeDaily(2, 10, store, new Date("2027-01-01T00:01:00Z"), 5);
+    expect(store.doc).toEqual({ day: "2027-01-01", used: 2, month: "2027-01", monthUsed: 2 });
+  });
+
+  it("defaults to 20 a day and 190 a month, inside the free plan's 200; the variables override them", () => {
+    expect(dailyMax({})).toBe(20);
+    expect(monthlyMax({})).toBe(190);
+    expect(monthlyMax({ JSEARCH_MONTHLY_MAX: "9000" })).toBe(9000);
     expect(dailyMax({ JSEARCH_DAILY_MAX: "40" })).toBe(40);
     expect(dailyMax({ JSEARCH_DAILY_MAX: "0" })).toBe(0);
-    expect(dailyMax({ JSEARCH_DAILY_MAX: "lots" })).toBe(150);
+    expect(dailyMax({ JSEARCH_DAILY_MAX: "lots" })).toBe(20);
   });
 
   it("asks nothing when the cap is spent, and nothing without a key", async () => {
@@ -141,6 +159,28 @@ describe("JSearch: daily cap", () => {
   });
 });
 
+describe("JSearch: refusals", () => {
+  const answer = (status: number, body: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status })));
+  const ask = () => fetchJSearch("jsearch", { query: "engineer", locations: ["Pune"] }, "secret-key", async () => {});
+
+  it("a refused key needs setup, with RapidAPI's own reason and never the key", async () => {
+    answer(403, JSON.stringify({ message: "You are not subscribed to this API. (secret-key)" }));
+    const e = (await ask().catch((x: unknown) => x)) as Error & { code?: string };
+    expect(e.code).toBe("SOURCE_NEEDS_SETUP");
+    expect(e.message).toContain("You are not subscribed to this API.");
+    expect(e.message).not.toContain("secret-key");
+  });
+
+  it("any other failure is a failure, quoting only a JSON message", async () => {
+    answer(429, JSON.stringify({ message: "Too many requests" }));
+    await expect(ask()).rejects.toThrow("JSearch responded 429: Too many requests");
+    answer(404, JSON.stringify({ message: "Endpoint '/search' does not exist" }));
+    await expect(ask()).rejects.toThrow(/no longer has the address we ask \(404.*The key is fine/);
+    answer(502, "<html>Bad gateway</html>");
+    await expect(ask()).rejects.toThrow(/^JSearch responded 502$/);
+  });
+});
+
 describe("JSearch: registry", () => {
   it("is an On-search Jobs source, asked once per search, needing its key, with terms pending, never for API keys", () => {
     const s = BUILTIN_SOURCES.find((x) => x.id === "jsearch")!;
@@ -150,7 +190,8 @@ describe("JSearch: registry", () => {
     expect(NEVER_FOR_API.has("jsearch")).toBe(true);
     const probe = probeFor("JSEARCH_API_KEY")!;
     const req = probe.request(() => "rk");
-    expect(new URL(req.url).host).toBe("jsearch.p.rapidapi.com");
+    // Test asks the same address a search does, so it can't pass while searches fail.
+    expect(req.url.split("?")[0]).toBe(JSEARCH_SEARCH_URL);
     expect(req.init?.headers).toMatchObject({ "X-RapidAPI-Key": "rk" });
   });
 });

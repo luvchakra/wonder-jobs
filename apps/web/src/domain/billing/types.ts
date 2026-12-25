@@ -52,6 +52,8 @@ export type BillingEventKind =
   | "subscription_canceled"
   | "payment_succeeded"
   | "payment_failed"
+  /** Money given back (a Skill Up course). */
+  | "refund"
   /** Recorded by the daily reconciliation when the provider and our record disagree. */
   | "reconciled"
   /** Anything we receive but don't act on is still ledgered, so the record is complete. */

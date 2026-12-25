@@ -4,7 +4,7 @@ import fs from "node:fs";
 
 const shop = { id: 11139747905729, title: "Hand-block printed cushion cover", handle: "hand-block-printed-cushion-cover", vendor: "Rangsutra", product_type: "Cushion Cover", published_at: "2026-10-20T10:00:00+05:30", body_html: "<p>Cotton, <b>hand-block</b> printed by artisans.</p>", variants: [{ price: "650.00", compare_at_price: "0.00", available: true }], images: [{ src: "https://cdn.shopify.com/s/files/1/0001/img.jpg?v=1" }] };
 
-// Every shop catalogue in sources/ (a file named <shop>-products.json): Buy, Sell & Rent's reviewed Shopify feeds.
+// Every shop catalogue in sources/ (a file named <shop>-products.json): Buy & Sell's reviewed Shopify feeds.
 const dir = new URL("../sources/", import.meta.url);
 const names = fs.readdirSync(dir).filter((f) => f.endsWith("-products.json")).map((f) => f.slice(0, -5));
 const read = (name) => JSON.parse(fs.readFileSync(new URL(`${name}.json`, dir), "utf8"));
@@ -16,7 +16,7 @@ test("the shop catalogues are all there", () => {
 });
 
 for (const name of names) {
-  test(`${name}: a reviewed Shopify catalogue for Buy, Sell & Rent`, async () => {
+  test(`${name}: a reviewed Shopify catalogue for Buy & Sell`, async () => {
     const { validateSource, normalizeAll } = await import("../src/core.mjs");
     const def = read(name);
     // Only a business's own catalogue, in this module alone, with the terms question recorded for the owner.

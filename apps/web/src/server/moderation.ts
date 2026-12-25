@@ -10,7 +10,8 @@
  *   at its source: "delete" removes it from WonderWorks for good.
  *
  * State lives in the platform's own document (`wj.moderation`), read through a short in-memory cache; it holds listing
- * ids and reasons only, never a reporter.
+ * ids and reasons, and the ids of reported people, posts and messages an admin decided on (server/memberReports.ts); never
+ * a reporter.
  */
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
@@ -35,9 +36,16 @@ export interface ModerationEntry {
   reason?: string;
   at: string;
 }
+/** An admin's decision on a reported person, post or message: reviewed, and whether a post is hidden (false) or shown. */
+export interface MemberDecision {
+  by: string;
+  at: string;
+  shown?: boolean;
+}
 export interface ModerationState {
   threshold: number;
   entries: Record<string, ModerationEntry>;
+  members: Record<string, MemberDecision>;
 }
 
 /** The audit trail (WorksLake's), loaded lazily: the search core imports this file to filter what it serves. */
@@ -53,7 +61,7 @@ const TTL = 30_000;
 export async function moderationState(now = Date.now()): Promise<ModerationState> {
   if (cache && now - cache.at < TTL) return cache.state;
   const raw = (await stateStore.get(PLATFORM_TENANT, KEY).catch(() => undefined))?.state as Partial<ModerationState> | undefined;
-  const state: ModerationState = { threshold: clampThreshold(raw?.threshold), entries: raw?.entries && typeof raw.entries === "object" ? raw.entries : {} };
+  const state: ModerationState = { threshold: clampThreshold(raw?.threshold), entries: raw?.entries && typeof raw.entries === "object" ? raw.entries : {}, members: raw?.members && typeof raw.members === "object" ? raw.members : {} };
   cache = { at: now, state };
   return state;
 }
@@ -61,6 +69,14 @@ export async function moderationState(now = Date.now()): Promise<ModerationState
 async function save(state: ModerationState) {
   await stateStore.put(PLATFORM_TENANT, KEY, state);
   cache = { at: Date.now(), state };
+}
+
+/** Decisions on reported people, posts and messages, by `<module>:<kind>:<id>`. `fresh` skips the cache. */
+export const memberDecisions = async (fresh = false): Promise<Record<string, MemberDecision>> => (await moderationState(fresh ? Date.now() + TTL : Date.now())).members;
+
+export async function saveMemberDecisions(change: (had: Record<string, MemberDecision>) => Record<string, MemberDecision>): Promise<void> {
+  const state = await moderationState(Date.now() + TTL);
+  await save({ ...state, members: change(state.members) });
 }
 
 export function clampThreshold(v: unknown): number {
@@ -114,6 +130,9 @@ export async function setListingAction(by: string, module: string, listingId: st
   const entry: ModerationEntry = { module, listingId, ...(title || state.entries[key]?.title ? { title: (title || state.entries[key]?.title)!.slice(0, 160) } : {}), action, by, ...(reason.trim() ? { reason: reason.trim().slice(0, 500) } : {}), at: new Date().toISOString() };
   state.entries[key] = entry;
   await save(state);
+  // Buy & Sell also marks a listing three people reported on its own row: showing it again takes that off.
+  const post = action === "restored" ? postOf(module, listingId) : null;
+  if (post?.table === "marketplace_listings") await table<MarketRow>("marketplace_listings").update({ id: post.id, state: "hidden" }, { state: "open" });
   await audit(by, `listing.${action}`, undefined, { module, listingId, reason: entry.reason });
   return entry;
 }
@@ -132,7 +151,7 @@ export async function setThreshold(by: string, threshold: number): Promise<numbe
 const SHARED_TABLE_MODULES = new Set(["internships", "teaching", "services", "therapists", "events", "scholarships"]);
 
 type SharedRow = { id: string; module: string; org_id: string; title: string };
-type MarketRow = { id: string; seller_tenant: string; title: string };
+type MarketRow = { id: string; seller_tenant: string; title: string; state: string };
 type JobRow = { id: string; org_id: string; title: string };
 
 /** Jobs' id for a job a company posted on WonderWorks (server/careers.ts, the "WonderWorks employers" source). */
@@ -208,13 +227,17 @@ export interface ModerationRow {
   posted: boolean;
 }
 
+/** Buy & Sell's own Report files a listing under its bare id; Find and every action here know it as `mk_<id>`. */
+const findIdOf = (module: string, id: string) => (module === "marketplace" && !id.startsWith("mk_") ? `mk_${id}` : id);
+
 /** Every reported or acted-on listing, newest first: the report count and reasons (never who), and any decision. */
 export async function moderationQueue(): Promise<{ threshold: number; rows: ModerationRow[] }> {
   const [state, all] = await Promise.all([moderationState(Date.now() + TTL), reports().find({ subject_kind: "listing" } as Partial<ReportRow>, { order: "created_at", desc: true, limit: 2000 })]);
   const rows = new Map<string, ModerationRow>();
   for (const r of all) {
-    const key = entryKey(r.module, r.subject_id);
-    const row = rows.get(key) ?? { module: r.module, listingId: r.subject_id, reports: 0, reasons: {}, posted: !!postOf(r.module, r.subject_id) };
+    const listingId = findIdOf(r.module, r.subject_id);
+    const key = entryKey(r.module, listingId);
+    const row = rows.get(key) ?? { module: r.module, listingId, reports: 0, reasons: {}, posted: !!postOf(r.module, listingId) };
     const seen = (row as ModerationRow & { _who?: Set<string> })._who ?? new Set<string>();
     if (!seen.has(r.reporter_tenant)) {
       seen.add(r.reporter_tenant);

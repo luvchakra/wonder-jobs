@@ -78,7 +78,6 @@ export function renderContactEmail(payload: ContactNotifyPayload, origin: string
   const bodyText = `${payload.name} <${payload.email}> wrote via ${where} (topic: ${payload.topic}):\n\n${payload.message}\n\nReply to this email to answer ${payload.email}.`;
   const mail = renderEmailLayout({
     origin,
-    preheader: `${payload.topic} — ${payload.name}`,
     bodyHtml,
     bodyText,
     reason: "You're getting this because this address is set to receive WonderWorks contact-form messages.",

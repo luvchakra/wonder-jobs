@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireSession } from "@/server/auth";
 import { HiringError } from "@/server/hiring";
 import { memberPhoto } from "@/server/network/network";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     });
   } catch (e) {
     if (e instanceof HiringError) return new NextResponse(null, { status: e.status, headers: { "cache-control": "private, no-store" } });
-    console.error("[network] photo read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("network photo read failed", e);
     return new NextResponse(null, { status: 503 });
   }
 }

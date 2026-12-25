@@ -3,11 +3,12 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
-const gateway = vi.hoisted(() => ({ configured: true, rows: [] as unknown[] }));
+const gateway = vi.hoisted(() => ({ configured: true, active: undefined as number | undefined, rows: [] as GatewayListing[] }));
 vi.mock("@/server/gateway/listings", () => ({
   gatewayListings: vi.fn(async (_module: string, input: Record<string, unknown>) => {
     const offset = (input.offset as number) ?? 0;
-    return { configured: gateway.configured, results: gateway.rows.slice(offset, offset + ((input.limit as number) ?? 50)), sources: [] };
+    const mine = (n: string) => !!(input.sourceNames as string[] | undefined)?.includes(n) || !!(input.sourceMatch as ((n: string) => boolean) | undefined)?.(n);
+    return { configured: gateway.configured, results: gateway.rows.filter((r) => mine(r.sourceName)).slice(offset, offset + ((input.limit as number) ?? 50)), sources: [], ...(gateway.active === undefined ? {} : { active: gateway.active }) };
   }),
 }));
 
@@ -94,6 +95,13 @@ describe("the directory sources", () => {
     }
     gateway.configured = false;
     await expect(runServicesSource(SERVICES_SOURCES.find((s) => s.id === "svc_fresha")!, { query: "salon", locations: [] }, needsSetup)).rejects.toMatchObject({ name: "NeedsSetupError" });
+  });
+
+  it("says it needs setup when nothing collects it, never that nothing matched", async () => {
+    gateway.configured = true;
+    gateway.active = 0;
+    await expect(runServicesSource(SERVICES_SOURCES.find((s) => s.id === "svc_hotfrog_in")!, { query: "plumber", locations: [] }, needsSetup)).rejects.toMatchObject({ name: "NeedsSetupError", message: expect.stringContaining("isn't being collected") });
+    gateway.active = undefined;
   });
 
   it("answers with its own listings only, narrowed to the client's places", async () => {

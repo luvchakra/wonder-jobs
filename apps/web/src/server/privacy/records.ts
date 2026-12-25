@@ -1,5 +1,6 @@
 import { getSupabaseAdmin, touchTenant } from "../supabase";
 import { sha256Hex } from "../crypto";
+import { PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 
 /**
  * Consent / notice records and data-subject request records (migration 0008). Both append-only.
@@ -23,6 +24,7 @@ const memConsents = () => (g.__wjConsents ??= new Map());
 const memRequests = () => (g.__wjPrivacyRequests ??= []);
 
 export async function recordConsent(tenantId: string, rec: Omit<ConsentRecord, "at">): Promise<ConsentRecord> {
+  accepted.delete(tenantId);
   const at = new Date().toISOString();
   const sb = getSupabaseAdmin();
   if (!sb) {
@@ -48,6 +50,43 @@ export async function consentHistory(tenantId: string): Promise<ConsentRecord[]>
 /** The latest decision for a purpose, or undefined. */
 export async function latestConsent(tenantId: string, purpose: string): Promise<ConsentRecord | undefined> {
   return (await consentHistory(tenantId)).find((c) => c.purpose === purpose);
+}
+
+/**
+ * Accounts this server has seen accept the notice in force. Only a yes is kept: a no or a failed read is asked again,
+ * so an acceptance counts at once on every server. The version is part of the build, so a new notice starts empty.
+ */
+const accepted = new Map<string, Promise<boolean>>();
+
+/** Whether the account's latest answer to the privacy notice accepts the version in force. Throws if it can't be read. */
+export function noticeAccepted(tenantId: string): Promise<boolean> {
+  const known = accepted.get(tenantId);
+  if (known) return known;
+  const read = readNoticeAccepted(tenantId);
+  // Kept while it's being read too, so a page's first requests share one query.
+  accepted.set(tenantId, read);
+  const drop = () => {
+    if (accepted.get(tenantId) === read) accepted.delete(tenantId);
+  };
+  read.then((yes) => yes || drop(), drop);
+  return read;
+}
+
+async function readNoticeAccepted(tenantId: string): Promise<boolean> {
+  const sb = getSupabaseAdmin();
+  if (!sb) {
+    const last = (await consentHistory(tenantId)).find((c) => c.purpose === "privacy_notice");
+    return !!last && last.granted && last.noticeVersion === PRIVACY_NOTICE_VERSION;
+  }
+  const { data, error } = await sb.from("consent_records").select("notice_version, granted").eq("tenant_id", tenantId).eq("purpose", "privacy_notice").order("at", { ascending: false }).limit(1);
+  if (error) throw new Error(error.message);
+  const last = (data as { notice_version: string; granted: boolean }[])[0];
+  return !!last && last.granted && last.notice_version === PRIVACY_NOTICE_VERSION;
+}
+
+/** The account is erased: this server asks again rather than remembering it. */
+export function forgetNoticeAccepted(tenantId: string) {
+  accepted.delete(tenantId);
 }
 
 export async function recordPrivacyRequest(tenantId: string, kind: PrivacyRequestKind, event: PrivacyRequestEvent, detail?: string): Promise<void> {
@@ -99,6 +138,7 @@ export function forgetConsentsInMemory(tenantId: string) {
 /** Tests. */
 export function resetPrivacyMemory() {
   erasedCache.clear();
+  accepted.clear();
   g.__wjConsents = new Map();
   g.__wjPrivacyRequests = [];
 }

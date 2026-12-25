@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { PRIVACY_NOTICE_VERSION } from "../../src/content/privacy";
+import { defaultPolicy, POLICY_VERSION, type AutomationPolicy } from "../../src/domain/automation/policy";
 import { SEED_DNA } from "../../src/testing/sample/seed";
 import { sampleDocs } from "./sampleDocs";
 
@@ -20,7 +21,15 @@ export interface SampleOptions {
   empty?: boolean;
   /** The plan to test on (no payment: the pre-launch testing-plan switch). Max unless said, so no limit gets in a journey's way. */
   plan?: "free" | "pro" | "max";
+  /**
+   * Automation choices this candidate saved (Automation's per-capability settings), on top of the defaults. Saved on
+   * the server, where the helper's decisions are read, and the page reloads so the app shows the same.
+   */
+  automation?: Partial<AutomationPolicy>;
+  /** Work history to have instead of the sample's, from the first page on. */
+  experience?: (sample: Experience[]) => Experience[];
 }
+type Experience = NonNullable<typeof SEED_DNA.history>["experience"][number];
 
 /** What the sample candidate's saved jobs and applications refer to, for specs that assert on them. */
 export const SAMPLE = { name: SEED_DNA.name, savedJobIds: ["job_google_pm", "job_amazon_growth", "job_airbnb_pm"] } as const;
@@ -31,7 +40,12 @@ export const SAMPLE = { name: SEED_DNA.name, savedJobIds: ["job_google_pm", "job
  */
 export async function openApp(page: Page, next = "/app", opts: SampleOptions = {}): Promise<{ userId: string }> {
   const userId = `u-e2e-${randomBytes(6).toString("hex")}`;
-  const seed = opts.empty ? {} : sampleDocs();
+  const seed = opts.empty ? {} : { ...sampleDocs() };
+  if (opts.experience) {
+    const career = JSON.parse(seed["wj.career"]) as { state: { dna: { history: { experience: Experience[] } } } };
+    career.state.dna.history.experience = opts.experience(career.state.dna.history.experience);
+    seed["wj.career"] = JSON.stringify(career);
+  }
   await page.addInitScript(
     ({ userId: id, seed: s }) => {
       document.cookie = `wj_user=${id}; Path=/; SameSite=Lax`;
@@ -56,6 +70,13 @@ export async function openApp(page: Page, next = "/app", opts: SampleOptions = {
   await page.goto(next);
   if (new URL(page.url()).pathname === "/sign-in") {
     throw new Error("The web server has Supabase Auth configured, so signing in by cookie doesn't apply. Run it with NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY= SUPABASE_SERVICE_ROLE_KEY= (CI's local part has none; a local .env.local does).");
+  }
+  if (opts.automation) {
+    // Written the way the app's own store saves it ({ state, version }), once the browser carries the account's cookie.
+    const doc = { state: { policy: { ...defaultPolicy(), ...opts.automation }, defaultLevel: "guided", applyMethod: "helper" }, version: POLICY_VERSION };
+    const res = await page.request.put("/api/state/wj.automation", { data: { state: doc } });
+    if (!res.ok()) throw new Error(`Saving the sample candidate's automation choices failed: ${res.status()}`);
+    await page.reload();
   }
   return { userId };
 }

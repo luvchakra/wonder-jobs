@@ -14,7 +14,8 @@
  */
 import type { Session } from "../auth";
 import { HiringError, requirePermission } from "../hiring";
-import { deliver, type Notice } from "../notifications/deliver";
+import type { Notice } from "../notifications/deliver";
+import { tellLater } from "../notifications/later";
 import { capabilityDecision, emailTeam, listings, newId, now, orgs, record, responses as allResponses, type ResponseRow as Row } from "../modules/responses";
 import { readTerms, THERAPISTS } from "@/modules/therapists/domain";
 import { cleanSession, cleanSessionRequest, clientMay, DECLINE_REASONS, LIVE, practitionerMay, readDeal, requestLabel, sessionLabel, STATUS_LABEL, todayIst, type DeclineReason, type MySession, type PractitionerSession, type SessionDeal, type SessionRequest, type SessionStatus } from "@/modules/therapists/sessions";
@@ -26,15 +27,13 @@ const SESSIONS = "/app/m/therapists/pipeline";
 export const bookDecision = (tenantId: string) => capabilityDecision(tenantId, "therapists.book");
 
 /** Discreet on purpose: the title and body never say therapy, a session or a time. */
-const notice = (title: string): Notice => ({ category: "application_status", module: THERAPISTS, title, body: "Open WonderWorks to see it.", href: SESSIONS, action: "Open" });
+const notice = (title: string): Notice => ({ category: "booking_update", module: THERAPISTS, title, body: "Open WonderWorks to see it.", href: SESSIONS, action: "Open" });
 
-async function tell(tenantId: string, n: Notice) {
-  try {
-    await deliver(tenantId, n);
-  } catch {
-    // The move stands; a bell or push that couldn't go is not worth failing it for.
-  }
-}
+/**
+ * In their bell, then a push, or an email when no push reached them. Those two can be seen by someone else (a lock screen, a
+ * shared inbox), so they don't name the practice either.
+ */
+const tell = (tenantId: string, id: string, n: Notice) => tellLater({ tenantId, notice: n, opts: { email: { key: `update:${id}`, everyMs: 0 }, discreetTitle: "You have an update" } });
 
 /** Only the row still as it was read changes, so two presses at once apply once. */
 async function move(r: ResponseRow, where: Record<string, string>, to: { status: SessionStatus; deal?: SessionDeal }): Promise<void> {
@@ -165,14 +164,14 @@ export async function practitionerAct(s: Session, orgId: string, id: string, a: 
       if ("problem" in c) throw new HiringError(c.problem);
       await move(r, where, { status: "confirmed", deal: { ...d, session: c.value } });
       await record(r, "status:confirmed", s.tenantId, sessionLabel(c.value));
-      await tell(r.responder_tenant, notice(`${who} replied`));
+      await tell(r.responder_tenant, r.id, notice(`${who} replied`));
       return { status: "confirmed" };
     }
     case "decline": {
       if (!(a.reason in DECLINE_REASONS)) throw new HiringError("Choose a reason.");
       await move(r, where, { status: "declined", deal: { ...d, reason: a.reason } });
       await record(r, "status:declined", s.tenantId, DECLINE_REASONS[a.reason]);
-      await tell(r.responder_tenant, notice(`${who} replied`));
+      await tell(r.responder_tenant, r.id, notice(`${who} replied`));
       return { status: "declined" };
     }
     case "held": {
@@ -183,7 +182,7 @@ export async function practitionerAct(s: Session, orgId: string, id: string, a: 
     case "cancel": {
       await move(r, where, { status: "cancelled", deal: { ...d, cancelledBy: "practitioner" } });
       await record(r, "status:cancelled", s.tenantId);
-      await tell(r.responder_tenant, notice(`${who} sent an update`));
+      await tell(r.responder_tenant, r.id, notice(`${who} sent an update`));
       return { status: "cancelled" };
     }
   }

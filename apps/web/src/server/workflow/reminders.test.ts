@@ -86,6 +86,13 @@ describe("raiseDueReminders", () => {
     expect(career!.reminded).toContain("f1");
   });
 
+  it("goes before its time when the next check would be too late", async () => {
+    const HOUR = 1 / 24;
+    await seed(application({ followUps: [{ id: "f1", applicationId: "app-1", dueAt: at(1.5 * HOUR), kind: "interview", note: "Round 2", done: false, remind: { before: 60, channels: ["push"] } }] }));
+    expect((await raiseDueReminders(TENANT, NOW)).raised).toBe(0);
+    expect((await raiseDueReminders(TENANT, NOW, undefined, 3_600_000)).raised).toBe(1);
+  });
+
   it("says a follow-up is overdue when it is", async () => {
     await seed(application({ followUps: [{ id: "f1", applicationId: "app-1", dueAt: at(-0.5), kind: "follow_up", note: "No response yet", done: false }] }));
     const report = await raiseDueReminders(TENANT, NOW);

@@ -4,7 +4,7 @@ import type { Notification } from "@/domain/career/types";
 
 describe("what a person is told, and how", () => {
   it("lists every kind of notification; everything starts in the bell, messages and reminders also by push and email", () => {
-    expect(NOTIFY_TOPICS.map((t) => t.id)).toEqual(["messages", "interviews", "follow_ups", "matches", "searches", "applications", "saved_jobs"]);
+    expect(NOTIFY_TOPICS.map((t) => t.id)).toEqual(["messages", "bookings", "interviews", "follow_ups", "matches", "searches", "applications", "saved_jobs"]);
     expect(cleanNotifyPrefs(undefined)).toEqual(DEFAULT_NOTIFY_PREFS);
     expect(Object.values(DEFAULT_NOTIFY_PREFS).every((p) => p.bell)).toBe(true);
     expect(DEFAULT_NOTIFY_PREFS.interviews).toEqual({ bell: true, push: true, email: true });
@@ -29,6 +29,7 @@ describe("what a person is told, and how", () => {
   it("files every notification under its kind", () => {
     const all: Record<Notification["category"], string> = {
       recruiter_message: "messages",
+      booking_update: "bookings",
       interview_upcoming: "interviews",
       follow_up_due: "follow_ups",
       strong_opportunity: "matches",

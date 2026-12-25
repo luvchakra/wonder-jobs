@@ -1,3 +1,4 @@
+import { routeFailed } from "@/server/platform/crash";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireSession } from "@/server/auth";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
     return NextResponse.json(await confirmRazorpayCheckout(session.tenantId, parsed.data), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof BillingError) return NextResponse.json({ error: e.message }, { status: e.status });
-    console.error("[billing] confirm failed:", e instanceof Error ? e.name : "unknown");
+    routeFailed("billing confirm failed", e instanceof Error ? e.name : "unknown");
     return NextResponse.json({ error: "Your payment is being confirmed. Your plan updates here once Razorpay confirms it." }, { status: 500 });
   }
 }

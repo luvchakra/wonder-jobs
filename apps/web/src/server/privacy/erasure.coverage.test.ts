@@ -20,7 +20,7 @@ vi.mock("@/server/notify", () => ({ sendMail: vi.fn(async () => ({ sent: true })
 vi.mock("@/server/notifications/deliver", () => ({ deliver: vi.fn(async () => ({ pushed: 0, emailed: false })) }));
 
 import type { Session } from "@/server/auth";
-import { resetTablesForTests } from "@/server/db/table";
+import { resetTablesForTests, table } from "@/server/db/table";
 import { writeClientState } from "@/server/clientState";
 import { defaultPolicy, POLICY_VERSION } from "@/domain/automation/policy";
 import { DEFAULT_TIERS } from "@/domain/network/network";
@@ -257,7 +257,7 @@ async function aWorldWithAsha() {
   await cofounderMessage(asha, c.id, "Hello Ravi");
   await cofounderMessage(ravi, c.id, "Hello Asha");
 
-  // Buy, Sell & Rent: a listing with a photo, a conversation, and a report.
+  // Buy & Sell: a listing with a photo, a conversation, and a report.
   const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.from([0xff, 0xe0, 0x00, 0x04, 0x4a, 0x46]), Buffer.from([0xff, 0xda, 0x00, 0x02, 0x01, 0x02, 0xff, 0xd9])]);
   const L = { title: "Study table", description: "Solid wood study table, two drawers, lightly used.", category: "Furniture", price: 3500, condition: "Used", area: "Indiranagar" };
   const mine = await saveListing(asha, L);
@@ -272,6 +272,7 @@ async function aWorldWithAsha() {
 
   // Hiring: Asha owns a workspace with Ravi; she posts a job, shortlists and writes to Meera, who is open to recruiters.
   const { org } = await H.createWorkspace(asha, { name: "Acme" });
+  await table<{ id: string; verified: boolean }>("hiring_orgs").update({ id: org.id }, { verified: true }); // only a verified company reaches candidates
   await H.acceptInvite(ravi, (await H.inviteMember(asha, org.id, ravi.email!, "owner")).id);
   const job = await H.saveJob(asha, org.id, { title: "Engineer", location: "Remote", workMode: "remote", description: "Build things with a small team, in TypeScript, for real customers.", applyUrl: "https://acme.test/jobs/1" } as never);
   await H.setJobStatus(asha, org.id, job.id, "open");

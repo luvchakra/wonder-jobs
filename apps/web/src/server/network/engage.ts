@@ -8,11 +8,12 @@ import { isReaction, type MemberView, type Reaction } from "@/domain/network/net
 import { newId } from "@/lib/ids";
 import type { Session } from "../auth";
 import { HiringError } from "../hiring";
+import { memberDecisions } from "../moderation";
 import { fileReport, reports } from "../modules/safety";
 import { decryptFile } from "../resume/files";
 import { MEDIA_ID, mediaKey } from "./media";
 import { NETWORK, audit, comments, gate, media, member, now, profiles, reactions, show, tell, updates, type CommentRow, type UpdateRow } from "./network";
-import { EVERYONE, HIDE_AT, POSTS_A_DAY, dayAgo, isPost, kindFor, seeable, type Audience } from "./social";
+import { EVERYONE, POSTS_A_DAY, dayAgo, isPost, kindFor, reportedAway, seeable, type Audience } from "./social";
 
 export interface NetComment {
   id: string;
@@ -57,7 +58,8 @@ export async function commentsOn(s: Session, id: string): Promise<NetComment[]> 
   const flagged = list.length ? await reports().findIn("subject_id", list.map((c) => c.id), { module: NETWORK, subject_kind: "message" }) : [];
   const by = new Map<string, Set<string>>();
   for (const r of flagged) by.set(r.subject_id, (by.get(r.subject_id) ?? new Set()).add(r.reporter_tenant));
-  const away = (c: CommentRow) => c.tenant_id !== s.tenantId && ((by.get(c.id)?.has(s.tenantId) ?? false) || (by.get(c.id)?.size ?? 0) >= HIDE_AT);
+  const decided = await memberDecisions();
+  const away = (c: CommentRow) => c.tenant_id !== s.tenantId && reportedAway(c.id, by.get(c.id), s.tenantId, decided);
   const kept = list.filter((c) => !away(c));
   const who = new Map((kept.length ? await profiles().findIn("tenant_id", [...new Set(kept.map((c) => c.tenant_id))]) : []).map((p) => [p.tenant_id, p]));
   const out: NetComment[] = [];

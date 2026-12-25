@@ -15,7 +15,9 @@ import { setScheduleOwner } from "@/services/scheduler";
 import { getWorkflowService } from "@/services/workflow/service";
 import { getClientMode } from "@/lib/mode";
 import { getSupabaseBrowser } from "@/lib/auth/browser";
+import { leaveIfSignedOut } from "@/lib/auth/signedOut";
 import { WonderJobsAIProvider } from "@/services/ai/service";
+import { PrivacyNoticeGate } from "@/components/privacy/PrivacyNoticeGate";
 import { SchedulerRunner } from "@/components/automation/SchedulerRunner";
 import { setJobsLakeCapability } from "@/services/jobs/jobsLakeMode";
 
@@ -95,11 +97,9 @@ export function bootStores() {
 /** Rehydrates persisted stores on the client, then boots the workflow service. */
 export function StoreHydrator({ children }: { children: React.ReactNode }) {
   const hydrated = useHydration((s) => s.hydrated);
-  useLayoutEffect(() => {
-    if (!hydrated) bootStores();
-  }, [hydrated]);
-  // Stale-while-revalidate: when the server has a newer copy of a store, re-read it in place.
-  useEffect(
+  // Stale-while-revalidate: when the server has a newer copy of a store, re-read it in place. Listening before the stores
+  // are read: the account's copy can be there already, and a change nobody heard would be saved over by the older one.
+  useLayoutEffect(
     () =>
       onRemoteChange((name) => {
         const store = STORES[name as keyof typeof STORES];
@@ -107,6 +107,21 @@ export function StoreHydrator({ children }: { children: React.ReactNode }) {
       }),
     [],
   );
+  useLayoutEffect(() => {
+    if (!hydrated && !leaveIfSignedOut(null)) bootStores();
+  }, [hydrated]);
+  // Signed out meanwhile, here or in another tab: Back, or returning to this tab, asks for sign-in instead of showing it.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "visible") leaveIfSignedOut(useAuthStore.getState().userId);
+    };
+    window.addEventListener("pageshow", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.removeEventListener("pageshow", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
   // Back on the tab after a while: what the server added to the bell meanwhile (the morning's reminders, a
   // company's message) shows without a reload. At most every five minutes, and only for signed-in accounts.
   useEffect(() => {
@@ -134,6 +149,8 @@ export function StoreHydrator({ children }: { children: React.ReactNode }) {
     <>
       {hydrated && <SchedulerRunner />}
       {children}
+      {/* Here, not in the app's shell, so onboarding and the first module pick ask too: the server refuses until it's accepted. */}
+      <PrivacyNoticeGate />
     </>
   );
 }

@@ -15,6 +15,7 @@ import { EmptyState, PageLoading } from "@/components/common/States";
 import { toast } from "@/components/feedback/Toast";
 import { Menu, type MenuItem } from "@/components/network/FeedCard";
 import { BackButton, CommunityAvatar, CommunitySheet, ModuleChip, PrivacyChip, squarePhoto } from "@/components/network/community";
+import { CommunityTopicLinks } from "@/components/network/related";
 import { MemberAvatar, memberHref } from "@/components/network/parts";
 import { AddMembersSheet, BanSheet, heldToast, ModTools, PermsSheet, permWords } from "@/components/network/moderation";
 import { ShareButton } from "@/wonderworks/listing/ShareButton";
@@ -52,7 +53,7 @@ function CommunityPage({ id }: { id: string }) {
   }, [id, sort]);
   useEffect(load, [load]);
 
-  if (failed) return <EmptyState icon={<UsersRound className="size-6" aria-hidden />} title="Community not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
+  if (failed) return <EmptyState page icon={<UsersRound className="size-6" aria-hidden />} title="Community not available" body={failed} action={{ label: "Communities", href: "/app/network/communities" }} />;
   if (!c || !list) return <PageLoading />;
   const role = c.me?.status === "member" ? c.me.role : undefined;
   // What the viewer may do here (owner, 2026-11-23: moderators "similar to reddit").
@@ -170,6 +171,7 @@ function CommunityPage({ id }: { id: string }) {
           </p>
           {c.about && <p className="mt-1.5 line-clamp-3 text-[13.5px] text-ink-2">{c.about}</p>}
         </div>
+        <CommunityTopicLinks c={c} />
         <nav aria-label="Community" className={cn("grid border-t border-line", tabs.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
           {tabs.map((t) => (
             <button key={t} type="button" aria-pressed={tab === t} onClick={() => go(t)} className={cn("relative min-h-11 border-b-2 text-[13.5px] capitalize", tab === t ? "border-brand-600 font-semibold text-brand-700" : "border-transparent text-ink-3 hover:text-ink")}>
@@ -370,6 +372,11 @@ function Members({ c, role }: { c: Community; role: CommunityRole | undefined })
           <span className="block truncate text-[12px] text-ink-3">{m.perms ? permWords(m.perms) : m.modInvite ? `Invited to moderate · ${permWords(m.modInvite)}` : m.bannedUntil ? `Banned until ${new Date(m.bannedUntil).toLocaleDateString()}` : m.status === "banned" ? "Banned for good" : (m.member.headline ?? "")}</span>
         </span>
       </Link>
+      {m.portfolio && (
+        <Link href={`/p/${m.portfolio}`} aria-label={`${m.member.name}'s portfolio`} className="inline-flex min-h-9 shrink-0 items-center text-[12.5px] font-semibold text-brand-600 hover:underline">
+          Portfolio
+        </Link>
+      )}
       {children}
     </li>
   );

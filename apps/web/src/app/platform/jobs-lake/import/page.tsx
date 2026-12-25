@@ -349,7 +349,7 @@ function ProgressBanner({ d }: { d: ImportView }) {
             {j.current.since ? ` · ${when(j.current.since)}` : ""} ·{" "}
           </>
         ) : null}
-        {num(j.live)} live · {num(j.failed)} didn&apos;t go live{j.failed ? ` (${failureSummary(j.items)})` : ""} · {num(j.total - j.done)} to go
+        {num(j.live)} live · {num(j.failed)} didn&apos;t go live{j.failed ? ` (${failureSummary(j.items)})` : ""}{j.waiting ? ` · ${num(j.waiting)} waiting for a collection` : ""} · {num(j.total - j.done)} to go
         {j.stored && Object.keys(j.stored).length ? ` · In Find: ${Object.entries(j.stored).map(([m, n]) => `${num(n)} ${MODULES.find((x) => x.id === m)?.label ?? m}`).join(", ")}` : ""}
         {j.running ? ". It runs on the server; you can leave this page." : "."}
       </p>
@@ -422,8 +422,8 @@ function ContinueImport({ jobId }: { jobId: string }) {
   );
 }
 
-const ITEM_TONE: Record<string, "success" | "danger" | "brand" | "neutral"> = { live: "success", collected: "success", failed: "danger", running: "brand", pending: "neutral" };
-const ITEM_LABEL: Record<string, string> = { live: "Live", collected: "Collected", failed: "Didn't go live", running: "Working", pending: "Waiting" };
+const ITEM_TONE: Record<string, "success" | "danger" | "brand" | "neutral"> = { live: "success", collected: "success", failed: "danger", running: "brand", pending: "neutral", waiting: "brand" };
+const ITEM_LABEL: Record<string, string> = { live: "Live", collected: "Collected", failed: "Didn't go live", running: "Working", pending: "Waiting", waiting: "Please wait" };
 
 /**
  * A run's sources, folded: each one's name with its outcome under it, and its status as a badge on the right, so every
@@ -437,7 +437,7 @@ function RunItems({ items }: { items: { name: string; status: string; step?: str
       <ul className="mt-1.5 flex flex-col divide-y divide-line/60">
         {items.map((i, n) => {
           const why = i.status === "failed" ? explainFailure(i.step, i.message) : null;
-          const line = why ? why.detail : i.valid != null && (i.status === "live" || i.status === "collected") ? `${num(i.valid)} listings` : i.status === "running" && i.step ? i.step : "";
+          const line = why ? why.detail : i.status === "waiting" ? (i.message ?? "") : i.valid != null && (i.status === "live" || i.status === "collected") ? `${num(i.valid)} listings` : i.status === "running" && i.step ? i.step : "";
           return (
             <li key={`${i.name}-${n}`} className="flex items-start justify-between gap-3 py-2">
               <div className="min-w-0 flex-1">

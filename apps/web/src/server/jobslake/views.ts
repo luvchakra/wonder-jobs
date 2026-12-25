@@ -9,7 +9,7 @@
 import { MAX_POSTING_AGE_DAYS } from "@/domain/jobs/age";
 import { deriveAlerts, type Alert, type SourceHealth } from "@/domain/jobslake/health";
 import { sourceInsights, type InsightsView } from "@/domain/jobslake/insights";
-import { ACCESS_LABEL, CATEGORY_LABEL, STATUS_LABEL, type CanonicalOpportunity } from "@/domain/jobslake/protocol";
+import { ACCESS_LABEL, categoryLabel, STATUS_LABEL, type CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { partnerPreset, partnerReadiness, type PartnerPreset, type PartnerReadiness } from "@/domain/jobslake/partners";
 import { credentialStatus, type CredentialStatus } from "./credentials";
 import { gatewayFed, healthBySource } from "./core";
@@ -17,7 +17,7 @@ import { adminTodo, type FetchMode } from "@/domain/jobslake/fetchMode";
 import { isGatewayBridge } from "./gatewaySources";
 import { isAvailable, listSources } from "./registry";
 import { MODULES, MODULE_IDS, type ModuleId } from "@/modules/registry";
-import { jobsLakeStore } from "./store";
+import { jobsLakeStore, sourceModule } from "./store";
 import { loadSafeguards, usageLevel } from "./safeguards";
 import type { SourceRecord } from "./types";
 
@@ -53,7 +53,7 @@ export async function sourceView(s: SourceRecord, health: Record<string, SourceH
     ...rest,
     statusLabel: STATUS_LABEL[s.status],
     accessLabel: ACCESS_LABEL[s.accessStrategy],
-    categoryLabel: CATEGORY_LABEL[s.category],
+    categoryLabel: categoryLabel(s.category, sourceModule(s)),
     available,
     health: health[s.id] ?? null,
     credential,

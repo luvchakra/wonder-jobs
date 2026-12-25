@@ -11,8 +11,8 @@ import { existsSync } from "node:fs";
  *
  * Real backend, not a mock: these tests exercise the actual Supabase-backed auth/data flow, so
  * `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SERVICE_ROLE_KEY` must
- * be present in the environment this process inherits (never committed — source a local env file before
- * running, the same way `npm run check` does elsewhere in this repo). Without them, auth-dependent specs
+ * be present in the environment this process inherits (from the throwaway database of
+ * docs/testing/README.md: `supabase start`). Without them, auth-dependent specs
  * report BLOCKED rather than a fabricated pass — see `e2e/fixtures/auth.ts`.
  *
  * Browser matrix: Chromium and the Chromium-based "Mobile Chrome" project run wherever this repo's
@@ -39,7 +39,7 @@ const chromiumProxyArgs = proxyServer ? ["--ignore-certificate-errors"] : [];
 
 export default defineConfig({
   testDir: "./e2e",
-  // Deletes throwaway data earlier runs left in the test Supabase project (never production).
+  // Deletes throwaway data earlier runs left in its Supabase project (production only in the hand-started live part).
   globalSetup: "./e2e/cleanup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -70,8 +70,9 @@ export default defineConfig({
         // Build first: NEXT_PUBLIC_* vars are inlined into the client bundle at build time, so a stale
         // `.next` from a differently-configured build would silently test the wrong backend.
         command: `next build && next start -p ${PORT}`,
-        // A throwaway key when none is set, so the browser helper can be issued its session token here; never a real secret.
-        env: { ...process.env, WJ_E2E_FIXTURE_JOBS: process.env.NEXT_PUBLIC_SUPABASE_URL ? "" : "1", SECRET_ENCRYPTION_KEY: process.env.SECRET_ENCRYPTION_KEY || "e2e-only-not-a-secret-key-0123456789", JOBSLAKE_LOCAL_ADMIN: "1", WJ_E2E_LEGACY_EMAIL: "1" },
+        // Throwaway keys when none are set, so the browser helper can be issued its session token here and the cron routes
+        // check theirs; never real secrets.
+        env: { ...process.env, WJ_E2E_FIXTURE_JOBS: process.env.NEXT_PUBLIC_SUPABASE_URL ? "" : "1", SECRET_ENCRYPTION_KEY: process.env.SECRET_ENCRYPTION_KEY || "e2e-only-not-a-secret-key-0123456789", CRON_SECRET: process.env.CRON_SECRET || "e2e-only-cron-secret", JOBSLAKE_LOCAL_ADMIN: "1", WJ_E2E_LEGACY_EMAIL: "1" },
         url: baseURL,
         timeout: 180_000,
         reuseExistingServer: false,

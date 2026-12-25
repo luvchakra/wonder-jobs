@@ -15,7 +15,7 @@ let cachedAdmin: SupabaseClient | null | undefined;
 /** Null when the environment this test run inherited has no Supabase admin credentials — every
  *  account-dependent spec checks this and reports BLOCKED rather than faking a pass (see AGENTS note:
  *  "If a feature is absent, report NOT_APPLICABLE or BLOCKED; do not fake coverage"). Also null for the
- *  production project unless E2E_ALLOW_PRODUCTION=true (pre-launch only). */
+ *  production project unless E2E_ALLOW_PRODUCTION=true (the nightly's hand-started live part only). */
 function adminClient(): SupabaseClient | null {
   if (cachedAdmin !== undefined) return cachedAdmin;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -48,7 +48,7 @@ export async function createTestAccount(tag = "auth"): Promise<TestAccount> {
 /**
  * Records the test account's acceptance of the current privacy notice, as the in-app gate would, so
  * specs about other flows aren't interrupted by it. Best-effort: a project without migration 0008
- * simply shows the gate (which then lets the candidate continue).
+ * shows the gate, and the server refuses the account's requests.
  */
 async function acceptPrivacyNotice(id: string): Promise<void> {
   const admin = adminClient();
@@ -143,16 +143,30 @@ export async function signInThroughUI(page: Page, account: Pick<TestAccount, "em
  */
 export async function skipOnboardingIfShown(page: Page): Promise<void> {
   // The app sends a new account to onboarding once its stored state has loaded, which on a first visit waits on
-  // the server: wait for that decision (the page's loading skeleton gone, or onboarding), not a fixed time.
-  await expect(async () => {
-    if (/\/onboarding/.test(page.url())) return;
-    // The loading mark by its role, not its label (the label is "Loading…" now, and a page may pass its own).
-    await expect(page.locator('#main [role="status"][aria-busy="true"]')).toHaveCount(0, { timeout: 1_000 });
-  }).toPass({ timeout: 45_000 });
+  // the server: wait for that decision (the app's page drawn with its loading mark gone, or onboarding), not a fixed
+  // time. The app's #main must be there: right after sign-in the URL is /app while the sign-in page is still on
+  // screen, which has no loading mark either, and the redirect would then land after this returned.
+  const settled = async () =>
+    expect(async () => {
+      if (/\/onboarding/.test(page.url())) return;
+      // /app itself only redirects (to a module's Find); the decision is made on the page it lands on.
+      expect(new URL(page.url()).pathname).not.toBe("/app");
+      await expect(page.locator("#main")).toBeVisible({ timeout: 1_000 });
+      // The loading mark by its role, not its label (the label is "Loading…" now, and a page may pass its own).
+      await expect(page.locator('#main [role="status"][aria-busy="true"]')).toHaveCount(0, { timeout: 1_000 });
+    }).toPass({ timeout: 45_000 });
+  await settled();
+  // A redirect already on its way still lands: give it a moment before deciding there is none.
+  if (!/\/onboarding/.test(page.url())) await page.waitForURL(/\/onboarding/, { timeout: 3_000 }).catch(() => {});
   if (/\/onboarding/.test(page.url())) {
-    await page.getByRole("button", { name: "Skip" }).click();
+    // The onboarding page checks the account's saved profile first and may send it straight back.
+    await page
+      .getByRole("button", { name: "Skip" })
+      .click({ timeout: 20_000 })
+      .catch(() => {});
     // Against a deployment, the first sign-in after a quiet spell can wait on cold functions; allow for that.
-  await page.waitForURL(/\/app(\/|$)/, { timeout: 45_000 });
+    await page.waitForURL(/\/app(\/|$)/, { timeout: 45_000 });
+    await settled();
   }
 }
 

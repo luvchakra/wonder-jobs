@@ -16,6 +16,7 @@
 import type { Session } from "../auth";
 import { HiringError } from "../hiring";
 import { recordServerAudit } from "../audit";
+import { tellTeam } from "../modules/safety";
 import { newId } from "@/lib/ids";
 import type { Capability } from "@/domain/automation/policy";
 import { afterMessage, bothAgree, cleanMessage, COFOUNDERS, joinKey, MESSAGING, pairKey, sideAgrees, sidesOf, teamMay, viewProfile, type ConnShape, type Decision, type EndReason } from "@/modules/cofounders/domain";
@@ -57,10 +58,10 @@ async function move(c: ConnRow, patch: Partial<ConnRow>): Promise<void> {
 }
 
 /** Tell everyone on the other side from `tenant` (and the viewer's own team-mates when `all`), without naming anyone. */
-async function tellOthers(tenant: string, tenants: [string[], string[]], title: string, all = false) {
+async function tellOthers(tenant: string, tenants: [string[], string[]], title: string, all = false, conversation?: string) {
   const mine = tenants[0].includes(tenant) ? 0 : 1;
   const to = all ? [...tenants[0], ...tenants[1]].filter((t) => t !== tenant) : tenants[mine === 0 ? 1 : 0];
-  for (const t of new Set(to)) await tell(t, title);
+  for (const t of new Set(to)) await tell(t, title, conversation);
 }
 
 /** An existing connection under a key: ended ones block a new try (nobody is asked again), except a left or closed team. */
@@ -213,7 +214,7 @@ export async function sendMessage(s: Session, id: string, text: unknown, confirm
   else await conns().update({ id: c.id }, { updated_at: at });
   // The audit names the action, never the words.
   await audit(s.tenantId, "cofounders.message", c, "MESSAGE_SENT", row.id);
-  await tellOthers(s.tenantId, tenants, "You have a new message", false);
+  await tellOthers(s.tenantId, tenants, "You have a new message", false, c.id);
   return { id: row.id, mine: true, from: "", body: row.body, at };
 }
 
@@ -262,7 +263,9 @@ export async function report(s: Session, kind: "person" | "team" | "message", id
     if (!m) throw gone();
     await stand(s, m.connection_id);
   } else if (kind === "person" ? !(await profiles().one({ public_id: id })) : !(await teams().one({ id }))) throw gone();
-  await reports().insert({ id: newId("cfr"), reporter_tenant: s.tenantId, subject_kind: kind, subject_id: id, reason: why, created_at: now() });
+  const at = now();
+  await reports().insert({ id: newId("cfr"), reporter_tenant: s.tenantId, subject_kind: kind, subject_id: id, reason: why, created_at: at });
+  await tellTeam({ module: COFOUNDERS, kind, id, at });
 }
 
 // ---- reading --------------------------------------------------------------------------------------------------------

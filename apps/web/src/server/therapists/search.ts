@@ -86,11 +86,11 @@ export function outside(o: CanonicalOpportunity): TherapistListing {
 }
 
 /** Search practitioners for these words and places. The words are the client's own; there is no default. */
-export async function searchTherapists(input: { query: string; places: string[]; refresh?: boolean }): Promise<TherapistsSearchResult> {
+export async function searchTherapists(input: { query: string; places: string[]; refresh?: boolean; /** The country the person is in, for the order only. */ country?: string }): Promise<TherapistsSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: THERAPISTS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: THERAPISTS, ...(input.country ? { homeCountry: input.country } : {}), cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
     openTherapistPosts(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));

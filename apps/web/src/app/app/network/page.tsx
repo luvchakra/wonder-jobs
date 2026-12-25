@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search, Settings2, UserCheck, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { Plus, Search, IdCard, Settings2, UserCheck, Users, UsersRound, type LucideIcon } from "lucide-react";
 import type { MemberView, NetworkProfile } from "@/domain/network/network";
 import { networkApi, type MyNetwork, type NetUpdate, type Suggested } from "@/services/network/client";
 import { cn } from "@/lib/cn";
@@ -126,7 +126,7 @@ function NetworkPage() {
     }
   };
 
-  if (failed) return <EmptyState icon={<Users className="size-6" aria-hidden />} title="Network is unavailable" body={failed} />;
+  if (failed) return <EmptyState page icon={<Users className="size-6" aria-hidden />} title="Network is unavailable" body={failed} />;
   if (me === undefined) return <PageLoading />;
   if (me === null)
     return (
@@ -167,10 +167,11 @@ function NetworkPage() {
       </div>
       {posting && <PostSheet onClose={() => setPosting(false)} />}
       {/* Invitations are on the bell and Messages beside it, in the top bar (owner, 2026-11-22); Communities comes first. */}
-      <nav aria-label="My network" className="mb-4 grid grid-cols-4 gap-1">
+      <nav aria-label="My network" className="mb-4 flex justify-between gap-1 md:justify-around">
         <Shortcut icon={UsersRound} label="Communities" href="/app/network/communities" />
         <Shortcut icon={Users} label="People" active={view === "people"} onClick={() => go("people")} />
         <Shortcut icon={UserCheck} label="Connections" badge={mine?.connections.length} quiet active={view === "connections"} onClick={() => go("connections")} />
+        <Shortcut icon={IdCard} label="Portfolio" href="/app/network/portfolio" />
         <Shortcut icon={Settings2} label="My profile" href="/app/network/profile" />
       </nav>
 

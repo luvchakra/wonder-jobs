@@ -51,7 +51,7 @@ export async function runEventReminders(now: Date, deadline: number): Promise<Ev
         // Recorded first: a reminder that can't be sent is not retried every hour, and one that is sent is never sent twice.
         await record(r, "reminder:day", "system");
         const t = readTerms(l.attrs);
-        await deliver(r.responder_tenant, { category: "application_status", module: EVENTS, title: "An event is coming up", body: `${l.title} · ${whenLabel(t.startsAt)} (IST)${t.online ? "" : ` · ${l.location}`}.`, href: "/app/m/events/pipeline", action: "Open My events" }, { email: { key: `event-reminder-${r.id}` } }, now);
+        await deliver(r.responder_tenant, { category: "booking_update", module: EVENTS, title: "An event is coming up", body: `${l.title} · ${whenLabel(t.startsAt)} (IST)${t.online ? "" : ` · ${l.location}`}.`, href: "/app/m/events/pipeline", action: "Open My events" }, { email: { key: `event-reminder-${r.id}` } }, now);
         report.raised++;
       } catch {
         report.failures++;

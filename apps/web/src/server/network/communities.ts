@@ -42,10 +42,12 @@ export const modlog = () => table<LogRow>("network_mod_log");
 type PhotoRow = { community_id: string; mime: string; data: string; created_at: string };
 export const cphotos = () => table<PhotoRow>("network_community_photos");
 /** Where a community's photo is read, with when it changed so a new one is fetched afresh. */
-const photoUrl = (c: Pick<CommunityRow, "id" | "photo_at">) => (c.photo_at ? `/api/network/communities/${c.id}/photo?v=${Date.parse(c.photo_at)}` : undefined);
+export const photoUrl = (c: Pick<CommunityRow, "id" | "photo_at">) => (c.photo_at ? `/api/network/communities/${c.id}/photo?v=${Date.parse(c.photo_at)}` : undefined);
 
 /** AutoMod's name in the mod log. */
 const AUTOMOD = "automod";
+/** WonderWorks' own team in the mod log: a platform admin's decision (Admin → Moderation). */
+const PLATFORM = "wonderworks";
 const stateOf = (r: { state?: PostState | null }): PostState => r.state ?? "live";
 
 /** Who a removed or erased author is on a discussion that stays. */
@@ -858,23 +860,40 @@ export async function modReview(s: Session, id: string, action: "approve" | "rem
   if (ID.reply.test(id) && (!reply || reply.deleted)) throw new HiringError("That reply isn't available.", 404);
   const a = await threadAt(s, reply ? reply.thread_id : id);
   if (!reviews(a)) throw new HiringError("Only the community's moderators can do that.", 403);
-  const row: ThreadRow | ReplyRow = reply ?? a.t;
+  await settle(a.c, a.t, reply, action, reason, s.tenantId);
+  await audit(s.tenantId, "network.post", id, action === "approve" ? "POST_APPROVED" : "POST_REMOVED_BY_MODERATOR");
+}
+
+/**
+ * The same decision by WonderWorks' own team on a reported discussion or reply (Admin → Moderation), in any community.
+ * Only server/memberReports.ts calls it, for a platform admin its route checked, and it audits it.
+ */
+export async function platformReview(id: string, action: "approve" | "remove"): Promise<void> {
+  const reply = ID.reply.test(id) ? await replies().one({ id }) : undefined;
+  const t = await threads().one({ id: reply ? reply.thread_id : id });
+  const c = t ? await communities().one({ id: t.community_id }) : undefined;
+  if (!t || !c || reply?.deleted) throw new HiringError("That isn't there any more.", 404);
+  await settle(c, t, reply, action, action === "remove" ? "Removed by WonderWorks after a report" : "", PLATFORM);
+}
+
+async function settle(c: CommunityRow, t: ThreadRow, reply: ReplyRow | undefined, action: "approve" | "remove", reason: string, actor: string): Promise<void> {
+  const row: ThreadRow | ReplyRow = reply ?? t;
+  const id = row.id;
   const was = stateOf(row);
   const why = reason.replace(/\s+/g, " ").trim().slice(0, 300);
   const patch = action === "approve" ? { state: "live" as PostState, mod_note: null } : { state: "removed" as PostState, mod_note: why || "Removed by the moderators" };
   await ready(() => (reply ? replies().update({ id }, patch) : threads().update({ id }, patch)));
   await creports().remove({ subject_id: id }).catch(() => 0);
   // A held reply that goes live counts in the discussion from now.
-  if (reply && action === "approve" && was !== "live") await threads().update({ id: a.t.id }, { reply_count: a.t.reply_count + 1, last_activity_at: now() });
-  if (reply && action === "remove" && was === "live") await threads().update({ id: a.t.id }, { reply_count: Math.max(0, a.t.reply_count - 1) });
+  if (reply && action === "approve" && was !== "live") await threads().update({ id: t.id }, { reply_count: t.reply_count + 1, last_activity_at: now() });
+  if (reply && action === "remove" && was === "live") await threads().update({ id: t.id }, { reply_count: Math.max(0, t.reply_count - 1) });
   const what = reply ? "reply" : "discussion";
-  const href = `/app/network/communities/${a.c.id}/${a.t.id}${reply ? `#${id}` : ""}`;
-  if (row.tenant_id !== s.tenantId && row.tenant_id !== FORMER) {
-    if (action === "remove") await tell(row.tenant_id, `Your ${what} in ${a.c.name} was removed${why ? `: ${why}` : ""}`, href);
-    else if (was === "held") await tell(row.tenant_id, `Your ${what} in ${a.c.name} was approved`, href);
+  const href = `/app/network/communities/${c.id}/${t.id}${reply ? `#${id}` : ""}`;
+  if (row.tenant_id !== actor && row.tenant_id !== FORMER) {
+    if (action === "remove") await tell(row.tenant_id, `Your ${what} in ${c.name} was removed${why ? `: ${why}` : ""}`, href);
+    else if (was === "held") await tell(row.tenant_id, `Your ${what} in ${c.name} was approved`, href);
   }
-  await log(a.c.id, s.tenantId, action === "approve" ? "approved" : "removed", { subject: id, target: row.tenant_id, ...(why ? { note: why } : {}) });
-  await audit(s.tenantId, "network.post", id, action === "approve" ? "POST_APPROVED" : "POST_REMOVED_BY_MODERATOR");
+  await log(c.id, actor, action === "approve" ? "approved" : "removed", { subject: id, target: row.tenant_id, ...(why ? { note: why } : {}) });
 }
 
 const LOG_WORDS: Record<string, string> = {
@@ -911,7 +930,7 @@ export async function modLog(s: Session, id: string): Promise<ModLogEntry[]> {
   const w = await place(s, id);
   if (!(w.inIt && can.moderate(w.role))) throw new HiringError("Only the community's moderators can see its log.", 403);
   const rows = await ready(() => modlog().find({ community_id: w.c.id }, { order: "created_at", desc: true, limit: 200 }));
-  const views = await viewsOf(w.ctx, rows.flatMap((r) => [r.actor_tenant, r.target_tenant ?? ""]).filter((t) => t && t !== AUTOMOD));
+  const views = await viewsOf(w.ctx, rows.flatMap((r) => [r.actor_tenant, r.target_tenant ?? ""]).filter((t) => t && t !== AUTOMOD && t !== PLATFORM));
   const subjects = [...new Set(rows.map((r) => r.subject_id).filter((x): x is string => !!x))];
   const [ts, rs] = await Promise.all([subjects.some((x) => ID.thread.test(x)) ? threads().findIn("id", subjects.filter((x) => ID.thread.test(x))) : Promise.resolve([] as ThreadRow[]), subjects.some((x) => ID.reply.test(x)) ? replies().findIn("id", subjects.filter((x) => ID.reply.test(x))) : Promise.resolve([] as ReplyRow[])]);
   const titled = new Map<string, string>([...ts.map((t) => [t.id, t.title] as [string, string]), ...rs.filter((r) => !r.deleted).map((r) => [r.id, r.body.slice(0, 80)] as [string, string])]);
@@ -920,6 +939,7 @@ export async function modLog(s: Session, id: string): Promise<ModLogEntry[]> {
     at: r.created_at,
     by: r.actor_tenant === AUTOMOD ? null : (views.get(r.actor_tenant) ?? null),
     automod: r.actor_tenant === AUTOMOD,
+    ...(r.actor_tenant === PLATFORM ? { team: true } : {}),
     action: LOG_WORDS[r.action] ?? r.action,
     ...(r.target_tenant && r.target_tenant !== AUTOMOD ? { about: views.get(r.target_tenant) ?? null } : {}),
     ...(r.subject_id && titled.has(r.subject_id) ? { target: titled.get(r.subject_id) } : {}),

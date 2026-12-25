@@ -1,5 +1,5 @@
 /**
- * Flipkart's Affiliate API as a Buy, Sell & Rent source (India): new items on flipkart.com, each linking to its own Flipkart
+ * Flipkart's Affiliate API as a Buy & Sell source (India): new items on flipkart.com, each linking to its own Flipkart
  * page. Free self-serve registration (https://affiliate.flipkart.com/api-docs/af_register.html) gives a tracking ID and an API
  * token; both are needed. Off until both are set ("Needs setup").
  *

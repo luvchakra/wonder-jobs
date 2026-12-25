@@ -16,6 +16,7 @@ export const MENUS = {
     where: "The avatar's menu, or the ••• button on a phone. Account and Sign out are always there; Admin shows only to admins, last.",
     items: [
       { id: "account", label: "Account" },
+      { id: "portfolio", label: "My portfolio (phones)" },
       { id: "ai_provider", label: "AI provider" },
       { id: "api_keys", label: "API keys" },
       { id: "notifications", label: "Notifications" },
@@ -23,6 +24,7 @@ export const MENUS = {
       { id: "analytics", label: "Analytics" },
       { id: "helper", label: "Browser helper" },
       { id: "help", label: "Get Help" },
+      { id: "feedback", label: "Send feedback" },
     ],
     alwaysShown: ["account"],
   },
@@ -31,9 +33,10 @@ export const MENUS = {
     where: "The rows on Jobs' You page, under the Career Profile card (always there). Other modules' You pages show their own rows.",
     items: [
       { id: "ask_wonder", label: "Ask Wonder" },
-      { id: "skill_up", label: "Skill Up" },
+      { id: "skill_up", label: "Skills to build" },
       { id: "recruiters", label: "Recruiters" },
       { id: "resumes", label: "My Resume" },
+      { id: "portfolio", label: "My portfolio" },
       { id: "job_sources", label: "Job sources" },
       { id: "hiring", label: "Hiring" },
       { id: "search_history", label: "Search history" },

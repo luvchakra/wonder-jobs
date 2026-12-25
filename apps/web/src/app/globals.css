@@ -1227,38 +1227,107 @@ html[data-ui="3"],
 [data-ui="3"] .wj-count {
   background: var(--wj-pink-500);
 }
-/* The bars: frosted glass. The header and the module row are one sheet; the bottom bar floats on a deeper shadow. */
-[data-ui="3"] :is([data-top-bar], [data-module-bar]) {
-  background: var(--wj-glass);
-  border-bottom-color: rgba(36, 16, 107, 0.06);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+/* The top bar matches the bottom bar (NotchBar): solid white, rounded lower corners, one soft shadow, plain grey icons.
+   With the module row under it, the row carries the corners and the shadow. */
+[data-ui="3"] [data-top-bar] {
+  border-bottom: 0;
+  border-radius: 0 0 26px 26px;
+  background: var(--wj-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 5px 14px rgba(36, 16, 107, 0.13);
 }
-/* The place's name: the one line of gradient text on a page. */
+[data-ui="3"][data-module-row] [data-top-bar] {
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-ui="3"] [data-top-bar] .wj-top-icon:not([aria-current="page"]) {
+  color: var(--wj-ink-3);
+}
+[data-ui="3"] [data-module-bar] {
+  border-bottom: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+  filter: drop-shadow(0 5px 7px rgba(36, 16, 107, 0.13));
+}
+/* The module row's sheet is this high; the selected module's button hangs below it. The mask rounds the sheet's two
+   lower corners wherever the row is scrolled to, and leaves the button whole. */
+[data-ui="3"] .wj-notch-row {
+  --wj-notch-sheet: 86px;
+  --m: #000 0 0;
+  -webkit-mask:
+    linear-gradient(var(--m)) 0 0 / 100% 61px no-repeat,
+    linear-gradient(var(--m)) 50% 60px / calc(100% - 51px) 27px no-repeat,
+    radial-gradient(circle at 100% 0, #000 25.5px, transparent 26px) 0 60px / 26px 26px no-repeat,
+    radial-gradient(circle at 0 0, #000 25.5px, transparent 26px) 100% 60px / 26px 26px no-repeat,
+    linear-gradient(var(--m)) 0 86px / 100% 40px no-repeat;
+  mask:
+    linear-gradient(var(--m)) 0 0 / 100% 61px no-repeat,
+    linear-gradient(var(--m)) 50% 60px / calc(100% - 51px) 27px no-repeat,
+    radial-gradient(circle at 100% 0, #000 25.5px, transparent 26px) 0 60px / 26px 26px no-repeat,
+    radial-gradient(circle at 0 0, #000 25.5px, transparent 26px) 100% 60px / 26px 26px no-repeat,
+    linear-gradient(var(--m)) 0 86px / 100% 40px no-repeat;
+}
+/* The place's name in ink, as the bottom bar names the place you're in; its arrow in a small disc of the accent's tint. */
 [data-ui="3"] [data-top-bar] .wj-top-title {
-  width: fit-content;
-  max-width: 100%;
-  font-weight: 800;
+  font-size: 1.625rem;
+  font-weight: 700;
   letter-spacing: -0.03em;
-  background: var(--wj-gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+}
+[data-ui="3"] [data-top-bar] .wj-top-title-long {
+  font-size: 1.25rem;
+}
+[data-ui="3"] [data-top-bar] .wj-top-chevron {
+  position: relative;
+  background: transparent;
+  color: var(--wj-brand-700);
+}
+[data-ui="3"] [data-top-bar] .wj-top-chevron::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 9999px;
+  background: var(--wj-brand-50);
+}
+[data-ui="3"] [data-top-bar] .wj-top-chevron > svg {
+  position: relative;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+/* The four icons a step larger (owner, 2026-12-23: "make the icons slightly bigger"); on the narrowest phones they keep
+   the second UI's size, so a long title loses no more room. */
+@media (min-width: 350px) {
+  [data-ui="3"] [data-top-bar] .wj-top-icon {
+    width: 2.4375rem;
+  }
+  [data-ui="3"] [data-top-bar] .wj-top-icon > svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+[data-ui="3"] [data-top-bar] .wj-top-icon > span.bg-danger-600 {
+  background: var(--wj-pink-500);
 }
 /* Where the browser can't blur, the bars are nearly solid, so what scrolls under them never shows through the words. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-ui="3"] :is([data-top-bar], [data-module-bar], [data-bottom-bar]) {
+  [data-ui="3"] [data-bottom-bar]:not([data-notch]) {
     background: rgba(255, 255, 255, 0.96);
   }
 }
+/* The avatar in one ring, the selected module's. */
 [data-ui="3"] [data-top-bar] .wj-top-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
   border: 0;
-  box-shadow: 0 0 0 2px var(--wj-surface), 0 0 0 3.5px var(--wj-brand-300);
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--wj-brand-300);
 }
 [data-ui="3"] [data-top-bar] .wj-top-avatar[aria-expanded="true"] {
-  box-shadow: 0 0 0 2px var(--wj-surface), 0 0 0 4px var(--wj-brand-500);
+  box-shadow: 0 0 0 2.5px var(--wj-brand-600);
 }
-[data-ui="3"] [data-bottom-bar] {
+[data-ui="3"] [data-bottom-bar]:not([data-notch]) {
   background: var(--wj-glass);
   border-color: rgba(255, 255, 255, 0.7);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, var(--wj-shadow-lg);
@@ -1266,29 +1335,13 @@ html[data-ui="3"],
   backdrop-filter: blur(24px) saturate(180%);
 }
 /* The place you are in: the gradient, with white on it. */
-[data-ui="3"] [data-bottom-bar] a[aria-current="page"] {
+[data-ui="3"] [data-bottom-bar]:not([data-notch]) a[aria-current="page"] {
   background: var(--wj-gradient-brand);
   color: #fff;
   box-shadow: var(--wj-shadow-brand);
 }
-[data-ui="3"] [data-bottom-bar] a[aria-current="page"] svg {
+[data-ui="3"] [data-bottom-bar]:not([data-notch]) a[aria-current="page"] svg {
   color: #fff;
-}
-/* The module row: white discs on a soft shadow; the selected one is the gradient inside its ring. */
-[data-ui="3"] [data-module-bar] li > button > span:first-child:not(.wj-module-on) {
-  border-color: rgba(36, 16, 107, 0.06);
-  background: var(--wj-surface);
-  color: var(--wj-brand-700);
-  box-shadow: var(--wj-shadow-xs);
-}
-[data-ui="3"] .wj-module-on {
-  background: var(--wj-gradient-brand);
-  box-shadow: 0 0 0 2.5px var(--wj-surface), 0 0 0 4.5px var(--wj-brand-300), 0 8px 18px -6px rgba(124, 58, 255, 0.55);
-}
-/* Scrolled, the row is pills: the selected one is the gradient too. */
-[data-ui="3"] [data-module-bar] button.rounded-full[aria-pressed="true"] {
-  background: var(--wj-gradient-brand);
-  box-shadow: var(--wj-shadow-brand);
 }
 /* Empty states: the icon in a disc of the gradient. */
 [data-ui="3"] .wj-empty-icon {

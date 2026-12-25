@@ -26,6 +26,15 @@ export function withCountry(location: string, code: string | null | undefined): 
   return named ? loc : `${loc}, ${name}`;
 }
 
+/** Listings in this country (or that can be had from anywhere) first, each group in the order it came; nothing is left out. */
+export function homeFirst<T extends { locations: string[]; country?: string; workplaceType?: string }>(list: T[], code: string | undefined): T[] {
+  if (!code || !countryName(code)) return list;
+  const home = (o: T) => o.workplaceType === "remote" || o.country === code || o.locations.some((l) => !!l && withCountry(l, code) === l);
+  const [near, far]: [T[], T[]] = [[], []];
+  for (const o of list) (home(o) ? near : far).push(o);
+  return [...near, ...far];
+}
+
 /** The one country a source covers, from its geography: a single country code, never with "global". */
 export function singleCountry(geography: string[] | undefined): string | null {
   const geo = geography ?? [];

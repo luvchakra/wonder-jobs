@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Loader2, Play, Search, Square, X } from "lucide-react";
 import type { PlatformKeyStatus } from "@/server/jobslake/platformKeys";
 import type { KeyNote } from "@/server/jobslake/keyNotes";
+import { runSummary } from "@/domain/jobslake/keyRunSummary";
 import type { KeyFamily, KeyRun } from "@/server/jobslake/keyRuns";
 import { Button } from "@/components/common/Button";
 import { Input, Textarea } from "@/components/common/Input";
@@ -12,7 +13,7 @@ import { adminFetch, LoadError, Loading, Panel, useAdmin } from "@/components/jo
  * The keys set on the platform instead of in the hosting dashboard (owner, 2026-11-01), as sections. Encrypted on the
  * server and shown only masked; a deployment variable of the same name, if any, still wins. Two pages show them
  * (owner, 2026-11-06: "keep these keys in separate section to differentiate from data source keys"): Settings →
- * Platform keys (email, AI, push, the collection runner) and Sources → Keys (the data sources' keys).
+ * Platform keys (email, AI, push, the collection runner, course videos) and Sources → Keys (the data sources' keys).
  */
 export type KeyGroup = NonNullable<PlatformKeyStatus["group"]>;
 const GROUPS: { id: KeyGroup; title: string; hint: string }[] = [
@@ -20,9 +21,10 @@ const GROUPS: { id: KeyGroup; title: string; hint: string }[] = [
   { id: "ai", title: "WonderWorks AI", hint: "The platform-billed model behind WonderWorks AI drafts and Ask Wonder." },
   { id: "push", title: "Push notifications", hint: "The key pair browsers use to receive WonderWorks notifications." },
   { id: "runner", title: "Collection runner", hint: "Lets Import now start the collection on GitHub Actions instead of the site." },
+  { id: "courses", title: "Course videos", hint: "Lets Skill Up play WonderWorks' own courses from their private storage." },
   { id: "sources", title: "Source keys", hint: "The API keys the data sources need." },
 ];
-export const PLATFORM_GROUPS: KeyGroup[] = ["email", "ai", "push", "runner"];
+export const PLATFORM_GROUPS: KeyGroup[] = ["email", "ai", "push", "runner", "courses"];
 
 /** The sections for `groups`, in order, each with its keys and any action (Send a test email, Generate a key pair). */
 export function KeyGroups({ groups }: { groups: KeyGroup[] }) {
@@ -176,11 +178,9 @@ function RunLine({ f, run }: { f: KeyFamily; run?: KeyRun }) {
         {run.stopRequested ? "Stopping" : "Running"}: {done} of {run.items.length} sources done · {found} listings so far
       </span>
     );
-  const label = run.status === "stopped" ? "Stopped" : run.status === "failed" ? "Failed" : "Last run";
   return (
-    <span className={`block text-[11.5px] ${run.status === "failed" ? "text-danger-600" : "text-ink-3"}`} title={failed.map((i) => `${i.name}: ${i.message ?? "failed"}`).join("\n") || undefined}>
-      {label} {ago(run.finishedAt ?? run.startedAt)}: {found} listings from {run.items.filter((i) => i.status === "ok" || i.status === "empty").length} of {run.items.length} sources
-      {failed.length ? ` · ${failed.length} failed (${failed[0].message ?? "error"})` : ""}
+    <span className={`block text-[11.5px] ${failed.length ? "text-danger-600" : found ? "text-ink-3" : "text-warning-600"}`} title={failed.map((i) => `${i.name}: ${i.message ?? "failed"}`).join("\n") || undefined}>
+      {runSummary(run, ago(run.finishedAt ?? run.startedAt))}
     </span>
   );
 }

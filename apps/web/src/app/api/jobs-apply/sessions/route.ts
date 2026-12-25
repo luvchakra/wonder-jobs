@@ -3,6 +3,7 @@ import { fail, parse, send, webTenant } from "@/server/jobsApply/http";
 import { CreateSchema } from "@/server/jobsApply/schemas";
 import { create, list } from "@/server/jobsApply/service";
 import { tenantPlan } from "@/server/billing/service";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   try {
     return send(await create(t, body));
   } catch (e) {
-    console.error("[jobs-apply/sessions]", e);
+    routeFailed("jobs-apply/sessions", e);
     return fail(503, "UNAVAILABLE", "Couldn't save the session.");
   }
 }

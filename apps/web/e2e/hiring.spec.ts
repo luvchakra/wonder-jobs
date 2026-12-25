@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { randomBytes } from "node:crypto";
+import { PRIVACY_NOTICE_VERSION } from "../src/content/privacy";
 import { CLEANUP_TIMEOUT_MS, createTestAccount, removeTestAccount, signInThroughUI, skipOnboardingIfShown, supabaseConfigured, type TestAccount } from "./fixtures/auth";
 import { uniqueTestEmail } from "./utils/testUser";
 
@@ -41,6 +42,9 @@ async function signedIn(browser: Browser, tag: string, accounts: TestAccount[]):
       { name: "wj_uid", value: account.id, domain: url.hostname, path: "/" },
       { name: "wj_e2e_email", value: encodeURIComponent(account.email), domain: url.hostname, path: "/" },
     ]);
+    // The privacy notice accepted, as `createTestAccount` does for a real account: the server refuses anything until it is.
+    const accepted = await page.request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age: "adult" } });
+    expect(accepted.ok()).toBe(true);
     await page.goto("/app");
   }
   await skipOnboardingIfShown(page);
@@ -214,6 +218,24 @@ test.describe("Hiring — employer, recruiter, hiring manager and job seeker", (
     expect((await manager.request.get(`/api/hiring/${orgId}/talent?q=kubernetes`)).status()).toBe(403);
     expect((await recruiter.request.post(`/api/hiring/${orgId}/jobs`, { data: { title: "x" } })).status()).toBeGreaterThanOrEqual(400);
     expect((await people.seeker!.page.request.get(`/api/hiring/${orgId}/jobs`)).status()).toBe(403);
+  });
+
+  test("HIRE-005b an unverified company can't reach candidates; the Owner verifies it with a work email", async () => {
+    const recruiter = people.recruiter!.page;
+    await openHiring(recruiter, "talent");
+    await expect(recruiter.getByText(/Only verified companies can find candidates/)).toBeVisible();
+    await expect(recruiter.getByRole("button", { name: "Find candidates" })).toHaveCount(0);
+    const { org } = (await (await recruiter.request.get("/api/hiring")).json()).workspaces[0];
+    expect((await recruiter.request.get(`/api/hiring/${org.id}/talent?q=${token}`)).status()).toBe(403);
+
+    const { page, account } = people.owner!;
+    const saved = await page.request.patch(`/api/hiring/${org.id}`, { data: { name: COMPANY, website: account.email.split("@")[1] } });
+    expect(saved.status()).toBe(200);
+    await openHiring(page);
+    await page.getByRole("button", { name: /Verify your company/ }).click();
+    await page.getByRole("button", { name: "Verify now" }).click();
+    await expect(page.getByText(`${COMPANY} is verified`)).toBeVisible();
+    await expect(page.getByText(/Not verified yet/)).toHaveCount(0);
   });
 
   test("HIRE-006 the Recruiter finds the job seeker, shortlists, reports and messages them", async () => {

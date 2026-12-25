@@ -11,8 +11,8 @@ const WAYS = [
   "Find work that fits you — jobs, internships, teaching and part-time roles, with every match explained.",
   "Keep learning — scholarships and projects that match your level and field.",
   "Meet your people — events nearby, and co-founders who share your idea.",
-  "Get help when you need it — a trusted pro for the home, or a counsellor to talk to.",
-  "Buy, sell or rent, close to home.",
+  "Get help when you need it — a pro for the home, or a counsellor to talk to.",
+  "Buy and sell handmade and pre-loved items.",
   "Spend less time searching. Wonder reads the sources, names each one, and leaves the choices to you.",
 ];
 

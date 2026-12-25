@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { fail, parse, send, webTenant } from "@/server/jobsApply/http";
 import { InterventionSchema } from "@/server/jobsApply/schemas";
 import { resolve } from "@/server/jobsApply/service";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 
@@ -17,7 +18,7 @@ export async function POST(req: Request, ctx: Ctx) {
   try {
     return send(await resolve(t, id, itemId, body));
   } catch (e) {
-    console.error("[jobs-apply/sessions/[id]/interventions/[itemId]]", e);
+    routeFailed("jobs-apply/sessions/[id]/interventions/[itemId]", e);
     return fail(503, "UNAVAILABLE", "Couldn't save the answer.");
   }
 }

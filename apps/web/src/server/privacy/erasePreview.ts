@@ -4,6 +4,7 @@
  */
 import { table } from "../db/table";
 import { sentSummary } from "../sentAccount";
+import { suspensions } from "../suspensions";
 import type { ErasePreview } from "@/domain/privacy/erasePreview";
 
 export type { ErasePreview };
@@ -12,8 +13,9 @@ export type { ErasePreview };
 const safe = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[]);
 
 export async function erasePreview(tenantId: string): Promise<ErasePreview> {
-  const [sent, owned, links1, links2, posts, ownedCommunities] = await Promise.all([
+  const [sent, suspended, owned, links1, links2, posts, ownedCommunities] = await Promise.all([
     sentSummary(tenantId),
+    suspensions(true).then((p) => Object.hasOwn(p, tenantId)),
     safe(table<{ org_id: string; tenant_id: string; role: string }>("hiring_members").find({ tenant_id: tenantId, role: "owner" }, { limit: 500 })),
     safe(table<{ id: string; status: string; requester: string }>("network_connections").find({ requester: tenantId, status: "connected" }, { limit: 5000 })),
     safe(table<{ id: string; status: string; recipient: string }>("network_connections").find({ recipient: tenantId, status: "connected" }, { limit: 5000 })),
@@ -34,5 +36,5 @@ export async function erasePreview(tenantId: string): Promise<ErasePreview> {
     if (others.length) communitiesHandedOn++;
     else communitiesDeleted++;
   }
-  return { ...sent, workspacesHandedOn, workspacesClosed, connections: links1.length + links2.length, posts: posts.length, communitiesHandedOn, communitiesDeleted };
+  return { ...sent, ...(suspended ? { suspended } : {}), workspacesHandedOn, workspacesClosed, connections: links1.length + links2.length, posts: posts.length, communitiesHandedOn, communitiesDeleted };
 }

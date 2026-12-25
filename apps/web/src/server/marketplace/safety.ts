@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent's report and block actions, on WonderWorks' shared safety layer (server/modules/safety.ts).
+ * Buy & Sell's report and block actions, on WonderWorks' shared safety layer (server/modules/safety.ts).
  * Every listing and conversation has both. A listing reported by three different people is hidden at once (state 'hidden')
  * and stays hidden until the platform admins review it. Blocking ends the live conversations between the two people and hides
  * each from the other in Find. Nobody is told they were blocked or reported. Each report is audited once.
@@ -8,6 +8,7 @@ import type { Session } from "../auth";
 import { HiringError } from "../hiring";
 import { recordServerAudit } from "../audit";
 import { withdrawContact } from "../contact/exchange";
+import { entryKey, moderationState } from "../moderation";
 import { blockPerson, fileReport, reportCount } from "../modules/safety";
 import { cleanReason, MARKETPLACE, REPORTS_TO_HIDE } from "@/modules/marketplace/domain";
 import { gone, listings, messages, now, threads } from "./store";
@@ -23,7 +24,9 @@ export async function reportListing(s: Session, listingId: string, reason: unkno
   if (!l || l.state === "draft" || l.seller_tenant === s.tenantId) throw gone();
   const r = await fileReport(MARKETPLACE, s.tenantId, { kind: "listing", id: l.id, tenant: l.seller_tenant }, why.value);
   if (!r.repeated) await audit(s, "listing", l.id, "LISTING_REPORTED");
-  const hidden = l.state === "open" && (await reportCount(MARKETPLACE, "listing", l.id)) >= REPORTS_TO_HIDE;
+  // Once an admin showed it again (Admin → Moderation), more reports go to them and don't hide it.
+  const cleared = (await moderationState()).entries[entryKey(MARKETPLACE, `mk_${l.id}`)]?.action === "restored";
+  const hidden = l.state === "open" && !cleared && (await reportCount(MARKETPLACE, "listing", l.id)) >= REPORTS_TO_HIDE;
   if (hidden) await listings().update({ id: l.id, state: "open" }, { state: "hidden", updated_at: now() });
   return { hidden: hidden || l.state === "hidden" };
 }

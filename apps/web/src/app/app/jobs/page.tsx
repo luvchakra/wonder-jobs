@@ -12,6 +12,7 @@ import { useHomeAttention } from "@/lib/useHomeAttention";
 import { describeWords, foundNothing, useJobSearch } from "@/lib/useJobSearch";
 import { PageLoading } from "@/components/common/States";
 import { JobsBoard } from "@/modules/jobs/components/JobsBoard";
+import { blockerInPlaceOfList } from "@/domain/jobs/readiness";
 import { findModeOf, type FindMode } from "@/domain/jobs/findMode";
 import { fullTimeSearchAs, profileSwitch, roleArrival } from "@/modules/jobs/searchAs";
 import { MY_PROFILE } from "@/domain/jobs/profileRefine";
@@ -31,7 +32,11 @@ function JobsHome() {
   const params = useSearchParams();
   const router = useRouter();
   const explicit = params.has("search") || params.has("role") || params.has("refresh");
-  const search = useJobSearch({ auto: !explicit });
+  // Opened to search for something: that search goes first, and none starts on its own for the rest of this visit.
+  // The address loses ?search= as soon as the search is asked for (below), before it has started; reading `explicit`
+  // alone then let the first-visit search start the latest listings ahead of the words asked for (WJ-1033).
+  const [openedToAsk] = useState(explicit);
+  const search = useJobSearch({ auto: !explicit && !openedToAsk });
   const attention = useHomeAttention();
 
   const mode = useJobsStore((s) => findModeOf(s.filters));
@@ -151,14 +156,16 @@ function JobsHome() {
     const s = useJobsStore.getState();
     if (findModeOf(s.filters) === "part_time" && !s.searchedFor) s.restoreWordsCatalog();
   }, [hydrated]);
-  if (search.readiness.blocker) {
+  const listed = useJobsStore((s) => s.order.length);
+  const blocker = blockerInPlaceOfList({ blocker: search.readiness.blocker, searching: !!search.active, listed, awaitingWords: openedToAsk && (!search.last || !!foundNothing(search.last)) });
+  if (blocker) {
     return (
       <div className="mx-auto max-w-xl pt-2 md:pt-6">
         <p className="mb-3 text-[15px] font-medium text-ink-2">
           {greeting()}
           {firstName ? `, ${firstName}` : ""}
         </p>
-        <ReadinessBlockerCard blocker={search.readiness.blocker} />
+        <ReadinessBlockerCard blocker={blocker} />
       </div>
     );
   }

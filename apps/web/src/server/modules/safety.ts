@@ -9,6 +9,8 @@
  * One report per reporter and subject, so a count of reports is a count of different people.
  */
 import { table } from "../db/table";
+import { crashAlertsOn } from "../platform/crash";
+import { suspendedIds, suspensionOf } from "../suspensions";
 import { newId } from "@/lib/ids";
 
 export type BlockRow = { module: string; blocker_tenant: string; blocked_tenant: string; created_at: string };
@@ -25,15 +27,26 @@ export async function blockPerson(module: string, blocker: string, blocked: stri
   await blocks().upsert({ module, blocker_tenant: blocker, blocked_tenant: blocked, created_at: now() }, ["module", "blocker_tenant", "blocked_tenant"]);
 }
 
-/** Everyone the viewer must not see, and who must not see them: those they blocked and those who blocked them. */
+/** Everyone the viewer must not see, and who must not see them: those they blocked, those who blocked them, and anyone suspended. */
 export async function hiddenFrom(module: string, viewer: string): Promise<Set<string>> {
-  const [mine, theirs] = await Promise.all([blocks().find({ module, blocker_tenant: viewer }), blocks().find({ module, blocked_tenant: viewer })]);
-  return new Set([...mine.map((b) => b.blocked_tenant), ...theirs.map((b) => b.blocker_tenant)]);
+  const [mine, theirs, suspended] = await Promise.all([blocks().find({ module, blocker_tenant: viewer }), blocks().find({ module, blocked_tenant: viewer }), suspendedIds(viewer)]);
+  return new Set([...mine.map((b) => b.blocked_tenant), ...theirs.map((b) => b.blocker_tenant), ...suspended]);
 }
 
-/** Whether either of two people blocked the other. */
+/** Whether two people are kept apart: either blocked the other, or either is suspended. */
 export async function blockedBetween(module: string, a: string, b: string): Promise<boolean> {
+  if ((await suspensionOf(a)) || (await suspensionOf(b))) return true;
   return !!(await blocks().one({ module, blocker_tenant: a, blocked_tenant: b })) || !!(await blocks().one({ module, blocker_tenant: b, blocked_tenant: a }));
+}
+
+/** Tell the team a report was filed (server/memberReports.ts, loaded only then: it reads tables whose modules import this file). */
+export async function tellTeam(r: { module: string; kind: string; id: string; at: string }): Promise<void> {
+  if (!crashAlertsOn()) return;
+  try {
+    (await import("../memberReports")).reportFiled(r);
+  } catch (e) {
+    console.error("[reports] couldn't tell the team:", e instanceof Error ? e.message : "unknown");
+  }
 }
 
 /** File a report. A second report of the same subject by the same person changes nothing. */
@@ -42,6 +55,7 @@ export async function fileReport(module: string, reporter: string, subject: { ki
   if (old) return { id: old.id, repeated: true };
   const row: ReportRow = { id: newId("rpt"), module, reporter_tenant: reporter, subject_kind: subject.kind, subject_id: subject.id, subject_tenant: subject.tenant ?? null, reason: reason.slice(0, 500), created_at: now() };
   await reports().insert(row);
+  await tellTeam({ module, kind: subject.kind, id: subject.id, at: row.created_at });
   return { id: row.id, repeated: false };
 }
 

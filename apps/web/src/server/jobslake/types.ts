@@ -55,6 +55,8 @@ export interface TestReport {
   duplicates: number;
   sampleTitles: string[];
   error?: string;
+  /** Nothing to test yet: its listings haven't loaded. What to do meanwhile, in place of "Test failed" (loading.ts). */
+  waiting?: string;
 }
 
 /** A source as WorksLake manages it. Never contains a credential — only `secretRef`. */

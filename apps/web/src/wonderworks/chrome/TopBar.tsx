@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Bell, Bot, ChartNoAxesColumn, Database, Download, KeyRound, LifeBuoy, LogOut, Puzzle, Sparkles, User } from "lucide-react";
+import { Bell, Bot, ChartNoAxesColumn, Database, Download, KeyRound, LifeBuoy, LogOut, MessageSquarePlus, Puzzle, Sparkles, User } from "lucide-react";
 import { EXTENSION_STORE_URL } from "@/content/extensionRelease";
 import { useExtensionInstalled } from "@/lib/useExtensionInstalled";
 import { cn } from "@/lib/cn";
@@ -21,7 +21,7 @@ const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.Co
 import { useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
-import { NETWORK_HREF } from "./nav";
+import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { LeaveNetwork } from "./LeaveNetwork";
 import { CreateButton } from "./CreateButton";
@@ -80,7 +80,8 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   const second = useSecondLayout();
   const pathname = usePathname();
   const nav2 = useModuleNav();
-  const place2 = nav2.find((item) => isActivePath(pathname, item));
+  const onAsk = isActivePath(pathname, ASK_TAB);
+  const place2 = onAsk ? ASK_TAB : nav2.find((item) => isActivePath(pathname, item));
   // Find is every module's first place; only there does its title carry the module menu's down arrow (owner, 2026-12-06).
   const onFind = !!place2 && place2 === nav2[0];
 
@@ -115,65 +116,72 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
 
   // One menu, opened from the avatar or the phone's floating button (then on the page itself, by the button).
   // In the second UI it sits above the header's second row (the module line is positioned too, and comes later).
+  // Never taller than the screen: on a short one (a phone on its side) its list scrolls, and Sign out stays in view.
   const accountMenu = (
-    <div role="menu" className={cn("w-60 rounded-[16px] border border-line bg-surface p-1.5 shadow-lg wj-animate-fade-up", menu === "fab" ? "fixed bottom-[calc(var(--wj-mobile-nav-h)+4rem)] right-4 z-50" : place === "side" ? "fixed bottom-20 left-4 z-50" : second ? "absolute right-0 top-12 z-50" : "absolute left-0 top-12 md:left-auto md:right-0")}>
+    <div role="menu" className={cn("flex max-h-[calc(100dvh-var(--wj-mobile-nav-h)-5.5rem)] w-60 flex-col rounded-[16px] border border-line bg-surface p-1.5 shadow-lg wj-animate-fade-up", menu === "fab" ? "fixed bottom-[calc(var(--wj-mobile-nav-h)+4rem)] right-4 z-50" : place === "side" ? "fixed bottom-20 left-4 z-50" : second ? "absolute right-0 top-12 z-50" : "absolute left-0 top-12 md:left-auto md:right-0")}>
       {/* Who's signed in, and their career status (from their applications). */}
-      <div className="px-3 pb-2 pt-1.5">
+      <div className="shrink-0 px-3 pb-2 pt-1.5">
         <p className="truncate text-[13px] font-semibold leading-tight text-ink">{displayName}</p>
         <p className="truncate text-[11px] leading-tight text-ink-3">{careerStatus}</p>
         {mode === "user" && email && <p className="mt-0.5 truncate text-[11px] text-ink-3">{email}</p>}
       </div>
-      {[
-        ...arrangeMenu(
-          [
-            // The account holder's own things; what Wonder works from is under You, the week's activity under Pipeline.
-            { id: "account", href: "/app/profile", label: "Account", icon: User },
-            // One tap from anywhere (signed-in accounts only); Plan & billing and Your data are on Account itself.
-            ...(mode === "user"
-              ? ([
-                  { id: "api_keys", href: "/app/profile#jobslake-api", label: "API keys", icon: KeyRound },
-                  { id: "notifications", href: "/app/settings/notifications", label: "Notifications", icon: Bell },
-                ] as const)
-              : []),
-            // Which AI writes Wonder's drafts (WonderJobs AI or the candidate's own key).
-            { id: "ai_provider", href: "/app/settings/ai", label: "AI provider", icon: Sparkles },
-            // How much Wonder does on its own: the level, a rule per action, schedules.
-            { id: "automation", href: "/app/automation/settings", label: "Automation", icon: Bot },
-            // The sidebar's Analytics, for phones (no sidebar there).
-            { id: "analytics", href: "/app/analytics", label: "Analytics", icon: ChartNoAxesColumn },
-            // The WonderWorks helper (owner, 2026-11-28: "for the extension, create quick link to install in menu").
-            { id: "helper", href: "/extension", label: "Install browser helper", icon: Puzzle },
-            { id: "help", href: "/help", label: "Get Help", icon: LifeBuoy },
-          ],
-          // The order and hidden items a platform admin set for everyone (Admin → Settings → App menus).
-          menuConfig,
-        ),
-        // Platform admins only, after the rest; never hidden from them.
-        ...(isAdmin ? [{ id: "admin", href: "/platform/jobs-lake", label: "Admin", icon: Database }] : []),
-      ].map((m) =>
-        m.id === "helper" ? (
-          <HelperLink key={m.id} onPick={() => setProfileOpen(false)} />
-        ) : (
-          <Link key={m.href} role="menuitem" href={m.href} onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm text-ink-2 hover:bg-bg-soft hover:text-ink">
-            <m.icon className="size-4" aria-hidden /> {m.label}
-          </Link>
-        ),
-      )}
-      {canInstall && (
-        <button
-          type="button"
-          role="menuitem"
-          onClick={async () => {
-            setProfileOpen(false);
-            const outcome = await promptInstall();
-            if (outcome === "accepted") toast.success("Installing WonderWorks", "Find it on your home screen or app launcher.");
-          }}
-          className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-sm text-ink-2 hover:bg-bg-soft hover:text-ink"
-        >
-          <Download className="size-4" aria-hidden /> Install app
-        </button>
-      )}
-      <div className="my-1 border-t border-line" />
+      <div className="min-h-0 overflow-y-auto overscroll-contain">
+        {[
+          ...arrangeMenu(
+            [
+              // The account holder's own things; what Wonder works from is under You, the week's activity under Pipeline.
+              { id: "account", href: "/app/profile", label: "Account", icon: User },
+              // For phones (the sidebar has it from 768px). Communities are on Network, which the top bar opens.
+              { id: "portfolio", href: PORTFOLIO_TAB.href, label: "My portfolio", icon: PORTFOLIO_TAB.icon, phone: true },
+              // One tap from anywhere (signed-in accounts only); Plan & billing and Your data are on Account itself.
+              ...(mode === "user"
+                ? ([
+                    { id: "api_keys", href: "/app/profile#jobslake-api", label: "API keys", icon: KeyRound },
+                    { id: "notifications", href: "/app/settings/notifications", label: "Notifications", icon: Bell },
+                  ] as const)
+                : []),
+              // Which AI writes Wonder's drafts (WonderJobs AI or the candidate's own key).
+              { id: "ai_provider", href: "/app/settings/ai", label: "AI provider", icon: Sparkles },
+              // How much Wonder does on its own: the level, a rule per action, schedules.
+              { id: "automation", href: "/app/automation/settings", label: "Automation", icon: Bot },
+              // The sidebar's Analytics, for phones (no sidebar there).
+              { id: "analytics", href: "/app/analytics", label: "Analytics", icon: ChartNoAxesColumn },
+              // The WonderWorks helper (owner, 2026-11-28: "for the extension, create quick link to install in menu").
+              { id: "helper", href: "/extension", label: "Install browser helper", icon: Puzzle },
+              { id: "help", href: "/help", label: "Get Help", icon: LifeBuoy },
+              // About WonderWorks itself (owner, 2026-12-23); it carries the page they were on.
+              { id: "feedback", href: pathname.startsWith("/app/feedback") ? "/app/feedback" : `/app/feedback?from=${encodeURIComponent(pathname)}`, label: "Send feedback", icon: MessageSquarePlus },
+            ],
+            // The order and hidden items a platform admin set for everyone (Admin → Settings → App menus).
+            menuConfig,
+          ),
+          // Platform admins only, after the rest; never hidden from them.
+          ...(isAdmin ? [{ id: "admin", href: "/platform/jobs-lake", label: "Admin", icon: Database }] : []),
+        ].map((m) =>
+          m.id === "helper" ? (
+            <HelperLink key={m.id} onPick={() => setProfileOpen(false)} />
+          ) : (
+            <Link key={m.href} role="menuitem" href={m.href} onClick={() => setProfileOpen(false)} className={cn("flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm text-ink-2 hover:bg-bg-soft hover:text-ink", "phone" in m && "md:hidden")}>
+              <m.icon className="size-4" aria-hidden /> {m.label}
+            </Link>
+          ),
+        )}
+        {canInstall && (
+          <button
+            type="button"
+            role="menuitem"
+            onClick={async () => {
+              setProfileOpen(false);
+              const outcome = await promptInstall();
+              if (outcome === "accepted") toast.success("Installing WonderWorks", "Find it on your home screen or app launcher.");
+            }}
+            className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-sm text-ink-2 hover:bg-bg-soft hover:text-ink"
+          >
+            <Download className="size-4" aria-hidden /> Install app
+          </button>
+        )}
+      </div>
+      <div className="my-1 shrink-0 border-t border-line" />
       <button
         type="button"
         role="menuitem"
@@ -188,7 +196,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = "/";
         }}
-        className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-sm text-ink-2 hover:bg-bg-soft hover:text-ink"
+        className="flex w-full shrink-0 items-center gap-2 rounded-[10px] px-3 py-2 text-left text-sm text-ink-2 hover:bg-bg-soft hover:text-ink"
       >
         <LogOut className="size-4" aria-hidden /> Sign out
       </button>
@@ -280,11 +288,14 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
               My network
             </Link>
           </h1>
+        ) : onAsk ? (
+          // Every module's page too: the bar names it, not the module opened last. The page has its own <h1>.
+          <p className="min-w-0 truncate text-[18px] font-bold text-ink">{ASK_TAB.label}</p>
         ) : hydrated && slots.FindMenu && <slots.FindMenu />}
       </div>
 
       {/* The bell opens Notifications, a page with two tabs: what happened, and what needs you (Needs attention, counted
-          on the badge). Ask Wonder is under You, and ⌘K on a computer. */}
+          on the badge). Ask Wonder is in the sidebar, a button above a phone's bottom bar, and ⌘K on a computer. */}
       {/* On My network the bar carries the network's own icons (owner, 2026-11-22): Messages, then a bell for invitations. */}
       {onNetwork ? (
         <NetworkBar />
@@ -342,16 +353,16 @@ function HelperLink({ onPick }: { onPick: () => void }) {
 }
 
 /** Opens network mode from the top bar, right of the avatar. Phones only; from 768px the sidebar lists Network. */
-function OpenNetwork({ second = false }: { /** The second UI: one of the bar's round grey buttons, the mark in the accent. */ second?: boolean }) {
+function OpenNetwork({ second = false }: { /** The second UI: one of the bar's plain icons, the mark in its own two colours. */ second?: boolean }) {
   if (second)
     return (
       <Link href={NETWORK_HREF} aria-label="Open my network" title="My network" className="wj-top-icon grid size-10 shrink-0 place-items-center rounded-full md:hidden">
-        <NetworkMark className="size-6 text-brand-600" />
+        <NetworkMark className="size-6" />
       </Link>
     );
   return (
     <Link href={NETWORK_HREF} aria-label="Open my network" title="My network" className="order-[-2] grid size-10 shrink-0 place-items-center rounded-full hover:bg-bg-soft md:hidden">
-      <span aria-hidden className="grid size-8 place-items-center rounded-full border border-line bg-surface text-brand-600 shadow-sm">
+      <span aria-hidden className="grid size-8 place-items-center rounded-full border border-line bg-surface shadow-sm">
         <NetworkMark className="size-[22px]" />
       </span>
     </Link>

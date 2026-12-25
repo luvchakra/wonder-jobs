@@ -8,6 +8,7 @@
  * of those in a single database round trip.
  */
 import { getSupabaseAdmin, touchTenant } from "./supabase";
+import { sameJson } from "@/domain/state/merge";
 
 // The "wj.m.*" documents are the live modules' own stores (wonderworks/store.ts), one per module; stateStores.test.ts checks every live module has one.
 export const STATE_STORES = ["wj.career", "wj.jobs", "wj.applications", "wj.automation", "wj.ai", "wj.workflow", "wj.actions", "wj.ui", "wj.m.internships", "wj.m.teaching", "wj.m.services", "wj.m.therapists", "wj.m.events", "wj.m.cofounders", "wj.m.marketplace", "wj.m.scholarships", "wj.m.schedules"] as const;
@@ -26,12 +27,14 @@ export type StateStoreName = (typeof STATE_STORES)[number];
 // wj.notifyprefs: what the person wants pushed or emailed (Notification center).
 // wj.setupdecisions: which data-source decisions the owner marked done on Sources → Import (id → when, by whom, note), platform tenant only.
 // wj.moderation: listings hidden, banned or deleted (by reports past the threshold, an admin or their poster) and the report threshold, platform tenant only; never a reporter.
+// wj.suspensions: accounts a platform admin suspended (server/suspensions.ts): the name, the reason they are told, who and when, platform tenant only.
 // wj.keynotes: the admin's tags, note and reminder date on each platform key (never a value), platform tenant only.
 // wj.keyruns: Admin → Keys' play button: each key family's last run of the sources that use it (counts and outcomes only, never a value), platform tenant only.
 // wj.liverun: the collection runner's live progress (an Import now press sent to GitHub, and the run's steps), platform tenant only.
 // wj.importruns: every import run (Import now, a module's import, each hourly collection) with each source's outcome, the newest 60, platform tenant only.
 // wj.gatewayrefresh: when gateway listings were last stored in WorksLake for every module, and how many per module, platform tenant only.
 // wj.setupjob: Sources → Import's server job (Test & activate all): its items, each one's outcome, and its lease, platform tenant only.
+// wj.loadalerts: admins waiting to hear that a source's listings have loaded (server/jobslake/loadAlerts.ts), platform tenant only.
 // wj.datadb: the optional WorksLake data database's connection (URL, encrypted service key, on/off), platform tenant only.
 // wj.dbsafeguards: the storage safeguards' settings and last run (Admin → Settings → Storage), platform tenant only.
 // wj.schedruns: each module scheduled search's run state (next run, what it last found, listing ids seen), cron-written.
@@ -40,7 +43,15 @@ export type StateStoreName = (typeof STATE_STORES)[number];
 // wj.accountmenu / wj.youmenu / wj.findkindsmenu: the account menu's, the You page's and Find's coming-soon menu's order and hidden items, set by a platform admin for every user, platform tenant only.
 // wj.avatar: the candidate's profile photo (a small JPEG/PNG/WebP), read and written only through /api/avatar.
 // wj.sensitive: the candidate's answers to sensitive questions (EEO, work authorization, declarations) and ID numbers — all encrypted.
-export const SERVER_STORES = ["wj.jobsapply", "wj.plan", "wj.plans", "wj.digest", "wj.billingadmin", "wj.apiplan", "wj.sensitive", "wj.scheduler", "wj.cronruns", "wj.ratingruns", "wj.companynames", "wj.avatar", "wj.accountmenu", "wj.youmenu", "wj.findkindsmenu", "wj.mailed", "wj.notifyprefs", "wj.notifyadmin", "wj.schedruns", "wj.setupdecisions", "wj.dbsafeguards", "wj.datadb", "wj.datadbs", "wj.setupjob", "wj.gatewayrefresh", "wj.importruns", "wj.moderation", "wj.jsearchcap", "wj.landing", "wj.liverun", "wj.keynotes", "wj.keyruns", "wj.coverage", "wj.look"] as const;
+// wj.studyrules: the rules for Skill Up tests (Admin → Courses → Tests & exams), platform tenant only.
+// wj.courses: who may open each Skill Up course, its wording, lessons and order (Admin → Courses), platform tenant only. Holds the emails an admin chose; server/skillup/catalogue.ts exports and erases them with the account.
+// wj.study: Skill Up tests, assignment answers and certificates (server/skillup/study.ts), written only by its own routes.
+// wj.learnlog: a member's Skill Up activity by day (lessons opened, time, finished), written only by /api/skill-up/activity; Admin → Courses → Analytics counts it without saying who.
+// wj.courseshares: the Skill Up links a member made and those they opened, by random code (server/skillup/sharing.ts); senders see counts, never who.
+// wj.coursereviews: the ratings and reviews a member gave Skill Up courses (server/skillup/reviews.ts); other members see the stars, words, first name and initial.
+// wj.noticecount: how many notification emails went today (a count, never to whom), platform tenant only.
+// wj.crashes: what broke on the live site lately (server/platform/crash.ts), platform tenant only; never who it happened to.
+export const SERVER_STORES = ["wj.jobsapply", "wj.plan", "wj.plans", "wj.digest", "wj.billingadmin", "wj.apiplan", "wj.sensitive", "wj.scheduler", "wj.cronruns", "wj.ratingruns", "wj.companynames", "wj.avatar", "wj.accountmenu", "wj.youmenu", "wj.findkindsmenu", "wj.mailed", "wj.notifyprefs", "wj.notifyadmin", "wj.schedruns", "wj.setupdecisions", "wj.dbsafeguards", "wj.datadb", "wj.datadbs", "wj.setupjob", "wj.gatewayrefresh", "wj.importruns", "wj.moderation", "wj.jsearchcap", "wj.landing", "wj.liverun", "wj.keynotes", "wj.keyruns", "wj.coverage", "wj.look", "wj.study", "wj.studyrules", "wj.courses", "wj.learnlog", "wj.courseshares", "wj.coursereviews", "wj.crashes", "wj.noticecount", "wj.suspensions", "wj.loadalerts"] as const;
 export type ServerStoreName = (typeof SERVER_STORES)[number];
 export type AnyStoreName = StateStoreName | ServerStoreName;
 export const MAX_STATE_BYTES = 2_000_000;
@@ -56,6 +67,12 @@ export interface StateDoc {
 export type StateDocs = Partial<Record<StateStoreName, StateDoc>>;
 export type SaveResult = Partial<Record<AnyStoreName, { version: number; updatedAt: string }>>;
 
+/** What a checked save did: `conflicts` holds the account's own copy of each document that had changed, left as it was. */
+export interface CheckedSave {
+  saved: SaveResult;
+  conflicts: Partial<Record<AnyStoreName, StateDoc>>;
+}
+
 export interface StateStore {
   get(tenantId: string, store: AnyStoreName): Promise<StateDoc | undefined>;
   getAll(tenantId: string): Promise<StateDocs>;
@@ -63,6 +80,12 @@ export interface StateStore {
   /** Tenants that have a document for this store. Used by the scheduled-run cron to find work. */
   listTenants(store: AnyStoreName, limit?: number): Promise<string[]>;
   putMany(tenantId: string, docs: Partial<Record<AnyStoreName, unknown>>): Promise<SaveResult>;
+  /**
+   * Saves each document only if the account's copy is still the version it was made from, so nobody's changes are
+   * written over unseen (WJ-1340). A document the account doesn't have is created; a version of -1 (not known) never
+   * matches one it has.
+   */
+  putChecked(tenantId: string, docs: Partial<Record<AnyStoreName, unknown>>, versions: Partial<Record<AnyStoreName, number>>): Promise<CheckedSave>;
   remove(tenantId: string, store: AnyStoreName): Promise<void>;
 }
 
@@ -102,6 +125,15 @@ class MemoryStateStore implements StateStore {
     for (const [s, state] of Object.entries(docs) as [AnyStoreName, unknown][]) {
       const doc = await this.put(t, s, state);
       out[s] = { version: doc.version, updatedAt: doc.updatedAt };
+    }
+    return out;
+  }
+  async putChecked(t: string, docs: Partial<Record<AnyStoreName, unknown>>, versions: Partial<Record<AnyStoreName, number>>) {
+    const out: CheckedSave = { saved: {}, conflicts: {} };
+    for (const [s, state] of Object.entries(docs) as [AnyStoreName, unknown][]) {
+      const now = this.data.get(this.key(t, s));
+      if (now && now.version !== versions[s] && !sameJson(now.state, state)) out.conflicts[s] = now;
+      else Object.assign(out.saved, await this.putMany(t, { [s]: state }));
     }
     return out;
   }
@@ -161,6 +193,39 @@ class SupabaseStateStore implements StateStore {
       if (error) throw new Error(`Could not save ${s}: ${error.message}`);
       out[s] = doc;
     }
+    return out;
+  }
+  async putChecked(t: string, docs: Partial<Record<AnyStoreName, unknown>>, versions: Partial<Record<AnyStoreName, number>>) {
+    await touchTenant(t);
+    const out: CheckedSave = { saved: {}, conflicts: {} };
+    await Promise.all(
+      (Object.entries(docs) as [AnyStoreName, unknown][]).map(async ([s, state]) => {
+        const updatedAt = new Date().toISOString();
+        const from = versions[s] ?? -1;
+        // The version is part of the update's own condition: two saves made from the same one can't both land.
+        if (from > 0) {
+          const { data, error } = await this.sb().from("app_state").update({ state, version: from + 1, updated_at: updatedAt }).eq("tenant_id", t).eq("store", s).eq("version", from).select("version");
+          if (error) throw new Error(`Could not save ${s}: ${error.message}`);
+          if (data?.length) {
+            out.saved[s] = { version: from + 1, updatedAt };
+            return;
+          }
+        }
+        let now = await this.get(t, s);
+        if (!now) {
+          const { error } = await this.sb().from("app_state").insert({ tenant_id: t, store: s, state, version: 1, updated_at: updatedAt });
+          if (!error) {
+            out.saved[s] = { version: 1, updatedAt };
+            return;
+          }
+          // 23505: another save created it a moment ago.
+          if (error.code === "23505") now = await this.get(t, s);
+          if (!now) throw new Error(`Could not save ${s}: ${error.message}`);
+        }
+        if (sameJson(now.state, state)) out.saved[s] = { version: now.version, updatedAt: now.updatedAt };
+        else out.conflicts[s] = now;
+      }),
+    );
     return out;
   }
   async remove(t: string, s: AnyStoreName) {

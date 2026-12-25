@@ -237,14 +237,21 @@ export function rawFromOsm(l: GatewayListing): (RawPosting & { city?: string }) 
  * What the data gateway collected for Services from one source (recognised by its `attribution`), as postings: the gateway
  * answers a hundred at a time, so a few pages cover a search; a business shows once; the client's places are answered by
  * each business's own city. Nothing here fetches from the outside: collection is the gateway's, weekly or hourly, bounded.
+ *
+ * Only this source's own listings are asked for (WJ-1170): the pages used to hold every Services source's listings,
+ * newest first, so Houzz's hundreds filled them and OpenStreetMap's plumbers and electricians never reached Find.
+ * A source with no active gateway definition says it needs setup, never "nothing matched".
  */
-async function readGateway(sourceId: string, gatewayName: string | ((sourceName: string) => boolean), name: string, queries: string[], places: string[], map: (l: GatewayListing) => (RawPosting & { city?: string }) | null, needsSetup: (m: string) => Error): Promise<Job[]> {
+async function readGateway(sourceId: string, gatewayName: string | ((sourceName: string) => boolean), name: string, queries: string[], places: string[], max: number | undefined, map: (l: GatewayListing) => (RawPosting & { city?: string }) | null, needsSetup: (m: string) => Error): Promise<Job[]> {
+  const only = typeof gatewayName === "string" ? { sourceNames: [gatewayName] } : { sourceMatch: gatewayName };
+  const rows = Math.min(1000, Math.max(500, max ?? 0));
   const out: Job[] = [];
   const seen = new Set<string>();
   for (const query of queries) {
-    for (let offset = 0; offset < 500; offset += 100) {
-      const g = await gatewayListings("services", { query, limit: 100, offset });
+    for (let offset = 0; offset < rows; offset += 100) {
+      const g = await gatewayListings("services", { query, limit: 100, offset, ...only });
       if (!g.configured) throw needsSetup(`${name} listings come from the data gateway, which isn't set up on this deployment.`);
+      if (g.active === 0) throw needsSetup(`${name} isn't being collected: the data gateway has no active source for it (Admin → Sources → Import).`);
       for (const l of g.results) {
         if (typeof gatewayName === "string" ? l.sourceName !== gatewayName : !gatewayName(l.sourceName)) continue;
         const raw = map(l);
@@ -267,7 +274,7 @@ const placesOf = (c: SearchCriteria) => c.locations.map((p) => p.trim().toLowerC
  */
 export function fetchOsmBusinesses(c: SearchCriteria, needsSetup: (m: string) => Error): Promise<Job[]> {
   const crafts = craftsFor(c.query);
-  return readGateway(OPENSTREETMAP, OSM_GATEWAY_NAME, "OpenStreetMap businesses", crafts.length ? crafts : [c.query], placesOf(c), rawFromOsm, needsSetup);
+  return readGateway(OPENSTREETMAP, OSM_GATEWAY_NAME, "OpenStreetMap businesses", crafts.length ? crafts : [c.query], placesOf(c), c.maxResults, rawFromOsm, needsSetup);
 }
 
 /**
@@ -331,12 +338,12 @@ export function rawFromWedMeGood(l: GatewayListing): (RawPosting & { city?: stri
 
 /** WedMeGood vendors for a client's words and places (wedding and event services). */
 export function fetchWedMeGoodVendors(c: SearchCriteria, needsSetup: (m: string) => Error): Promise<Job[]> {
-  return readGateway(WEDMEGOOD, WEDMEGOOD_GATEWAY_NAME, "WedMeGood vendors", [c.query], placesOf(c), rawFromWedMeGood, needsSetup);
+  return readGateway(WEDMEGOOD, WEDMEGOOD_GATEWAY_NAME, "WedMeGood vendors", [c.query], placesOf(c), c.maxResults, rawFromWedMeGood, needsSetup);
 }
 
 /** Houzz professionals for a client's words and places (design, build and renovation work). */
 export function fetchHouzzProfessionals(c: SearchCriteria, needsSetup: (m: string) => Error): Promise<Job[]> {
-  return readGateway(HOUZZ, HOUZZ_GATEWAY_NAME, "Houzz professionals", [c.query], placesOf(c), rawFromHouzz, needsSetup);
+  return readGateway(HOUZZ, HOUZZ_GATEWAY_NAME, "Houzz professionals", [c.query], placesOf(c), c.maxResults, rawFromHouzz, needsSetup);
 }
 
 const humanize = (slug: string) => {
@@ -390,7 +397,7 @@ export const directoryOf = (d: DirectorySource) => (sourceName: string) => (d.fa
 
 /** One directory's businesses for a client's words and places. */
 export function fetchDirectory(d: DirectorySource, c: SearchCriteria, needsSetup: (m: string) => Error): Promise<Job[]> {
-  return readGateway(d.id, directoryOf(d), d.name, [c.query], placesOf(c), (l) => rawFromDirectory(d, l), needsSetup);
+  return readGateway(d.id, directoryOf(d), d.name, [c.query], placesOf(c), c.maxResults, (l) => rawFromDirectory(d, l), needsSetup);
 }
 
 /**

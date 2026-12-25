@@ -8,6 +8,7 @@ import { newId } from "@/lib/ids";
 import type { Session } from "../auth";
 import { table } from "../db/table";
 import { HiringError } from "../hiring";
+import { memberDecisions, type MemberDecision } from "../moderation";
 import { fileReport, reports } from "../modules/safety";
 import { attachMedia, claimMedia } from "./media";
 import { NETWORK, around, audit, comments, conns, gate, media, member, now, other, profiles, reactions, show, tell, updates, type Around, type ConnRow, type ProfileRow, type UpdateRow } from "./network";
@@ -88,7 +89,7 @@ export async function sendMessage(s: Session, connectionId: string, body: string
   const row: MsgRow = { id: newId("nm"), connection_id: c.id, sender_tenant: s.tenantId, body: text, created_at: now() };
   await msgs().insert(row);
   await audit(s.tenantId, "network.message", row.id, "MESSAGE_SENT");
-  await tell(other(c, s.tenantId), "You have a new message from a connection", `/app/network/messages/${c.id}`);
+  await tell(other(c, s.tenantId), "You have a new message from a connection", `/app/network/messages/${c.id}`, c.id);
   return toMsg(row, s.tenantId);
 }
 
@@ -138,6 +139,15 @@ export const kindFor = (a: Audience | undefined) => (a === "everyone" ? EVERYONE
 const forConnections = (kind: string) => kind !== ONLY_ME;
 /** A post this many different members reported leaves every feed until an admin looks (the same count Moderation starts from). */
 export const HIDE_AT = 3;
+
+/**
+ * Whether a post or comment is kept from this viewer (never its author): they reported it, an admin hid it, or enough
+ * people reported it and no admin has since decided to show it (Admin → Moderation).
+ */
+export const reportedAway = (id: string, reporters: Set<string> | undefined, viewer: string, decided: Record<string, MemberDecision>): boolean => {
+  const shown = decided[`${NETWORK}:message:${id}`]?.shown;
+  return (reporters?.has(viewer) ?? false) || shown === false || (shown !== true && (reporters?.size ?? 0) >= HIDE_AT);
+};
 export const UPDATE_ID = /^nu_[A-Za-z0-9_-]{6,40}$/;
 /** Before migration 0055 the reaction and comment tables don't exist: the feed shows none rather than fail. */
 const orNone = <T,>(p: Promise<T[]>): Promise<T[]> => p.catch(() => []);
@@ -152,15 +162,16 @@ export async function feedFor(s: Session): Promise<NetUpdate[]> {
   const me = await member(s);
   const ctx = await around(me);
   const by = new Map((await connected(ctx)).map((x) => [x.them.tenant_id, x]));
-  const [theirs, own, open, flagged] = await Promise.all([
+  const [theirs, own, open, flagged, decided] = await Promise.all([
     by.size ? updates().findIn("tenant_id", [...by.keys()], {}, { order: "created_at", desc: true, limit: 80 }) : [],
     updates().find({ tenant_id: s.tenantId }, { order: "created_at", desc: true, limit: 20 }),
     updates().find({ kind: EVERYONE }, { order: "created_at", desc: true, limit: 60 }),
     reports().find({ module: NETWORK, subject_kind: "message" }, { limit: 2000 }),
+    memberDecisions(),
   ]);
   const reporters = new Map<string, Set<string>>();
   for (const r of flagged) reporters.set(r.subject_id, (reporters.get(r.subject_id) ?? new Set()).add(r.reporter_tenant));
-  const hiddenPost = (id: string) => (reporters.get(id)?.has(s.tenantId) ?? false) || (reporters.get(id)?.size ?? 0) >= HIDE_AT;
+  const hiddenPost = (id: string) => reportedAway(id, reporters.get(id), s.tenantId, decided);
   // Authors of open posts who aren't the member or a connection: only those anyone on the network may find.
   const strangers = [...new Set(open.map((u) => u.tenant_id).filter((t) => t !== s.tenantId && !by.has(t) && !ctx.hidden.has(t)))].slice(0, 200);
   const authors = new Map((strangers.length ? await profiles().findIn("tenant_id", strangers) : []).filter((p) => p.find_by === "everyone").map((p) => [p.tenant_id, p]));
@@ -244,7 +255,7 @@ export async function seeable(s: Session, id: string): Promise<{ ctx: Around; u:
   const theirs = ctx.links.get(u.tenant_id)?.status === "connected" && forConnections(u.kind);
   if (!theirs && !(u.kind === EVERYONE && (await profiles().one({ tenant_id: u.tenant_id }))?.find_by === "everyone")) throw gone;
   const by = new Set((await reports().find({ module: NETWORK, subject_kind: "message", subject_id: u.id })).map((r) => r.reporter_tenant));
-  if (by.has(s.tenantId) || by.size >= HIDE_AT) throw gone;
+  if (reportedAway(u.id, by, s.tenantId, await memberDecisions())) throw gone;
   return { ctx, u };
 }
 
@@ -255,6 +266,7 @@ export const dayAgo = () => new Date(Date.now() - 864e5).toISOString();
 const PUBLIC_PAGE = /^\/(?:j\/[A-Za-z0-9_.~-]{1,120}|s\/([a-z]{2,20})\/[A-Za-z0-9_.~-]{1,120})$/;
 /** Or a community on the network (owner, 2026-11-23: share a community), which names no module. */
 const COMMUNITY_PAGE = /^\/app\/network\/communities\/cm_[A-Za-z0-9_-]{6,40}$/;
+const PORTFOLIO_PAGE = /^\/p\/[a-z0-9-]{3,40}$/;
 
 export interface PostInput {
   text: string;
@@ -279,9 +291,10 @@ export async function publishPost(s: Session, input: PostInput, confirmed?: bool
   const photos = await claimMedia(me.tenant_id, input.media ?? []);
   if (!text && !photos.length) throw new HiringError("Write something first.", 400);
   const page = input.about?.page ?? "";
-  const community = page ? COMMUNITY_PAGE.test(page) : false;
+  // A community, or a portfolio page (owner, 2026-12-23): neither belongs to a module.
+  const community = page ? COMMUNITY_PAGE.test(page) || PORTFOLIO_PAGE.test(page) : false;
   const m = page && !community ? PUBLIC_PAGE.exec(page) : null;
-  if (page && !m && !community) throw new HiringError("Only a listing's public page or a community can go with a post.", 400);
+  if (page && !m && !community) throw new HiringError("Only a listing's public page, a community or a portfolio can go with a post.", 400);
   const about = m || community ? (input.about?.title ?? "").replace(/\s+/g, " ").trim().slice(0, 140) : "";
   // A post names a module only when it carries that module's listing; the module open when + was pressed says nothing.
   const fromModule = m ? (m[1] ?? "jobs") : "";

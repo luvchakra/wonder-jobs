@@ -7,6 +7,8 @@ import { missingBillingEnv, razorpayConfig, razorpayMode } from "./config";
 import { __resetBillingKeys, billingKeyStatus, setBillingKeys } from "./credentials";
 import { clearRazorpaySubscriptionsCache, verifyRazorpayCheckout, verifyRazorpayOrder } from "./razorpay";
 import { handleWebhook, reconcileSubscriptions } from "./service";
+import { resetTablesForTests } from "../db/table";
+import { purchases } from "../skillup/purchaseStore";
 import { entitlementFor } from "@/domain/billing/subscription";
 import { addMonth, prepaidStart } from "@/domain/billing/prepaid";
 import { BillingError, clearPriceCacheForTests, confirmRazorpayCheckout, entitlement, paymentsLive, providerAvailability, startCheckout } from "./service";
@@ -143,7 +145,7 @@ describe("Razorpay's checkout window", () => {
       return new Response(JSON.stringify({ id: "sub_W1", status }));
     });
     vi.stubGlobal("fetch", fetchMock);
-    const started = await startCheckout({ tenantId: "tenant-w", provider: "razorpay", origin: "https://x" });
+    const started = await startCheckout({ admin: true, tenantId: "tenant-w", provider: "razorpay", origin: "https://x" });
     expect(started).toEqual({ provider: "razorpay", mode: "subscription", url: "https://rzp.io/i/w", subscriptionId: "sub_W1", keyId: KEYS.RAZORPAY_KEY_ID, planLabel: "Pro" });
     expect(JSON.stringify(started)).not.toContain(KEYS.RAZORPAY_KEY_SECRET);
 
@@ -198,7 +200,7 @@ describe("Standard Checkout: a paid month through an order", () => {
     await setBillingKeys(KEYS);
     const orders = new Map<string, Order>();
     const fetchMock = razorpay(orders);
-    const started = await startCheckout({ tenantId: "tenant-o", provider: "razorpay", origin: "https://x" });
+    const started = await startCheckout({ admin: true, tenantId: "tenant-o", provider: "razorpay", origin: "https://x" });
     expect(started).toMatchObject({ provider: "razorpay", mode: "order", orderId: "order_1", amount: 49_900, currency: "INR", keyId: KEYS.RAZORPAY_KEY_ID, planLabel: "Pro" });
     expect(JSON.stringify(started)).not.toContain(KEYS.RAZORPAY_KEY_SECRET);
     const created = JSON.parse(String((fetchMock.mock.calls.find((c) => String(c[0]).endsWith("/orders"))![1] as RequestInit).body));
@@ -229,7 +231,7 @@ describe("Standard Checkout: a paid month through an order", () => {
   it("the webhook alone settles an order the browser never confirmed", async () => {
     await setBillingKeys(KEYS);
     razorpay(new Map());
-    await startCheckout({ tenantId: "tenant-wh", provider: "razorpay", origin: "https://x", plan: "max" });
+    await startCheckout({ admin: true, tenantId: "tenant-wh", provider: "razorpay", origin: "https://x", plan: "max" });
     const start = "2026-11-06T05:00:00.000Z";
     const body = JSON.stringify({ event: "order.paid", created_at: 1793940000, payload: { order: { entity: { id: "order_1", amount: 129_900, amount_paid: 129_900, currency: "INR", notes: { tenant_id: "tenant-wh", plan: "max", period_start: start } } }, payment: { entity: { amount: 129_900, currency: "INR" } } } });
     await handleWebhook("razorpay", body, new Headers({ "x-razorpay-signature": hmacSha256Hex(KEYS.RAZORPAY_WEBHOOK_SECRET, body) }));
@@ -249,13 +251,35 @@ describe("Standard Checkout: a paid month through an order", () => {
     await setBillingKeys(KEYS);
     const orders = new Map<string, Order>();
     razorpay(orders);
-    await startCheckout({ tenantId: "tenant-r1", provider: "razorpay", origin: "https://x" });
-    await startCheckout({ tenantId: "tenant-r2", provider: "razorpay", origin: "https://x" });
+    await startCheckout({ admin: true, tenantId: "tenant-r1", provider: "razorpay", origin: "https://x" });
+    await startCheckout({ admin: true, tenantId: "tenant-r2", provider: "razorpay", origin: "https://x" });
     orders.set("order_1", { ...orders.get("order_1")!, status: "paid", amount_paid: 49_900 });
     orders.set("order_2", { ...orders.get("order_2")!, created_at: Math.floor(Date.now() / 1000) - 8 * 86_400 });
     const report = await reconcileSubscriptions();
     expect(report.corrected).toBe(2);
     expect((await entitlement("tenant-r1")).plan).toBe("pro");
     expect(await store.subscription("razorpay", "order_2")).toMatchObject({ status: "canceled" });
+  });
+});
+
+describe("a Skill Up course's order", () => {
+  const event = JSON.stringify({ event: "order.paid", created_at: 1, payload: { order: { entity: { id: "order_c1", notes: { tenant_id: "t1", course: "iam-season-1" } } } } });
+  const signed = () => new Headers({ "x-razorpay-signature": hmacSha256Hex(KEYS.RAZORPAY_WEBHOOK_SECRET, event) });
+
+  it("opens the course from what Razorpay says of the order, once, and is never taken for a plan", async () => {
+    resetTablesForTests();
+    await setBillingKeys(KEYS);
+    await purchases().insert({ order_id: "order_c1", tenant_id: "t1", course: "iam-season-1", list_amount: 49_900, amount: 49_900, currency: "INR", coupon: null, test: true, status: "created", payment_id: null, refund_id: null, refund_reason: null, lessons_opened: null, lessons_total: null, created_at: new Date().toISOString(), paid_at: null, refund_requested_at: null, refunded_at: null });
+    let paid = false;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith("/payments") ? { items: [{ id: "pay_c1", status: "captured" }] } : { id: "order_c1", status: paid ? "paid" : "created", amount: 49_900, amount_paid: paid ? 49_900 : 0, currency: "INR", notes: { tenant_id: "t1", course: "iam-season-1" } }))));
+    expect((await handleWebhook("razorpay", event, new Headers({ "x-razorpay-signature": "0".repeat(64) }))).status).toBe(401);
+    // A signed event isn't enough: Razorpay's own record of the order decides.
+    expect((await handleWebhook("razorpay", event, signed())).body.outcome).toBe("unpaid");
+    paid = true;
+    expect((await handleWebhook("razorpay", event, signed())).body.outcome).toBe("paid");
+    await handleWebhook("razorpay", event, signed());
+    expect(await purchases().one({ order_id: "order_c1" })).toMatchObject({ status: "paid", payment_id: "pay_c1" });
+    expect(await store.ledgerForTenant("t1")).toHaveLength(1);
+    expect(await store.subscriptionsForTenant("t1")).toEqual([]);
   });
 });

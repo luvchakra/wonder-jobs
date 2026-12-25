@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { bearerMatches } from "@/server/crypto";
+import { failedStepsOf } from "@/domain/scheduler/settings";
 import { loadScheduler, recordCronRun } from "@/server/scheduler/store";
 import { runReminderPass } from "@/server/workflow/reminderPass";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Every hour (GitHub Actions, bearer CRON_SECRET — Vercel's plan runs its own crons once a day): raises the
+ * Every hour (Vercel Cron, one entry per hour as its free plan runs each once a day; GitHub Actions as the backup; bearer CRON_SECRET): raises the
  * interview and follow-up reminders that fell due since the last check, so one due this evening isn't raised
  * tomorrow morning. Idempotent; the daily run does the same. Off when Scheduler → reminders is off.
  */
@@ -24,11 +26,14 @@ export async function GET(req: Request) {
   }
   try {
     const r = await runReminderPass(startedAt, settings.maxTenants, startedAt.getTime() + 50_000);
-    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: r.failures.length && !r.raised ? "failed" : "ok", summary: [`${r.raised} reminders`, `${r.tenants} accounts`, r.failures.length && `${r.failures.length} failures`].filter(Boolean).join(" · ") });
+    const eventFailures = r.events?.failures ?? 0;
+    const failedSteps = failedStepsOf([...r.failures.map((f) => ({ step: "Reminders", error: f.error })), ...(eventFailures ? [{ step: "Event reminders", error: "An event reminder couldn't be raised", times: eventFailures }] : [])]);
+    const failures = r.failures.length + eventFailures;
+    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: r.failures.length && !r.raised ? "failed" : "ok", summary: [`${r.raised} reminders`, `${r.tenants} accounts`, failures && `${failures} ${failures === 1 ? "failure" : "failures"}`].filter(Boolean).join(" · "), ...(failures ? { failedSteps } : {}) });
     return NextResponse.json({ ok: true, ...r, failures: r.failures.length, at: new Date().toISOString() });
   } catch (e) {
-    console.error("[cron] reminders failed", e instanceof Error ? e.message.slice(0, 300) : e);
-    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Reminders failed" }).catch(() => undefined);
+    routeFailed("cron reminders failed", e);
+    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Reminders failed", failedSteps: failedStepsOf([{ step: "Finding due reminders", error: e }]) }).catch(() => undefined);
     return NextResponse.json({ ok: false, error: "Reminders failed" }, { status: 500 });
   }
 }

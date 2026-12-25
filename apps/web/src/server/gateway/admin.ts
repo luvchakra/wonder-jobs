@@ -3,6 +3,12 @@ import { CATALOGUE, catalogueEntries, type CatalogueEntry } from "./catalogue";
 import { hostedGateway } from "./index";
 import { syncCatalogueDefinitions } from "./catalogueSync";
 
+/** The gateway activates a source only after a passing test or delivery within a day (handler.mjs). */
+const freshTest = (t: unknown, now: number) => {
+  const { ok, at } = (t ?? {}) as { ok?: boolean; at?: string };
+  return ok === true && now - Date.parse(at ?? "") < 86_400_000;
+};
+
 /** One source as the admin page shows it: what it is, how it is doing, how far a crawl has got. Never a secret. */
 export interface GatewaySourceRow {
   id: string;
@@ -23,6 +29,8 @@ export interface GatewaySourceRow {
   nextRunAt: string | null;
   intervalMinutes: number;
   lastTest: { at: string; ok: boolean; discovered: number; valid: number } | null;
+  /** Paused, delivered by a GitHub collection, and with no good delivery in the last day: it can't be activated until the next one. */
+  awaitsDelivery?: boolean;
   crawl: { pagesPerRun: number; progress: string | null; lastRead: number | null; lastFailed: number | null } | null;
 }
 export interface GatewayRunRow { at: string; sourceId: string; source: string; trigger: string; ok: boolean; discovered?: number; valid?: number; kept?: number; ms?: number; read?: number; failed?: number; code?: string }
@@ -71,6 +79,7 @@ export async function gatewayOverview(now = Date.now()): Promise<GatewayOverview
         nextRunAt: str(x.nextRunAt),
         intervalMinutes: numOr(x.minIntervalMinutes, 0),
         lastTest: (x.lastTest as GatewaySourceRow["lastTest"]) ?? null,
+        awaitsDelivery: x.enabled !== true && x.externalCollection === true && !freshTest(x.lastTest, now),
         crawl: crawlish
           ? {
               pagesPerRun: numOr(x.maxPagesPerRun, 0),

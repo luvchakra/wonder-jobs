@@ -15,9 +15,9 @@ describe("WonderWorks module registry", () => {
   it("Jobs is live and only points at today's routes and tab names", () => {
     const jobs = moduleById("jobs")!;
     expect(jobs.status).toBe("live");
-    // Jobs' own four places; Network, in the middle, is WonderWorks' and the same in every module.
-    expect([jobs.routes.find, jobs.routes.saved, "/app/network", jobs.routes.pipeline, jobs.routes.you]).toEqual(PRIMARY_NAV.map((n) => n.href));
-    expect(jobs.pipeline.label).toBe(PRIMARY_NAV[3].label);
+    // Jobs' own four places; Network and Skill Up, in the middle, are WonderWorks' and the same in every module.
+    expect([jobs.routes.find, jobs.routes.saved, "/app/network", "/app/skill-up", jobs.routes.pipeline, jobs.routes.you]).toEqual(PRIMARY_NAV.map((n) => n.href));
+    expect(jobs.pipeline.label).toBe(PRIMARY_NAV[4].label);
   });
 
   it("Internships (WJ-418), Teaching, Co-founders, Talent & Services, Therapists and Events are live; every other module is coming soon; each lives at /app/m/<id>", () => {
@@ -45,7 +45,7 @@ describe("WonderWorks module registry", () => {
       { id: "talent_services", label: "Talent & Services", hint: "Hire or offer a skill" },
       { id: "therapists", label: "Therapists", hint: "Counsellors near you or online" },
       { id: "events_social", label: "Events & Social", hint: "Meetups and things to do" },
-      { id: "buy_sell_rent", label: "Buy, Sell & Rent", hint: "Handicrafts & Pre-loved items" },
+      { id: "buy_sell_rent", label: "Buy & Sell", hint: "Handicrafts & Pre-loved items" },
       { id: "scholarships", label: "Scholarships & Projects", hint: "Scholarships and student projects" },
     ]);
   });

@@ -10,7 +10,7 @@ export interface ImportRunItem {
   /** The Setup item's id ("gateway:src_…", "catalogue:<file>"), so a later run can tell it was tried. */
   id?: string;
   name: string;
-  status: "live" | "failed" | "collected" | "pending";
+  status: "live" | "failed" | "collected" | "pending" | "waiting";
   step?: string;
   message?: string;
   valid?: number;

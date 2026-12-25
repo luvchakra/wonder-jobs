@@ -12,10 +12,10 @@ import { useHydration } from "@/store/hydration";
 import { useCareerStore } from "@/store/career";
 import { useAuthStore } from "@/store/auth";
 import { PageLoading } from "@/components/common/States";
-import { PrivacyNoticeGate } from "@/components/privacy/PrivacyNoticeGate";
 import { useHelperSaves } from "@/components/extension/useHelperSaves";
 import { useScrollBars } from "@/wonderworks/chrome/useScrollBars";
 import { isJobsPage } from "@/modules/jobs/manifest";
+import { hasProfile } from "@/domain/career/hasProfile";
 
 /**
  * Renders product pages once local state is hydrated. A signed-in account
@@ -25,11 +25,13 @@ import { isJobsPage } from "@/modules/jobs/manifest";
 function Gate({ children }: { children: React.ReactNode }) {
   const hydrated = useHydration((s) => s.hydrated);
   useHelperSaves();
-  const onboarded = useCareerStore((s) => s.onboarded);
+  // The same test onboarding uses to send an account straight back in: one that already has a profile (a headline
+  // typed on Career Profile in another module, a résumé) is never sent there, or the two would hand it back and forth.
+  const profiled = useCareerStore(hasProfile);
   const mode = useAuthStore((s) => s.mode);
   const router = useRouter();
   const pathname = usePathname();
-  const needsOnboarding = hydrated && mode === "user" && !onboarded && isJobsPage(pathname);
+  const needsOnboarding = hydrated && mode === "user" && !profiled && isJobsPage(pathname);
   useEffect(() => {
     if (needsOnboarding) router.replace(`/onboarding?next=${encodeURIComponent(pathname)}`);
   }, [needsOnboarding, router, pathname]);
@@ -66,7 +68,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <MobileNav />
-      <PrivacyNoticeGate />
       <Toaster />
     </StoreHydrator>
   );

@@ -46,6 +46,26 @@ const cookieStorage = {
   },
 };
 
+/** Requests that send an email or try a password: they go through WonderWorks's own server, which limits them (server/signInGate.ts). */
+const GATED: Record<string, string> = { "/auth/v1/signup": "signup", "/auth/v1/otp": "otp", "/auth/v1/recover": "recover", "/auth/v1/token": "password" };
+
+/** Where one of the auth client's requests goes instead, or null when it goes to Supabase as it is. */
+export function gatedPath(url: string, method: string | undefined): string | null {
+  if ((method ?? "GET").toUpperCase() !== "POST") return null;
+  const u = new URL(url);
+  const what = GATED[u.pathname];
+  // The same address also refreshes a session and completes an emailed link: those stay direct.
+  if (!what || (what === "password" && u.searchParams.get("grant_type") !== "password")) return null;
+  const to = u.searchParams.get("redirect_to");
+  return `/api/sign-in?do=${what}${to ? `&redirect_to=${encodeURIComponent(to)}` : ""}`;
+}
+
+const authFetch: typeof fetch = (input, init) => {
+  const gated = typeof input === "string" ? gatedPath(input, init?.method) : null;
+  if (!gated) return fetch(input, init);
+  return fetch(gated, { method: "POST", headers: { "content-type": "application/json" }, body: init?.body, signal: init?.signal, cache: "no-store" });
+};
+
 let client: SupabaseClient | null | undefined;
 
 /** Browser auth client (singleton). Null when Supabase Auth isn't configured. */
@@ -55,6 +75,7 @@ export function getSupabaseBrowser(): SupabaseClient | null {
   client = env
     ? createClient(env.url, env.key, {
         auth: { storageKey: AUTH_COOKIE, storage: cookieStorage, flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+        global: { fetch: authFetch },
       })
     : null;
   return client;
@@ -73,24 +94,36 @@ export function readUserCookie() {
   return readCookie(USER_COOKIE) ?? null;
 }
 
+/** Removes every local key namespaced to one of these accounts (`<userId>:…`), and nothing else. */
+export function forgetLocalCopy(storage: Pick<Storage, "key" | "removeItem" | "length">, userIds: string[]) {
+  const prefixes = userIds.map((id) => `${id}:`);
+  for (let i = storage.length - 1; i >= 0; i--) {
+    const k = storage.key(i);
+    if (k && prefixes.some((p) => k.startsWith(p))) storage.removeItem(k);
+  }
+}
+
+/** How long sign-out waits for the Auth service to end the session. */
+export const SIGN_OUT_WAIT_MS = 5_000;
+
 /** Sign out everywhere: revoke the refresh token, drop cookies, forget this user's local copy. */
 export async function signOutEverywhere(userId: string | null) {
+  // The account whose local copy goes: the one the caller knows, and the one this browser's keys are namespaced by
+  // (the user cookie, read before it's dropped below). Right after sign-in the app may not know its user yet (WJ-1035).
+  const owners = [...new Set([userId, readUserCookie()].filter((x): x is string => !!x))];
   const sb = getSupabaseBrowser();
   try {
-    await sb?.auth.signOut({ scope: "global" });
+    // An Auth service that doesn't answer can't keep the browser signed in: go on without it after a few seconds.
+    await Promise.race([sb?.auth.signOut({ scope: "global" }), new Promise((done) => setTimeout(done, SIGN_OUT_WAIT_MS))]);
   } catch {
     /* the server-side clear below still logs the browser out */
   }
   cookieStorage.removeItem(AUTH_COOKIE);
   cookieStorage.removeItem(`${AUTH_COOKIE}-code-verifier`);
   rememberUser(null);
-  if (userId && typeof localStorage !== "undefined") {
+  if (owners.length && typeof localStorage !== "undefined") {
     try {
-      const prefix = `${userId}:`;
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(prefix)) localStorage.removeItem(k);
-      }
+      forgetLocalCopy(localStorage, owners);
     } catch {
       /* ignore */
     }

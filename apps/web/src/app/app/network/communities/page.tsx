@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search, UsersRound } from "lucide-react";
 import type { Community } from "@/domain/network/communities";
+import { isTopic } from "@/domain/network/topics";
 import { communityApi } from "@/services/network/client";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { Button } from "@/components/common/Button";
@@ -25,6 +26,16 @@ export default function CommunitiesPage() {
   const [failed, setFailed] = useState("");
   const [q, setQ] = useState("");
   const [creating, setCreating] = useState(false);
+  // From a course nobody has a community for yet: New community opens with its topic (`?new=<topic>`).
+  const [topic, setTopic] = useState("");
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("new");
+    if (!isTopic(t)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address the page was opened with
+    setTopic(t);
+    setCreating(true);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
   const load = useCallback((words = "") => {
     communityApi
       .list(words, selected)
@@ -33,7 +44,7 @@ export default function CommunitiesPage() {
   }, [selected]);
   useEffect(() => load(), [load]);
 
-  if (failed) return <EmptyState icon={<UsersRound className="size-6" aria-hidden />} title="Communities are unavailable" body={failed} action={{ label: "My network", href: "/app/network" }} />;
+  if (failed) return <EmptyState page icon={<UsersRound className="size-6" aria-hidden />} title="Communities are unavailable" body={failed} action={{ label: "My network", href: "/app/network" }} />;
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
@@ -104,6 +115,7 @@ export default function CommunitiesPage() {
       )}
       {creating && (
         <CommunitySheet
+          topic={topic}
           onClose={() => setCreating(false)}
           save={async (input) => {
             const { community } = await communityApi.create(input);

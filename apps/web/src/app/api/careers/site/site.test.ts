@@ -36,6 +36,16 @@ describe("applying on WonderWorks' own careers page", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("forwards a résumé file in place of a link", async () => {
+    submit.mockResolvedValue({ state: "ok", data: { ok: true, id: "app_1" } });
+    const body = new FormData();
+    for (const [k, v] of Object.entries({ name: "Asha Rao", email: "asha@example.com", resumeUrl: "", consent: "true" })) body.set(k, v);
+    body.set("resume", new Blob(["%PDF-1.4"]), "cv.pdf");
+    const res = await apply(new Request("http://localhost/api/careers/site/jobs/job_abc123/applications", { method: "POST", headers: { "x-forwarded-for": nextIp() }, body }), { params: Promise.resolve({ id: "job_abc123" }) });
+    expect(res.status).toBe(200);
+    expect(submit).toHaveBeenCalledWith("job_abc123", { name: "Asha Rao", email: "asha@example.com", resume: { name: "cv.pdf", bytes: Buffer.from("%PDF-1.4") }, consent: true });
+  });
+
   it("pretends success to a bot that fills the hidden field, and sends nothing", async () => {
     const res = await post({ ...form, website: "http://spam.example" });
     expect(res.status).toBe(200);

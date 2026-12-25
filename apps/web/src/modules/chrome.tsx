@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ChromeSlotsProvider, type ChromeSlots } from "@/wonderworks/chrome/slots";
+import { onSharedPlace } from "@/wonderworks/chrome/nav";
 import { ModuleMenu } from "@/wonderworks/chrome/ModuleMenu";
 import { ICONS } from "@/wonderworks/brand/tiles";
 import { arrangeMenu } from "@/domain/navigation/menus";
@@ -69,8 +70,9 @@ function FindMenu({ chevron }: { chevron?: boolean }) {
 /** The desktop sidebar's Modules list: the same choices as the top bar's menu (which the sidebar replaces from 1024px). */
 function useSidebarModules() {
   const m = useFindMenu();
+  const shared = onSharedPlace(usePathname());
   return {
-    items: [...m.choices.map((c) => ({ id: c.id, label: c.label, icon: c.icon, tint: c.tint, on: c.on, select: () => m.onChoice(c.id, c.on) })), ...m.live.map((k) => ({ id: k.id, label: k.label, icon: k.icon, tint: k.tint, on: k.on, select: () => m.onModule(k.id, k.on) }))],
+    items: [...m.choices.map((c) => ({ id: c.id, label: c.label, icon: c.icon, tint: c.tint, on: c.on, marked: c.on && !shared, select: () => m.onChoice(c.id, c.on) })), ...m.live.map((k) => ({ id: k.id, label: k.label, icon: k.icon, tint: k.tint, on: k.on, marked: k.on && !shared, select: () => m.onModule(k.id, k.on) }))],
     soon: m.upcoming.length,
   };
 }

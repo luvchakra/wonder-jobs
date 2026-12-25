@@ -50,7 +50,10 @@ describe("a module reading the gateway in the app", () => {
     });
     await store.listings.upsert([row("b1", "src_big", "Big register"), row("b2", "src_big", "Big register"), row("s1", "src_small", "Small list")]);
     expect((await gatewayListings("therapists", { sourceNames: ["Small list"] })).results.map((x) => x.id)).toEqual(["s1"]);
-    expect((await gatewayListings("therapists", { sourceNames: ["Nobody"] })).results).toEqual([]);
+    expect((await gatewayListings("therapists", { sourceNames: ["Nobody"] }))).toMatchObject({ results: [], active: 0 });
+    const family = await gatewayListings("therapists", { sourceMatch: (n) => n.startsWith("Small") });
+    expect(family.results.map((x) => x.id)).toEqual(["s1"]);
+    expect(family.active).toBe(1);
     expect((await gatewayListings("therapists")).results).toHaveLength(3);
   });
 });

@@ -39,6 +39,21 @@ export default function SchedulerPage() {
   );
 }
 
+/** Which steps of a run failed, and why; nothing when none did. */
+function FailedSteps({ run }: { run: CronRun }) {
+  if (!run.failedSteps?.length) return null;
+  return (
+    <span className="block break-words text-[12px] text-danger-600">
+      {run.failedSteps.map((f) => (
+        <span key={f.step} className="block">
+          <span className="font-semibold">Failed: {f.step}</span>
+          {f.times > 1 && ` (${f.times} times)`} — {f.why}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** One scheduled job as a card: name, state and next run when collapsed; what it does, its route and its last run when open. */
 function JobCard({ j, on, running, onRun }: { j: Job; on: boolean; running: CronRun["job"] | null; onRun?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -69,6 +84,7 @@ function JobCard({ j, on, running, onRun }: { j: Job; on: boolean; running: Cron
           {j.lastRun && (
             <span className="text-ink-3">
               Last run {when(j.lastRun.finishedAt)} — {j.lastRun.summary}
+              <FailedSteps run={j.lastRun} />
             </span>
           )}
           {j.id === "gateway-collect" && (
@@ -214,7 +230,15 @@ function Scheduler({ data, reload }: { data: Data; reload: () => void }) {
             { header: "Started", cell: (r) => when(r.startedAt) },
             { header: "Outcome", cell: (r) => <Badge tone={tone(r.outcome)}>{r.outcome}</Badge> },
             { header: "By", cell: (r) => (r.trigger === "admin" ? "Run now" : "Cron") },
-            { header: "What it did", cell: (r) => <span className="text-[12px] text-ink-2">{r.summary}</span> },
+            {
+              header: "What it did",
+              cell: (r) => (
+                <span className="text-[12px] text-ink-2">
+                  {r.summary}
+                  <FailedSteps run={r} />
+                </span>
+              ),
+            },
           ]}
           card={(r) => (
             <div className="text-[13px]">
@@ -225,6 +249,7 @@ function Scheduler({ data, reload }: { data: Data; reload: () => void }) {
                 {when(r.startedAt)} · {r.trigger === "admin" ? "Run now" : "Cron"}
               </p>
               <p className="text-[12px] text-ink-2">{r.summary}</p>
+              <FailedSteps run={r} />
             </div>
           )}
         />

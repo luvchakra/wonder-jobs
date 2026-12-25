@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUp, ChevronUp, MessageSquarePlus, MoreHorizontal, Plus, Undo2, Users } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { cn } from "@/lib/cn";
-import { NETWORK_HREF, NETWORK_TAB, isActivePath, rememberAppPath } from "./nav";
+import { ASK_TAB, NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, rememberAppPath, type NavItem } from "./nav";
 import { Modal } from "@/components/common/Modal";
 import { getClientMode } from "@/lib/mode";
 import { useHydration } from "@/store/hydration";
@@ -19,13 +19,13 @@ import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
 import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
-import { useSecondLayout } from "@/lib/ui";
+import { useSecondLayout, useUi } from "@/lib/ui";
 
-/** The bottom bar: the module's four places, nothing else. Each place's own pages are tabs at its top (or rows
+/** The bottom bar: the module's four places with Skill Up between them, nothing else. Each place's own pages are tabs at its top (or rows
  * on You); help, account and sign-out are in the account menu (the top-bar avatar, or ⋯ in the quick actions). Above the
  * bar, at the bottom right, one round up-arrow button opens the quick actions (owner, 2026-11-22: "by default just show
  * one up arrow kind of icon, on click open up these icons in animated way, also wrap up the icons again if not used"):
- * the +, Network (it opens network mode, where the bar steps away and the way back takes its place) and ⋯. */
+ * the +, Ask Wonder, Network (it opens network mode, where the bar steps away and the way back takes its place) and ⋯. */
 /** A screen showing its own action bar at the bottom: the floating menu button hides meanwhile, so it never covers it. */
 export function useBottomBar(active = true) {
   const add = useUIStore((s) => s.addBottomBar);
@@ -43,7 +43,7 @@ export function MobileNav() {
   const barShown = useUIStore((s) => s.bottomBars > 0);
   // Jobs' five places, or the active WonderWorks module's.
   const nav = useModuleNav();
-  // Network has its own round button, so the bar holds the other four.
+  // Network has its own round button, so the bar holds the other five, Skill Up in the middle.
   const places = nav.filter((item) => item.href !== NETWORK_HREF);
   // The + (owner, 2026-11-21: "use the + icon to create new post"): a post to the member's network from any module,
   // about the listing on screen if there is one. Where the module also has its own new entry (owner, 2026-11-02: post a
@@ -72,6 +72,8 @@ export function MobileNav() {
   const away = useLeaveNetwork();
   // The second UI's bar floats: a pill off the screen's edge (domain/platform/ui.ts). Same places, same links.
   const floating = useSecondLayout();
+  // The third UI has its own bar (NotchBar).
+  const notched = useUi() === 3;
   // The quick actions are open on the page they were opened on; going to another page folds them away.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -118,6 +120,15 @@ export function MobileNav() {
           },
         ]
       : []),
+    {
+      key: "ask",
+      label: ASK_TAB.label,
+      node: (
+        <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} className={cn("border border-line bg-surface text-brand-600", round)}>
+          <ASK_TAB.icon className="size-6" aria-hidden />
+        </Link>
+      ),
+    },
     onNetwork
       ? {
           key: "back",
@@ -132,7 +143,7 @@ export function MobileNav() {
           key: "network",
           label: NETWORK_TAB.label,
           node: (
-            <Link href={NETWORK_HREF} aria-label={NETWORK_TAB.label} className={cn("border border-line bg-surface text-brand-600", round)}>
+            <Link href={NETWORK_HREF} aria-label={NETWORK_TAB.label} className={cn("border border-line bg-surface", round)}>
               <NetworkMark className="size-8" />
             </Link>
           ),
@@ -162,8 +173,19 @@ export function MobileNav() {
       {/* The quick actions: one small, plain round up arrow (owner, 2026-11-22: "should not have any colour to it, should
           be smaller"); pressed, the actions rise from it one after another, each with its name. */}
       {/* The second UI: the + lives in the top bar (CreateButton) and the account menu behind the avatar, so the round
-          arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. */}
-      {!barShown && floating && <ToTop />}
+          arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Under it, Ask
+          Wonder, one tap from every page (owner, 2026-12-25). */}
+      {!barShown && floating && (
+        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-2.5 md:hidden">
+          <ToTop />
+          {!askHidden(pathname) && (
+            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={ASK_TAB.label} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-brand-200 bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-brand-700 shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">
+              <ASK_TAB.icon className="size-5" aria-hidden />
+              Ask
+            </Link>
+          )}
+        </div>
+      )}
       {!barShown && !floating && (
         <div ref={dial} className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-3 md:hidden">
           <div inert={!open} aria-hidden={!open} className="flex flex-col items-end gap-3">
@@ -221,9 +243,10 @@ export function MobileNav() {
       )}
       {create === "post" && <PostSheet onClose={() => setCreate(null)} />}
       {create === "message" && <NewMessageSheet onClose={() => setCreate(null)} />}
-      {/* The bottom bar (owner, 2026-11-22: "make the bottom bar little more modern"): the four places share one look, a
+      {/* The bottom bar (owner, 2026-11-22: "make the bottom bar little more modern"): the places share one look, a
           soft pill behind the current one's icon. In network mode it isn't there at all. */}
-      {!onNetwork && floating && (
+      {!onNetwork && notched && <NotchBar places={places} pathname={pathname} />}
+      {!onNetwork && floating && !notched && (
         <nav aria-label="Primary" data-bottom-bar style={{ transform: "translateY(calc(var(--wj-bottom-hidden, 0px) * 2))", bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }} className="fixed inset-x-3 z-40 mx-auto max-w-md rounded-full border border-line/80 bg-surface/85 shadow-lg backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">
           <ul className="grid grid-flow-col auto-cols-fr items-center p-1.5">
             {places.map((item, i) => {
@@ -266,6 +289,65 @@ export function MobileNav() {
   );
 }
 
+/**
+ * The third UI's bottom bar (owner, 2026-12-23, from a design he attached): a white bar with rounded shoulders, a curved
+ * notch in the middle holding a raised round button, and two places on either side. The current place is a filled, dark
+ * icon. The round button is Skill Up, the place in the middle of the five; making something new stays the + in the top bar.
+ */
+function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string }) {
+  const middle = places.find((p) => p.href === SKILL_UP_HREF);
+  const sides = places.filter((p) => p !== middle);
+  const half = Math.ceil(sides.length / 2);
+  const side = (item: NavItem) => {
+    const active = isActivePath(pathname, item);
+    const Icon = item.icon;
+    return (
+      <li key={item.href} className="min-w-0 flex-1">
+        <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("flex h-[68px] flex-col items-center justify-center gap-1.5 text-[11.5px] leading-none transition-colors", active ? "font-semibold text-ink" : "font-medium text-ink-3")}>
+          {/* A magnifier has nothing to fill, so Find's gets a heavier line. */}
+          <Icon className="size-6" strokeWidth={active && item.label === "Find" ? 2.8 : 1.8} fill={active && item.label !== "Find" ? "currentColor" : "none"} aria-hidden />
+          <span className="max-w-full truncate">{item.label}</span>
+        </Link>
+      </li>
+    );
+  };
+  const on = !!middle && isActivePath(pathname, middle);
+  const Middle = middle?.icon;
+  return (
+    <nav aria-label="Primary" data-bottom-bar data-notch style={{ transform: "translateY(calc(var(--wj-bottom-hidden, 0px) * 1.5))" }} className="fixed inset-x-0 bottom-0 z-40 transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">
+      {/* The bar's own shape: two plain sides and the notch between them, one piece, with one shadow. */}
+      <div aria-hidden className="absolute inset-0 flex drop-shadow-[0_-5px_14px_rgba(36,16,107,0.13)]">
+        <span className="-mr-px flex-1 rounded-tl-[26px] bg-surface" />
+        <span className="flex w-[124px] shrink-0 flex-col">
+          <svg viewBox="0 0 124 56" className="block h-14 w-full text-surface">
+            <path fill="currentColor" d="M0 0H4C17 0 22 7 25 18C30 37 44 48 62 48C80 48 94 37 99 18C102 7 107 0 120 0H124V56H0Z" />
+          </svg>
+          <span className="-mt-px flex-1 bg-surface" />
+        </span>
+        <span className="-ml-px flex-1 rounded-tr-[26px] bg-surface" />
+      </div>
+      <ul className="relative mx-auto flex max-w-lg pb-[env(safe-area-inset-bottom,0px)]">
+        {sides.slice(0, half).map(side)}
+        {middle && Middle && (
+          <li className="w-[124px] shrink-0">
+            <Link href={middle.href} aria-current={on ? "page" : undefined} className="group flex h-[68px] flex-col items-center justify-between pb-[7px]">
+              <span className={cn("-mt-[22px] grid size-[58px] place-items-center rounded-full bg-brand-600 text-white shadow-brand transition-transform group-active:scale-95", on && "ring-[3px] ring-brand-300")}>
+                <Middle className="size-7" strokeWidth={2} fill={on ? "currentColor" : "none"} aria-hidden />
+              </span>
+              <span className={cn("text-[11.5px] leading-none", on ? "font-semibold text-brand-700" : "font-medium text-ink-3")}>{middle.label}</span>
+            </Link>
+          </li>
+        )}
+        {sides.slice(half).map(side)}
+      </ul>
+    </nav>
+  );
+}
+
+/** Where the Ask button would sit on something else at the screen's foot, or lead to the page already open: Ask Wonder
+ * itself, a conversation (its message box) and a running search (its own bar). */
+const askHidden = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`) || pathname.startsWith("/app/runs/");
+
 /** Back to the top of the page, shown once the page has scrolled past a screen's worth. */
 function ToTop() {
   const [shown, setShown] = useState(false);
@@ -293,8 +375,8 @@ function ToTop() {
       aria-hidden={!shown}
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
       className={cn(
-        "fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 grid size-11 place-items-center rounded-full border border-line bg-surface/95 text-ink-2 shadow-md backdrop-blur transition-all duration-200 active:scale-95 motion-reduce:transition-none md:hidden",
-        shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+        "grid size-11 place-items-center rounded-full border border-line bg-surface/95 text-ink-2 shadow-md backdrop-blur transition-all duration-200 active:scale-95 motion-reduce:transition-none",
+        shown ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >
       <ArrowUp className="size-5" strokeWidth={2.4} aria-hidden />

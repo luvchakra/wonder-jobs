@@ -11,6 +11,8 @@ import { newId } from "@/lib/ids";
 import { MAX_SAVED_RESUMES, type SavedResume } from "@/domain/resume/saved";
 import type { BaseResumeRef } from "@/domain/resume/files";
 import { MAX_ROLES, withoutResume, type CareerRole, type RoleInput } from "@/domain/career/roles";
+import type { CoursePrefs } from "@/domain/skills/courseCatalogue";
+import { MAX_PATH, togglePath, type LastLessons } from "@/domain/skills/learningPath";
 import type { MemoryKey, RememberedAnswer } from "@/domain/jobs-apply/types";
 
 export interface SavedSkill {
@@ -101,6 +103,24 @@ interface CareerState {
   skillUpSaved: SavedSkill[];
   saveSkillUp: (name: string, kind: SavedSkill["kind"]) => void;
   unsaveSkillUp: (name: string) => void;
+  /** Lessons of WonderWorks' own courses watched to the end, as "<course>/<lesson>". */
+  courseLessonsWatched: string[];
+  /** What the member said they want from Skill Up's courses: their work experience and interests. Unset: read from their Career Profile. */
+  coursePrefs?: CoursePrefs;
+  setCoursePrefs: (prefs: CoursePrefs) => void;
+  markLessonWatched: (key: string) => void;
+  /** The member's learning path: the courses they chose, in their order. */
+  learningPath: string[];
+  setLearningPath: (slugs: string[]) => void;
+  toggleLearningPath: (slug: string) => void;
+  /** The lesson last opened in each course, so it's there to continue before one is finished. */
+  courseLastLessons: LastLessons;
+  openedLesson: (course: string, lesson: string) => void;
+  /** Courses on the path set aside for now: not played by the path, until resumed or opened. */
+  coursesPaused: string[];
+  pauseCourse: (slug: string, on: boolean) => void;
+  /** Replaces one course's finished lessons and where it was left: mark as done, start over, and their undo. */
+  setCourseLessons: (slug: string, watched: string[], last?: LastLessons[string]) => void;
   /** The candidate's own rating of their progress, 0 (not started) to 4. */
   setSkillUpLevel: (name: string, level: SavedSkill["level"]) => void;
 }
@@ -147,6 +167,31 @@ export const useCareerStore = create<CareerState>()(
           const key = name.trim().toLowerCase();
           const hidden = s.skillUpHidden ?? [];
           return key && !hidden.includes(key) ? { skillUpHidden: [...hidden, key].slice(-200) } : {};
+        }),
+      courseLessonsWatched: [],
+      setCoursePrefs: (coursePrefs) => set({ coursePrefs }),
+      markLessonWatched: (key) =>
+        set((s) => {
+          const seen = s.courseLessonsWatched ?? [];
+          return seen.includes(key) ? {} : { courseLessonsWatched: [...seen, key].slice(-1000) };
+        }),
+      learningPath: [],
+      setLearningPath: (slugs) => set({ learningPath: [...new Set(slugs)].slice(0, MAX_PATH) }),
+      toggleLearningPath: (slug) => set((s) => ({ learningPath: togglePath(s.learningPath ?? [], slug), coursesPaused: (s.coursesPaused ?? []).filter((x) => x !== slug) })),
+      coursesPaused: [],
+      pauseCourse: (slug, on) => set((s) => ({ coursesPaused: [...(s.coursesPaused ?? []).filter((x) => x !== slug), ...(on ? [slug] : [])] })),
+      setCourseLessons: (slug, watched, last) =>
+        set((s) => {
+          const courseLastLessons = { ...s.courseLastLessons };
+          delete courseLastLessons[slug];
+          if (last) courseLastLessons[slug] = last;
+          return { courseLessonsWatched: [...(s.courseLessonsWatched ?? []).filter((k) => !k.startsWith(`${slug}/`)), ...watched].slice(-1000), courseLastLessons };
+        }),
+      courseLastLessons: {},
+      openedLesson: (course, lesson) =>
+        set((s) => {
+          const last = Object.entries({ ...s.courseLastLessons, [course]: { lesson, at: new Date().toISOString() } });
+          return { courseLastLessons: Object.fromEntries(last.sort(([, a], [, b]) => b.at.localeCompare(a.at)).slice(0, 100)), coursesPaused: (s.coursesPaused ?? []).filter((x) => x !== course) };
         }),
       skillUpSaved: [],
       saveSkillUp: (name, kind) =>

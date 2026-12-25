@@ -1,4 +1,5 @@
 "use client";
+import { LicenceLinks } from "@/wonderworks/listing/LicenceLinks";
 import { TranslatedText } from "@/wonderworks/translate/TranslatedText";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -17,7 +18,9 @@ import { feeLabel, lengthLabel, modesLabel, telHref, type TherapistListing } fro
 import { useTherapistsStore } from "../store";
 import { FIT, useMatch } from "./Listing";
 import { RequestSession } from "./Request";
+import { UrgentHelp } from "./UrgentHelp";
 import { shareOf } from "../share";
+import { directoryBySource } from "../directories";
 import { THERAPISTS_OUTSIDE } from "../outside";
 import { OutsideTracker } from "@/wonderworks/listing/OutsideProgress";
 
@@ -53,6 +56,7 @@ function Page({ l }: { l: TherapistListing }) {
   const [expanded, setExpanded] = useState(false);
   const t = l.terms;
   const outside = l.origin === "outside";
+  const directory = directoryBySource(l.sourceId);
   const rows: [string, string][] = outside
     ? [
         ["Kind of practice", l.practiceKind ?? "Not stated"],
@@ -75,6 +79,7 @@ function Page({ l }: { l: TherapistListing }) {
       share={shareOf(l)}
       back={FIND}
       title={l.title}
+      notice={<UrgentHelp className="mb-4" />}
       actions={
         <Button variant="outline" size="sm" icon={<Bookmark className="size-4" fill={saved ? "currentColor" : "none"} aria-hidden />} aria-pressed={saved} onClick={() => toggle(l.id, l)}>
           {saved ? "Saved" : "Save"}
@@ -152,7 +157,9 @@ function Page({ l }: { l: TherapistListing }) {
               {outside ? (
                 <>
                   <p className="text-[13px] text-ink-2">{l.listedOn ? "Listed" : "Mapped"} on {l.sourceName}, not listed by the practice itself and not verified by WonderWorks. Contact them directly; WonderWorks can&apos;t book a session with them.</p>
-                  {l.attribution && l.listedOn && <p className="mt-2 text-[12px] text-ink-4">{l.attribution}. Only what it states: the name, kind of practice, place, and a phone or website if it gives one.</p>}
+                  {l.attribution && l.listedOn && <p className="mt-2 text-[12px] text-ink-4">{l.attribution}. Only what it states: the name, kind of practice, place, and a phone or website if it gives one.{directory?.changed ? " WonderWorks selected and reformatted this data." : ""}
+                  </p>}
+                  {l.attribution && directory?.licences && <LicenceLinks links={directory.licences} />}
                   {l.attribution && !l.listedOn && (
                     <p className="mt-2 text-[12px] text-ink-4">
                       {l.attribution}, under the{" "}

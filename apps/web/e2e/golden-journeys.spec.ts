@@ -204,14 +204,16 @@ test.describe("Golden journey — mobile navigation", () => {
 
   test.beforeEach(async ({ page }) => {
     await openApp(page, "/app");
+    // /app forwards to Find; the quick actions fold when the page changes, so wait until it has.
+    await page.waitForURL(/\/app\/jobs/);
   });
 
-  test("GJ-008 the bottom bar shows the four places directly; one up arrow opens the quick actions, with no menu drawer", async ({ page }) => {
+  test("GJ-008 the bottom bar shows the four places and Skill Up directly; one up arrow opens the quick actions, with no menu drawer", async ({ page }) => {
     const bottomBar = page.locator("nav.fixed.inset-x-0.bottom-0");
-    for (const label of ["Find", "Saved", "Pipeline", "You"]) {
+    for (const label of ["Find", "Saved", "Skill Up", "Pipeline", "You"]) {
       await expect(bottomBar.getByRole("link", { name: label })).toBeVisible();
     }
-    await expect(bottomBar.getByRole("link")).toHaveCount(4);
+    await expect(bottomBar.getByRole("link")).toHaveCount(5);
     // Folded, only the up arrow shows; pressed, Network and ⋯ rise from it; pressed again, they fold away.
     const quick = page.getByRole("button", { name: "Quick actions" });
     await expect(page.getByRole("link", { name: "Network", exact: true })).toHaveCount(0);
@@ -229,7 +231,8 @@ test.describe("Golden journey — mobile navigation", () => {
   });
 
   test("GJ-008b Network opens network mode without the bottom bar, and the module icon leads back", async ({ page }) => {
-    await openApp(page, "/app/saved");
+    // The same account as beforeEach: a second openApp would be a new one without a CV, sent to onboarding mid-test.
+    await page.goto("/app/saved");
     const quick = page.getByRole("button", { name: "Quick actions" });
     await quick.click();
     await page.getByRole("link", { name: "Network", exact: true }).click();
@@ -250,7 +253,7 @@ test.describe("Golden journey — mobile navigation", () => {
   });
 
   test("GJ-008c Messages opens in the mode the member is in", async ({ page }) => {
-    await openApp(page, "/app/saved");
+    await page.goto("/app/saved");
     const top = page.locator("[data-top-bar]");
     // From a module: Messages, with the bottom bar still there.
     await top.getByRole("link", { name: "Messages" }).click();
@@ -320,15 +323,15 @@ test.describe("Golden journey — search", () => {
     await expect(page.locator("#main").getByText(/^Showing \d+ jobs? for “designer”/)).toBeVisible({ timeout: 20_000 });
     // The best results are real matches for the typed text, not a fixed set. (WorksLake also lists what it saw in
     // other searches this week that fit the words more loosely, further down.)
-    // (Top-level results only: each card carries its own "why" lists, which are list items too.)
-    const items = await results.locator(":scope > li").all();
+    // (Top-level results only: each card carries its own "why" lists, which are list items too. The row of Skill Up courses among them isn't a result.)
+    const items = await results.locator(":scope > li").filter({ has: page.locator("article") }).all();
     expect(items.length).toBeGreaterThan(0);
     for (const item of items.slice(0, 10)) await expect(item).toContainText(/design/i);
   });
 
   test("GJ-021 Saved's box filters the saved jobs as you type — no source search, no Search button, no Refine", async ({ page }) => {
     await openApp(page, "/app/jobs");
-    const cards = page.getByRole("list", { name: "Job results" }).locator(":scope > li");
+    const cards = page.getByRole("list", { name: "Job results" }).locator(":scope > li").filter({ has: page.locator("article") });
     await expect(cards.first()).toBeVisible({ timeout: 20_000 });
     // Save two jobs from different companies.
     const companies: string[] = [];
@@ -350,7 +353,7 @@ test.describe("Golden journey — search", () => {
     await expect(box).toBeVisible();
     // A plain text box: no second, browser-drawn ×.
     expect(await box.getAttribute("type")).not.toBe("search");
-    const saved = page.getByRole("list", { name: "Job results" }).locator(":scope > li");
+    const saved = page.getByRole("list", { name: "Job results" }).locator(":scope > li").filter({ has: page.locator("article") });
     // The sample candidate comes with saved jobs of its own; these two are among them.
     await expect(saved.first()).toBeVisible();
     const all = await saved.count();
@@ -639,7 +642,7 @@ test.describe("Golden journey — application preparation", () => {
 test.describe("Golden journey — Ask Wonder", () => {
   test("GJ-014 a real question resolves to a real, data-backed action, not a canned chat reply", async ({ page }) => {
     await openApp(page, "/app");
-    const input = page.getByRole("combobox", { name: "Command" });
+    const input = page.getByRole("combobox", { name: "Ask Wonder" });
     // The shortcut listener attaches when the page hydrates; under load a press can land before that,
     // so press again until the palette opens (the shortcut itself is what's under test).
     await expect(async () => {
@@ -755,7 +758,7 @@ test.describe("Golden journey — the phone keyboard", () => {
     await page.waitForFunction(() => performance.getEntriesByName("wj:hydrated").length > 0);
     await expect(page.getByRole("link", { name: /^Notifications/ })).toBeVisible();
     await page.keyboard.press("ControlOrMeta+k");
-    const input = page.getByRole("combobox", { name: "Command" });
+    const input = page.getByRole("combobox", { name: "Ask Wonder" });
     await expect(input).toBeVisible();
     await page.evaluate(() => (window as unknown as { __kbd: (h: number) => void }).__kbd(430));
     const box = (await input.boundingBox())!;

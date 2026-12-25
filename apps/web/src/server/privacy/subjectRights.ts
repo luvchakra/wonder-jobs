@@ -8,9 +8,11 @@ import { listSubscriptions } from "../push/subscriptions";
 import { billingStore, MemoryBillingStore } from "../billing/store";
 import { MemoryResumeFileStore, resumeFileStore } from "../resume/files";
 import { cancelUnpaidSubscriptions } from "../billing/service";
-import { consentHistory, forgetConsentsInMemory, privacyRequests, recordPrivacyRequest } from "./records";
+import { consentHistory, forgetConsentsInMemory, forgetNoticeAccepted, privacyRequests, recordPrivacyRequest } from "./records";
 import type { Session } from "../auth";
 import { ACCOUNT_DATA } from "./accountData";
+import { contactMessages } from "../feedback/feedback";
+import { routeFailed } from "@/server/platform/crash";
 
 /**
  * Data-subject rights: access / portability (GDPR Art. 15, 20; DPDP s.11) and erasure
@@ -34,17 +36,15 @@ export async function buildExport(session: Session) {
   ]);
   // Data in tables the tenant row doesn't own (Network, …): each exports its own; one that can't be read says so.
   const more = Object.fromEntries(await Promise.all(ACCOUNT_DATA.map(async (d) => [d.key, await d.export(tenantId).catch(() => ({ unavailable: true }))] as const)));
+  const messages = await contactMessages().find({ tenant_id: tenantId }, { order: "created_at", limit: 1000 }).catch(() => []);
   let actionAudit: unknown[] = [];
-  let contactMessages: unknown[] = [];
   let account: unknown = { id: tenantId, email: session.email ?? null, name: session.name ?? null };
   if (sb) {
-    const [audit, contact, tenant] = await Promise.all([
+    const [audit, tenant] = await Promise.all([
       sb.from("action_audit").select("action_id, action_type, event, detail, at").eq("tenant_id", tenantId).order("at", { ascending: true }).limit(10_000),
-      sb.from("contact_messages").select("created_at, name, email, topic, message, page").eq("tenant_id", tenantId).order("created_at", { ascending: true }).limit(1000),
       sb.from("tenants").select("created_at, last_seen_at").eq("id", tenantId).maybeSingle(),
     ]);
     actionAudit = audit.data ?? [];
-    contactMessages = contact.data ?? [];
     account = { ...(account as object), ...(tenant.data ?? {}) };
   }
   return {
@@ -59,7 +59,8 @@ export async function buildExport(session: Session) {
     aiProviderKeys: secrets.map((s) => ({ provider: s.provider, masked: s.masked, model: s.model ?? null, connectedAt: s.connectedAt, lastVerifiedAt: s.lastVerifiedAt ?? null })),
     notificationDevices: push.map((p) => ({ service: safeHost(p.endpoint), createdAt: (p as { createdAt?: string }).createdAt ?? null })),
     actionAudit,
-    contactMessages,
+    // Contact-form messages and the feedback they sent (its topic says which).
+    contactMessages: messages.map((m) => ({ created_at: m.created_at, name: m.name, email: m.email, topic: m.topic, message: m.message, page: m.page, user_agent: m.user_agent, handled_at: m.handled_at })),
     billing: { subscriptions: billingSubs, ledger: ledger.map((r) => ({ at: r.occurredAt, provider: r.provider, providerType: r.providerType, kind: r.kind, subscriptionId: r.subscriptionId, amount: r.amount, currency: r.currency })) },
     consents,
     privacyRequests: requests,
@@ -90,6 +91,12 @@ export type EraseResult = { ok: true } | { ok: false; status: 409 | 500; error: 
  *    deleted by tenant id; the sign-in identity is deleted from Supabase Auth;
  * 4. keep only the billing ledger (statutory financial record, no profile data) and the hashed request record.
  */
+/** Waits for every step, then throws the first failure: no step is still running when the caller goes on. */
+async function settleAll(steps: PromiseLike<unknown>[]): Promise<void> {
+  const failed = (await Promise.allSettled(steps)).find((r): r is PromiseRejectedResult => r.status === "rejected");
+  if (failed) throw failed.reason;
+}
+
 export async function eraseAccount(session: Session): Promise<EraseResult> {
   const { tenantId } = session;
   const store = billingStore();
@@ -105,10 +112,13 @@ export async function eraseAccount(session: Session): Promise<EraseResult> {
   const sb = getSupabaseAdmin();
   try {
     // First, what deleting the tenant row doesn't cascade to. A failure here stops the erasure, so it can be retried whole.
-    for (const d of ACCOUNT_DATA) await d.erase(tenantId);
+    // The entries touch different rows, so they run at the same time; each waits for every other before the tenant row goes.
+    await settleAll([
+      ...ACCOUNT_DATA.filter((d) => !d.last).map((d) => d.erase(tenantId)),
+      contactMessages().remove({ tenant_id: tenantId }),
+    ]);
+    await settleAll(ACCOUNT_DATA.filter((d) => d.last).map((d) => d.erase(tenantId)));
     if (sb) {
-      const contact = await sb.from("contact_messages").delete().eq("tenant_id", tenantId);
-      if (contact.error) throw new Error(contact.error.message);
       const tenant = await sb.from("tenants").delete().eq("id", tenantId);
       if (tenant.error) throw new Error(tenant.error.message);
       forgetTenant(tenantId);
@@ -125,8 +135,9 @@ export async function eraseAccount(session: Session): Promise<EraseResult> {
       if (files instanceof MemoryResumeFileStore) files.removeTenant(tenantId);
       forgetConsentsInMemory(tenantId);
     }
+    forgetNoticeAccepted(tenantId);
   } catch (e) {
-    console.error("[privacy] erasure failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("privacy erasure failed", e);
     return { ok: false, status: 500, error: "Your account couldn't be fully deleted just now. Try again in a minute; if it keeps failing, contact us with the topic “Privacy request” and we'll finish it." };
   }
   await recordPrivacyRequest(tenantId, "erasure", "completed");

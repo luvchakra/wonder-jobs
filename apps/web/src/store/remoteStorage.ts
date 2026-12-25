@@ -1,6 +1,8 @@
 "use client";
 import type { PersistStorage, StorageValue } from "zustand/middleware";
 import { getClientMode, storageKeyFor, syncsToServer } from "@/lib/mode";
+import { noticeRequired } from "@/lib/privacyNotice";
+import { mergeDocs, sameJson } from "@/domain/state/merge";
 
 /**
  * Zustand storage that persists each store as a per-tenant document on the
@@ -15,8 +17,11 @@ import { getClientMode, storageKeyFor, syncsToServer } from "@/lib/mode";
  * - First visit on a device (no local copy): one batched GET for all stores.
  * - Writes: serialization is debounced off the interaction, no-op writes are
  *   dropped, and all dirty stores go to the server in one batched PUT.
- *   Unsynced stores are remembered so they survive reloads and win over the
- *   server copy on the next revalidation.
+ *   Unsynced stores are remembered so they survive reloads.
+ * - Two devices (WJ-1340): every save says which server version it started
+ *   from. The server refuses one whose document has changed since and answers
+ *   with what it holds; both sets of changes are merged (domain/state/merge.ts),
+ *   shown here and saved again. Nothing is ever saved over unseen changes.
  */
 const SERIALIZE_MS = 120;
 const PUSH_MS = 900;
@@ -38,8 +43,23 @@ const memoryFallback = new Map<string, string>();
 const latest = new Map<string, StorageValue<unknown>>();
 /** Last serialized value per store — used to drop no-op writes. */
 const serialized = new Map<string, string>();
-/** Server copies fetched this page load (already applied locally). */
-const serverDocs = new Map<string, string>();
+/**
+ * The account's copy each store's local one started from: what a merge compares both sides with. `version` is -1 when it
+ * isn't known (the server then answers with its copy); `value` is null when there's nothing to compare with; `defaults`
+ * marks a store that started empty because the account couldn't be read.
+ */
+type Base = { version: number; value: string | null; defaults?: true };
+const bases = new Map<string, Base>();
+/**
+ * Saves sent from this page that got no answer. One may have landed all the same: when the account's newer copy turns out
+ * to be one of these, it's this page's own, so it's what later changes started from and not another device's.
+ */
+const unanswered = new Map<string, string[]>();
+const UNANSWERED_MAX = 3;
+/** Keys a merge took out of a store's state: handed over as undefined, since rehydrating keeps what isn't mentioned. */
+const removedKeys = new Map<string, string[]>();
+/** The save under way: the next waits for it, so it starts from the version that one makes. */
+let pushing: Promise<void> | null = null;
 let serializeTimer: ReturnType<typeof setTimeout> | null = null;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingSerialize = new Set<string>();
@@ -51,6 +71,12 @@ let revalidated = false;
 const known = new Set<string>();
 /** Stores changed on this page. The revalidation GET was issued at page start, so its copy of these is older. */
 const touched = new Set<string>();
+/**
+ * The server won't hand over the account's documents until its privacy notice is accepted. Until then a store with no
+ * local copy stays unread, and nothing is written for it: an empty copy saved now would later replace the account's own.
+ * Accepting reloads the page.
+ */
+let awaitingNotice = false;
 
 function local() {
   try {
@@ -61,6 +87,9 @@ function local() {
   return null;
 }
 function readLocal(name: string) {
+  // Kept in memory only when the browser refused the write, so it's newer than anything stored.
+  const inMemory = memoryFallback.get(name);
+  if (inMemory !== undefined) return inMemory;
   const ls = local();
   if (ls) {
     try {
@@ -69,16 +98,34 @@ function readLocal(name: string) {
       /* ignore */
     }
   }
-  return memoryFallback.get(name) ?? null;
+  return null;
 }
 function writeLocal(name: string, value: string) {
   const ls = local();
   if (ls) {
     try {
       ls.setItem(name, value);
+      memoryFallback.delete(name);
       return;
     } catch {
-      /* quota / blocked */
+      // Room first: the copy kept only for merging goes before the store itself does.
+      try {
+        ls.removeItem(baseKey(name));
+        ls.setItem(name, value);
+        memoryFallback.delete(name);
+        return;
+      } catch {
+        /* quota / blocked */
+      }
+      // The older copy still stored would come back on the next load, as this device's unsent change, and replace the
+      // account's newer one (a finished search's jobs with the empty list before it). The server's copy is read instead.
+      if (syncsToServer()) {
+        try {
+          ls.removeItem(name);
+        } catch {
+          /* blocked */
+        }
+      }
     }
   }
   memoryFallback.set(name, value);
@@ -87,6 +134,43 @@ function writeLocal(name: string, value: string) {
 /** Local keys are namespaced per signed-in user so a shared device never mixes accounts. */
 function localKey(name: string) {
   return storageKeyFor(name, getClientMode());
+}
+
+/** Kept beside each store: "5" when the local copy is the account's version 5, or "5" and that version's text when it has unsent changes. */
+const baseKey = (key: string) => `${key}:base`;
+const DEFAULTS_MARK = "defaults";
+
+function readBase(name: string, localValue: string, dirty: boolean): Base {
+  let raw: string | null = null;
+  try {
+    raw = local()?.getItem(baseKey(localKey(name))) ?? null;
+  } catch {
+    /* blocked */
+  }
+  if (raw === DEFAULTS_MARK) return { version: -1, value: null, defaults: true };
+  const cut = raw?.indexOf("\n") ?? -1;
+  if (raw && cut > 0) return { version: Number(raw.slice(0, cut)), value: raw.slice(cut + 1) };
+  // Unsent changes and nothing saying what they were made to.
+  if (dirty) return { version: -1, value: null };
+  return { version: raw ? Number(raw) : -1, value: localValue };
+}
+
+/** `clean`: the local copy is the account's, so its text needn't be kept twice. */
+function writeBase(name: string, base: Base | undefined, clean: boolean) {
+  const key = baseKey(localKey(name));
+  const text = !base ? null : base.defaults ? DEFAULTS_MARK : clean ? String(base.version) : base.value === null ? null : `${base.version}\n${base.value}`;
+  try {
+    const ls = local();
+    if (!ls || ls.getItem(key) === text) return;
+    if (text === null) ls.removeItem(key);
+    else ls.setItem(key, text);
+  } catch {
+    try {
+      local()?.removeItem(key);
+    } catch {
+      /* blocked */
+    }
+  }
 }
 
 function readDirty(): Set<string> {
@@ -156,6 +240,11 @@ function loadAll(): Promise<Record<string, Doc> | null> {
       const early = w?.__wjState;
       if (w) w.__wjState = undefined;
       const res = (await early) ?? (await fetch("/api/state", { cache: "no-store" }));
+      if (noticeRequired(res)) {
+        awaitingNotice = true;
+        setSync("local");
+        return new Promise<null>(() => {});
+      }
       if (!res.ok) {
         setSync("local");
         return null;
@@ -183,20 +272,23 @@ async function revalidate() {
   if (!docs) return;
   const dirty = readDirty();
   const toPush = new Set<string>();
-  // Unsynced local edits (e.g. written while offline) win and go up first.
+  // Unsynced local edits (e.g. written while offline) go up.
   for (const name of dirty) if (readLocal(localKey(name)) !== null) toPush.add(name);
   for (const [name, doc] of Object.entries(docs)) {
-    // Local edits win; they go up below. That includes edits made on this page while the GET was in flight,
-    // whose dirty mark may already be cleared by their own push — the GET's copy predates them.
-    if (dirty.has(name) || touched.has(name) || pendingSerialize.has(name)) continue;
-    const value = JSON.stringify(doc.state);
-    serverDocs.set(name, value);
-    if (readLocal(localKey(name)) !== value) {
-      writeLocal(localKey(name), value);
-      serialized.set(name, value);
-      latest.delete(name);
-      remoteChangeListeners.forEach((l) => l(name));
+    if (dirty.has(name) || touched.has(name) || pendingSerialize.has(name)) {
+      // Edited here, on this page or before it. The GET may predate a save this page has since made: only a version
+      // newer than the one the edits started from has something to merge in.
+      const localValue = readLocal(localKey(name));
+      const base = bases.get(name) ?? (localValue === null ? undefined : readBase(name, localValue, dirty.has(name)));
+      if (base) bases.set(name, base);
+      if (doc.version > (base?.version ?? -1) && !takeIn(name, doc)) toPush.delete(name);
+      else if (readDirty().has(name)) toPush.add(name);
+      continue;
     }
+    const value = JSON.stringify(doc.state);
+    bases.set(name, { version: doc.version, value });
+    if (readLocal(localKey(name)) !== value) show(name, value);
+    writeBase(name, bases.get(name), true);
   }
   // Local copies the server has never seen (first sync after an offline period / migration).
   for (const name of known) {
@@ -231,6 +323,39 @@ export async function refreshFromServer(): Promise<boolean> {
   return (await loadAll()) !== null;
 }
 
+/** Puts a newer copy in place of the local one and has the store re-read it. */
+function show(name: string, value: string) {
+  const had = parse(serialized.get(name) ?? readLocal(localKey(name)));
+  const has = parse(value);
+  removedKeys.set(name, Object.keys((had?.state as object | null) ?? {}).filter((k) => !(k in ((has?.state as object | null) ?? {}))));
+  writeLocal(localKey(name), value);
+  serialized.set(name, value);
+  latest.delete(name);
+  remoteChangeListeners.forEach((l) => l(name));
+}
+
+/**
+ * The account holds changes this device hadn't seen (another device's, or the server's own): merged with the ones made
+ * here. True when the result still has to be saved.
+ */
+function takeIn(name: string, doc: Doc): boolean {
+  serializePending(); // what was changed a moment ago is part of "here"
+  const own = unanswered.get(name)?.find((s) => sameJson(parse(s), doc.state));
+  unanswered.delete(name);
+  const base = own ? { version: doc.version, value: own } : bases.get(name);
+  const mineText = serialized.get(name) ?? readLocal(localKey(name));
+  const mine = parse(mineText);
+  const theirs = JSON.stringify(doc.state);
+  bases.set(name, { version: doc.version, value: theirs });
+  const merged = mine ? mergeDocs(name, parse(base?.value ?? null), mine, doc.state, base?.defaults ? "defaults" : "mine") : doc.state;
+  const unsent = !sameJson(merged, doc.state);
+  writeBase(name, bases.get(name), !unsent);
+  if (!sameJson(merged, mine)) show(name, JSON.stringify(merged));
+  if (unsent) markDirty([name]);
+  else clearDirty([name]);
+  return unsent;
+}
+
 function serializePending() {
   if (serializeTimer) clearTimeout(serializeTimer);
   serializeTimer = null;
@@ -243,6 +368,7 @@ function serializePending() {
     const s = JSON.stringify(v);
     if (serialized.get(name) === s) continue; // no-op write
     serialized.set(name, s);
+    if (syncsToServer()) writeBase(name, bases.get(name), false);
     writeLocal(localKey(name), s);
     touched.add(name);
     changed.push(name);
@@ -273,30 +399,58 @@ function schedulePush() {
   );
 }
 
-async function pushNow(keepalive: boolean) {
+/** Later saves wait for the one under way, so one that never answers is given up. */
+const PUSH_TIMEOUT_MS = 30_000;
+/** How many times a save meets newer changes, merges and tries again before leaving it for the next save. */
+const MERGE_ROUNDS = 4;
+
+async function pushNow(keepalive: boolean): Promise<void> {
+  while (pushing) await pushing;
+  const run = (async () => {
+    for (let round = 0; round < MERGE_ROUNDS; round++) if (!(await pushOnce(keepalive))) return;
+    setSync("local");
+    schedulePush();
+  })();
+  pushing = run;
+  try {
+    await run;
+  } finally {
+    if (pushing === run) pushing = null;
+  }
+}
+
+/** Sends what's pending. True when newer changes were merged in and the result needs sending. */
+async function pushOnce(keepalive: boolean): Promise<boolean> {
   pushDueBy = null;
   const names = [...pendingPush];
   pendingPush = new Set();
-  if (!names.length || typeof fetch === "undefined" || !syncsToServer()) return;
+  if (!names.length || typeof fetch === "undefined" || !syncsToServer()) return false;
   const docs: Record<string, unknown> = {};
   // What this request carries, per store: only that much is on the server once it lands.
   const sent = new Map<string, string>();
   for (const n of names) {
     const s = serialized.get(n) ?? readLocal(localKey(n));
+    const base = bases.get(n);
+    // Already there (a save that was under way when this was asked for).
+    if (base && base.version > 0 && base.value === s) {
+      clearDirty([n]);
+      continue;
+    }
     const v = parse(s);
     if (v && s) {
       docs[n] = v;
       sent.set(n, s);
     }
   }
-  if (!Object.keys(docs).length) return;
+  if (!Object.keys(docs).length) return false;
   setSync("syncing");
   // A page that's going away can only send a small body (browsers refuse keepalive requests over 64 KB):
   // the small stores go with keepalive, the rest as a plain request that may not finish. Whatever doesn't
   // land keeps its dirty mark, so the next page load pushes it and it wins over the server's older copy.
   const batches = keepalive ? keepaliveBatches(docs, sent) : [{ docs, keepalive: false }];
   const results = await Promise.all(batches.map((b) => putDocs(b.docs, b.keepalive, sent)));
-  setSync(results.every(Boolean) ? "synced" : "local");
+  setSync(results.includes("failed") ? "local" : "synced");
+  return results.includes("merged");
 }
 
 const KEEPALIVE_MAX_BYTES = 60_000;
@@ -318,16 +472,36 @@ function keepaliveBatches(docs: Record<string, unknown>, sent: Map<string, strin
   ].filter((b) => Object.keys(b.docs).length);
 }
 
-async function putDocs(docs: Record<string, unknown>, keepalive: boolean, sent: Map<string, string>): Promise<boolean> {
+async function putDocs(docs: Record<string, unknown>, keepalive: boolean, sent: Map<string, string>): Promise<"saved" | "merged" | "failed"> {
   try {
-    const res = await fetch("/api/state", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ docs }), keepalive });
-    if (!res.ok) return false;
-    // A store that changed again while this request was in flight is still unsynced: its newer copy hasn't
-    // been sent, so it keeps its dirty mark (and still wins over the server's copy after a reload).
-    clearDirty(Object.keys(docs).filter((n) => (serialized.get(n) ?? readLocal(localKey(n))) === sent.get(n) && !pendingSerialize.has(n)));
-    return true;
+    const versions = Object.fromEntries(Object.keys(docs).map((n) => [n, bases.get(n)?.version ?? -1]));
+    const res = await fetch("/api/state", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ docs, versions }), keepalive, signal: AbortSignal.timeout(PUSH_TIMEOUT_MS) });
+    if (noticeRequired(res) || !res.ok) return "failed";
+    const { saved = {}, conflicts = {} } = (await res.json()) as { saved?: Record<string, { version: number }>; conflicts?: Record<string, Doc> };
+    let merged = false;
+    for (const n of Object.keys(docs)) {
+      if (conflicts[n]) {
+        if (!takeIn(n, conflicts[n])) continue;
+        pendingPush.add(n);
+        merged = true;
+        continue;
+      }
+      if (!saved[n]) continue; // not said to be saved: still unsent
+      const value = sent.get(n)!;
+      unanswered.delete(n);
+      bases.set(n, { version: saved[n].version, value });
+      // A store that changed again while this request was in flight is still unsynced: its newer copy hasn't
+      // been sent, so it keeps its dirty mark (and is merged, not replaced, after a reload).
+      const unsent = (serialized.get(n) ?? readLocal(localKey(n))) !== value || pendingSerialize.has(n);
+      const stored = readLocal(localKey(n));
+      // Another tab of this browser may have written its own copy since: the note beside it is that tab's.
+      if (unsent ? stored === serialized.get(n) : stored === value) writeBase(n, bases.get(n), stored === value);
+      if (!unsent) clearDirty([n]);
+    }
+    return merged ? "merged" : "saved";
   } catch {
-    return false;
+    for (const n of Object.keys(docs)) unanswered.set(n, [sent.get(n)!, ...(unanswered.get(n) ?? [])].slice(0, UNANSWERED_MAX));
+    return "failed";
   }
 }
 
@@ -353,34 +527,46 @@ function bindFlushListeners() {
   });
 }
 
+function withRemovedKeys(name: string, value: StorageValue<unknown> | null) {
+  const gone = removedKeys.get(name);
+  removedKeys.delete(name);
+  if (!gone?.length || !value) return value;
+  return { ...value, state: { ...Object.fromEntries(gone.map((k) => [k, undefined])), ...(value.state as object) } };
+}
+
 /** Storage adapter for one persisted store (object-level; serialization is deferred). */
 export function createRemoteStorage<S>(): PersistStorage<S> {
   return {
     getItem(name) {
       bindFlushListeners();
       known.add(name);
-      const fromServer = serverDocs.get(name);
-      if (fromServer !== undefined) return parse(fromServer) as StorageValue<S> | null;
       const localValue = readLocal(localKey(name));
       if (localValue !== null) {
         serialized.set(name, localValue);
+        // Re-read after a merge, the page's own note of what it started from still holds.
+        if (syncsToServer() && !bases.has(name)) bases.set(name, readBase(name, localValue, readDirty().has(name)));
         void revalidate();
-        return parse(localValue) as StorageValue<S> | null;
+        return withRemovedKeys(name, parse(localValue)) as StorageValue<S> | null;
       }
       if (!syncsToServer()) return null;
       // Nothing local yet: this device has never seen the tenant. One batched request.
       return loadAll().then((docs) => {
         revalidated = true;
         const doc = docs?.[name];
-        if (!doc) return null;
+        if (!doc) {
+          bases.set(name, docs ? { version: 0, value: null } : { version: -1, value: null, defaults: true });
+          return null;
+        }
         const value = JSON.stringify(doc.state);
-        serverDocs.set(name, value);
+        bases.set(name, { version: doc.version, value });
         writeLocal(localKey(name), value);
+        writeBase(name, bases.get(name), true);
         serialized.set(name, value);
         return parse(value) as StorageValue<S> | null;
       });
     },
     setItem(name, value) {
+      if (awaitingNotice && !serialized.has(name)) return;
       bindFlushListeners();
       latest.set(name, value as StorageValue<unknown>);
       scheduleSerialize(name);
@@ -395,7 +581,9 @@ export function createRemoteStorage<S>(): PersistStorage<S> {
       memoryFallback.delete(name);
       latest.delete(name);
       serialized.delete(name);
-      serverDocs.delete(name);
+      bases.delete(name);
+      unanswered.delete(name);
+      writeBase(name, undefined, true);
       clearDirty([name]);
       if (typeof fetch !== "undefined" && syncsToServer()) void fetch(`/api/state/${encodeURIComponent(name)}`, { method: "DELETE" }).catch(() => {});
     },
@@ -411,7 +599,10 @@ export function pendingWrites() {
 export function __resetRemoteStorage() {
   latest.clear();
   serialized.clear();
-  serverDocs.clear();
+  bases.clear();
+  unanswered.clear();
+  removedKeys.clear();
+  pushing = null;
   memoryFallback.clear();
   pendingSerialize = new Set();
   pendingPush = new Set();
@@ -422,6 +613,7 @@ export function __resetRemoteStorage() {
   pushDueBy = null;
   loadAllPromise = null;
   revalidated = false;
+  awaitingNotice = false;
   known.clear();
   touched.clear();
   current = "idle";

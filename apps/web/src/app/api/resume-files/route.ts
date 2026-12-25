@@ -4,6 +4,7 @@ import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { resumeFileStore } from "@/server/resume/files";
 import { MAX_RESUME_FILES, MAX_RESUME_FILE_BYTES, checkResumeFile, safeResumeFilename } from "@/server/resume/fileValidation";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function GET() {
   try {
     return NextResponse.json({ files: await resumeFileStore().list(session.tenantId), limits: { maxFiles: MAX_RESUME_FILES, maxBytes: MAX_RESUME_FILE_BYTES } }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
-    console.error("[resume-files] list failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("resume-files list failed", e);
     return NextResponse.json({ error: "Your résumé files couldn't be loaded just now." }, { status: 503 });
   }
 }
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
     await recordServerAudit(session.tenantId, { actionId: `resume-file:${meta.id}`, actionType: "resume_file", event: "uploaded", detail: `${meta.sizeBytes} bytes · sha256 ${meta.sha256.slice(0, 16)}` });
     return NextResponse.json({ file: meta }, { status: 201 });
   } catch (e) {
-    console.error("[resume-files] upload failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("resume-files upload failed", e);
     return NextResponse.json({ error: "Your file couldn't be saved just now. Try again in a minute." }, { status: 503 });
   }
 }

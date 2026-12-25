@@ -48,6 +48,7 @@ export function YouOverview({ rows = [], module }: { /** The module's rows, unde
     // card (photo, name, the full headline, then its link), kept in view. Right: the module's rows.
     <div className="mx-auto max-w-2xl lg:mx-0 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
       <section aria-label="Career Profile" className="lg:sticky lg:top-5">
+        <h1 className="wj-sr-only">You</h1>
         <h2 className="mb-2 hidden px-1 text-[13px] font-semibold text-ink-3 lg:block">Who Wonder works for</h2>
         <Link href="/app/career-dna" className="mb-4 flex items-center gap-3 rounded-[16px] border border-line bg-surface p-4 hover:bg-surface-2 lg:mb-0 lg:flex-col lg:items-start lg:gap-3 lg:p-5">
           <Avatar name={name} size={48} self />

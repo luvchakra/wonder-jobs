@@ -6,6 +6,7 @@ import { FileUp, MapPin, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
 import type { ReadinessBlocker, RelevanceNote } from "@/domain/jobs/readiness";
 import { STAGES } from "@/domain/workflow/stages";
 import type { JobSearch } from "@/lib/useJobSearch";
+import { emptyListCopy } from "@/domain/jobs/readiness";
 import { foundNothing } from "@/lib/useJobSearch";
 import { useCareerStore } from "@/store/career";
 import { useJobsStore } from "@/store/jobs";
@@ -399,11 +400,12 @@ export function JobsEmpty({ search }: { search: JobSearch }) {
       </div>
     );
   }
+  const copy = emptyListCopy(last);
   return (
     <div className="rounded-[20px] border border-dashed border-line-strong px-6 py-10 text-center">
-      <p className="text-[15px] font-semibold text-ink">No jobs yet</p>
+      <p className="text-[15px] font-semibold text-ink">{copy.title}</p>
       <Button className="mt-4" onClick={() => void search.searchNow()}>
-        Search now
+        {copy.action}
       </Button>
     </div>
   );

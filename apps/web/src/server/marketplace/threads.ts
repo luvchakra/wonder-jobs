@@ -1,5 +1,5 @@
 /**
- * Buy, Sell & Rent conversations, offers and deals: one thread per listing and buyer in `marketplace_threads`.
+ * Buy & Sell conversations, offers and deals: one thread per listing and buyer in `marketplace_threads`.
  *
  * - Starting a conversation, sending a message, making an offer, accepting one and sharing contact details are each the
  *   person's own press, gated by `resolveCapability` (marketplace.message / .offer / .accept / .share_contact, read from
@@ -78,7 +78,7 @@ export async function startThread(s: Session, listingId: string, text: unknown, 
   await threads().insert(t);
   await addMessage(s, t, body.value);
   await audit(s.tenantId, "marketplace.message", t, "THREAD_STARTED");
-  await tell(l.seller_tenant, "Someone messaged you about a listing");
+  await tell(l.seller_tenant, t.id, "Someone messaged you about a listing", { message: true });
   return { id: t.id, repeated: false };
 }
 
@@ -92,7 +92,7 @@ export async function sendMessage(s: Session, id: string, text: unknown, confirm
   const m = await addMessage(s, t, body.value);
   await threads().update({ id: t.id }, { updated_at: now() });
   await audit(s.tenantId, "marketplace.message", t, "MESSAGE_SENT", m.id);
-  await tell(other(t, s.tenantId), "You have a new message");
+  await tell(other(t, s.tenantId), t.id, "You have a new message", { message: true });
   return m;
 }
 
@@ -108,7 +108,7 @@ export async function makeOffer(s: Session, id: string, amount: unknown, confirm
   const offer: Offer = { id: newId("mko"), amount: a.value, status: "pending", at: now() };
   await move(t, { offers: [...t.offers, offer], status: "offer" });
   await audit(s.tenantId, "marketplace.offer", t, "OFFER_SENT", offer.id);
-  await tell(t.seller_tenant, "You have a new offer");
+  await tell(t.seller_tenant, t.id, "You have a new offer");
   return offer;
 }
 
@@ -129,10 +129,10 @@ export async function answerOffer(s: Session, id: string, action: "accept" | "de
     await gate(s.tenantId, "marketplace.accept", confirmed, "Accepting offers");
     await move(t, { offers: setOffer(t, "accepted") });
     await audit(s.tenantId, "marketplace.accept", t, "OFFER_ACCEPTED", pending.id);
-    await tell(t.buyer_tenant, "Your offer was accepted");
+    await tell(t.buyer_tenant, t.id, "Your offer was accepted");
   } else {
     await move(t, { offers: setOffer(t, "declined"), status: "messaged" });
-    await tell(t.buyer_tenant, "Your offer was declined");
+    await tell(t.buyer_tenant, t.id, "Your offer was declined");
   }
 }
 
@@ -142,7 +142,7 @@ export async function arrangeVisit(s: Session, id: string): Promise<void> {
   if (t.status === "visit") return;
   if (!mayDo(shape(t), s.tenantId).includes("visit")) throw new HiringError("Agree an offer first.", 409);
   await move(t, { status: "visit" });
-  await tell(other(t, s.tenantId), "A meet-up is arranged");
+  await tell(other(t, s.tenantId), t.id, "A meet-up is arranged");
 }
 
 /** One side marks the deal done; when the other confirms (the same call), it's Done and the listing is sold. Once per person. */
@@ -159,7 +159,7 @@ export async function markDone(s: Session, id: string): Promise<{ status: Thread
     for (const x of await threads().find({ listing_id: t.listing_id })) if (x.id !== t.id && ["messaged", "offer", "visit"].includes(x.status)) await threads().update({ id: x.id }, { status: "closed", end_reason: "sold", updated_at: now() });
   }
   await recordServerAudit(s.tenantId, { actionId: `marketplace.deal:${t.id}:${s.tenantId}`, actionType: "marketplace.deal", event: status === "done" ? "DEAL_DONE" : "DEAL_MARKED", detail: t.id });
-  if (status !== "done") await tell(other(t, s.tenantId), "Confirm your deal is done");
+  if (status !== "done") await tell(other(t, s.tenantId), t.id, "Confirm your deal is done");
   return { status };
 }
 
@@ -194,7 +194,7 @@ export async function shareThreadContact(s: Session, id: string, offer: ContactO
   const them = other(t, s.tenantId);
   const contact = await offerContact(MARKETPLACE, t.id, s.tenantId, them, offer);
   await audited(s.tenantId, t, "CONTACT_SHARED");
-  await tell(them, contact.theirs ? "They shared their contact details with you" : "Someone offered to exchange contact details", `/app/m/marketplace/pipeline/${t.id}`);
+  await tell(them, t.id, contact.theirs ? "They shared their contact details with you" : "Someone offered to exchange contact details", { href: `/app/m/marketplace/pipeline/${t.id}` });
   return { contact };
 }
 

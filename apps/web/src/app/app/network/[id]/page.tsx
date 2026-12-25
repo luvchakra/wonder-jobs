@@ -1,7 +1,8 @@
 "use client";
 import { use, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { GraduationCap, MessageSquare, UserCheck, UserPlus, Users } from "lucide-react";
+import { GraduationCap, IdCard, MessageSquare, UserCheck, UserPlus, Users } from "lucide-react";
 import type { MemberView } from "@/domain/network/network";
 import { networkApi } from "@/services/network/client";
 import { cn } from "@/lib/cn";
@@ -17,6 +18,7 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const router = useRouter();
   const [m, setM] = useState<MemberView | null | undefined>(undefined);
+  const [portfolio, setPortfolio] = useState<string>();
   const [error, setError] = useState("");
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,7 +27,10 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
   const load = useCallback(() => {
     networkApi
       .member(id)
-      .then((d) => setM(d.member))
+      .then((d) => {
+        setM(d.member);
+        setPortfolio(d.portfolio);
+      })
       .catch((e) => {
         setError((e as Error).message);
         setM(null);
@@ -36,7 +41,7 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
   if (m === undefined) return <PageLoading />;
   if (m === null) {
     const join = /Turn on your network profile/.test(error);
-    return <EmptyState icon={<Users className="size-6" aria-hidden />} title={join ? "Join the network to see people" : "Profile not available"} body={error} action={join ? { label: "Set up my network profile", href: "/app/network/profile" } : { label: "Back to My network", href: "/app/network" }} />;
+    return <EmptyState page icon={<Users className="size-6" aria-hidden />} title={join ? "Join the network to see people" : "Profile not available"} body={error} action={join ? { label: "Set up my network profile", href: "/app/network/profile" } : { label: "Back to My network", href: "/app/network" }} />;
   }
 
   const act = async (action: "accept" | "ignore" | "withdraw" | "remove", done: string) => {
@@ -70,6 +75,11 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
           <Place m={m} />
           {facts && <p className="mt-1 text-[12.5px] text-ink-3">{facts}</p>}
           <StatusChips statuses={m.statuses} className="mt-2.5" />
+          {portfolio && (
+            <Link href={`/p/${portfolio}`} className="mt-1.5 inline-flex min-h-10 items-center gap-1.5 text-[13.5px] font-semibold text-brand-600 hover:underline">
+              <IdCard className="size-4" aria-hidden /> View portfolio
+            </Link>
+          )}
           {m.relation === "pending_in" && (m.note || m.how) && <p className="mt-3 rounded-[12px] bg-surface-2 p-3 text-[13px] text-ink-2">{[m.how, m.note ? `“${m.note}”` : ""].filter(Boolean).join(" · ")}</p>}
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
             {m.relation === "self" && (

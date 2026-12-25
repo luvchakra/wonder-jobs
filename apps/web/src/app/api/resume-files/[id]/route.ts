@@ -4,6 +4,7 @@ import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { resumeFileStore } from "@/server/resume/files";
 import { cleanResumeFilename, isPdf } from "@/domain/resume/files";
+import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       },
     });
   } catch (e) {
-    console.error("[resume-files] read failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("resume-files read failed", e);
     return NextResponse.json({ error: "That file couldn't be read just now." }, { status: 503 });
   }
 }
@@ -59,7 +60,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     await recordServerAudit(session.tenantId, { actionId: `resume-file:${id}`, actionType: "resume_file", event: "renamed" });
     return NextResponse.json({ file });
   } catch (e) {
-    console.error("[resume-files] rename failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("resume-files rename failed", e);
     return NextResponse.json({ error: "That file couldn't be renamed just now. Try again in a minute." }, { status: 503 });
   }
 }
@@ -76,7 +77,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
     await recordServerAudit(session.tenantId, { actionId: `resume-file:${id}`, actionType: "resume_file", event: "deleted" });
     return NextResponse.json({ deleted: true });
   } catch (e) {
-    console.error("[resume-files] delete failed:", e instanceof Error ? e.message : "unknown");
+    routeFailed("resume-files delete failed", e);
     return NextResponse.json({ error: "That file couldn't be deleted just now. Try again in a minute." }, { status: 503 });
   }
 }

@@ -13,7 +13,7 @@ export const MODULE_DATA: Record<ModuleId, { type: string; info: string }> = {
   services: { type: "Local businesses & pros", info: "Tradespeople and service businesses: name, trade, area, and a link. No personal phone numbers or emails." },
   therapists: { type: "Practitioners & practices", info: "Therapy and wellness practices, as they describe themselves: name, approach, area, and a link." },
   events: { type: "Events", info: "Conferences, meetups and shows: name, organiser, dates, place or online, and the event's own page. Cancelled and finished events are left out." },
-  marketplace: { type: "Items to buy, sell or rent", info: "Listings posted on WonderWorks: item, condition, price, area." },
+  marketplace: { type: "Items to buy and sell", info: "Listings posted on WonderWorks: item, condition, price, area." },
   scholarships: { type: "Scholarships & projects", info: "Scholarships, grants and student projects: provider, amount, eligibility, deadline, and the official page." },
 };
 

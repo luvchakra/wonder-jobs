@@ -3,12 +3,18 @@ import { __resetRemoteStorage, createRemoteStorage, flushRemote, onRemoteChange,
 
 type Call = { url: string; method: string; body?: string };
 
+/** What /api/state answers to a save it took. */
+const savedAll = (init?: RequestInit) => {
+  const { docs, versions } = JSON.parse(init!.body as string) as { docs: object; versions: Record<string, number> };
+  return new Response(JSON.stringify({ saved: Object.fromEntries(Object.keys(docs).map((n) => [n, { version: Math.max(versions[n], 0) + 1 }])) }), { status: 200 });
+};
+
 function fakeFetch(calls: Call[], docs: Record<string, unknown> = {}) {
   return async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined });
     if (method === "GET") return new Response(JSON.stringify({ docs }), { status: 200 });
-    return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+    return savedAll(init);
   };
 }
 
@@ -53,6 +59,61 @@ describe("remoteStorage", () => {
     expect(JSON.parse(localStorage.getItem("wj.ui")!)).toEqual({ state: { fromServer: true }, version: 1 });
   });
 
+  it("a copy the browser has no room for doesn't leave the older one to come back and win after a reload", async () => {
+    const key = "wj.jobs";
+    localStorage.setItem(key, JSON.stringify({ state: { order: [] }, version: 1 }));
+    const jobs = createRemoteStorage<{ order: string[] }>();
+    jobs.getItem(key);
+    const set = localStorage.setItem;
+    localStorage.setItem = (k: string, v: string) => {
+      if (k === key) throw new DOMException("full", "QuotaExceededError");
+      set(k, v);
+    };
+    jobs.setItem(key, { state: { order: ["found"] }, version: 1 });
+    // The page goes away before the save lands anywhere it can confirm.
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 503 }));
+    await flushRemote();
+    expect(await jobs.getItem(key)).toEqual({ state: { order: ["found"] }, version: 1 });
+
+    __resetRemoteStorage();
+    calls.length = 0;
+    vi.stubGlobal("fetch", fakeFetch(calls, { [key]: { state: { state: { order: ["found"] }, version: 1 }, version: 2, updatedAt: "2026-01-01T00:00:00Z" } }));
+    expect(await createRemoteStorage<{ order: string[] }>().getItem(key)).toEqual({ state: { order: ["found"] }, version: 1 });
+    await vi.runAllTimersAsync();
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
+  });
+
+  it("while the privacy notice isn't accepted, a new device neither reads as empty nor saves over the account's copy", async () => {
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      calls.push({ url, method: init?.method ?? "GET" });
+      return new Response("{}", { status: 428 });
+    });
+    const career = createRemoteStorage<{ name: string }>();
+    let answered = false;
+    void Promise.resolve(career.getItem("wj.career")).then(() => (answered = true));
+    await vi.advanceTimersByTimeAsync(0);
+    career.setItem("wj.career", { state: { name: "" }, version: 1 });
+    await vi.runAllTimersAsync();
+    expect(answered).toBe(false);
+    expect(localStorage.getItem("wj.career")).toBeNull();
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
+  });
+
+  it("a change refused because the notice changed is kept and sent after accepting", async () => {
+    localStorage.setItem("wj.career", JSON.stringify({ state: { name: "Before" }, version: 1 }));
+    const career = createRemoteStorage<{ name: string }>();
+    career.getItem("wj.career");
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 428 }));
+    career.setItem("wj.career", { state: { name: "After" }, version: 1 });
+    await vi.runAllTimersAsync();
+
+    __resetRemoteStorage();
+    vi.stubGlobal("fetch", fakeFetch(calls, { "wj.career": { state: { state: { name: "Before" }, version: 1 }, version: 1, updatedAt: "2026-01-01T00:00:00Z" } }));
+    createRemoteStorage<{ name: string }>().getItem("wj.career");
+    await vi.runAllTimersAsync();
+    expect(calls.find((c) => c.method === "PUT")?.body).toContain("After");
+  });
+
   it("returns the local copy synchronously and revalidates in the background", async () => {
     localStorage.setItem("wj.ui", JSON.stringify({ state: { local: true }, version: 1 }));
     const changed: string[] = [];
@@ -79,7 +140,7 @@ describe("remoteStorage", () => {
     await vi.advanceTimersByTimeAsync(2000);
     const puts = calls.filter((c) => c.method === "PUT");
     expect(puts).toHaveLength(1);
-    expect(JSON.parse(puts[0].body!)).toEqual({ docs: { "wj.ui": { state: { a: 2 }, version: 1 }, "wj.career": { state: { b: 1 }, version: 1 } } });
+    expect(JSON.parse(puts[0].body!)).toEqual({ docs: { "wj.ui": { state: { a: 2 }, version: 1 }, "wj.career": { state: { b: 1 }, version: 1 } }, versions: { "wj.ui": -1, "wj.career": -1 } });
     expect(pendingWrites()).toEqual([]);
     // identical value again → nothing serialized, nothing sent
     ui.setItem("wj.ui", { state: { a: 2 }, version: 1 });
@@ -148,7 +209,7 @@ describe("remoteStorage", () => {
     expect(Object.keys(JSON.parse(put!.body!).docs)).toEqual(["wj.automation"]);
   });
 
-  it("unsynced local edits win over the server copy and are pushed", async () => {
+  it("unsynced local edits are merged with the server copy, shown and pushed", async () => {
     localStorage.setItem("wj.ui", JSON.stringify({ state: { offlineEdit: true }, version: 1 }));
     localStorage.setItem("wj.sync.dirty", JSON.stringify(["wj.ui"]));
     const changed: string[] = [];
@@ -156,9 +217,9 @@ describe("remoteStorage", () => {
     const ui = createRemoteStorage<{ offlineEdit: boolean }>();
     ui.getItem("wj.ui");
     await vi.advanceTimersByTimeAsync(2000);
-    expect(changed).toEqual([]);
+    expect(changed).toEqual(["wj.ui"]);
     const put = calls.find((c) => c.method === "PUT");
-    expect(JSON.parse(put!.body!).docs["wj.ui"]).toEqual({ state: { offlineEdit: true }, version: 1 });
+    expect(JSON.parse(put!.body!).docs["wj.ui"]).toEqual({ state: { offlineEdit: true, fromServer: true }, version: 1 });
     expect(JSON.parse(localStorage.getItem("wj.sync.dirty")!)).toEqual([]);
   });
 
@@ -171,7 +232,7 @@ describe("remoteStorage", () => {
       const method = init?.method ?? "GET";
       calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined });
       if (method === "GET") return slowGet;
-      return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+      return savedAll(init);
     });
     localStorage.setItem("wj.career", JSON.stringify({ state: { savedResumes: [] }, version: 1 }));
     const changed: string[] = [];
@@ -203,7 +264,7 @@ describe("remoteStorage", () => {
         first = false;
         await new Promise<void>((r) => (land = r));
       }
-      return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+      return savedAll(init);
     });
     const career = createRemoteStorage<{ savedResumes: string[] }>();
     career.setItem("wj.career", { state: { savedResumes: [] }, version: 1 });
@@ -236,7 +297,7 @@ describe("remoteStorage", () => {
       const method = init?.method ?? "GET";
       calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined, keepalive: init?.keepalive } as Call);
       if (method === "PUT" && !init?.keepalive) throw new TypeError("cancelled with the page");
-      return new Response(JSON.stringify({ saved: {} }), { status: 200 });
+      return savedAll(init);
     });
     const career = createRemoteStorage<{ savedResumes: string[] }>();
     const jobs = createRemoteStorage<{ big: string }>();
