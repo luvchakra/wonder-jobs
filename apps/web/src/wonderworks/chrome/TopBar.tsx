@@ -21,7 +21,7 @@ const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.Co
 import { useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
-import { NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
+import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { LeaveNetwork } from "./LeaveNetwork";
 import { CreateButton } from "./CreateButton";
@@ -80,7 +80,8 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   const second = useSecondLayout();
   const pathname = usePathname();
   const nav2 = useModuleNav();
-  const place2 = nav2.find((item) => isActivePath(pathname, item));
+  const onAsk = isActivePath(pathname, ASK_TAB);
+  const place2 = onAsk ? ASK_TAB : nav2.find((item) => isActivePath(pathname, item));
   // Find is every module's first place; only there does its title carry the module menu's down arrow (owner, 2026-12-06).
   const onFind = !!place2 && place2 === nav2[0];
 
@@ -284,11 +285,14 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
               My network
             </Link>
           </h1>
+        ) : onAsk ? (
+          // Every module's page too: the bar names it, not the module opened last. The page has its own <h1>.
+          <p className="min-w-0 truncate text-[18px] font-bold text-ink">{ASK_TAB.label}</p>
         ) : hydrated && slots.FindMenu && <slots.FindMenu />}
       </div>
 
       {/* The bell opens Notifications, a page with two tabs: what happened, and what needs you (Needs attention, counted
-          on the badge). Ask Wonder is under You, and ⌘K on a computer. */}
+          on the badge). Ask Wonder is in the sidebar, a button above a phone's bottom bar, and ⌘K on a computer. */}
       {/* On My network the bar carries the network's own icons (owner, 2026-11-22): Messages, then a bell for invitations. */}
       {onNetwork ? (
         <NetworkBar />

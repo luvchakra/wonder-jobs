@@ -77,8 +77,8 @@ const INTERACTIONS = [
     name: "/app (Ask Wonder dialog with an answer)",
     url: "/app",
     open: async (page) => {
-      await page.getByRole("button", { name: /ask wonder anything/i }).click();
-      await page.getByRole("combobox", { name: "Command" }).fill("What should I focus on today?");
+      await page.keyboard.press("ControlOrMeta+k");
+      await page.getByRole("combobox", { name: "Ask Wonder" }).fill("What should I focus on today?");
     },
   },
   {

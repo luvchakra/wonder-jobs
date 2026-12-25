@@ -5,8 +5,9 @@ import { Modal } from "@/components/common/Modal";
 import { Input } from "@/components/common/Input";
 import { useAskWonder } from "@/lib/useAskWonder";
 import { cn } from "@/lib/cn";
+import { AskStatus } from "./AskStatus";
 
-/** ⌘K anywhere (on a computer): Ask Wonder in a dialog. On a phone it's its own page, from You (/app/ask). */
+/** ⌘K anywhere (on a computer): Ask Wonder in a dialog. Its own page is ASK_TAB (/app/ask). */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Modal open={open} onClose={onClose} title="Ask Wonder" description="Search jobs, ask about your search or applications, or jump to a page." placement="top">
@@ -32,6 +33,12 @@ export function AskWonderPanel({ active = true, onDone, className }: { active?: 
       return () => clearTimeout(t);
     }
   }, [active]);
+  // The highlighted answer stays in view as the arrow keys move through a list longer than its box.
+  const current = filtered[idx]?.id;
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [current]);
   return (
     <div className={className}>
       <Input
@@ -56,7 +63,8 @@ export function AskWonderPanel({ active = true, onDone, className }: { active?: 
           }
         }}
         placeholder="e.g. “What should I focus on today?” or “Search again with Director roles”"
-        aria-label="Command"
+        aria-label="Ask Wonder"
+        aria-autocomplete="list"
         role="combobox"
         aria-expanded="true"
         aria-controls="wj-cmd-list"
@@ -65,7 +73,8 @@ export function AskWonderPanel({ active = true, onDone, className }: { active?: 
       {/* A listbox of grouped options, driven from the combobox (arrow keys + Enter): options are
           the clickable rows themselves — no nested buttons or bare list items, which assistive tech
           can't reconcile with the listbox role. */}
-      <div id="wj-cmd-list" role="listbox" aria-label="Results" className="mt-3 max-h-[45dvh] overflow-y-auto sm:max-h-80">
+      <AskStatus q={q} results={filtered} />
+      <div ref={listRef} id="wj-cmd-list" role="listbox" aria-label="Results" className="mt-3 max-h-[45dvh] overflow-y-auto sm:max-h-80">
         {(["Actions", "Go to"] as const).map((group) => {
           const items = filtered.filter((c) => c.group === group);
           if (!items.length) return null;
