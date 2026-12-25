@@ -100,6 +100,25 @@ test.describe("My portfolio", () => {
     await pane.hover();
     await page.mouse.wheel(0, 20_000);
     await expect.poll(() => pane.evaluate((e) => e.scrollTop > 100 && e.scrollTop + e.clientHeight >= e.scrollHeight - 2)).toBe(true);
+    // The divider gives either side more room, by mouse or keyboard, and stays where it was put.
+    const divider = page.getByRole("separator", { name: "Resize the settings and the page" });
+    const width = async () => (await pane.boundingBox())!.width;
+    const even = await width();
+    const grip = (await divider.boundingBox())!;
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(grip.x - 120, grip.y + 200, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(width).toBeGreaterThan(even + 80);
+    const wide = await width();
+    await page.reload();
+    await expect(pane).toBeVisible({ timeout: 30_000 });
+    expect(Math.abs((await width()) - wide)).toBeLessThan(4);
+    await divider.press("End");
+    await expect.poll(width).toBeLessThan(even);
+    expect(await width()).toBeGreaterThanOrEqual(300);
+    await divider.dblclick();
+    await expect.poll(async () => Math.abs((await width()) - even)).toBeLessThan(4);
     // Publish has its own button, and says who will be able to open the page first.
     await page.getByRole("button", { name: "Publish", exact: true }).filter({ visible: true }).click();
     const ask = page.getByRole("dialog", { name: "Publish your portfolio?" });

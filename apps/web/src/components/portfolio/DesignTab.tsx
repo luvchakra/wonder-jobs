@@ -40,8 +40,8 @@ export function DesignTab({ draft, sources, photoSrc, imageBase, change }: { dra
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Tabs value={cat} onChange={setCat} label="Kind of template" items={CATEGORIES.map((c) => ({ value: c.id, label: c.label }))} />
-        <div role="radiogroup" aria-label="Template" className="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 wj-scrollbar-none sm:grid sm:grid-cols-3 sm:overflow-visible">
+        <Tabs value={cat} onChange={setCat} label="Kind of template" className="sm:flex-wrap sm:overflow-visible" items={CATEGORIES.map((c) => ({ value: c.id, label: c.label }))} />
+        <div role="radiogroup" aria-label="Template" className="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 wj-scrollbar-none sm:grid sm:grid-cols-[repeat(auto-fit,minmax(130px,1fr))] sm:items-start sm:overflow-visible">
           {TEMPLATES.filter((t) => t.category === cat).map((t) => (
             <Choice key={t.id} t={t} draft={draft} sources={sources} photoSrc={photoSrc} imageBase={imageBase} onPick={() => draft.template !== t.id && change(inTemplate(draft, t))} />
           ))}

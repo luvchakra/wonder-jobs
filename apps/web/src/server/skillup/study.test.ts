@@ -20,6 +20,22 @@ const sit = async (test: TestId, ok = true, name?: string, now = new Date()) => 
   return submitTest(who, course, pack, p.attempt, ok ? right(p) : {}, now);
 };
 
+describe("a course's downloads", () => {
+  const files = [
+    { name: "workbook.pdf", title: "Workbook", about: "", bytes: 900 },
+    { name: "flashcards.pdf", title: "Flashcards", about: "", bytes: 500 },
+    { name: "all-resources.zip", title: "Everything", about: "", bytes: 1400 },
+  ];
+  it("leaves out the printed flashcards, whose terms the page has as cards", async () => {
+    const v = await studyView(who, course, { ...pack, files });
+    expect(v.files.map((f) => [f.name, f.bytes])).toEqual([["workbook.pdf", 900], ["all-resources.zip", 900]]);
+    expect(v.terms).toEqual(pack.terms);
+  });
+  it("keeps them for a course without its terms on the page, so nothing is lost", async () => {
+    expect((await studyView(who, course, { ...pack, terms: [], files })).files).toEqual(files);
+  });
+});
+
 describe("taking a test", () => {
   it("never sends an answer with the questions, and shows them with the mark", async () => {
     const p = await startTest(who, course, pack, "quiz-1");

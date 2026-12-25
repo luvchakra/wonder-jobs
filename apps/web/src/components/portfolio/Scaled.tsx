@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PortfolioContent } from "@/domain/portfolio/portfolio";
 import { cn } from "@/lib/cn";
 import { PortfolioView } from "./PortfolioView";
@@ -19,11 +19,13 @@ export function Scaled({ content, photoSrc, imageBase, at, scroll, className }: 
     ro.observe(el);
     return () => ro.disconnect();
   }, [at]);
+  // Kept while only the size changes, so dragging the space wider doesn't draw the page again at every step.
+  const page = useMemo(() => <PortfolioView content={content} photoSrc={photoSrc} imageBase={imageBase} />, [content, photoSrc, imageBase]);
   return (
     <div ref={box} {...(scroll ? { role: "region", "aria-label": scroll, tabIndex: 0 } : { "aria-hidden": true, inert: true })} className={cn(scroll ? "overflow-y-auto overflow-x-hidden overscroll-contain" : "overflow-hidden", className)}>
       {scale > 0 && (
         <div aria-hidden inert style={scroll ? { width: at, zoom: scale } : { width: at, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
-          <PortfolioView content={content} photoSrc={photoSrc} imageBase={imageBase} />
+          {page}
         </div>
       )}
     </div>
