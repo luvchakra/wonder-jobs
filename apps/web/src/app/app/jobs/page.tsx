@@ -56,6 +56,15 @@ function JobsHome() {
     const refresh = params.get("refresh");
     if (!words && !roleId && !refresh) return;
     asked.current = true;
+    // A link that names its kind of jobs (Ask Wonder's) opens in it, whichever was opened last.
+    const kind = params.get("mode");
+    if ((kind === "full_time" || kind === "part_time") && kind !== findModeOf(useJobsStore.getState().filters)) {
+      // As below: the box emptied by the switch isn't "the words were cleared".
+      if (kind === "full_time" && useJobsStore.getState().filters.query.trim()) leftForRole.current = true;
+      switchFindMode(kind);
+    }
+    // Part Time's list is its box's words.
+    if (words && findModeOf(useJobsStore.getState().filters) === "part_time") useJobsStore.getState().setFilters({ query: words });
     // A role's Search: Full Time, with the role picked under "Search as" (and on Looking for) for what follows.
     const arrival = roleArrival(roleId, findModeOf(useJobsStore.getState().filters), roles);
     if (arrival) {

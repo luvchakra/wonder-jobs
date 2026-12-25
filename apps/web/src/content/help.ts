@@ -96,11 +96,11 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "ask-wonder",
     title: "Ask Wonder",
-    summary: "Ask a question in plain words; Wonder answers from your own data and opens the right place.",
+    summary: "Ask any question and get an answer, or ask about your own search and applications.",
     keywords: ["ask wonder", "ask", "question", "command", "search bar", "cmd k", "ctrl k", "shortcut", "today", "priorities", "focus", "missing skills", "why isn't", "why didn't", "attention", "progress", "linkedin headline", "headline"],
     updated: "2026-12-25",
     body: [
-      "Ask Wonder is one tap from every page. On a phone it's the Ask button at the bottom right (in the first UI, in the up-arrow button's actions); on a tablet or computer it's in the sidebar, just above Find. ⌘K (Ctrl+K on Windows) opens it over any page, and it's also a row in You. Ask in plain words — or jump to any page. With a keyboard, type, then press Enter for the first answer or Tab to the others; a screen reader hears how many answers there are.",
+      "Ask Wonder is one tap from every page. On a phone it's the Ask button at the bottom right (in the first UI, in the up-arrow button's actions); on a tablet or computer it's in the sidebar, just above Find. ⌘K (Ctrl+K on Windows) opens it over any page, and it's also a row in You. Ask in plain words — or jump to any page. A question typed in Find's search box is answered here too. With a keyboard, type, then press Enter for the first answer or Tab to the others; a screen reader hears how many answers there are.",
       "Before you type, it lists what needs you now, counted from your own data and shown only when there is something: applications you opened with Wonder that are waiting for “did you submit?”, follow-ups due within a day, strong matches to review and saved jobs you haven't started. Then Search again (naming your last search) and, if you have no scheduled search, Keep Wonder looking. Go to lists the five places; any page can be found by typing its name.",
       "It recognises these questions and answers them from your own jobs, applications and Career Profile:",
       "- “What should I focus on today?” — applications that need you and strong matches posted this week.",
@@ -111,7 +111,8 @@ export const HELP_SECTIONS: HelpSection[] = [
       "- “What skills am I missing?” — skills your own strong and worth-considering matches ask for that aren't in your Career Profile.",
       "- “Search for backend engineer roles weekly” — opens a new scheduled search filled in with your words; nothing is scheduled until you save it.",
       "- “Improve my LinkedIn headline” — says plainly that LinkedIn isn't connected and takes you to your headline in Career Profile.",
-      "Anything else is treated as a job search. When your words match none of these patterns and run to three or more words, WonderWorks AI (where it's connected) may read the request and name one of the same actions; it can't write a reply, add actions or do anything on its own, and without it your words are simply searched. Ask Wonder doesn't chat or guess: every answer comes from data you can open, and it only ever takes you somewhere — it never acts on your behalf.",
+      "- Any other question, such as “Tell me about quantum computing” or “How do I negotiate salary?” — WonderWorks AI writes a short answer, marked AI-generated, with Skill Up courses on the topic when there are any. It sees only your question and this guide, never your profile, jobs or applications, and it can be wrong or out of date, so check anything important. In Automation → Change one action, Answer questions in Ask Wonder set to Ask me waits for you to press Get an answer, and Off turns written answers off.",
+      "Words that aren't a question can be searched: Search Full Time Jobs and Search Part Time Jobs are separate choices, so the module you opened last is never picked for you. Answer is offered there too. Typed in a module's Find, a question also offers a search in that module. In Therapists, everything you type is a search and nothing is sent to AI. For three or more words, WonderWorks AI (where it's connected) may also read whether you mean one of the actions above. Ask Wonder never acts on your behalf.",
     ],
   },
   {

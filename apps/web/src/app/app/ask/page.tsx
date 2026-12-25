@@ -1,9 +1,14 @@
 "use client";
-import { useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { useAskWonder, type Command } from "@/lib/useAskWonder";
+import { Suspense, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, Search } from "lucide-react";
+import { ANSWER_ID, useAskWonder, type Command } from "@/lib/useAskWonder";
 import { Input } from "@/components/common/Input";
 import { AskStatus } from "@/wonderworks/chrome/AskStatus";
+import { AskAnswer } from "@/components/ask/AskAnswer";
+import { looksLikeQuestion, questionTopic } from "@/domain/wonder/question";
+import { closeKeyboard } from "@/wonderworks/find/parts";
+import { isLive, moduleById } from "@/modules/registry";
 import { ASK_TAB } from "@/wonderworks/chrome/nav";
 
 /** Questions Wonder answers from your own data (each one resolves to an action — `domain/wonder/intent.ts`). */
@@ -28,14 +33,37 @@ function Row({ c, onGo }: { c: Command; onGo: (c: Command) => void }) {
 /**
  * Ask Wonder as a page, redesigned (owner, 2026-10-25): one box to ask or search; before anything is typed,
  * what needs you right now (from your own applications, matches and saved jobs) and questions to try, each a tap.
- * Typed words resolve to one of Wonder's own actions, a job search for them, or a page — never a free-text reply.
+ * Typed words resolve to one of Wonder's own actions, a job search for them, or a page; a question gets a written answer
+ * (`?q=`, so a question typed on Find or in ⌘K is answered here too, and Back works).
  */
 export default function AskWonderPage() {
-  const [q, setQ] = useState("");
+  return (
+    <Suspense>
+      <AskWonder />
+    </Suspense>
+  );
+}
+
+function AskWonder() {
+  const params = useSearchParams();
+  const asked = params.get("q")?.trim() ?? "";
+  const [q, setQ] = useState(asked);
+  // Another question asked from here, ⌘K or Back: the box follows the address.
+  const [seen, setSeen] = useState(asked);
+  if (seen !== asked) {
+    setSeen(asked);
+    setQ(asked);
+  }
   const input = useRef<HTMLInputElement>(null);
   const { results, go } = useAskWonder(q);
   const typed = q.trim().length > 0;
-  const now = results.filter((c) => c.group === "Actions");
+  // Answered when they chose the answer, or asked a question their own data doesn't answer first.
+  const answering = !!asked && q.trim() === asked && results.some((c) => c.id === ANSWER_ID) && (params.get("answer") === "1" || (looksLikeQuestion(asked) && results[0]?.id === ANSWER_ID));
+  // Typed on a module's Find: searching there for the same words stays one press away.
+  const from = moduleById(params.get("from") ?? "");
+  const topic = questionTopic(asked) || asked;
+  const there: Command[] = from && isLive(from) && from.id !== "jobs" && asked && q.trim() === asked ? [{ id: "search-there", label: `Search ${from.label} for “${topic}”`, href: `${from.routes.find}?search=${encodeURIComponent(topic)}`, icon: Search, group: "Actions" }] : [];
+  const now = [...there, ...results.filter((c) => c.group === "Actions" && !(answering && c.id === ANSWER_ID))];
   const pages = results.filter((c) => c.group === "Go to");
 
   return (
@@ -47,12 +75,14 @@ export default function AskWonderPage() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          closeKeyboard();
           if (results[0]) go(results[0]);
         }}
       >
-        <Input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask, or search jobs…" aria-label="Ask Wonder" autoFocus enterKeyHint="go" />
+        <Input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask anything, or search jobs…" aria-label="Ask Wonder" maxLength={500} autoFocus={!asked} enterKeyHint="go" />
       </form>
-      <AskStatus q={q} results={results} />
+      {!answering && <AskStatus q={q} results={results} />}
+      {answering && <AskAnswer key={asked} question={asked} />}
 
       {!typed && (
         <div className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Try asking">
@@ -70,8 +100,8 @@ export default function AskWonderPage() {
         </div>
       )}
 
-      <section aria-label={typed ? "Results" : "Right now"} className="mt-3">
-        <h2 className="mb-1.5 px-1 text-[11.5px] font-semibold uppercase tracking-wide text-ink-4">{typed ? "Results" : "Right now"}</h2>
+      <section aria-label={answering ? "Or search" : typed ? "Results" : "Right now"} className="mt-3">
+        <h2 className="mb-1.5 px-1 text-[11.5px] font-semibold uppercase tracking-wide text-ink-4">{answering ? "Or search" : typed ? "Results" : "Right now"}</h2>
         <div className="wj-card divide-y divide-line overflow-hidden p-0">
           {now.map((c) => (
             <Row key={c.id} c={c} onGo={go} />
