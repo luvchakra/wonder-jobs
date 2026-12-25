@@ -1,21 +1,20 @@
 import type { Digest, DigestItem } from "@/domain/digest/build";
-import { EMAIL_COLORS, EMAIL_GRADIENT, escapeHtml as esc, renderEmailLayout } from "@/server/email/layout";
+import { EMAIL_COLORS, emailGradient, escapeHtml as esc, renderEmailLayout } from "@/server/email/layout";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
 const INK = EMAIL_COLORS.ink;
 const MUTED = EMAIL_COLORS.muted;
 const LINE = EMAIL_COLORS.line;
-const BRAND = EMAIL_COLORS.brand600;
 
-/** Each section's accent, icon and tint — the icon and title carry meaning, the colour only supports it. */
+/** Each section's accent, icon and tint — the icon and title carry meaning, the colour only supports it. An empty accent is the brand colour. */
 const SECTIONS: { key: keyof Pick<Digest, "headsUp" | "keyDetails" | "dependencies" | "goingWell" | "needsImprovement" | "suggestions">; title: string; icon: string; accent: string; tint: string }[] = [
   { key: "headsUp", title: "Heads up", icon: "⚠️", accent: "#d97706", tint: "#fffbeb" },
   { key: "keyDetails", title: "What happened", icon: "📋", accent: "#64748b", tint: "#ffffff" },
-  { key: "dependencies", title: "Waiting on you", icon: "⏳", accent: BRAND, tint: "#ffffff" },
+  { key: "dependencies", title: "Waiting on you", icon: "⏳", accent: "", tint: "#ffffff" },
   { key: "goingWell", title: "Going well", icon: "✅", accent: "#16a34a", tint: "#f0fdf4" },
   { key: "needsImprovement", title: "Needs improvement", icon: "🔧", accent: "#dc2626", tint: "#fef2f2" },
-  { key: "suggestions", title: "Suggestions", icon: "💡", accent: "#7c3aed", tint: "#ffffff" },
+  { key: "suggestions", title: "Suggestions", icon: "💡", accent: "", tint: "#ffffff" },
 ];
 
 /**
@@ -23,6 +22,7 @@ const SECTIONS: { key: keyof Pick<Digest, "headsUp" | "keyDetails" | "dependenci
  * inline styles, and a plain-text twin. Every tile, bar and card is drawn from the digest's own counts.
  */
 export function renderDigestEmail(d: Digest, opts: { origin: string; name?: string; unsubscribeUrl: string }): { subject: string; html: string; text: string } {
+  const BRAND = EMAIL_COLORS.brand600;
   const abs = (href?: string) => (href ? new URL(href, opts.origin).toString() : undefined);
   const period = `${day(d.since)} – ${day(d.until)}`;
   const s = d.stats;
@@ -64,7 +64,7 @@ export function renderDigestEmail(d: Digest, opts: { origin: string; name?: stri
     : "";
 
   const item = (i: DigestItem) => {
-    const label = i.origin === "ai" ? ` <span style="display:inline-block;background:#f5f3ff;color:#7c3aed;border-radius:999px;padding:0 6px;font-size:11px">Suggested by AI</span>` : "";
+    const label = i.origin === "ai" ? ` <span style="display:inline-block;background:${EMAIL_COLORS.brand50};color:${BRAND};border-radius:999px;padding:0 6px;font-size:11px">Suggested by AI</span>` : "";
     const body = i.href ? `<a href="${esc(abs(i.href)!)}" style="color:${INK};text-decoration:underline">${esc(i.text)}</a>` : esc(i.text);
     return `<li style="margin:0 0 6px">${body}${label}</li>`;
   };
@@ -72,14 +72,14 @@ export function renderDigestEmail(d: Digest, opts: { origin: string; name?: stri
     .map((x) =>
       card(
         `<div style="font-size:15px;font-weight:600;margin:0 0 8px">${x.icon} ${esc(x.title)}</div><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.5">${d[x.key].map(item).join("")}</ul>`,
-        x.accent,
+        x.accent || BRAND,
         x.tint,
       ),
     )
     .join("\n");
 
   // The update's own hero: a gradient card (solid brand colour where a mail app drops gradients).
-  const body = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="${EMAIL_COLORS.brand500}" style="background:${EMAIL_COLORS.brand500};background-image:${EMAIL_GRADIENT};border-radius:14px;padding:22px 20px;color:#ffffff">
+  const body = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="${EMAIL_COLORS.brand500}" style="background:${EMAIL_COLORS.brand500};background-image:${emailGradient()};border-radius:14px;padding:22px 20px;color:#ffffff">
 <div style="font-size:13px;opacity:.85;margin:0 0 6px">${esc(period)}</div>
 <div style="font-size:22px;font-weight:700;margin:0 0 16px">${esc(opts.name ? `Hi ${opts.name}, here's your update` : "Here's your update")}</div>
 <a href="${esc(abs(d.cta.href)!)}" style="display:inline-block;background:#ffffff;color:${BRAND};text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px">${esc(d.cta.label)} →</a>

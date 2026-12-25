@@ -33,7 +33,7 @@ export function WorkspacesTable({ workspaces, onOpen, onEdit, onDelete }: { work
               <CompanyLogo name={w.org.name} domain={domainOf(w.org.website)} logo size={36} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1">
-                  <span className="truncate text-[14px] font-semibold text-ink">{w.org.name}</span>
+                  <span data-as-written="" className="truncate text-[14px] font-semibold text-ink">{w.org.name}</span>
                   {w.org.verified ? <BadgeCheck className="size-4 shrink-0 text-teal-600" aria-label="Verified" /> : <span className="shrink-0 text-[11px] font-medium text-warning-600">Not verified</span>}
                 </span>
                 <span className="flex flex-wrap items-center gap-x-2.5 text-[12px] text-ink-3">

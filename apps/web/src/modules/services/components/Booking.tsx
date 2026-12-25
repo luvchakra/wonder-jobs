@@ -44,7 +44,7 @@ export function QuoteLines({ q, gstNote }: { q: Quote; gstNote?: boolean }) {
           <li key={n} className={cn("flex justify-between gap-3 py-2", r.strong ? "font-semibold text-ink" : "")}>
             <span className={r.strong ? "" : "text-ink-2"}>
               {r.label}
-              {r.note && <span className="ml-1 text-[12px] font-normal text-ink-4">{r.note}</span>}
+              {r.note && <span data-as-written="" className="ml-1 text-[12px] font-normal text-ink-4">{r.note}</span>}
             </span>
             <span className={cn("shrink-0", r.strong ? "" : "font-medium text-ink")}>
               {r.minus ? "− " : ""}
@@ -56,7 +56,7 @@ export function QuoteLines({ q, gstNote }: { q: Quote; gstNote?: boolean }) {
       <p className="mt-2 text-[13px] text-ink-3">
         {startLabel(q)} · valid until {shortDate(q.validUntil)}
       </p>
-      {q.note && <p className="mt-2 whitespace-pre-wrap text-[13px] text-ink-2">{q.note}</p>}
+      {q.note && <p data-as-written="" className="mt-2 whitespace-pre-wrap text-[13px] text-ink-2">{q.note}</p>}
       {gstNote && <p className="mt-2 text-[12px] text-ink-4">As the pro quoted it{q.gst || q.tds ? ", with the tax they state" : ""}. WonderWorks adds no tax or fee and holds no money.</p>}
     </div>
   );
@@ -173,12 +173,12 @@ export function ServicesBooking({ id }: { id: string }) {
             <p className="inline-flex items-center gap-1 text-[14px] font-medium text-ink">
               <Star className="size-4 fill-current text-warning-600" aria-hidden /> {r.deal.review.rating} of 5
             </p>
-            {r.deal.review.text && <p className="mt-1 text-[14px] text-ink-2">{r.deal.review.text}</p>}
+            {r.deal.review.text && <p data-as-written="" className="mt-1 text-[14px] text-ink-2">{r.deal.review.text}</p>}
           </ItemSection>
         )}
         {r.deal.issue && (
           <ItemSection title="Problem you reported">
-            <p className="text-[14px] text-ink-2">{r.deal.issue.text}</p>
+            <p data-as-written="" className="text-[14px] text-ink-2">{r.deal.issue.text}</p>
             <p className="mt-1 text-[12px] text-ink-4">Sent to {r.pro} {shortDate(r.deal.issue.at.slice(0, 10))}. Sort it out with them directly.</p>
           </ItemSection>
         )}

@@ -30,7 +30,7 @@ export default async function CertificatePage({ params }: Props) {
       {c ? (
         <div className="w-full max-w-4xl">
           <article className="relative overflow-hidden rounded-[24px] border border-line bg-white px-6 py-9 text-center shadow-sm sm:px-14 sm:py-14 print:shadow-none">
-            <div className="absolute inset-x-0 top-0 h-2.5 bg-gradient-to-r from-[#6d28d9] via-[#7c3aed] to-[#db2777]" aria-hidden />
+            <div className="absolute inset-x-0 top-0 h-2.5 bg-gradient-to-r from-[var(--wj-mark-1,#6d28d9)] via-[var(--wj-mark-2,#7c3aed)] to-[var(--wj-mark-3,#db2777)]" aria-hidden />
             <div className="pointer-events-none absolute inset-3 rounded-[16px] border-2 border-brand-100" aria-hidden />
             <p className="flex items-center justify-center gap-2">
               <WonderStarMark className="h-8 w-auto" />

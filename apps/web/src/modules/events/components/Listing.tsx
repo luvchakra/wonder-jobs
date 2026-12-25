@@ -55,7 +55,7 @@ export const EventCard = memo(function EventCard({ item: l, onOpen }: { item: Ev
         </>
       }
       title={
-        <Link href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
+        <Link data-as-written="" href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
           {l.title}
         </Link>
       }
@@ -66,14 +66,14 @@ export const EventCard = memo(function EventCard({ item: l, onOpen }: { item: Ev
                 {whenOf(l)}
               </span>,
               <span key="p" title={l.location}>{outsidePlace(l)}</span>,
-              l.company && <span key="c">{l.company}</span>,
+              l.company && <span data-as-written="" key="c">{l.company}</span>,
             ]
           : [
               <span key="w" className="font-medium text-ink-2">
                 {whenLabel(t.startsAt)}
               </span>,
               <span key="p" title={l.location}>{t.online ? "Online" : shortPlace(l.location)}</span>,
-              <span key="c">{l.company}</span>,
+              <span data-as-written="" key="c">{l.company}</span>,
               <span key="s">{seatsLabel(l)}</span>,
               <span key="$">Free</span>,
               ageLabel(t) && <span key="a">{ageLabel(t)}</span>,

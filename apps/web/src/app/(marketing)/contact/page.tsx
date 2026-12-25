@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { MarketingFooter } from "@/components/landing/Sections";
 import { ContactSection } from "@/components/landing/Showcase";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: "Contact WonderWorks", description: "Write to the WonderWorks team: a question, feedback, a privacy request or a security report." };
+const META: Metadata = { title: "Contact WonderWorks", description: "Write to the WonderWorks team: a question, feedback, a privacy request or a security report." };
+export const generateMetadata = () => brandMetadata(META);
 
 /** The contact form, on its own page since the landing page became one quiet column (owner, 2026-11-07). */
 export default function ContactPage() {

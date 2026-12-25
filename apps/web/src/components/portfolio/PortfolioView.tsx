@@ -71,7 +71,7 @@ const Offers = ({ items }: P) => (
     {items.map((i) => (
       <li key={i.key}>
         <Name i={i} />
-        {i.text && <p className={css.text}>{i.text}</p>}
+        {i.text && <p data-as-written="" className={css.text}>{i.text}</p>}
       </li>
     ))}
   </ul>
@@ -89,7 +89,7 @@ const Wins = ({ items }: P) => (
             </p>
           )}
           <Name i={i} />
-          {i.text && <p className={css.text}>{i.text}</p>}
+          {i.text && <p data-as-written="" className={css.text}>{i.text}</p>}
           {i.sub && <p className={css.sub}>{i.sub}</p>}
         </li>
       );
@@ -112,7 +112,7 @@ const Work = ({ items, src }: P) => (
         <div className={css.itemBody}>
           <Name i={i} />
           {(i.sub || i.when) && <p className={css.sub}>{[i.sub, i.when].filter(Boolean).join(", ")}</p>}
-          {i.text && <p className={css.text}>{i.text}</p>}
+          {i.text && <p data-as-written="" className={css.text}>{i.text}</p>}
           <Points i={i} more="How it was done" />
           {!!i.tags?.length && <p className={css.tags}>{i.tags.join(", ")}</p>}
           <Proof i={i} />
@@ -133,7 +133,7 @@ const Cards = ({ items, src, links }: P) => (
         <div className={css.itemBody}>
           <Name i={i} to={linkOf(i, links)} />
           {(i.sub || i.when) && <p className={css.sub}>{[i.sub, i.when].filter(Boolean).join(", ")}</p>}
-          {i.text && <p className={css.text}>{i.text}</p>}
+          {i.text && <p data-as-written="" className={css.text}>{i.text}</p>}
           <Proof i={i} />
         </div>
       </li>
@@ -152,7 +152,7 @@ const Journey = ({ items }: P) => (
         </div>
         {(i.text || !!i.points?.length || !!i.tags?.length) && (
           <div className={css.detail}>
-            {i.text && <p className={css.text}>{i.text}</p>}
+            {i.text && <p data-as-written="" className={css.text}>{i.text}</p>}
             <Points i={i} more="More about this role" />
             {!!i.tags?.length && <p className={css.tags}>{i.tags.join(", ")}</p>}
           </div>
@@ -169,7 +169,7 @@ const Rows = ({ items }: P) => (
         <div>
           <Name i={i} />
           {i.sub && <p className={css.sub}>{i.sub}</p>}
-          {i.text && <p className={css.text}>{i.text}</p>}
+          {i.text && <p data-as-written="" className={css.text}>{i.text}</p>}
           {i.when && <p className={css.when}>{i.when}</p>}
           <Proof i={i} />
         </div>
@@ -182,7 +182,7 @@ const Posts = ({ items }: P) => (
   <ul className={css.posts}>
     {items.map((i) => (
       <li key={i.key}>
-        <p className={css.quote}>{i.title}</p>
+        <p data-as-written="" className={css.quote}>{i.title}</p>
         {i.when && <p className={css.when}>{i.when}</p>}
       </li>
     ))}
@@ -256,7 +256,7 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
             <div className={css.heroIn}>
               <div className={css.who}>
                 {statuses.length > 0 && <p className={css.status}>{statuses.map((s) => s.label).join(", ")}</p>}
-                <h1 className={css.name}>{c.name}</h1>
+                <h1 data-as-written="" className={css.name}>{c.name}</h1>
                 {c.headline && <p className={css.headline}>{[c.headline, c.location].filter(Boolean).join(", ")}</p>}
                 {!c.headline && c.location && <p className={css.headline}>{c.location}</p>}
                 {c.tagline && <p className={css.tagline}>{c.tagline}</p>}
@@ -292,7 +292,7 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
             const Body = BODY[s.id];
             return (
               <section key={s.id} id={idOf(s.id)} className={css.section} data-section={s.id} data-share={shares.get(s.id)}>
-                <h2 className={css.sectionTitle}>{s.title}</h2>
+                <h2 data-as-written="" className={css.sectionTitle}>{s.title}</h2>
                 <div className={css.sectionBody}>
                   {s.text && (
                     <div className={css.about} data-long={s.text.length > LONG_ABOUT ? "" : undefined}>

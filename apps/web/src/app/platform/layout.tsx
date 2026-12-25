@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { PRIVATE_PAGE } from "@/lib/robots";
 import { currentAdmin } from "@/server/jobslake/access";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: { default: "WonderWorks Admin", template: "%s · WonderWorks Admin" }, ...PRIVATE_PAGE };
+const META: Metadata = { title: { default: "WonderWorks Admin", template: "%s · WonderWorks Admin" }, ...PRIVATE_PAGE };
+export const generateMetadata = () => brandMetadata(META);
 export const dynamic = "force-dynamic";
 
 /**

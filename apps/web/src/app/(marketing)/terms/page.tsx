@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { publicFreeUntil } from "@/server/billing/freePeriod";
 import { MarketingPage } from "@/components/landing/MarketingPage";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: "Terms of service", description: "The terms for using WonderWorks." };
+const META: Metadata = { title: "Terms of service", description: "The terms for using WonderWorks." };
+export const generateMetadata = () => brandMetadata(META);
 
 // As the home page: the free day is read from the plans.
 export const revalidate = 3600;

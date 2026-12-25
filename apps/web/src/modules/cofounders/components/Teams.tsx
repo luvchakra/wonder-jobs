@@ -55,7 +55,7 @@ export function CofoundersTeams() {
             <li key={t.id} className="wj-card space-y-3 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-[15px] font-semibold text-ink">{t.team.name}</p>
+                  <p data-as-written="" className="truncate text-[15px] font-semibold text-ink">{t.team.name}</p>
                   <p className="text-[13px] text-ink-3">{t.team.idea}</p>
                 </div>
                 <Badge tone={t.closed ? "neutral" : t.team.open ? "success" : "warning"}>{t.closed ? "Closed" : t.team.open ? "Listed" : "Not listed"}</Badge>

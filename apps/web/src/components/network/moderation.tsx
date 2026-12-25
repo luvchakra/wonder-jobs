@@ -92,8 +92,8 @@ export function AddMembersSheet({ community, onClose, onDone }: { community: Com
                 <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-bg-soft">
                   <MemberAvatar m={p} size={34} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-semibold text-ink">{p.name}</span>
-                    {p.headline && <span className="block truncate text-[12px] text-ink-3">{p.headline}</span>}
+                    <span data-as-written="" className="block truncate text-[14px] font-semibold text-ink">{p.name}</span>
+                    {p.headline && <span data-as-written="" className="block truncate text-[12px] text-ink-3">{p.headline}</span>}
                   </span>
                   <input type="checkbox" checked={picked.has(p.id)} onChange={() => flip(p.id)} className="size-5 accent-brand-600" aria-label={`Invite ${p.name}`} />
                 </label>
@@ -352,8 +352,8 @@ function Queue({ c, onChanged }: { c: Community; onChanged: () => void }) {
               <span>· {relativeTime(q.at)}</span>
             </div>
             <Link href={`/app/network/communities/${c.id}/${q.threadId}${q.kind === "reply" ? `#${q.id}` : ""}`} className="mt-1.5 block hover:underline">
-              <span className="block text-[14px] font-semibold text-ink">{q.title}</span>
-              {q.body && <span className="mt-0.5 line-clamp-3 block whitespace-pre-line text-[13px] text-ink-2">{q.body}</span>}
+              <span data-as-written="" className="block text-[14px] font-semibold text-ink">{q.title}</span>
+              {q.body && <span data-as-written="" className="mt-0.5 line-clamp-3 block whitespace-pre-line text-[13px] text-ink-2">{q.body}</span>}
             </Link>
             {(q.why || q.reasons.length > 0) && <p className="mt-1.5 text-[12px] text-ink-3">{[q.why, ...q.reasons.map((r) => `“${r}”`)].filter(Boolean).join(" · ")}</p>}
             <div className="mt-2.5 flex gap-2">
@@ -414,7 +414,7 @@ function Log({ c }: { c: Community }) {
             <span className="font-semibold text-ink">{r.automod ? "AutoMod" : r.team ? "WonderWorks" : (r.by?.name ?? "Former member")}</span> <span className="text-ink-2">{r.action.toLowerCase()}</span>
             {r.about && <span className="text-ink-2"> · {r.about.name}</span>}
             {r.target && <span className="block truncate text-ink-3">“{r.target}”</span>}
-            {r.note && <span className="block text-[12px] text-ink-3">{r.note}</span>}
+            {r.note && <span data-as-written="" className="block text-[12px] text-ink-3">{r.note}</span>}
           </span>
           <span className="shrink-0 text-[11.5px] text-ink-4">{relativeTime(r.at)}</span>
         </li>

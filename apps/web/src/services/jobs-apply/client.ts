@@ -17,6 +17,7 @@ import { hashKey } from "@/lib/ids";
 import { markdownToPlainText } from "@/lib/richtext";
 import { writeZip } from "@/lib/zip";
 import type { UploadedResume } from "@/domain/resume/files";
+import { branded } from "@/lib/brand/current";
 
 export type PublicSession = Omit<JobsApplySession, "tokenNonce">;
 export interface SessionView {
@@ -211,11 +212,11 @@ export function exportPackZip(pack: ApplicationPackSnapshot, applyUrl: string): 
     ...profileLines,
     ``,
     `Checklist`,
-    `[ ] Sign in on the employer's site if asked (WonderWorks never needs your portal password)`,
+    branded("[ ] Sign in on the employer's site if asked (WonderWorks never needs your portal password)"),
     `[ ] Attach your résumé${pack.coverLetter ? " and cover letter" : ""}`,
     `[ ] Answer work authorization, sponsorship, salary and any legal or demographic questions yourself`,
     `[ ] Review everything, then submit on the employer's site`,
-    `[ ] Mark the application as submitted in WonderWorks`,
+    branded("[ ] Mark the application as submitted in WonderWorks"),
     ``,
     `Pack version ${pack.version}, prepared ${new Date(pack.capturedAt).toLocaleString()}.`,
   ].join("\n");

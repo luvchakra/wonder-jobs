@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
-import { brandMarkDataUri } from "@/server/brandMark";
+import { previewBrand } from "@/server/brandMark";
 import { WORK_MODE_LABEL } from "@/domain/jobs/types";
 import { JOB_TYPE_LABEL, jobTypeOf } from "@/domain/jobs/jobType";
 import { formatSalaryRange } from "@/lib/format";
 import { sharedJob } from "./data";
 
 export const runtime = "nodejs";
-export const alt = "A job shared from WonderWorks";
+export const alt = "A shared job";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -21,16 +21,17 @@ export default async function SharedJobImage({ params }: { params: Promise<{ id:
   const salary = job ? formatSalaryRange(job.salaryMin, job.salaryMax, job.currency) : null;
   const type = job ? jobTypeOf(job) : undefined;
   const chips = job ? [job.location, WORK_MODE_LABEL[job.workMode], type ? JOB_TYPE_LABEL[type] : null].filter((x): x is string => !!x) : [];
+  const brand = await previewBrand();
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "linear-gradient(140deg, #1E1B4B 0%, #312E81 55%, #5B21B6 100%)", color: "#ffffff" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: brand.background, color: "#ffffff" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             {/* next/og renders to a static image, not the DOM — a plain img is the only option here. */}
-            <img src={brandMarkDataUri()} alt="" width={64} height={64} />
+            <img src={brand.mark} alt="" width={64} height={64} />
             <span style={{ fontSize: 38, fontWeight: 700, letterSpacing: -1 }}>WonderWorks</span>
           </div>
-          <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "rgba(167,139,250,0.18)", color: "#c4b5fd", fontSize: 26, fontWeight: 600 }}>{job ? "Job opening" : "Find your next job"}</span>
+          <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "rgba(167,139,250,0.18)", color: brand.pale, fontSize: 26, fontWeight: 600 }}>{job ? "Job opening" : "Find your next job"}</span>
         </div>
         {job ? (
           <div style={{ display: "flex", flexDirection: "column" }}>
@@ -42,14 +43,14 @@ export default async function SharedJobImage({ params }: { params: Promise<{ id:
                   {clip(c, 40)}
                 </span>
               ))}
-              {salary && <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "#7C3AED", fontSize: 28, fontWeight: 700 }}>{salary}</span>}
+              {salary && <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: brand.highlight, fontSize: 28, fontWeight: 700 }}>{salary}</span>}
             </div>
           </div>
         ) : (
           <span style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, letterSpacing: -2 }}>Your next opportunity is out there.</span>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, color: "rgba(255,255,255,0.6)" }}>
-          <span style={{ display: "flex", width: 12, height: 12, borderRadius: 6, background: "#a78bfa" }} />
+          <span style={{ display: "flex", width: 12, height: 12, borderRadius: 6, background: brand.soft }} />
           Found with WonderWorks, the AI job-search agent
         </div>
       </div>

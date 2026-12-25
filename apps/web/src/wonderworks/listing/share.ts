@@ -3,6 +3,8 @@
  * message that reads well in WhatsApp and email, built only from the listing's own public details — nothing the person's
  * profile says about it (fit, notes, saved) leaves the account.
  */
+import { branded } from "@/lib/brand/current";
+
 export interface ShareMessage {
   subject: string;
   /** Plain-text email body. */
@@ -151,6 +153,7 @@ export const sections = (...parts: (string | string[] | false | null | undefined
  * image (people's profiles), the highlights come in the message instead.
  */
 export function listingShareMessage(input: ListingShareInput, url: string, opts: { summary?: ShareSummary | null; image?: boolean } = {}): ShareMessage {
+  const [pitch, hint, tag] = [PITCH, LISTING_HINT, "#WonderWorks"].map(branded);
   const facts = present(input.facts).join(" · ");
   const head = input.title;
   const hook = opts.summary?.hook || firstSentence(input.title, input.details);
@@ -158,10 +161,10 @@ export function listingShareMessage(input: ListingShareInput, url: string, opts:
   const inline = opts.image ? [] : points;
   return {
     subject: `${input.noun[0].toUpperCase()}${input.noun.slice(1)} you might like: ${head}`,
-    body: sections(["Hi,"], `I came across this ${input.noun} and thought of you:`, [head, facts], hook, points, `Take a look: ${url}`, ["—", PITCH]),
-    whatsapp: sections([`*${head}*`, facts], hook, inline, `Thought of you for this one. ${PITCH}`, url),
-    text: sections([head, facts], hook, inline, PITCH),
-    x: xPost(head, [facts, hook].filter(Boolean).join("\n"), `${LISTING_HINT} ${hashtag(input.noun)} #WonderWorks`),
-    caption: sections([head, facts], hook, `See it: ${url}`, [`${LISTING_HINT}.`, `${hashtag(input.noun)} #WonderWorks`]),
+    body: sections(["Hi,"], `I came across this ${input.noun} and thought of you:`, [head, facts], hook, points, `Take a look: ${url}`, ["—", pitch]),
+    whatsapp: sections([`*${head}*`, facts], hook, inline, `Thought of you for this one. ${pitch}`, url),
+    text: sections([head, facts], hook, inline, pitch),
+    x: xPost(head, [facts, hook].filter(Boolean).join("\n"), `${hint} ${hashtag(input.noun)} ${tag}`),
+    caption: sections([head, facts], hook, `See it: ${url}`, [`${hint}.`, `${hashtag(input.noun)} ${tag}`]),
   };
 }

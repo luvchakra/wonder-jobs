@@ -90,7 +90,7 @@ export function ApplicationsTab({ orgId, canDecide, openId, jobId, onJob }: { or
             <li key={a.id} className="border-b border-line last:border-b-0">
               <button type="button" onClick={() => setOpen(a.id)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-surface-2">
                 <span className="min-w-0 basis-full sm:flex-1 sm:basis-0">
-                  <span className="block truncate text-[15px] font-semibold text-ink">{a.name}</span>
+                  <span data-as-written="" className="block truncate text-[15px] font-semibold text-ink">{a.name}</span>
                   <span className="block truncate text-[12px] text-ink-3">{[!jobId && a.jobTitle, a.siteName ? `via ${a.siteName}` : a.via === "wonderjobs" && "Easy Apply", `applied ${relativeTime(a.createdAt)}`].filter(Boolean).join(" · ")}</span>
                   {signals(a).length > 0 && (
                     <span className="block truncate text-[12px] text-ink-2">
@@ -327,7 +327,7 @@ function Scorecards({ orgId, applicationId, onChanged }: { orgId: string; applic
               <span className="font-medium text-ink">{r.authorName}</span>
               {r.recommendation && <span className={cn("font-medium", REC_TONE[r.recommendation])}> · {RECOMMENDATION_LABEL[r.recommendation]}</span>}
               <span className="text-ink-4"> · {relativeTime(r.createdAt)}</span>
-              {r.note && <p className="whitespace-pre-wrap text-ink-2">{r.note}</p>}
+              {r.note && <p data-as-written="" className="whitespace-pre-wrap text-ink-2">{r.note}</p>}
             </li>
           ))}
         </ul>

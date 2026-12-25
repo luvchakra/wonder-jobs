@@ -12,6 +12,23 @@
  */
 
 /**
+ * The name and icon the branding set, left by the last page that opened (components/pwa/RegisterServiceWorker.tsx):
+ * this worker runs without a page, and the network may be down when it needs them.
+ */
+async function brand() {
+  let own = {};
+  try {
+    own = (await (await caches.match("/brand", { cacheName: "wj-brand" }))?.json()) ?? {};
+  } catch {
+    // Nothing kept, or storage is off: the built-in name and icon.
+  }
+  return {
+    name: String(own.name ?? "").replace(/[<>"\\`$]/g, "").slice(0, 30) || "WonderWorks",
+    icon: /^[a-z0-9]+$/.test(own.icon ?? "") ? `/icon-192.png?v=${own.icon}` : "/icon-192.png",
+  };
+}
+
+/**
  * Shown only when the page itself can't be fetched, after a second try. It says which it is — no connection
  * on this device, or WonderJobs not answering (a moment's blip, or the app updating) — and, while the page is
  * open, keeps trying by itself and reloads as soon as WonderJobs answers. Nothing here is cached or invented.
@@ -76,7 +93,8 @@ async function navigate(request) {
     try {
       return await fetch(request);
     } catch {
-      return new Response(UNREACHABLE_HTML, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      const { name } = await brand();
+      return new Response(UNREACHABLE_HTML.replaceAll("WonderWorks", () => name), { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
   }
 }
@@ -92,7 +110,7 @@ self.addEventListener("fetch", (event) => {
  * notification the browser already woke us for should never be silently swallowed.
  */
 self.addEventListener("push", (event) => {
-  let payload = { title: "WonderWorks", body: "Something new is waiting for you.", url: "/app" };
+  let payload = { body: "Something new is waiting for you.", url: "/app" };
   try {
     if (event.data) payload = { ...payload, ...event.data.json() };
   } catch {
@@ -100,13 +118,15 @@ self.addEventListener("push", (event) => {
     if (text) payload.body = text;
   }
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
-      tag: payload.tag || "wonderjobs",
-      data: { url: payload.url || "/app" },
-    }),
+    brand().then(({ name, icon }) =>
+      self.registration.showNotification(payload.title || name, {
+        body: payload.body,
+        icon,
+        badge: icon,
+        tag: payload.tag || "wonderjobs",
+        data: { url: payload.url || "/app" },
+      }),
+    ),
   );
 });
 

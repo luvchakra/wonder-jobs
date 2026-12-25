@@ -49,12 +49,12 @@ export default async function HostedJobPage({ params }: Props) {
       <Link href={`/careers/${site.slug}`} className="inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> All positions
       </Link>
-      <h1 className="mt-5 text-[28px] font-semibold tracking-tight sm:text-[34px]">{job.title}</h1>
+      <h1 data-as-written="" className="mt-5 text-[28px] font-semibold tracking-tight sm:text-[34px]">{job.title}</h1>
       <p className="mt-2 text-[14px] text-ink-3">{[job.location, WORK_MODE_LABEL[job.workMode], job.jobType ? JOB_TYPE_LABEL[job.jobType] : undefined, formatSalaryRange(job.salaryMin, job.salaryMax, job.currency)].filter(Boolean).join(" · ")}</p>
       <a href="#apply" className="mt-5 inline-flex h-10 items-center rounded-full bg-brand-600 px-6 text-[14px] font-medium text-white hover:bg-brand-700">
         Apply
       </a>
-      <div className="mt-8 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{job.description}</div>
+      <div data-as-written="" className="mt-8 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{job.description}</div>
       {job.skills.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-2" aria-label="Skills">
           {job.skills.map((s) => (

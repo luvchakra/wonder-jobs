@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { brandMarkDataUri } from "@/server/brandMark";
+import { previewBrand } from "@/server/brandMark";
 import { companyLogo } from "@/server/jobslake/companies";
 import { safeFetch } from "@/server/jobslake/safeFetch";
 import { verifyImage } from "@/server/imageProxy";
@@ -110,7 +110,8 @@ export function aboutText(text: string | undefined, max: number): string {
  * present, the organisation, title and headline facts, its labelled details, a cut of its description, what the link
  * does, and the WonderWorks line at the foot. Built only from the listing's public details.
  */
-export function storyImage(c: StoryCard): ImageResponse {
+export async function storyImage(c: StoryCard): Promise<ImageResponse> {
+  const brand = await previewBrand(160);
   const host = c.url.replace(/^https?:\/\//, "");
   const same = (s: string) => s.trim().toLowerCase() === c.title.trim().toLowerCase();
   const byline = c.byline && !same(c.byline) ? c.byline : undefined;
@@ -127,12 +128,12 @@ export function storyImage(c: StoryCard): ImageResponse {
   const titleSize = c.title.length > 60 ? 70 : c.title.length > 32 ? 84 : 100;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", padding: "88px 72px 80px", background: "linear-gradient(160deg, #1E1B4B 0%, #312E81 50%, #5B21B6 100%)", color: "#ffffff" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", padding: "88px 72px 80px", background: brand.background, color: "#ffffff" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
             {/* next/og renders to a static image, not the DOM — a plain img is the only option here. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={brandMarkDataUri()} alt="" width={72} height={72} />
+            <img src={brand.mark} alt="" width={72} height={72} />
             <span style={{ fontSize: 44, fontWeight: 700, letterSpacing: -1 }}>WonderWorks</span>
           </div>
           <span style={{ display: "flex", padding: "12px 28px", borderRadius: 999, background: "rgba(167,139,250,0.2)", color: "#ddd6fe", fontSize: 32, fontWeight: 600 }}>{clip(c.badge, 22)}</span>
@@ -161,7 +162,7 @@ export function storyImage(c: StoryCard): ImageResponse {
             {chips.length > 0 && (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 36 }}>
                 {chips.slice(0, 5).map((chip, i) => (
-                  <span key={`${chip}-${i}`} style={{ display: "flex", padding: "12px 28px", borderRadius: 999, background: i === 0 ? "#7C3AED" : "rgba(255,255,255,0.12)", fontSize: 36, fontWeight: i === 0 ? 700 : 500 }}>
+                  <span key={`${chip}-${i}`} style={{ display: "flex", padding: "12px 28px", borderRadius: 999, background: i === 0 ? brand.highlight : "rgba(255,255,255,0.12)", fontSize: 36, fontWeight: i === 0 ? 700 : 500 }}>
                     {clip(chip, 34)}
                   </span>
                 ))}
@@ -173,7 +174,7 @@ export function storyImage(c: StoryCard): ImageResponse {
             <div style={{ display: "flex", flexDirection: "column", gap: 18, padding: "34px 40px", borderRadius: 36, background: "rgba(255,255,255,0.08)", border: "2px solid rgba(255,255,255,0.12)" }}>
               {rows.map(([k, v], i) => (
                 <div key={`${k}-${i}`} style={{ display: "flex", gap: 20, fontSize: 34, lineHeight: 1.3 }}>
-                  {k && <span style={{ display: "flex", flexShrink: 0, width: 230, color: "#c4b5fd", fontWeight: 600 }}>{clip(k, 16)}</span>}
+                  {k && <span style={{ display: "flex", flexShrink: 0, width: 230, color: brand.pale, fontWeight: 600 }}>{clip(k, 16)}</span>}
                   <span style={{ flex: 1, minWidth: 0, color: "#ffffff" }}>{clip(v, k ? 70 : 90)}</span>
                 </div>
               ))}
@@ -182,10 +183,10 @@ export function storyImage(c: StoryCard): ImageResponse {
 
           {points.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-              <span style={{ fontSize: 26, fontWeight: 600, letterSpacing: 2, color: "#c4b5fd" }}>SUMMARY</span>
+              <span style={{ fontSize: 26, fontWeight: 600, letterSpacing: 2, color: brand.pale }}>SUMMARY</span>
               {points.map((p, i) => (
                 <div key={`${p}-${i}`} style={{ display: "flex", alignItems: "flex-start", gap: 22 }}>
-                  <span style={{ display: "flex", flexShrink: 0, width: 18, height: 18, marginTop: 14, borderRadius: 9, background: "#a78bfa" }} />
+                  <span style={{ display: "flex", flexShrink: 0, width: 18, height: 18, marginTop: 14, borderRadius: 9, background: brand.soft }} />
                   <span style={{ flex: 1, minWidth: 0, fontSize: 40, lineHeight: 1.3, fontWeight: 600 }}>{p}</span>
                 </div>
               ))}

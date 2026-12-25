@@ -231,7 +231,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                       <p className="text-[14px] font-medium text-ink">
                         {r.label} <span className="ml-1 text-[12px] font-normal text-ink-3">{r.score >= 0.8 ? "Strong" : r.score >= 0.55 ? "Good" : "Weak"}</span>
                       </p>
-                      <p className="text-[13px] text-ink-3">{r.summary}</p>
+                      <p data-as-written="" className="text-[13px] text-ink-3">{r.summary}</p>
                     </div>
                   </li>
                 ))}

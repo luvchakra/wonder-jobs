@@ -54,7 +54,7 @@ function Body({ u, quoted }: { u: Pick<NetQuoted, "kind" | "text" | "href" | "ab
   if (!u.text && !(post && u.href) && !u.media?.length) return null;
   return (
     <>
-      {u.text && <p className={cn("mt-2 whitespace-pre-line break-words leading-relaxed text-ink [overflow-wrap:anywhere]", quoted ? "text-[13.5px]" : "text-[14px]")}>{post ? u.text : `${u.member.name.split(" ")[0]} ${u.text}`}</p>}
+      {u.text && <p data-as-written={post ? "" : undefined} className={cn("mt-2 whitespace-pre-line break-words leading-relaxed text-ink [overflow-wrap:anywhere]", quoted ? "text-[13.5px]" : "text-[14px]")}>{post ? u.text : `${u.member.name.split(" ")[0]} ${u.text}`}</p>}
       {!!u.media?.length && <Photos ids={u.media} />}
       {post && u.href && <ListingCard page={u.href} fallback={u.about} moduleLabel={moduleLabel} />}
     </>
@@ -67,7 +67,7 @@ function Quoted({ q }: { q: NetQuoted | null }) {
     <div className="mt-2 rounded-[14px] border border-line p-3">
       <Link href={memberHref(q.member.id)} className="flex items-center gap-2">
         <MemberAvatar m={q.member} size={28} />
-        <span className="min-w-0 truncate text-[13px] font-semibold text-ink hover:underline">{q.member.name}</span>
+        <span data-as-written="" className="min-w-0 truncate text-[13px] font-semibold text-ink hover:underline">{q.member.name}</span>
         <span className="shrink-0 text-[11.5px] text-ink-3">· {relativeTime(q.at)}</span>
       </Link>
       <Body u={q} quoted />
@@ -169,7 +169,7 @@ function Comments({ u, onCount }: { u: NetUpdate; onCount: (n: number) => void }
                 <Link href={memberHref(c.member.id)} className="block truncate text-[12.5px] font-semibold text-ink hover:underline">
                   {c.member.name}
                 </Link>
-                <p className="whitespace-pre-line break-words text-[13px] text-ink [overflow-wrap:anywhere]">{c.body}</p>
+                <p data-as-written="" className="whitespace-pre-line break-words text-[13px] text-ink [overflow-wrap:anywhere]">{c.body}</p>
               </div>
               <p className="flex gap-3 px-1 text-[11.5px] text-ink-3">
                 {relativeTime(c.at)}
@@ -420,7 +420,7 @@ export function FeedCard({ u: initial, onDelete, onReport, onReshared, highlight
           <Link href={memberHref(u.member.id)} className="block truncate text-[14px] font-semibold text-ink hover:underline">
             {u.member.name}
           </Link>
-          {u.member.headline && <p className="truncate text-[12px] text-ink-3">{u.member.headline}</p>}
+          {u.member.headline && <p data-as-written="" className="truncate text-[12px] text-ink-3">{u.member.headline}</p>}
           <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-ink-3">
             {relativeTime(u.at)}
             {post && <span>· {u.reshared !== undefined ? "Reposted · " : ""}</span>}

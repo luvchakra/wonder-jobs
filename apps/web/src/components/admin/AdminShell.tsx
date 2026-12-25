@@ -89,6 +89,7 @@ export const ADMIN_MENUS: AdminMenu[] = [
       { href: `${LAKE}/companies`, label: "Directory" },
       { href: "/platform/companies", label: "Verification" },
       { href: `${LAKE}/ratings`, label: "Ratings" },
+      { href: "/platform/careers", label: "Our careers page" },
     ],
   },
   {
@@ -134,10 +135,10 @@ export const ADMIN_MENUS: AdminMenu[] = [
     label: "Settings",
     icon: Settings,
     links: [
+      { href: `${LAKE}/branding`, label: "Branding" },
       { href: `${LAKE}/platform-keys`, label: "Platform keys" },
       { href: `${LAKE}/menus`, label: "App menus" },
       { href: `${LAKE}/notifications`, label: "Notifications" },
-      { href: "/platform/careers", label: "Our careers page" },
       { href: `${LAKE}/settings`, label: "Feature switches" },
     ],
   },

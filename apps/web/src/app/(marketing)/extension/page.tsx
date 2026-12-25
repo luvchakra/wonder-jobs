@@ -3,11 +3,13 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { MarketingPage } from "@/components/landing/MarketingPage";
 import { EXTENSION_RELEASE, EXTENSION_STORE_URL } from "@/content/extensionRelease";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = {
+const META: Metadata = {
   title: "Browser extension",
   description: "Fill an employer's application form with the details, résumé and answers you approved in WonderWorks.",
 };
+export const generateMetadata = () => brandMetadata(META);
 
 const BUTTON = "inline-flex items-center gap-2 rounded-[12px] bg-brand-500 px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-600";
 

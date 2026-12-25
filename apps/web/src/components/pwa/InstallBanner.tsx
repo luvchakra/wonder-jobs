@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { hasInstallPrompt, promptInstall, subscribeInstall, wasInstalledHere } from "@/lib/pwa";
 import { decideInstallBanner, detectDevice, isExcludedInstallRoute, readInstallState, rememberInstalled, rememberSnoozed, type DeviceInfo, type StoredInstallState } from "@/lib/installBanner";
+import { currentBrand } from "@/lib/brand/current";
 
 /** `navigator` fields that aren't in lib.dom.d.ts everywhere. */
 interface NavigatorExtras {
@@ -188,7 +189,7 @@ export function InstallBanner() {
       <div className="min-h-0 overflow-hidden">
         <div className="mx-auto max-w-3xl px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-4">
           <div className="flex items-center gap-3">
-            <Image src="/icon-192.png" alt="" width={192} height={192} className="size-11 shrink-0 rounded-[11px] shadow-sm" unoptimized />
+            <Image src={`/icon-192.png${currentBrand().icon ? `?v=${currentBrand().icon!.v}` : ""}`} alt="" width={192} height={192} className="size-11 shrink-0 rounded-[11px] shadow-sm" unoptimized />
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold leading-5 text-ink">WonderWorks app</p>
               <p className="text-[12.5px] leading-[1.15rem] text-ink-3">Your jobs one tap from your home screen, full screen.</p>

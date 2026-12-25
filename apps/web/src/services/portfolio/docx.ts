@@ -1,5 +1,6 @@
 import { writeZip } from "@/lib/zip";
 import { INK, LINE, MUTED, paperOf, plainUrl, whole, type PaperImage, type PaperInput } from "./paper";
+import { branded } from "@/lib/brand/current";
 
 const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const hex = (c: string) => c.slice(1).toUpperCase();
@@ -76,7 +77,7 @@ export function portfolioDocx(input: PaperInput): Uint8Array<ArrayBuffer> {
       for (const t of (i.text ?? "").split(/\n+/).filter(Boolean)) body.push(para("Normal", run({ t })));
       for (const t of i.points ?? []) body.push(para("Bullet", run({ t })));
       if (i.tags?.length) body.push(para("Sub", run({ t: i.tags.join(", ") })));
-      if (i.linkLabel && url) body.push(para("Normal", run({ t: i.verified ? `${i.linkLabel}, verified by WonderWorks` : i.linkLabel, link: url, c: p.accent })));
+      if (i.linkLabel && url) body.push(para("Normal", run({ t: i.verified ? `${i.linkLabel}, ${branded("verified by WonderWorks")}` : i.linkLabel, link: url, c: p.accent })));
     }
   }
   if (input.url) body.push(para("Contact", run({ t: "See the live page: ", b: true }) + run({ t: plainUrl(input.url), link: input.url, c: p.accent })));

@@ -161,7 +161,7 @@ function Page({ l }: { l: ServiceListing }) {
                 {m.signals.map((x) => (
                   <li key={x.text} className="flex gap-2 text-[14px]">
                     <span className={cn("mt-2 size-1.5 shrink-0 rounded-full", x.tone === "good" ? "bg-success-600" : "bg-warning-600")} aria-hidden />
-                    <span className="text-ink-2">{x.text}</span>
+                    <span data-as-written="" className="text-ink-2">{x.text}</span>
                   </li>
                 ))}
               </ul>
@@ -207,7 +207,7 @@ function Page({ l }: { l: ServiceListing }) {
                       <p className="inline-flex items-center gap-1 font-medium text-ink">
                         <Star className="size-3.5 fill-current text-warning-600" aria-hidden /> {r.rating} · {r.name} · {shortDate(r.at.slice(0, 10))}
                       </p>
-                      {r.text && <p className="text-ink-2">{r.text}</p>}
+                      {r.text && <p data-as-written="" className="text-ink-2">{r.text}</p>}
                     </li>
                   ))}
                 </ul>

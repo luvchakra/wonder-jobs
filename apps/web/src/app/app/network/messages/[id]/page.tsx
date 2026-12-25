@@ -68,8 +68,8 @@ export default function ThreadPage({ params }: { params: Promise<{ id: string }>
       <Link href={memberHref(who.id)} className="mb-3 flex items-center gap-3 rounded-[16px] border border-line bg-surface p-3 hover:bg-surface-2">
         <MemberAvatar m={who} size={44} />
         <span className="min-w-0">
-          <span className="block truncate text-[14px] font-semibold text-ink">{who.name}</span>
-          {who.headline && <span className="block truncate text-[12px] text-ink-3">{who.headline}</span>}
+          <span data-as-written="" className="block truncate text-[14px] font-semibold text-ink">{who.name}</span>
+          {who.headline && <span data-as-written="" className="block truncate text-[12px] text-ink-3">{who.headline}</span>}
         </span>
       </Link>
       {contact && <ContactExchange view={contact} name={who.name} offer={async (o) => (await networkApi.shareContact(id, o)).contact} withdraw={async () => void (await networkApi.stopContact(id))} />}
@@ -77,7 +77,7 @@ export default function ThreadPage({ params }: { params: Promise<{ id: string }>
         {list.length === 0 && <p className="py-6 text-center text-[13px] text-ink-3">No messages yet. Say hello.</p>}
         {list.map((m) => (
           <div key={m.id} className={cn("max-w-[85%] rounded-[16px] px-3.5 py-2 text-[14px] [overflow-wrap:anywhere]", m.mine ? "self-end bg-brand-600 text-white" : "self-start border border-line bg-surface text-ink")}>
-            <p className="whitespace-pre-line">{m.body}</p>
+            <p data-as-written="" className="whitespace-pre-line">{m.body}</p>
             <p className={cn("mt-0.5 text-[10.5px]", m.mine ? "text-white/80" : "text-ink-3")}>{relativeTime(m.at)}</p>
           </div>
         ))}

@@ -38,7 +38,7 @@ export function TranslatedText({ id, heading, title, text, long, expanded, onTog
           )}
         </p>
       )}
-      {done && done.texts.title && done.texts.title !== title && <p lang={done.language} dir={done.language === "ar" ? "rtl" : undefined} className="mt-2 text-[14px] font-semibold text-ink">{done.texts.title}</p>}
+      {done && done.texts.title && done.texts.title !== title && <p data-as-written="" lang={done.language} dir={done.language === "ar" ? "rtl" : undefined} className="mt-2 text-[14px] font-semibold text-ink">{done.texts.title}</p>}
       <ClampedText text={done?.texts.description ?? text} long={long ?? isLongText(text)} expanded={expanded} onToggle={onToggle} lang={done?.language} dir={done?.language === "ar" ? "rtl" : undefined} className={cn(s?.status === "loading" && "opacity-60")} />
     </>
   );

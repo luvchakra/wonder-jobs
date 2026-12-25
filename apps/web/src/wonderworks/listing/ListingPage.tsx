@@ -85,7 +85,7 @@ export const readableText = (text: string) =>
 export function ClampedText({ text, long = isLongText(text), expanded, onToggle, lang, dir, className }: { text: string; /** Whether it folds; from the text shown when not given. */ long?: boolean; expanded: boolean; onToggle: () => void; lang?: string; dir?: string; className?: string }) {
   return (
     <>
-      <p lang={lang} dir={dir} className={cn("mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink-2 [overflow-wrap:anywhere]", !expanded && "line-clamp-6", className)}>
+      <p data-as-written="" lang={lang} dir={dir} className={cn("mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink-2 [overflow-wrap:anywhere]", !expanded && "line-clamp-6", className)}>
         {readableText(text)}
       </p>
       {long && (

@@ -16,6 +16,8 @@ import { SharedCourse } from "@/components/skillup/SharedCourse";
 import { SKILL_UP_SHARE, sharedHref } from "@/components/skillup/share";
 import { previewText, readShareCode, startOf } from "@/domain/skills/sharing";
 import { sharedCourse } from "@/server/skillup/share";
+import { brandName } from "@/domain/platform/brand";
+import { loadBrand } from "@/server/platform/brand";
 
 
 export const runtime = "nodejs";
@@ -34,18 +36,19 @@ const ACTION: Record<string, string> = {
 
 /** The preview card's words: the headline facts first, then as much of the description as fits. */
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const brand = await loadBrand();
   const { module, id } = await params;
   const taught = module === SKILL_UP_SHARE ? await sharedCourse(id).catch(() => null) : null;
   if (taught) {
     const { course, lesson } = taught;
     const title = lesson ? `${lesson.title} · ${course.title}` : course.title;
     const description = previewText(course, lesson, startOf((await searchParams).t, lesson));
-    return { title, description, robots: { index: false }, openGraph: { title, description, type: "website", siteName: "WonderWorks" }, twitter: { card: "summary_large_image", title, description } };
+    return { title, description, robots: { index: false }, openGraph: { title, description, type: "website", siteName: brandName(brand) }, twitter: { card: "summary_large_image", title, description } };
   }
   const l = await sharedListing(module, id);
   if (!l) return { title: "No longer listed", robots: { index: false } };
-  const description = [present(l.facts).join(" · "), excerpt(distinctText(l.title, l.details), 160)].filter(Boolean).join(" — ") || "Found with WonderWorks.";
-  return { title: l.title, description, robots: { index: false }, openGraph: { title: l.title, description, type: "website", siteName: "WonderWorks" }, twitter: { card: "summary_large_image", title: l.title, description } };
+  const description = [present(l.facts).join(" · "), excerpt(distinctText(l.title, l.details), 160)].filter(Boolean).join(" — ") || `Found with ${brandName(brand)}.`;
+  return { title: l.title, description, robots: { index: false }, openGraph: { title: l.title, description, type: "website", siteName: brandName(brand) }, twitter: { card: "summary_large_image", title: l.title, description } };
 }
 
 /**

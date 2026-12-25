@@ -70,7 +70,7 @@ export function CourseCommunity({ course, attach }: { course: Course; /** The co
             <Link href={`${href(d.communityId)}/${d.id}`} className={LINE}>
               <MessageCircle className="size-5 shrink-0 text-brand-600" aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-[14px] font-medium leading-snug text-ink">{d.title}</span>
+                <span data-as-written="" className="line-clamp-2 text-[14px] font-medium leading-snug text-ink">{d.title}</span>
                 <span className="block truncate text-[12px] text-ink-3">
                   {d.community} · {d.replies} {d.replies === 1 ? "reply" : "replies"} · {relativeTime(d.lastActivityAt)}
                 </span>
@@ -84,7 +84,7 @@ export function CourseCommunity({ course, attach }: { course: Course; /** The co
             <Link href={href(c.id)} className={LINE}>
               <CommunityAvatar c={c} size={32} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-medium text-ink">{c.name}</span>
+                <span data-as-written="" className="block truncate text-[14px] font-medium text-ink">{c.name}</span>
                 <span className="block text-[12px] text-ink-3">
                   Community · {people(c.members)}
                   {c.joined ? " · Joined" : ""}
@@ -121,7 +121,7 @@ export function TopicLinks({ topic }: { topic: Course["interests"][number] }) {
       </Link>
       {now?.communities.slice(0, 2).map((c) => (
         <Link key={c.id} href={href(c.id)} className={cn(CHIP, "shrink-0")}>
-          <UsersRound className="size-3.5" aria-hidden /> <span className="max-w-[14rem] truncate">{c.name}</span>
+          <UsersRound className="size-3.5" aria-hidden /> <span data-as-written="" className="max-w-[14rem] truncate">{c.name}</span>
         </Link>
       ))}
       {now && !now.communities.length && (

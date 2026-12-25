@@ -79,7 +79,7 @@ export function TalentCard({ orgId, p, matched, onOpen, onShortlist, onMessage }
         <Head orgId={orgId} p={p} size="card" />
       </button>
       <div className="flex flex-1 flex-col gap-2 px-4 pb-3 pt-2">
-        {p.summary && <p className="line-clamp-2 break-words text-[12.5px] text-ink-2">{p.summary}</p>}
+        {p.summary && <p data-as-written="" className="line-clamp-2 break-words text-[12.5px] text-ink-2">{p.summary}</p>}
         {p.skills.length > 0 && <SkillChips skills={orderedSkills(p, matched)} matched={matched} limit={6} />}
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <Button size="sm" onClick={onMessage} icon={<MessageSquare className="size-4" aria-hidden />}>
@@ -129,7 +129,7 @@ export function TalentProfileView({ orgId, p, matched, onClose, onShortlist, onM
         {p.summary && (
           <section>
             <h3 className="mb-1 text-[15px] font-semibold text-ink">About</h3>
-            <p className="whitespace-pre-line break-words text-[13px] text-ink-2">{p.summary}</p>
+            <p data-as-written="" className="whitespace-pre-line break-words text-[13px] text-ink-2">{p.summary}</p>
           </section>
         )}
         {p.skills.length > 0 && (

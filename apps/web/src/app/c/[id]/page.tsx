@@ -11,6 +11,8 @@ import { isTopic } from "@/domain/network/topics";
 import { interestLabel } from "@/domain/skills/courseCatalogue";
 import { excerpt } from "@/wonderworks/listing/share";
 import { communityCard } from "@/server/network/communities";
+import { brandName } from "@/domain/platform/brand";
+import { loadBrand } from "@/server/platform/brand";
 
 export const runtime = "nodejs";
 
@@ -18,11 +20,12 @@ type Props = { params: Promise<{ id: string }> };
 
 /** The preview card's words: a public community's name and about. A private one shares nothing about itself. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const brand = await loadBrand();
   const { id } = await params;
   const c = await communityCard(id, true);
-  if (!c) return { title: "A community on WonderWorks", robots: { index: false } };
+  if (!c) return { title: `A community on ${brandName(brand)}`, robots: { index: false } };
   const description = [`${c.members} member${c.members === 1 ? "" : "s"}`, excerpt(c.about, 160)].filter(Boolean).join(" — ");
-  return { title: `${c.name} · community`, description, robots: { index: false }, openGraph: { title: c.name, description, type: "website", siteName: "WonderWorks" }, twitter: { card: "summary_large_image", title: c.name, description } };
+  return { title: `${c.name} · community`, description, robots: { index: false }, openGraph: { title: c.name, description, type: "website", siteName: brandName(brand) }, twitter: { card: "summary_large_image", title: c.name, description } };
 }
 
 /**
@@ -50,7 +53,7 @@ export default async function SharedCommunityPage({ params }: Props) {
                 <img src={`/c/${c.id}/photo?v=${Date.parse(c.photoAt)}`} alt="" width={72} height={72} className="-mt-14 mb-3 size-[72px] rounded-[28%] object-cover ring-4 ring-surface" />
               )}
               <p className="text-[12px] font-semibold uppercase tracking-wide text-brand-600">Community on WonderWorks</p>
-              <h1 className="mt-2 text-[26px] font-semibold leading-tight text-ink">{c.name}</h1>
+              <h1 data-as-written="" className="mt-2 text-[26px] font-semibold leading-tight text-ink">{c.name}</h1>
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-2">
                 <span className="inline-flex items-center gap-1">
                   <Globe2 className="size-4" aria-hidden /> Public
@@ -63,7 +66,7 @@ export default async function SharedCommunityPage({ params }: Props) {
                 </span>
                 {m && <span>· About {m.label}</span>}
               </p>
-              {c.about && <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{c.about}</p>}
+              {c.about && <p data-as-written="" className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{c.about}</p>}
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <Link href={`/sign-up?next=${next}`} className="wj-gradient-bg wj-press inline-flex h-12 items-center justify-center gap-2 rounded-[12px] px-6 text-[15px] font-semibold text-white shadow-brand hover:brightness-105">
                   Join the community — it&apos;s free <ArrowRight className="size-4" aria-hidden />

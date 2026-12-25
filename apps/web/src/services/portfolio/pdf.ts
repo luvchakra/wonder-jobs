@@ -5,6 +5,7 @@ import type { FontLoader } from "@/services/resume/pdf";
 import { INK, LINE, MUTED, paperOf, plainUrl, whole, type PaperImage, type PaperInput, type PaperSection } from "./paper";
 import type { PortfolioItem } from "@/domain/portfolio/portfolio";
 import { qrOf } from "./qr";
+import { branded } from "@/lib/brand/current";
 
 const W = 595.28;
 const H = 841.89;
@@ -27,7 +28,7 @@ export async function portfolioPdf(input: PaperInput, loadFont: FontLoader, miss
   pdf.registerFontkit(fontkit);
   pdf.setTitle(`${p.name}: portfolio`);
   pdf.setAuthor(p.name);
-  pdf.setCreator("WonderWorks");
+  pdf.setCreator(branded("WonderWorks"));
   const fonts = new Map<FontKey, PDFFont>();
   const key = (w: Weight) => fontKey(p.family.file, w);
   for (const w of [400, 600, 700] as const) for (const k of [key(w), fallbackKey(key(w))]) if (!fonts.has(k)) fonts.set(k, await pdf.embedFont(await loadFont(k), { subset: true }));
@@ -192,7 +193,7 @@ export async function portfolioPdf(input: PaperInput, loadFont: FontLoader, miss
       if (i.linkLabel && i.url && whole(i.url, input.url)) {
         room(14);
         y += 14;
-        line(i.verified ? `${i.linkLabel}, verified by WonderWorks` : i.linkLabel, x, y - 4, { size: 9.5, weight: 600, color: p.accent, link: whole(i.url, input.url) });
+        line(i.verified ? `${i.linkLabel}, ${branded("verified by WonderWorks")}` : i.linkLabel, x, y - 4, { size: 9.5, weight: 600, color: p.accent, link: whole(i.url, input.url) });
       }
       if (page === sheet) y = Math.max(y, top + ph + 6);
     }

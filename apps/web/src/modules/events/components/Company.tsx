@@ -96,7 +96,7 @@ export function EventsCompany() {
                   <li key={r.id} className="flex flex-col gap-1.5 border-b border-line px-4 py-3 last:border-b-0">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-semibold text-ink">{r.name}</p>
+                        <p data-as-written="" className="truncate text-[15px] font-semibold text-ink">{r.name}</p>
                         <p className="truncate text-[12px] text-ink-3">{[r.email, ev?.title].filter(Boolean).join(" · ")}</p>
                       </div>
                       <Badge tone={TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
@@ -146,7 +146,7 @@ export function EventsCompany() {
                   <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-b-0">
                     <Cover postingId={p.id} cover={p.terms.cover} place="thumb" />
                     <div className="min-w-0 flex-1 basis-40">
-                      <p className="truncate text-[15px] font-semibold text-ink">{p.title}</p>
+                      <p data-as-written="" className="truncate text-[15px] font-semibold text-ink">{p.title}</p>
                       <p className="truncate text-[12px] text-ink-3">
                         {[whenLabel(p.terms.startsAt), p.terms.online ? "Online" : p.location, p.terms.capacity ? `${going} of ${p.terms.capacity} seats` : `${going} going`, wait ? `${wait} waiting` : ""].filter(Boolean).join(" · ")}
                       </p>

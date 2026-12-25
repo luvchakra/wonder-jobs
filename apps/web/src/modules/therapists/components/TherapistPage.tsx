@@ -131,7 +131,7 @@ function Page({ l }: { l: TherapistListing }) {
                   {m.signals.map((x) => (
                     <li key={x.text} className="flex gap-2 text-[14px]">
                       <span className={cn("mt-2 size-1.5 shrink-0 rounded-full", x.tone === "good" ? "bg-success-600" : "bg-warning-600")} aria-hidden />
-                      <span className="text-ink-2">{x.text}</span>
+                      <span data-as-written="" className="text-ink-2">{x.text}</span>
                     </li>
                   ))}
                 </ul>

@@ -3,6 +3,8 @@ import { getServerProvider } from "@/server/providers";
 import { loadPlatformAI, platformAI } from "@/server/providers/platform";
 import { ServerProviderError, type ServerCompletion } from "@/server/providers/types";
 import { holdCall, type AiUse } from "./budget";
+import { branded } from "@/lib/brand/current";
+import { freshBrand } from "@/server/platform/brand";
 
 /**
  * The one way to the platform's own AI key (platformCall.test.ts enforces it): every call belongs to a feature, is held
@@ -14,7 +16,8 @@ export async function platformComplete(feature: AiFeature, req: { system: string
   const platform = platformAI();
   const adapter = platform && getServerProvider(platform.provider);
   if (!platform || !adapter) return { ok: false, why: "no_key" };
-  const call = { ...req, model: platform.model };
+  await freshBrand();
+  const call = { ...req, system: branded(req.system), model: platform.model };
   const hold = await holdCall(feature, call);
   if (!hold.ok) return hold;
   let used: AiUse = "unknown";
