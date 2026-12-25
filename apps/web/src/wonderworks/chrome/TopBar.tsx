@@ -209,12 +209,13 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
     if (!wide) return null;
     return (
       <div className="sticky bottom-0 z-10 -mx-4 mt-auto flex shrink-0 items-center gap-1 border-t border-line bg-surface px-4 py-2" ref={profileRef}>
-        <button type="button" aria-expanded={profileOpen} aria-label="Profile menu" onClick={() => setProfileOpen((v) => !v)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] p-1.5 text-left hover:bg-bg-soft">
+        <button type="button" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] p-1.5 text-left hover:bg-bg-soft">
           <FlipAvatar name={displayName} />
           <span className="min-w-0">
             <span className="block truncate text-[13.5px] font-semibold leading-tight text-ink">{displayName}</span>
             <span className="block truncate text-[11.5px] leading-tight text-ink-3">{careerStatus}</span>
           </span>
+          <span className="sr-only">Profile menu</span>
         </button>
         {/* Over the page, not inside the sidebar (whose scroll would clip it); data-menu-trigger keeps clicks in it from closing it first. */}
         {profileOpen && createPortal(<div data-menu-trigger>{accountMenu}</div>, document.body)}

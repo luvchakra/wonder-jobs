@@ -359,10 +359,11 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: "Your résumés and templates",
     summary: "Upload the résumé you already use, mark a base résumé, or generate one from eight ATS-friendly templates.",
     keywords: ["resume", "résumé", "cv", "template", "pdf", "docx", "word", "ats", "download", "executive", "technical", "classic", "leadership", "career shift", "academic", "creative", "modern", "my resumes", "upload", "base resume", "base résumé", "own resume", "file", "rename", "name"],
-    updated: "2026-10-24",
+    updated: "2026-12-25",
     body: [
       "You → Career Profile (the row with your résumés) opens on My resumes: your own résumé files, the résumés you generated, and tailored drafts from applications.",
       "- Upload résumé adds the résumé you already use — a PDF or Word (.docx) file up to 3 MB, five files at most. It's checked by its contents (a real PDF or Word file, with no scripts, macros or password protection), stored encrypted, and attached to applications exactly as you uploaded it. Download or delete it any time, and tap its name to rename it — the name is what the employer sees.",
+      "- ATS report on a file shows how well an applicant-tracking system can read it: a score out of 100, what to fix first with the lines it's about, and what passed. It's WonderWorks' own check (employers' systems each read differently and publish no score). Suggestions marked “Found by AI” don't change the score. Nothing is saved or changed. Which plans include it is under Account → Plan & billing.",
       "- Fill Career Profile on a file reads it and proposes your work history, education, certifications and contact details for the Career Profile — you tick what to add (see Career Profile).",
       "- Set as base marks the résumé Wonder offers first when you apply — one of your files or a generated résumé. Your first upload becomes your base if you have none; Wonder never picks one for you otherwise, and you can choose a different résumé for any job.",
       "My Resume → Templates shows eight designs — Executive, Modern Minimal, Technical, Classic ATS, Leadership, Career Shift, Academic / Research and Creative Modern — each previewed with your own details. Wonder recommends one and says why, from your profile. How many designs you can use depends on your plan; a design outside it says which plan has it.",

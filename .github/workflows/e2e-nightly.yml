@@ -6,14 +6,15 @@ name: E2E nightly
 #   manual    Actions → E2E nightly → Run workflow. Pick the branch; optionally list spec files
 #             (e.g. "e2e/auth.spec.ts e2e/jobs-apply.spec.ts") to run only those.
 #
-# Two parts, in parallel (measured 2026-10-15: the whole suite is ~11 min of test time on 2 workers,
+# Three parts, in parallel (measured 2026-10-15: the whole suite is ~11 min of test time on 2 workers,
 # far under the ~30 min that would justify splitting it further by time):
 #   local       every spec against a local build with no Supabase: demo journeys, the WorksLake admin
 #               portal (it only opens without real auth), the browser helper, résumé templates…
 #   signed-in   the specs with signed-in journeys against a local build and a throwaway database: a local Supabase
 #               started in Docker on the runner from apps/web/supabase/migrations, gone with the runner
+#   a11y        the accessibility check (npm run a11y), as its own job; left out when only some specs are picked
 #
-# Neither touches the live database (owner, 2026-12-24). A third part, production, checks the live site itself with
+# None of them touches the live database (owner, 2026-12-24). A fourth part, production, checks the live site itself with
 # disposable wj-e2e-*@example.com accounts in the live database, so it is never scheduled: it runs only when started
 # by hand with "live" ticked, and only that part gets the E2E_SUPABASE_* secrets (BLOCKED without them).
 #
@@ -188,12 +189,34 @@ jobs:
         working-directory: apps/web
         run: node e2e/summary.mjs e2e-results.json --verdict
 
+  # axe-core over the public pages and the app's main screens (WJ-075), against a build with no Supabase and the
+  # sample postings. A serious violation, or a page that couldn't be checked, fails the night.
+  a11y:
+    name: Accessibility
+    if: inputs.specs == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WJ_E2E_FIXTURE_JOBS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run build
+      - run: npm run a11y
+        working-directory: apps/web
+
   # Nobody watches a nightly: a failed, flaky or cut-short run opens one issue, or comments on the one
   # already open, with the run link.
   alert:
     name: Alert on failure
-    if: always() && needs.e2e.result != 'success' && needs.e2e.result != 'skipped'
-    needs: [e2e]
+    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    needs: [e2e, a11y]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -202,7 +225,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RESULT: ${{ needs.e2e.result }}
+          RESULT: ${{ format('tests {0}, accessibility {1}', needs.e2e.result, needs.a11y.result) }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref_name }}
