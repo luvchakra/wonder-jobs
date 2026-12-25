@@ -103,6 +103,9 @@ export function forgetLocalCopy(storage: Pick<Storage, "key" | "removeItem" | "l
   }
 }
 
+/** How long sign-out waits for the Auth service to end the session. */
+export const SIGN_OUT_WAIT_MS = 5_000;
+
 /** Sign out everywhere: revoke the refresh token, drop cookies, forget this user's local copy. */
 export async function signOutEverywhere(userId: string | null) {
   // The account whose local copy goes: the one the caller knows, and the one this browser's keys are namespaced by
@@ -110,7 +113,8 @@ export async function signOutEverywhere(userId: string | null) {
   const owners = [...new Set([userId, readUserCookie()].filter((x): x is string => !!x))];
   const sb = getSupabaseBrowser();
   try {
-    await sb?.auth.signOut({ scope: "global" });
+    // An Auth service that doesn't answer can't keep the browser signed in: go on without it after a few seconds.
+    await Promise.race([sb?.auth.signOut({ scope: "global" }), new Promise((done) => setTimeout(done, SIGN_OUT_WAIT_MS))]);
   } catch {
     /* the server-side clear below still logs the browser out */
   }
