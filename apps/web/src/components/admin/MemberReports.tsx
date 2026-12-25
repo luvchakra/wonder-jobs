@@ -13,7 +13,7 @@ const KIND: Record<MemberSubject, string> = { person: "Person", team: "Team", po
 const DONE: Record<MemberAction, string> = { reviewed: "Marked reviewed", hide: "Hidden from members", show: "Shown again" };
 
 /** Admin → Moderation: the people, posts and messages members reported, the waiting ones first. Never who reported. */
-export function MemberReports({ rows, onDone }: { rows: MemberReportRow[]; onDone: () => void }) {
+export function MemberReports({ rows, onSuspend, onDone }: { rows: MemberReportRow[]; onSuspend: (r: MemberReportRow) => void; onDone: () => void }) {
   const [state, setState] = useState<"open" | "reviewed">("open");
   const [busy, setBusy] = useState("");
   const shown = rows.filter((r) => r.open === (state === "open"));
@@ -48,6 +48,7 @@ export function MemberReports({ rows, onDone }: { rows: MemberReportRow[]; onDon
                 <span className="min-w-0 break-words font-medium text-ink">{r.name || (r.gone ? "Deleted since" : "Name unavailable")}</span>
                 <span className="text-ink-3">{r.module === "network" ? "Network" : r.module === "skillup" ? "Skill Up" : (moduleById(r.module)?.label ?? r.module)}</span>
                 {r.hidden && <Badge tone="warning">Hidden</Badge>}
+                {r.suspended && <Badge tone="danger">Suspended</Badge>}
               </div>
               {r.text && <p className="whitespace-pre-wrap break-words text-[14px] text-ink">{r.text}</p>}
               <p className="break-words text-[12px] text-ink-3">
@@ -63,6 +64,11 @@ export function MemberReports({ rows, onDone }: { rows: MemberReportRow[]; onDon
                 {r.canHide && (
                   <Button size="sm" variant="outline" loading={busy === `${r.key}:${r.hidden ? "show" : "hide"}`} disabled={!!busy} onClick={() => decide(r, r.hidden ? "show" : "hide")}>
                     {r.hidden ? "Show again" : "Hide"}
+                  </Button>
+                )}
+                {r.canSuspend && (
+                  <Button size="sm" variant="outline" disabled={!!busy} onClick={() => onSuspend(r)}>
+                    Suspend
                   </Button>
                 )}
                 {r.href && (

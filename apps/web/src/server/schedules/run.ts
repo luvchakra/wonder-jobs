@@ -1,3 +1,4 @@
+import { skipSuspended } from "@/server/suspensions";
 import { afterRun, isScheduleDue, MODULE_SCHEDULES_CAP, nextRunAt, planCadence, runStateFor, WEEK_MS, type ModuleSchedule, type ScheduleRunState } from "@/domain/moduleSchedules";
 import { allowedModuleSchedules } from "@/domain/billing/plans";
 import { tenantPlan } from "@/server/billing/service";
@@ -87,6 +88,7 @@ export async function runModuleSchedulePass(now: Date, limit: number, deadline: 
   const out = { tenants: 0, ran: 0, notified: 0, failures: [] as { tenantId: string; error: string }[] };
   for (const tenantId of await stateStore.listTenants("wj.m.schedules", limit)) {
     if (Date.now() > deadline) break;
+    if (await skipSuspended(tenantId)) continue;
     try {
       const r = await runDueModuleSchedules(tenantId, now, earlyMs);
       if (r.ran) out.tenants++;

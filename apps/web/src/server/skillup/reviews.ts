@@ -8,6 +8,7 @@ import { memberDecisions } from "../moderation";
 import { audit, gate } from "../network/network";
 import { HIDE_AT } from "../network/social";
 import { stateStore } from "../state";
+import { suspendedIds } from "../suspensions";
 import { parts, type Doc } from "./across";
 
 /**
@@ -59,13 +60,13 @@ async function standing(tenantId: string, course: Course) {
 
 /** A course's ratings and reviews as this member sees them. The route checks they may see the course. */
 export async function reviewsFor(s: Session, course: Course): Promise<CourseReviews> {
-  const [all, log, me, told, decided] = await Promise.all([everyone(), own(s.tenantId), standing(s.tenantId, course), reporters(), memberDecisions()]);
+  const [all, log, me, told, decided, suspended] = await Promise.all([everyone(), own(s.tenantId), standing(s.tenantId, course), reporters(), memberDecisions(), suspendedIds(s.tenantId)]);
   const mine = log.reviews[course.slug] ?? null;
   const hidden = (id: string) => {
     const shown = decided[`${SKILL_UP}:message:${id}`]?.shown;
     return shown === false || (shown !== true && (told.get(id)?.size ?? 0) >= HIDE_AT);
   };
-  const others = all.written.filter((r) => r.slug === course.slug && r.tenant !== s.tenantId && !hidden(r.id));
+  const others = all.written.filter((r) => r.slug === course.slug && r.tenant !== s.tenantId && !suspended.has(r.tenant) && !hidden(r.id));
   const learners = all.learners.get(course.slug) ?? 0;
   return {
     learners: learners >= MIN_LEARNERS ? learners : null,
@@ -109,9 +110,9 @@ export async function reportReview(s: Session, course: Course, id: unknown, reas
   await fileReport(SKILL_UP, s.tenantId, { kind: "message", id: r.id, tenant: r.tenant }, reason);
 }
 
-/** Admin → Moderation: the reported reviews that are still there, by id. */
-export async function reviewsById(ids: readonly string[]): Promise<Map<string, StoredReview & { slug: string }>> {
+/** Admin → Moderation: the reported reviews that are still there, by id, with their writer's account (server only). */
+export async function reviewsById(ids: readonly string[]): Promise<Map<string, Written>> {
   if (!ids.length) return new Map();
   const want = new Set(ids);
-  return new Map((await written()).filter((r) => want.has(r.id)).map(({ id, stars, text, name, at, slug }) => [id, { id, stars, text, name, at, slug }]));
+  return new Map((await written()).filter((r) => want.has(r.id)).map((r) => [r.id, r]));
 }

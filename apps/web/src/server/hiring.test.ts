@@ -5,6 +5,7 @@ vi.mock("./push/subscriptions", () => ({ notifyTenant: vi.fn(async () => ({ sent
 
 import type { Session } from "./auth";
 import { resetTablesForTests, table } from "./db/table";
+import { lift, suspend } from "./suspensions";
 import * as H from "./hiring";
 import { stateStore } from "./state";
 import { resumeFileStore } from "./resume/files";
@@ -147,6 +148,13 @@ describe("talent, shortlist and reports", () => {
     await H.saveMyTalentProfile(seeker, profile);
     expect((await H.findTalent(rec, orgId, "kubernetes", "")).map((m) => m.profile.displayName)).toEqual(["Sam S."]);
     await expect(H.findTalent(hm, orgId, "kubernetes", "")).rejects.toThrow(/can't do that/);
+    // Suspended: companies don't see or write to them; lifted, they are back.
+    const { suspension } = await suspend(seeker.tenantId, { name: "Sam", reason: "x", by: "admin@example.com" });
+    expect(await H.findTalent(rec, orgId, "kubernetes", "")).toEqual([]);
+    await expect(H.addToShortlist(rec, orgId, seeker.tenantId, "")).rejects.toThrow(/isn't open to recruiters/);
+    await expect(H.startConversation(rec, orgId, seeker.tenantId, "Hello")).rejects.toThrow(/isn't open to recruiters/);
+    await lift(suspension.id);
+    expect(await H.findTalent(rec, orgId, "kubernetes", "")).toHaveLength(1);
     await H.removeMyTalentProfile(seeker);
     expect(await H.findTalent(rec, orgId, "kubernetes", "")).toEqual([]);
   });

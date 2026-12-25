@@ -11,6 +11,7 @@ import { HiringError } from "../hiring";
 import { capabilityDecision } from "../modules/responses";
 import type { Notice } from "../notifications/deliver";
 import { tellLater } from "../notifications/later";
+import { suspendedIds } from "../suspensions";
 import type { Capability } from "@/domain/automation/policy";
 import { COFOUNDERS, type Commitment, type ConnKind, type ConnStatus, type Decision, type EndReason, type OpenRole, type ProfileField, type Role, type Stage, type Tier, type TeamRole } from "@/modules/cofounders/domain";
 
@@ -63,14 +64,14 @@ export async function tell(tenant: string, title: string, conversation?: string)
 
 /**
  * Who the viewer must not see, and who must not see them: people they blocked or who blocked them, the founders of teams
- * they blocked, and the teams they blocked or whose founder blocked them. Blocks are never announced to either side.
+ * they blocked, and the teams they blocked or whose founder blocked them; and anyone suspended, with the teams they founded. Blocks are never announced to either side.
  */
 export async function hiddenFor(viewer: string): Promise<{ people: Set<string>; teams: Set<string> }> {
-  const [mine, theirs] = await Promise.all([blocks().find({ blocker_tenant: viewer }), blocks().find({ kind: "person", blocked_id: viewer })]);
-  const people = new Set<string>([...mine.filter((b) => b.kind === "person").map((b) => b.blocked_id), ...theirs.map((b) => b.blocker_tenant)]);
+  const [mine, theirs, suspended] = await Promise.all([blocks().find({ blocker_tenant: viewer }), blocks().find({ kind: "person", blocked_id: viewer }), suspendedIds(viewer)]);
+  const people = new Set<string>([...mine.filter((b) => b.kind === "person").map((b) => b.blocked_id), ...theirs.map((b) => b.blocker_tenant), ...suspended]);
   const teamsOut = new Set<string>(mine.filter((b) => b.kind === "team").map((b) => b.blocked_id));
   for (const t of teamsOut) for (const f of await founderIds(t)) people.add(f);
   // A team a founder of which blocked the viewer is hidden from the viewer, as that founder is.
-  for (const blocker of theirs.map((b) => b.blocker_tenant)) for (const m of await members().find({ tenant_id: blocker, role: "founder" })) teamsOut.add(m.team_id);
+  for (const blocker of [...theirs.map((b) => b.blocker_tenant), ...suspended]) for (const m of await members().find({ tenant_id: blocker, role: "founder" })) teamsOut.add(m.team_id);
   return { people, teams: teamsOut };
 }

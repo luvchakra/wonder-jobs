@@ -12,6 +12,7 @@ import { runSafeguards, type SafeguardRun } from "@/server/jobslake/safeguards";
 import { cronEarlyWindowMs } from "@/server/workflow/cronCadence";
 import { sendDigest } from "@/server/digest/send";
 import { stateStore } from "@/server/state";
+import { skipSuspended } from "@/server/suspensions";
 import { getSupabaseAdmin } from "@/server/supabase";
 import { loadScheduler, recordCronRun } from "@/server/scheduler/store";
 import { routeFailed } from "@/server/platform/crash";
@@ -55,7 +56,10 @@ export async function GET(req: Request) {
   const failures: { tenantId: string; error: string }[] = [];
   let tenants: string[] = [];
   try {
-    tenants = await listTenantsWithDueSchedules(now, MAX_TENANTS, earlyMs);
+    const due = await listTenantsWithDueSchedules(now, MAX_TENANTS, earlyMs);
+    // Nothing runs for a suspended account; its schedules stay as they are for when it is back.
+    const skip = await Promise.all(due.map(skipSuspended));
+    tenants = due.filter((_, i) => !skip[i]);
   } catch (e) {
     routeFailed("cron due-schedule lookup failed", e);
     await recordCronRun({ job: "scheduled-runs", trigger: "cron", startedAt: now.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Could not look for due schedules" });
@@ -111,6 +115,7 @@ export async function GET(req: Request) {
     try {
       for (const tenantId of await stateStore.listTenants("wj.career", MAX_TENANTS)) {
         if (Date.now() - startedAt > INVOCATION_BUDGET_MS) break;
+        if (await skipSuspended(tenantId)) continue;
         try {
           const r = await sendDigest(tenantId, { now });
           if (r.sent) digests.sent++;

@@ -27,6 +27,7 @@ import { deliver } from "./notifications/deliver";
 import { can, isOrgRole, type OrgPermission } from "@/domain/org/permissions";
 import { searchTalent, suggestTalent, type TalentMatch } from "@/domain/org/talent";
 import { ORG_ROLE_LABEL } from "@/domain/org/types";
+import { suspendedIds } from "@/server/suspensions";
 import type { Conversation, ConversationStatus, EmployerJob, EmployerJobStatus, Membership, Message, OrgInvite, OrgRole, Organization, ShortlistEntry, ShortlistStatus, TalentProfile } from "@/domain/org/types";
 
 export class HiringError extends Error {
@@ -54,6 +55,15 @@ const members = () => table<MemberRow>("hiring_members");
 const invites = () => table<InviteRow>("hiring_invites");
 const jobs = () => table<JobRow>("employer_jobs");
 const talent = () => table<TalentRow>("talent_profiles");
+/** Job seekers a company may see: those open to recruiters, without anyone suspended. */
+async function seenByCompanies(rows: TalentRow[]): Promise<TalentRow[]> {
+  const suspended = await suspendedIds();
+  return rows.filter((r) => !suspended.has(r.tenant_id));
+}
+const seekerFor = async (tenantId: string): Promise<TalentRow | undefined> => {
+  const r = await talent().one({ tenant_id: tenantId });
+  return r && (await seenByCompanies([r]))[0];
+};
 const shortlist = () => table<ShortlistRow>("hiring_shortlist");
 const conversations = () => table<ConversationRow>("hiring_conversations");
 const messages = () => table<MessageRow>("hiring_messages");
@@ -481,7 +491,7 @@ export async function removeMyTalentProfile(s: Session): Promise<void> {
 
 export async function findTalent(s: Session, orgId: string, query: string, place: string): Promise<TalentMatch[]> {
   await requireTalentAccess(s, orgId, "talent.search");
-  const all = (await talent().all({ order: "updated_at", desc: true, limit: 1000 })).map(toTalent);
+  const all = (await seenByCompanies(await talent().all({ order: "updated_at", desc: true, limit: 1000 }))).map(toTalent);
   return searchTalent(all, query, place).slice(0, 50);
 }
 
@@ -490,14 +500,14 @@ export async function suggestTalentForJob(s: Session, orgId: string, jobId: stri
   await requireTalentAccess(s, orgId, "talent.search");
   const job = await jobs().one({ id: jobId, org_id: orgId });
   if (!job) throw new HiringError("That job isn't in this workspace.", 404);
-  const all = (await talent().all({ order: "updated_at", desc: true, limit: 1000 })).map(toTalent);
+  const all = (await seenByCompanies(await talent().all({ order: "updated_at", desc: true, limit: 1000 }))).map(toTalent);
   return suggestTalent(all, { skills: job.skills ?? [], location: job.location, workMode: job.work_mode }).slice(0, 50);
 }
 
 /** The open profile a workspace member may look at, or a 404 (not open to recruiters, or never was). */
 async function openTalent(s: Session, orgId: string, tenantId: string): Promise<TalentRow> {
   await requireTalentAccess(s, orgId, "talent.search");
-  const r = /^[A-Za-z0-9_-]{1,80}$/.test(tenantId) ? await talent().one({ tenant_id: tenantId }) : null;
+  const r = /^[A-Za-z0-9_-]{1,80}$/.test(tenantId) ? await seekerFor(tenantId) : null;
   if (!r) throw new HiringError("This person isn't open to recruiters any more.", 404);
   return r;
 }
@@ -520,7 +530,7 @@ export async function talentResume(s: Session, orgId: string, tenantId: string):
 }
 
 async function visibleTalent(tenantIds: string[]) {
-  return (await talent().findIn("tenant_id", tenantIds)).map(toTalent);
+  return (await seenByCompanies(await talent().findIn("tenant_id", tenantIds))).map(toTalent);
 }
 
 // ---- shortlist and reports -----------------------------------------------------------------------------------
@@ -541,7 +551,7 @@ export async function listShortlist(s: Session, orgId: string): Promise<Shortlis
 
 export async function addToShortlist(s: Session, orgId: string, candidateTenant: string, note: string, jobId?: string): Promise<ShortlistEntry> {
   await requireTalentAccess(s, orgId, "shortlist.edit");
-  if (!(await talent().one({ tenant_id: candidateTenant }))) throw new HiringError("That candidate isn't open to recruiters.", 404);
+  if (!(await seekerFor(candidateTenant))) throw new HiringError("That candidate isn't open to recruiters.", 404);
   if (jobId && !(await jobs().one({ id: jobId, org_id: orgId }))) throw new HiringError("That job isn't in this workspace.", 404);
   const existing = (await shortlist().find({ org_id: orgId, candidate_tenant: candidateTenant })).find((r) => (r.job_id ?? undefined) === jobId);
   if (existing) throw new HiringError("They're already on the shortlist for that.", 409);
@@ -622,7 +632,7 @@ export async function conversationMessages(s: Session, conversationId: string, p
   const { c, side, member } = await access(s, conversationId, prefer);
   const list = (await messages().find({ conversation_id: c.id }, { order: "created_at" })).map(toMessage);
   const [view] = await views([c]);
-  const candidateOpen = !!(await talent().one({ tenant_id: c.candidate_tenant }));
+  const candidateOpen = !!(await seekerFor(c.candidate_tenant));
   const canSend = side === "candidate" ? c.status !== "blocked" : !!member && can(member.role, "messages.send") && c.status === "open" && candidateOpen;
   return { conversation: view, messages: list, side, canSend, candidateOpen };
 }
@@ -631,7 +641,7 @@ export async function conversationMessages(s: Session, conversationId: string, p
 export async function startConversation(s: Session, orgId: string, candidateTenant: string, text: string, jobId?: string, later?: Later): Promise<string> {
   await requireTalentAccess(s, orgId, "messages.send");
   const b = body(text);
-  if (!(await talent().one({ tenant_id: candidateTenant }))) throw new HiringError("That candidate isn't open to recruiters.", 404);
+  if (!(await seekerFor(candidateTenant))) throw new HiringError("That candidate isn't open to recruiters.", 404);
   if (jobId && !(await jobs().one({ id: jobId, org_id: orgId }))) throw new HiringError("That job isn't in this workspace.", 404);
   let c = await conversations().one({ org_id: orgId, candidate_tenant: candidateTenant });
   if (c && c.status !== "open") throw new HiringError(c.status === "blocked" ? "This candidate blocked messages from your company." : "This candidate declined this conversation.", 409);
@@ -650,7 +660,7 @@ export async function sendMessage(s: Session, conversationId: string, text: stri
     if (!member || !can(member.role, "messages.send")) throw new HiringError("Your role in this workspace can't send messages.", 403);
     if (c.status !== "open") throw new HiringError(c.status === "blocked" ? "This candidate blocked messages from your company." : "This candidate declined this conversation.", 409);
     // A company writes only while the candidate is still open to recruiters, in a new thread or an old one.
-    if (!(await talent().one({ tenant_id: c.candidate_tenant }))) throw new HiringError("This candidate is no longer open to recruiters.", 409);
+    if (!(await seekerFor(c.candidate_tenant))) throw new HiringError("This candidate is no longer open to recruiters.", 409);
   } else if (c.status === "blocked") {
     throw new HiringError("Unblock this company to write to them.", 409);
   }

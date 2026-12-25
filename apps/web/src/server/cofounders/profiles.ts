@@ -4,6 +4,7 @@
  */
 import type { Session } from "../auth";
 import { HiringError } from "../hiring";
+import { suspendedIds } from "../suspensions";
 import { newId } from "@/lib/ids";
 import { cleanProfile, COFOUNDERS, viewProfile, termsOfProfile, type CofounderListing, type Profile } from "@/modules/cofounders/domain";
 import { now, profiles, type ProfileRow } from "./store";
@@ -48,9 +49,10 @@ export function profileListing(r: ProfileRow): CofounderListing {
   return { id: r.public_id, kind: "person", title: v.headline, company: "Looking for a co-founder", location: v.location ?? "", terms: termsOfProfile(v), description: [v.idea, v.about, v.lookingFor].filter(Boolean).join("\n\n"), postedAt: r.updated_at, shareable: r.shareable === true, sourceId: WONDERWORKS_COFOUNDERS, sourceName: SOURCE_NAME };
 }
 
-/** Every profile whose owner is open to being found (public fields only): one of the module's two cross-tenant reads. */
+/** Every profile whose owner is open to being found and not suspended (public fields only): one of the module's two cross-tenant reads. */
 export async function openProfiles(limit = 300): Promise<{ tenant: string; listing: CofounderListing }[]> {
-  return (await profiles().find({ open: true }, { order: "updated_at", desc: true, limit })).map((r) => ({ tenant: r.tenant_id, listing: profileListing(r) }));
+  const [rows, suspended] = await Promise.all([profiles().find({ open: true }, { order: "updated_at", desc: true, limit }), suspendedIds()]);
+  return rows.filter((r) => !suspended.has(r.tenant_id)).map((r) => ({ tenant: r.tenant_id, listing: profileListing(r) }));
 }
 
 /** One open profile by its public id. */

@@ -3,8 +3,10 @@ import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { suspensionOf } from "@/server/suspensions";
 import { consentHistory, isErased, recordConsent } from "@/server/privacy/records";
 import { parseConsentBody } from "@/server/privacy/consentBody";
+import type { SuspendedNotice } from "@/domain/privacy/suspended";
 import { routeFailed } from "@/server/platform/crash";
 
 export const runtime = "nodejs";
@@ -13,15 +15,15 @@ export const dynamic = "force-dynamic";
 /**
  * Privacy-notice acknowledgement (GDPR Art. 13, DPDP s.5–6). Every decision is a new row in
  * `consent_records`; nothing is ever overwritten. `current` is true only when the latest decision
- * is an acceptance of the notice version in force today.
+ * is an acceptance of the notice version in force today. `suspended` says when and why, while the account is.
  */
 export async function GET() {
   const session = await requireSession({ beforeNotice: true });
   if (session instanceof NextResponse) return session;
   try {
-    const history = await consentHistory(session.tenantId);
+    const [history, stopped] = await Promise.all([consentHistory(session.tenantId), suspensionOf(session.tenantId)]);
     const latest = history.find((c) => c.purpose === "privacy_notice");
-    return NextResponse.json({ noticeVersion: PRIVACY_NOTICE_VERSION, current: !!latest && latest.granted && latest.noticeVersion === PRIVACY_NOTICE_VERSION, latest: latest ?? null, history }, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json({ noticeVersion: PRIVACY_NOTICE_VERSION, current: !!latest && latest.granted && latest.noticeVersion === PRIVACY_NOTICE_VERSION, latest: latest ?? null, history, ...(stopped ? { suspended: { since: stopped.at, reason: stopped.reason } satisfies SuspendedNotice } : {}) }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     routeFailed("privacy consent read failed", e);
     // Fail closed: if we can't show a record of acceptance, the notice is shown again.
