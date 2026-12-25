@@ -32,6 +32,7 @@ function portalFor(url: URL, employerPage: string): string | null {
   if (url.hostname === "evil-redirect.test") return "mock-evil.html";
   // A job board's redirect that lands on a site the application didn't name (WJ-236).
   if (url.hostname === "careers.redirected.test") return "mock-generic.html";
+  if (url.hostname === "himalayas.app") return "mock-board.html";
   if (url.hostname === "boards.greenhouse.io") return "mock-greenhouse.html";
   if (url.hostname === "jobs.lever.co") return "mock-lever.html";
   if (url.hostname === "jobs.ashbyhq.com") return "mock-ashby.html";
@@ -49,14 +50,15 @@ async function servePortals(ctx: BrowserContext, employerPage: () => string) {
   });
 }
 
-function buildTestExtension(): string {
+/** `everySite: false` keeps the shipped site access: the four application systems and WonderWorks, nothing else. */
+function buildTestExtension({ everySite = true } = {}): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wj-helper-"));
   fs.cpSync(EXT_SRC, dir, { recursive: true });
   const origin = new URL(BASE).origin;
   const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
-  m.host_permissions.push(`${origin}/*`, "https://*/*");
+  m.host_permissions.push(`${origin}/*`, ...(everySite ? ["https://*/*"] : []));
   m.content_scripts[0].matches.push(`${origin}/*`);
-  m.content_scripts[1].matches.push("https://*/*");
+  if (everySite) m.content_scripts[1].matches.push("https://*/*");
   fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(m, null, 2));
   fs.writeFileSync(path.join(dir, "config.js"), `export const WONDERJOBS_ORIGINS = [${JSON.stringify(origin)}];\n`);
   return dir;
@@ -188,6 +190,59 @@ test("WJ-1550: the helper reads, sends and fills nothing until the person agrees
     await employer.waitForTimeout(3000);
     await expect(employer.locator("#first_name")).toHaveValue("");
     await expect(panel(employer)).toHaveCount(0);
+  } finally {
+    await ctx.close();
+    fs.rmSync(ext, { recursive: true, force: true });
+  }
+});
+
+/* ---------------------------------------------- the helper by itself (WJ-1551) */
+
+test("WJ-1551: the helper, set up while the Apply page waits, takes over and fills the form a job board leads to", async ({}, info) => {
+  test.skip(info.project.name !== "chromium", "The helper runs in desktop Chromium");
+  test.setTimeout(120_000);
+  // The shipped site access: the helper can't see the job board at all, only the application system it leads to.
+  const ext = buildTestExtension({ everySite: false });
+  const ctx = await chromium.launchPersistentContext("", { executablePath: CHROMIUM, headless: true, viewport: { width: 1280, height: 900 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
+  try {
+    await servePortals(ctx, () => "mock-greenhouse.html");
+    const isWelcome = (p: Page) => p.url().includes("/welcome/welcome.html");
+    const welcome = ctx.pages().find(isWelcome) ?? (await ctx.waitForEvent("page", { predicate: isWelcome, timeout: 15_000 }));
+    await welcome.getByRole("button", { name: "Agree and turn on" }).click();
+    await expect(welcome.getByRole("heading", { name: "The helper is on" })).toBeVisible();
+
+    // Stands in for "not installed yet": the page's question doesn't reach the helper, nor its answer the page.
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      const w = window as unknown as { helperHidden: boolean };
+      w.helperHidden = true;
+      for (const name of ["wonderjobs:extension-ping", "wonderjobs:extension-connected"]) window.addEventListener(name, (e) => w.helperHidden && e.stopImmediatePropagation(), true);
+    });
+    await openApp(page, `${BASE}${APPLY}`, { applyUrls: { [JOB]: "https://himalayas.app/companies/example/jobs/senior-product-manager" } });
+    // The page has settled on "no helper here", and offers the setup before starting too.
+    await expect(page.getByText("Let Wonder fill the form for you")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Start application" }).click();
+    await expect(page.getByRole("heading", { name: "Let Wonder fill this form for you" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("link", { name: "Download the helper" })).toHaveAttribute("href", "/wonderjobs-extension.zip");
+    await expect(page.getByRole("heading", { name: "Fill the form with Wonder beside you" })).toBeVisible();
+
+    // Now it is there: coming back to the page is enough.
+    await page.evaluate(() => {
+      (window as unknown as { helperHidden: boolean }).helperHidden = false;
+      window.dispatchEvent(new Event("focus"));
+    });
+    await expect(page.getByText(/This job is listed on himalayas\.app\. Open it and press Apply there/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Let Wonder fill this form for you" })).toHaveCount(0);
+
+    const [board] = await Promise.all([ctx.waitForEvent("page"), page.getByRole("button", { name: "Open page" }).click()]);
+    const [employer] = await Promise.all([ctx.waitForEvent("page"), board.getByRole("link", { name: "Apply now" }).click()]);
+    // Nobody presses Fill: the form is this application's, and filled.
+    await expect(employer).toHaveURL(/myworkdayjobs\.com/);
+    await expect(panel(employer).getByRole("heading", { name: "Apply with Wonder" })).toBeVisible({ timeout: 20_000 });
+    await expect(panel(employer).getByText(/✓ [1-9]\d* filled/)).toBeVisible({ timeout: 20_000 });
+    expect(await employer.evaluate(() => (window as unknown as { __submits?: number }).__submits ?? 0)).toBe(0);
+    await page.bringToFront();
+    await expect(page.getByText(/^Workday form/)).toBeVisible({ timeout: 20_000 });
   } finally {
     await ctx.close();
     fs.rmSync(ext, { recursive: true, force: true });

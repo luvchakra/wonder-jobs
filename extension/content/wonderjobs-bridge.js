@@ -58,6 +58,12 @@ window.addEventListener("wonderjobs:jobsapply-pair", async (event) => {
   }
 });
 
+/** The page opened this application's tab: the worker notes which one, so a job board's own Apply link can be followed. Only the session id passes. */
+window.addEventListener("wonderjobs:jobsapply-opened", (event) => {
+  const sessionId = event?.detail?.sessionId;
+  if (typeof sessionId === "string" && /^jas_[\w-]{6,40}$/.test(sessionId)) void chrome.runtime.sendMessage({ type: "jobsApplyOpened", payload: { sessionId } }).catch(() => undefined);
+});
+
 /**
  * The side panel saved a job (another tab, the helper's Save). The page takes it from its own account's
  * server copy; only the two ids pass through here.

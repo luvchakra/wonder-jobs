@@ -290,8 +290,20 @@ test.describe("WONDER", () => {
     await openApp(page, "/app/you");
     await page.locator("#main").getByRole("link", { name: /^Ask Wonder/ }).click();
     await expect(page).toHaveURL(/\/app\/ask$/);
-    await page.getByRole("textbox", { name: "Ask Wonder" }).fill("Show my application progress");
-    await expect(page.locator("#main").getByRole("button").filter({ hasText: "applications active" }).first()).toBeVisible();
+    const box = page.getByRole("textbox", { name: "Ask Wonder" });
+    await box.fill("Show my application progress");
+    await page.keyboard.press("Enter");
+    // Answered in place, from their own applications; the next question goes under it.
+    const log = page.getByRole("log", { name: "Conversation" });
+    await expect(log.getByRole("article")).toContainText(/You have .*active with employers/);
+    await box.fill("What should I focus on today?");
+    await page.keyboard.press("Enter");
+    await expect(log.getByRole("article")).toHaveCount(2);
+    await expect(log.getByRole("article").nth(1)).toContainText("From your own WonderWorks data.");
+    await expect(page).toHaveURL(/\/app\/ask$/);
+    // Only words that read as a search offer one.
+    await box.fill("java developer pune");
+    await expect(page.getByRole("button", { name: /Search Full Time Jobs for “java developer pune”/ })).toBeVisible();
   });
 
   test("WONDER-002 a question typed on Find is answered on Ask Wonder, with no module marked and no search run", async ({ page }) => {
@@ -299,9 +311,9 @@ test.describe("WONDER", () => {
     await openApp(page, "/app/m/internships");
     await page.getByLabel("Search internships").fill("tell me about quantum computing");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/app\/ask\?q=/);
-    await expect(page.getByRole("region", { name: "Answer" })).toContainText("Quantum computers use qubits.");
-    await expect(page.getByRole("button", { name: /Search Internships for “quantum computing”/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/ask$/);
+    await expect(page.getByRole("article", { name: "tell me about quantum computing" })).toContainText("Quantum computers use qubits.");
+    await expect(page.getByRole("link", { name: /Search Internships for “quantum computing”/ })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Modules" }).locator("[aria-current]")).toHaveCount(0);
   });
 
@@ -310,7 +322,8 @@ test.describe("WONDER", () => {
     const top = await askWonder(page, "Show my application progress");
     await expect(top).toContainText("applications active");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/app\/applications$/);
+    await expect(page).toHaveURL(/\/app\/ask$/);
+    await expect(page.getByRole("article")).toContainText(/You have .*active with employers/);
     await expect(page.getByRole("dialog", { name: "Ask Wonder" })).toBeHidden();
   });
 
@@ -342,6 +355,7 @@ test.describe("WONDER", () => {
     const top = await askWonder(page, "Why didn't you show the Senior Product Manager, Platform role?");
     await expect(top).toContainText("Hidden because it's");
     await page.keyboard.press("Enter");
+    await page.getByRole("article").getByRole("link", { name: "Open the job" }).click();
     await expect(page).toHaveURL(/\/app\/jobs\/job_razorpay_spm$/);
     await expect(page.getByRole("button", { name: "Show it anyway" })).toBeVisible();
   });
@@ -350,7 +364,9 @@ test.describe("WONDER", () => {
     await openApp(page, "/app/jobs");
     await expect(await askWonder(page, "What should I focus on today?")).toContainText(/^Today: .*need/);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/app(\/jobs)?$/);
+    // Never the jobs page (owner, 2026-12-25): the answer, with a link to each thing that needs them.
+    await expect(page).toHaveURL(/\/app\/ask$/);
+    await expect(page.getByRole("article").getByRole("listitem").first()).toBeVisible();
   });
 });
 
