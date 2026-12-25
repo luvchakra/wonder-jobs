@@ -1642,6 +1642,186 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "power-bi-basics",
+    title: "Power BI Basics",
+    area: "Data",
+    summary: "Clean data with Power Query, build a star schema, write DAX measures, then design, share and protect a report.",
+    level: "beginner",
+    interests: ["data", "operations"],
+    skills: ["Power BI", "Microsoft Power BI", "DAX", "Power Query", "Data Modeling", "Data Visualization", "Business Intelligence", "Star Schema", "Dashboards"],
+    status: "live",
+    modules: [
+      {
+        title: "Prepare and model data",
+        lessons: [
+          { id: "1.1", title: "What Power BI does", goal: "Explain the parts of Power BI, the order of work, and when a spreadsheet is enough.", seconds: 106, file: "1-1-what-power-bi-does" },
+          { id: "1.2", title: "Get and clean data with Power Query", goal: "Clean a table with recorded steps that run again at every refresh.", seconds: 117, file: "1-2-get-and-clean-data-with-power-query" },
+          { id: "1.3", title: "Build a star schema", goal: "Organise tables into facts and dimensions, and connect them with one-to-many relationships.", seconds: 118, file: "1-3-build-a-star-schema" },
+          { id: "1.4", title: "Add a date table", goal: "Build a complete date table, mark it, and sort months in calendar order.", seconds: 99, file: "1-4-add-a-date-table" },
+        ],
+      },
+      {
+        title: "Measure and share",
+        lessons: [
+          { id: "2.1", title: "Write measures with DAX", goal: "Write explicit measures for totals, counts and averages, and know when to use a calculated column.", seconds: 108, file: "2-1-write-measures-with-dax" },
+          { id: "2.2", title: "Filter context and CALCULATE", goal: "Explain why a measure changes from cell to cell, and change its filters on purpose.", seconds: 123, file: "2-2-filter-context-and-calculate" },
+          { id: "2.3", title: "Build a clear report page", goal: "Choose suitable visuals, write titles that state the message, and make the page fast and accessible.", seconds: 110, file: "2-3-build-a-clear-report-page" },
+          { id: "2.4", title: "Publish, refresh and protect", goal: "Publish a report, keep it up to date, and control who can see which rows.", seconds: 116, file: "2-4-publish-refresh-and-protect" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "statistics-for-data-science",
+    title: "Statistics for Data Science",
+    area: "Data",
+    summary: "Distributions, confidence intervals, hypothesis tests, A/B tests and regression, with Python code you can run.",
+    level: "intermediate",
+    interests: ["data"],
+    skills: ["Statistics", "Statistical Analysis", "Hypothesis Testing", "A/B Testing", "Regression Analysis", "Probability", "SciPy", "Data Science", "Statistical Modeling"],
+    status: "live",
+    modules: [
+      {
+        title: "Describe uncertainty",
+        lessons: [
+          { id: "1.1", title: "Explore the shape of your data", goal: "Describe the centre, spread, skew and outliers of a column before you test anything.", seconds: 108, file: "1-1-explore-the-shape-of-your-data" },
+          { id: "1.2", title: "Probability and distributions", goal: "Match a business question to the binomial, Poisson or normal distribution, and calculate a probability.", seconds: 114, file: "1-2-probability-and-distributions" },
+          { id: "1.3", title: "Sampling and the central limit theorem", goal: "Explain how sample means vary, calculate a standard error, and recognise bias that size can't fix.", seconds: 109, file: "1-3-sampling-and-the-central-limit-theorem" },
+          { id: "1.4", title: "Confidence intervals", goal: "Calculate an interval for a mean, a proportion and a median, and explain it correctly.", seconds: 102, file: "1-4-confidence-intervals" },
+        ],
+      },
+      {
+        title: "Test and model",
+        lessons: [
+          { id: "2.1", title: "Hypothesis tests", goal: "Run a t-test in Python, state its p-value correctly, and explain the two kinds of error.", seconds: 106, file: "2-1-hypothesis-tests" },
+          { id: "2.2", title: "A/B tests in practice", goal: "Plan the size of an A/B test in Python, and report its result without common mistakes.", seconds: 108, file: "2-2-a-b-tests-in-practice" },
+          { id: "2.3", title: "Linear regression", goal: "Fit a linear regression, read its coefficients and intervals, and check whether the model is suitable.", seconds: 120, file: "2-3-linear-regression" },
+          { id: "2.4", title: "Logistic regression and choosing a method", goal: "Model a yes or no outcome with odds and probabilities, choose a suitable method, and report it honestly.", seconds: 101, file: "2-4-logistic-regression-and-choosing-a-method" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "machine-learning-with-python",
+    title: "Machine Learning with Python",
+    area: "Data",
+    summary: "Train, compare, tune and explain models with scikit-learn, from a first baseline to a saved pipeline.",
+    level: "intermediate",
+    interests: ["data", "ai"],
+    skills: ["Machine Learning", "scikit-learn", "Python", "Predictive Modeling", "Feature Engineering", "Model Evaluation", "Random Forest", "Clustering", "Data Science"],
+    status: "live",
+    modules: [
+      {
+        title: "Build a sound model",
+        lessons: [
+          { id: "1.1", title: "Your first model with scikit-learn", goal: "Train a model on known answers, test it on new rows, and compare it with a simple baseline.", seconds: 100, file: "1-1-your-first-model-with-scikit-learn" },
+          { id: "1.2", title: "Prepare features with a pipeline", goal: "Fill gaps, scale numbers and encode text in one pipeline that learns only from training rows.", seconds: 100, file: "1-2-prepare-features-with-a-pipeline" },
+          { id: "1.3", title: "Compare models with cross-validation", goal: "Use cross-validation to compare two models, and decide whether a difference is worth acting on.", seconds: 97, file: "1-3-compare-models-with-cross-validation" },
+          { id: "1.4", title: "Measure a classifier", goal: "Read a confusion matrix, precision, recall and curves, and choose a threshold by cost.", seconds: 99, file: "1-4-measure-a-classifier" },
+        ],
+      },
+      {
+        title: "Improve and explain it",
+        lessons: [
+          { id: "2.1", title: "Trees, forests and gradient boosting", goal: "Explain how three tree-based models work, train gradient boosting, and decide when each one suits.", seconds: 102, file: "2-1-trees-forests-and-gradient-boosting" },
+          { id: "2.2", title: "Tune without fooling yourself", goal: "Search for good settings, recognise a score that is too good, and use the test set once.", seconds: 101, file: "2-2-tune-without-fooling-yourself" },
+          { id: "2.3", title: "Imbalanced data and explanations", goal: "Measure a model for rare cases, find which inputs it uses, and check its errors by group.", seconds: 106, file: "2-3-imbalanced-data-and-explanations" },
+          { id: "2.4", title: "Group customers, then hand over a model", goal: "Find customer groups with k-means, save a model safely, and document it for the next person.", seconds: 102, file: "2-4-group-customers-then-hand-over-a-model" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "deep-learning-basics",
+    title: "Deep Learning Basics",
+    area: "Data",
+    summary: "Build and train neural networks in PyTorch: the training loop, overfitting, images, and reusing trained networks.",
+    level: "intermediate",
+    interests: ["data", "ai"],
+    skills: ["Deep Learning", "Neural Networks", "PyTorch", "Computer Vision", "Convolutional Neural Networks", "Machine Learning", "Artificial Intelligence", "Data Science"],
+    status: "live",
+    modules: [
+      {
+        title: "How a network learns",
+        lessons: [
+          { id: "1.1", title: "From a line to a neural network", goal: "Explain how neurons form a network, and decide when a simpler model is the better choice.", seconds: 106, file: "1-1-from-a-line-to-a-neural-network" },
+          { id: "1.2", title: "Tensors and your first network in PyTorch", goal: "Put data in a tensor, check its shape and type, and pass it through a small network.", seconds: 101, file: "1-2-tensors-and-your-first-network-in-pytorch" },
+          { id: "1.3", title: "How training works", goal: "Explain loss, gradient and learning rate, and calculate one training step by hand.", seconds: 103, file: "1-3-how-training-works" },
+          { id: "1.4", title: "The training loop", goal: "Write a complete training loop, evaluate the model correctly, and read a loss curve.", seconds: 104, file: "1-4-the-training-loop" },
+        ],
+      },
+      {
+        title: "Images, sequences and real projects",
+        lessons: [
+          { id: "2.1", title: "Prevent overfitting", goal: "Recognise overfitting in a validation curve, and choose a suitable way to reduce it.", seconds: 108, file: "2-1-prevent-overfitting" },
+          { id: "2.2", title: "Images with convolutional networks", goal: "Explain filters and pooling, and read the code of a small image network.", seconds: 103, file: "2-2-images-with-convolutional-networks" },
+          { id: "2.3", title: "Reuse a trained network", goal: "Adapt a pretrained network to a new task, and check its licence and its limits.", seconds: 104, file: "2-3-reuse-a-trained-network" },
+          { id: "2.4", title: "Run a deep learning project", goal: "Plan a project, find training faults in order, and save a model that others can use.", seconds: 109, file: "2-4-run-a-deep-learning-project" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "big-data-with-apache-spark",
+    title: "Big Data with Apache Spark",
+    area: "Data",
+    summary: "Work with large tables in PySpark: DataFrames, joins, shuffles, partitions, streaming and a reliable daily job.",
+    level: "intermediate",
+    interests: ["data", "development"],
+    skills: ["Apache Spark", "PySpark", "Spark", "Big Data", "Spark SQL", "Structured Streaming", "Data Engineering", "Data Pipelines", "ETL", "Parquet"],
+    status: "live",
+    modules: [
+      {
+        title: "Work with DataFrames",
+        lessons: [
+          { id: "1.1", title: "When data outgrows one machine", goal: "Decide whether you need Spark, and explain how a driver, executors and partitions share the work.", seconds: 93, file: "1-1-when-data-outgrows-one-machine" },
+          { id: "1.2", title: "Read, select and filter data", goal: "Read a file with an explicit schema, choose rows and columns, and store the data as Parquet.", seconds: 104, file: "1-2-read-select-and-filter-data" },
+          { id: "1.3", title: "Lazy evaluation and the plan", goal: "Tell transformations from actions, and read the main steps of a query plan.", seconds: 100, file: "1-3-lazy-evaluation-and-the-plan" },
+          { id: "1.4", title: "Group, join and use SQL", goal: "Calculate totals, add columns from another table, and rank rows in PySpark or SQL.", seconds: 105, file: "1-4-group-join-and-use-sql" },
+        ],
+      },
+      {
+        title: "Make it fast and reliable",
+        lessons: [
+          { id: "2.1", title: "Shuffles, skew and joins", goal: "Find the expensive steps in a job, use a broadcast join, and recognise a skewed key.", seconds: 111, file: "2-1-shuffles-skew-and-joins" },
+          { id: "2.2", title: "Partitions, files and caching", goal: "Store data in useful folders, avoid small files, and cache only what you reuse.", seconds: 111, file: "2-2-partitions-files-and-caching" },
+          { id: "2.3", title: "Streams with Structured Streaming", goal: "Process new files as they arrive, handle late events, and restart without losing your place.", seconds: 103, file: "2-3-streams-with-structured-streaming" },
+          { id: "2.4", title: "A reliable daily job", goal: "Build a daily job that can run twice, checks its data, and has a test and a log.", seconds: 99, file: "2-4-a-reliable-daily-job" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "mlops-basics",
+    title: "MLOps Basics",
+    area: "Data",
+    summary: "Take a model from notebook to daily use: repeatable training, tracking, release checks, monitoring and retraining.",
+    level: "advanced",
+    interests: ["data", "ai", "development"],
+    skills: ["MLOps", "MLflow", "Model Deployment", "Model Monitoring", "Machine Learning Engineering", "Machine Learning", "Model Governance", "CI/CD"],
+    status: "live",
+    modules: [
+      {
+        title: "From notebook to release",
+        lessons: [
+          { id: "1.1", title: "Why models fail after the notebook", goal: "Explain what happens to a model after training, and choose the MLOps practices that a small team needs.", seconds: 100, file: "1-1-why-models-fail-after-the-notebook" },
+          { id: "1.2", title: "Make training repeatable", goal: "Turn a notebook into a script that gives the same model from the same inputs.", seconds: 102, file: "1-2-make-training-repeatable" },
+          { id: "1.3", title: "Track experiments and register models", goal: "Record each training run with MLflow, and use a registry to control which model is in use.", seconds: 100, file: "1-3-track-experiments-and-register-models" },
+          { id: "1.4", title: "Test data and models before release", goal: "Build a release gate that checks the data, the scores, each customer group and the model's behaviour.", seconds: 106, file: "1-4-test-data-and-models-before-release" },
+        ],
+      },
+      {
+        title: "Run and watch a model",
+        lessons: [
+          { id: "2.1", title: "Serve predictions", goal: "Choose batch or real-time predictions, check every input, and avoid training-serving skew.", seconds: 104, file: "2-1-serve-predictions" },
+          { id: "2.2", title: "Release safely", goal: "Release a model in stages, compare it with the current one, and return to the old version quickly.", seconds: 104, file: "2-2-release-safely" },
+          { id: "2.3", title: "Monitor data and performance", goal: "Monitor the service, the inputs and the results, and calculate drift with the population stability index.", seconds: 111, file: "2-3-monitor-data-and-performance" },
+          { id: "2.4", title: "Retrain, govern and retire", goal: "Decide when to retrain, keep an audit record, check fairness and privacy, and retire a model properly.", seconds: 102, file: "2-4-retrain-govern-and-retire" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "spreadsheet-skills",
     title: "Spreadsheet Skills",
     area: "Data",
