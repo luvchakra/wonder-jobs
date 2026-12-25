@@ -30,7 +30,7 @@ import { hiddenListingIds } from "@/server/moderation";
 import { boardRef, closedRefs } from "@/server/jobs/origin";
 import { postingTooOld } from "@/domain/jobs/age";
 import { loadPlatformKeys } from "./platformKeys";
-import { placeWithCountry } from "@/domain/jobslake/country";
+import { homeFirst, placeWithCountry } from "@/domain/jobslake/country";
 import { gatewayRefreshStamp, isGatewayFed } from "./warm";
 import { loadState, waitingText } from "./loading";
 
@@ -171,6 +171,9 @@ function applyFilters(opps: CanonicalOpportunity[], req: SearchRequest) {
   return opps.filter((o) => (f.freshnessDays == null || o.freshness.ageDays <= f.freshnessDays) && (!f.workplaceTypes?.length || f.workplaceTypes.includes(o.workplaceType)) && (!f.jobTypes?.length || (!!o.jobType && f.jobTypes.includes(o.jobType))));
 }
 
+/** Before the limit cuts the list: the person's own country first, when they named no place (`homeCountry`). */
+const nearestFirst = (opps: CanonicalOpportunity[], req: SearchRequest) => (req.query.locations.length ? opps : homeFirst(opps, req.homeCountry));
+
 /* ---------------------------------------------------------------- search */
 
 export interface SearchOptions {
@@ -232,7 +235,7 @@ async function latestListings(req: SearchRequest, dataset: ModuleId, sources: So
   const boardRefs = results.map((o) => boardRef(o.canonicalApplyUrl) ?? o.sourceRecords.map((r) => boardRef(r.url)).find(Boolean) ?? null);
   const gone = await closedRefs(boardRefs.filter((r): r is string => !!r)).catch(() => new Set<string>());
   if (gone.size) results = results.filter((_, i) => !boardRefs[i] || !gone.has(boardRefs[i]!));
-  results = applyFilters(results, req).slice(0, Math.min(req.limit, LATEST_LIMIT));
+  results = nearestFirst(applyFilters(results, req), req).slice(0, Math.min(req.limit, LATEST_LIMIT));
   const count = (id: string) => results.filter((o) => o.sourceRecords.some((r) => r.sourceId === id)).length;
   const live = sources.filter((s) => s.status === "active" || s.status === "degraded");
   const statuses: SourceSearchStatus[] = live.map((s) => ({ sourceId: s.id, sourceName: s.name, outcome: count(s.id) ? "ok" : "empty", retrieved: count(s.id), durationMs: 0, message: "Latest stored listings" }));
@@ -549,7 +552,7 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   const searchedAt = Date.now();
   results = results.filter((o) => !postingTooOld(o.freshness.postedAt, searchedAt));
   const tooOld = beforeAge - results.length;
-  results = applyFilters(results, req).slice(0, req.limit);
+  results = nearestFirst(applyFilters(results, req), req).slice(0, req.limit);
 
   const response: SearchResponse = {
     requestId,

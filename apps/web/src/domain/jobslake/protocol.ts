@@ -210,6 +210,11 @@ export interface SearchRequest {
   cache?: "use" | "refresh";
   /** The WonderWorks module's dataset to search (sources and warm pool). Default "jobs". */
   module?: ModuleId;
+  /**
+   * The country the person is in (ISO code), for a module of local places: with no place asked for, that country's sources
+   * are asked first and its listings come first. Nothing is left out, and a chosen place always decides instead.
+   */
+  homeCountry?: string;
   /** No words on purpose: the latest stored listings. */
   latest?: boolean;
 }
