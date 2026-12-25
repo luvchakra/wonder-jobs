@@ -25,7 +25,7 @@ so it doesn't lengthen CI.
 - **Two parts, in parallel, and a third started by hand:**
   - `local`: every spec against a fresh local build with no Supabase (demo journeys, the WorksLake admin
     portal, which only opens without real auth, the browser helper, résumé templates…).
-  - `signed-in`: `auth`, `jobslake`, `help-access`, `hiring`, `network`, `portfolio`, `real-account` and `sign-in-email` (some also run in `local`,
+  - `signed-in`: `auth`, `jobslake`, `help-access`, `hiring`, `network`, `portfolio`, `real-account`, `sign-in-email` and `sign-out` (some also run in `local`,
     with no-auth browsers) against a fresh local build and a **throwaway database**: a local Supabase (Postgres, sign-in, data API)
     started in Docker on the runner from `apps/web/supabase/config.jsonc` and every migration in order. It is free, needs no secret and
     is gone with the runner. A migration that can't build the schema from nothing fails this part.

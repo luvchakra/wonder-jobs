@@ -15,6 +15,7 @@ import { setScheduleOwner } from "@/services/scheduler";
 import { getWorkflowService } from "@/services/workflow/service";
 import { getClientMode } from "@/lib/mode";
 import { getSupabaseBrowser } from "@/lib/auth/browser";
+import { leaveIfSignedOut } from "@/lib/auth/signedOut";
 import { WonderJobsAIProvider } from "@/services/ai/service";
 import { PrivacyNoticeGate } from "@/components/privacy/PrivacyNoticeGate";
 import { SchedulerRunner } from "@/components/automation/SchedulerRunner";
@@ -107,8 +108,20 @@ export function StoreHydrator({ children }: { children: React.ReactNode }) {
     [],
   );
   useLayoutEffect(() => {
-    if (!hydrated) bootStores();
+    if (!hydrated && !leaveIfSignedOut(null)) bootStores();
   }, [hydrated]);
+  // Signed out meanwhile, here or in another tab: Back, or returning to this tab, asks for sign-in instead of showing it.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "visible") leaveIfSignedOut(useAuthStore.getState().userId);
+    };
+    window.addEventListener("pageshow", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.removeEventListener("pageshow", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
   // Back on the tab after a while: what the server added to the bell meanwhile (the morning's reminders, a
   // company's message) shows without a reload. At most every five minutes, and only for signed-in accounts.
   useEffect(() => {
