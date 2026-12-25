@@ -180,13 +180,14 @@ describe("who sees it", () => {
 });
 
 describe("completed courses", () => {
-  it("lists only courses watched to the end, and none for someone who hasn't started", async () => {
+  it("shows only courses watched to the end, and none for someone who hasn't started", async () => {
     expect((await myPortfolio(asha)).sources.items.courses).toEqual([]);
     const course = (await coursesOpenToAll())!.find((c) => lessonsOf(c).length > 1)!;
     const keys = lessonsOf(course).map((l) => lessonKey(course, l));
     const watch = (k: string[]) => writeClientState(asha.tenantId, "wj.career", 1, { dna: { ...EMPTY_DNA, name: "Asha Rao" }, courseLessonsWatched: k } as never);
     await watch(keys.slice(1));
-    expect((await myPortfolio(asha)).sources.items.courses).toEqual([]);
+    // One part way through is only suggested: off until the member turns it on, and not said to be finished.
+    expect((await myPortfolio(asha)).sources.items.courses).toMatchObject([{ title: course.title, auto: false, sub: "Learning now on WonderWorks Skill Up" }]);
     await watch(keys);
     expect((await myPortfolio(asha)).sources.items.courses).toMatchObject([{ title: course.title, auto: true }]);
   });

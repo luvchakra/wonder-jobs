@@ -180,7 +180,7 @@ function saveFile(file: File) {
  * per network in its own format — WhatsApp and Instagram get the image (with the message or a copied caption), Facebook
  * and X the link (their preview card is the listing's image), then email, copy link and the phone's own sheet.
  */
-function ShareSheet({ title, description, build, onShared, onClose }: { title: string; description?: string; build: ShareBuilder; onShared?: (via: string) => void; onClose: () => void }) {
+export function ShareSheet({ title, description, build, onShared, onClose }: { title: string; description?: string; build: ShareBuilder; onShared?: (via: string) => void; onClose: () => void }) {
   const [{ page, image, title: postTitle }] = useState(() => build(window.location.origin, null));
   // The message is summarised before anything is shared: the buttons wait for it (7 s at most).
   const { summary, loading } = useSummary(page);

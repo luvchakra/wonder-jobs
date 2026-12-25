@@ -5,6 +5,7 @@ import { LEVEL, maySee, visibleTo, type PortfolioContent, type PortfolioDraft, t
 import { cn } from "@/lib/cn";
 import { Button, IconButton } from "@/components/common/Button";
 import { Segmented, Select } from "@/components/common/Input";
+import { StillDock } from "./Live";
 import { PortfolioView } from "./PortfolioView";
 
 type As = "public" | "network" | "connection";
@@ -51,7 +52,7 @@ export function PreviewDialog({ content, draft, photoSrc, imageBase, live, probl
         <div className="min-h-0 flex-1 overflow-y-auto">
           {opens ? (
             <div className={cn("min-h-full", size === "phone" && "md:mx-auto md:my-6 md:min-h-0 md:w-[390px] md:overflow-hidden md:rounded-[28px] md:shadow-lg md:ring-1 md:ring-line")}>
-              <PortfolioView content={visibleTo(content, level)} photoSrc={photoSrc} imageBase={imageBase} />
+              <PortfolioView content={visibleTo(content, level)} photoSrc={photoSrc} imageBase={imageBase} ids="preview-" dock={<StillDock talk={content.talk !== false} />} />
             </div>
           ) : (
             <p className="mx-auto max-w-sm px-6 py-24 text-center text-[15px] text-ink-2">They can&apos;t open your page. You chose {FOR[draft.openTo]} under Sharing.</p>

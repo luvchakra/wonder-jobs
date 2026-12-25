@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Eye, IdCard } from "lucide-react";
-import { buildPortfolio, cleanDraft, defaultDraft, portfolioHash, slugProblem as slugRule, type PortfolioDraft } from "@/domain/portfolio/portfolio";
+import { ExternalLink, Eye, IdCard, Sparkles } from "lucide-react";
+import { LEVEL, SECTIONS, visibleTo, buildPortfolio, cleanDraft, defaultDraft, portfolioHash, slugProblem as slugRule, type PortfolioDraft } from "@/domain/portfolio/portfolio";
+import { storyOutgrown } from "@/domain/portfolio/story";
 import { portfolioApi, portfolioMessage, portfolioPath, type MyPortfolio, type PortfolioStatus } from "@/services/portfolio/client";
 import { useCareerStore } from "@/store/career";
 import { useUIStore } from "@/store/ui";
@@ -106,6 +107,7 @@ export function PortfolioEditor() {
 
   const sources = data?.sources;
   // The same cleaning the server does, so both build (and hash) the same page.
+  const [writing, setWriting] = useState(false);
   const clean = useMemo(() => (draft && sources ? cleanDraft(draft, defaultDraft(sources)) : null), [draft, sources]);
   const content = useMemo(() => (clean && sources ? buildPortfolio(clean, sources) : null), [clean, sources]);
   const hash = useMemo(() => (clean && content ? portfolioHash(content, clean) : ""), [clean, content]);
@@ -159,6 +161,34 @@ export function PortfolioEditor() {
       setBusy(false);
     }
   };
+  // The words are a draft like any other change: they show in the picture beside, nothing is published, and Undo brings the old ones back.
+  const write = async () => {
+    setWriting(true);
+    try {
+      latest.current ??= draft;
+      await save();
+      const { patch, without } = await portfolioApi.write();
+      const before = Object.fromEntries(Object.keys(patch).map((k) => [k, draft[k as keyof PortfolioDraft]])) as Partial<PortfolioDraft>;
+      change(patch);
+      const note = without === "today" ? "You've had today's AI versions, so this one is put together from your own entries." : without ? "Put together from your own entries, without AI." : "Written by AI from your entries. Read it through before you publish.";
+      toast.success(draft.story ? "Written again" : "Your page is ready", note, { label: "Undo", onClick: () => change(before) });
+    } catch (e) {
+      toast.error("Couldn't write your page", (e as Error).message);
+    } finally {
+      setWriting(false);
+    }
+  };
+  const download = async (as: "pdf" | "docx") => {
+    try {
+      const { downloadPortfolio } = await import("@/services/portfolio/download");
+      const level = clean.openTo === "public" ? LEVEL.public : clean.openTo === "network" ? LEVEL.network : LEVEL.connection;
+      const { lettersLeftOut } = await downloadPortfolio(as, { content: visibleTo(content, level), ...shared, ...(live && status.openTo === "public" ? { url: `${window.location.origin}${portfolioPath(status.slug!)}` } : {}) });
+      if (lettersLeftOut) toast.info("Some letters aren't in the PDF", "The PDF's lettering doesn't have them. The Word file has everything.");
+    } catch {
+      toast.error("Couldn't make the file", "Check your connection and try again.");
+    }
+  };
+  const outgrown = storyOutgrown(clean);
   const importer = (label: string) => (
     <ResumeImport
       current={dna}
@@ -200,6 +230,24 @@ export function PortfolioEditor() {
         </Card>
       )}
 
+      {!empty && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-line bg-surface p-4">
+          <div className="min-w-0 flex-1 basis-60">
+            <p className="text-[15px] font-semibold text-ink">{draft.story ? (draft.story.by === "ai" ? "Words by AI, from your entries" : "Put together from your entries") : "Let WonderWorks write your page"}</p>
+            <p className="text-[13px] text-ink-2">
+              {outgrown.length
+                ? `Written from ${outgrown.map((id) => SECTIONS.find((s) => s.id === id)?.label ?? id).join(", ")}, which not everyone can see now. Write it again.`
+                : draft.story
+                  ? "Edit any of it under Content."
+                  : "AI turns your work, posts and courses into a one-page site. Nothing is published until you say so."}
+            </p>
+          </div>
+          <Button variant={draft.story && !outgrown.length ? "outline" : "primary"} loading={writing} icon={<Sparkles className="size-4" aria-hidden />} onClick={() => void write()}>
+            {draft.story ? "Write it again" : "Create my portfolio"}
+          </Button>
+        </div>
+      )}
+
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <Card>
           <Tabs value={tab} onChange={setTab} items={TABS} label="Portfolio" variant="underline" className="mb-5" />
@@ -217,7 +265,7 @@ export function PortfolioEditor() {
               </p>
             </>
           )}
-          {tab === "sharing" && <SharingTab draft={draft} sources={sources} status={status} slugProblem={badSlug} change={change} onUnpublish={unpublish} busy={busy} />}
+          {tab === "sharing" && <SharingTab draft={draft} sources={sources} status={status} slugProblem={badSlug} change={change} onUnpublish={unpublish} busy={busy} onDownload={download} />}
         </Card>
         <div className="hidden lg:sticky lg:top-5 lg:block">
           <Scaled content={content} at={1100} className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...shared} />
