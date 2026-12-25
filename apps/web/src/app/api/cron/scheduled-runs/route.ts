@@ -13,6 +13,7 @@ import { cronEarlyWindowMs } from "@/server/workflow/cronCadence";
 import { sendDigest } from "@/server/digest/send";
 import { stateStore } from "@/server/state";
 import { getSupabaseAdmin } from "@/server/supabase";
+import { errorWords, failedStepsOf } from "@/domain/scheduler/settings";
 import { loadScheduler, recordCronRun } from "@/server/scheduler/store";
 import { routeFailed } from "@/server/platform/crash";
 
@@ -52,13 +53,16 @@ export async function GET(req: Request) {
   // Once a day (Hobby), also take what falls due in the next hour rather than leaving it a whole day.
   const earlyMs = cronEarlyWindowMs();
   const reports: ScheduledRunReport[] = [];
-  const failures: { tenantId: string; error: string }[] = [];
+  // `step` is what the run log shows (Scheduler → Recent runs); `times` when one entry stands for several failures.
+  const failures: { tenantId: string; step: string; error: string; times?: number }[] = [];
+  const failed = (step: string, e: unknown, tenantId = "*") => failures.push({ tenantId, step, error: errorWords(e) });
+  const someFailed = (step: string, times: number | undefined, error: string) => times && failures.push({ tenantId: "*", step, error, times });
   let tenants: string[] = [];
   try {
     tenants = await listTenantsWithDueSchedules(now, MAX_TENANTS, earlyMs);
   } catch (e) {
     routeFailed("cron due-schedule lookup failed", e);
-    await recordCronRun({ job: "scheduled-runs", trigger: "cron", startedAt: now.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Could not look for due schedules" });
+    await recordCronRun({ job: "scheduled-runs", trigger: "cron", startedAt: now.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Could not look for due schedules", failedSteps: failedStepsOf([{ step: "Finding due schedules", error: e }]) });
     return NextResponse.json({ ok: false, error: "Could not look for due schedules" }, { status: 502 });
   }
 
@@ -74,7 +78,7 @@ export async function GET(req: Request) {
       const report = await runDueSchedules(tenantId, { now, timeoutMs: TENANT_BUDGET_MS, earlyMs });
       if (report) reports.push(report);
     } catch (e) {
-      failures.push({ tenantId, error: e instanceof Error ? e.message : String(e) });
+      failed("Scheduled searches", e, tenantId);
     }
   }
 
@@ -84,9 +88,10 @@ export async function GET(req: Request) {
   try {
     const m = await runModuleSchedulePass(now, MAX_TENANTS, startedAt + INVOCATION_BUDGET_MS, earlyMs);
     moduleRuns = { tenants: m.tenants, ran: m.ran, notified: m.notified };
-    failures.push(...m.failures);
+    failures.push(...m.failures.map((f) => ({ ...f, step: "Module searches" })));
+    someFailed("Module searches", m.failed, "A module's search couldn't run");
   } catch (e) {
-    failures.push({ tenantId: "*", error: `module schedules: ${e instanceof Error ? e.message : String(e)}` });
+    failed("Module searches", e);
   }
 
   // Reminders are cheap (a read, and a write only when there is something to say), so they run even
@@ -98,9 +103,10 @@ export async function GET(req: Request) {
       const r = await runReminderPass(now, MAX_TENANTS, startedAt + INVOCATION_BUDGET_MS);
       reminded = r.raised;
       remindedTenants = r.tenants;
-      failures.push(...r.failures);
+      failures.push(...r.failures.map((f) => ({ ...f, step: "Reminders" })));
+      someFailed("Event reminders", r.events?.failures, "An event reminder couldn't be raised");
     } catch (e) {
-      failures.push({ tenantId: "*", error: `reminders: ${e instanceof Error ? e.message : String(e)}` });
+      failed("Reminders", e);
     }
   }
 
@@ -117,11 +123,11 @@ export async function GET(req: Request) {
           else if (r.reason === "no activity" || r.reason === "turned off" || r.reason === "already sent today") digests.skipped++;
           else digests.notSent++;
         } catch (e) {
-          failures.push({ tenantId, error: `digest: ${e instanceof Error ? e.message : String(e)}` });
+          failed("Activity digests", e, tenantId);
         }
       }
     } catch (e) {
-      failures.push({ tenantId: "*", error: `digests: ${e instanceof Error ? e.message : String(e)}` });
+      failed("Activity digests", e);
     }
   }
 
@@ -129,9 +135,9 @@ export async function GET(req: Request) {
   let storage: SafeguardRun | null = null;
   try {
     storage = await runSafeguards(now);
-    if (storage.error) failures.push({ tenantId: "*", error: `storage safeguards: ${storage.error}` });
+    if (storage.error) failed("Storage safeguards", storage.error);
   } catch (e) {
-    failures.push({ tenantId: "*", error: `storage safeguards: ${e instanceof Error ? e.message : String(e)}` });
+    failed("Storage safeguards", e);
   }
 
   // Daily controls: billing reconciliation against the providers, and retention purges.
@@ -139,35 +145,40 @@ export async function GET(req: Request) {
   let purged: { contactMessages: number } | null = null;
   try {
     billing = await reconcileSubscriptions();
+    someFailed("Billing check", billing.errors, "A subscription couldn't be checked");
   } catch (e) {
-    failures.push({ tenantId: "*", error: `billing reconciliation: ${e instanceof Error ? e.message : String(e)}` });
+    failed("Billing check", e);
   }
   let courseOrders: Awaited<ReturnType<typeof reconcileCourseOrders>> | null = null;
   try {
     courseOrders = await reconcileCourseOrders();
+    someFailed("Course orders", courseOrders.errors, "A course order couldn't be checked");
   } catch (e) {
-    failures.push({ tenantId: "*", error: `course orders: ${e instanceof Error ? e.message : String(e)}` });
+    failed("Course orders", e);
   }
   // WorksLake API pay-as-you-go: re-read each subscription from Stripe and report yesterday's overage (once per day, idempotent).
   let apiUsage: ApiUsageReport | null = null;
   try {
     apiUsage = await reportApiUsage(now);
+    someFailed("API usage report", apiUsage.failed, "Stripe didn't accept a day's usage");
   } catch (e) {
-    failures.push({ tenantId: "*", error: `jobslake api usage report: ${e instanceof Error ? e.message : String(e)}` });
+    failed("API usage report", e);
   }
   try {
     purged = await purgeExpired(now);
   } catch (e) {
-    failures.push({ tenantId: "*", error: `retention purge: ${e instanceof Error ? e.message : String(e)}` });
+    failed("Retention purge", e);
   }
 
+  const failureCount = failures.reduce((n, f) => n + (f.times ?? 1), 0);
   await recordCronRun({
     job: "scheduled-runs",
     trigger: "cron",
     startedAt: now.toISOString(),
     finishedAt: new Date().toISOString(),
     outcome: failures.length && !reports.length ? "failed" : "ok",
-    summary: [`${tenants.length} with schedules due`, `${reports.length} ran`, moduleRuns.ran && `${moduleRuns.ran} module searches (${moduleRuns.notified} with news)`, deferred && `${deferred} deferred`, settings.reminders ? `${reminded} reminders` : "reminders off", settings.digests ? `${digests.sent} digests` : "digests off", failures.length && `${failures.length} failures`].filter(Boolean).join(" · "),
+    summary: [`${tenants.length} with schedules due`, `${reports.length} ran`, moduleRuns.ran && `${moduleRuns.ran} module searches (${moduleRuns.notified} with news)`, deferred && `${deferred} deferred`, settings.reminders ? `${reminded} reminders` : "reminders off", settings.digests ? `${digests.sent} digests` : "digests off", failureCount && `${failureCount} ${failureCount === 1 ? "failure" : "failures"}`].filter(Boolean).join(" · "),
+    ...(failureCount ? { failedSteps: failedStepsOf(failures) } : {}),
   });
   return NextResponse.json({
     ok: true,

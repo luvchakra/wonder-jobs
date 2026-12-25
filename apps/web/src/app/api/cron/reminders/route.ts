@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { bearerMatches } from "@/server/crypto";
+import { failedStepsOf } from "@/domain/scheduler/settings";
 import { loadScheduler, recordCronRun } from "@/server/scheduler/store";
 import { runReminderPass } from "@/server/workflow/reminderPass";
 import { routeFailed } from "@/server/platform/crash";
@@ -25,11 +26,14 @@ export async function GET(req: Request) {
   }
   try {
     const r = await runReminderPass(startedAt, settings.maxTenants, startedAt.getTime() + 50_000);
-    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: r.failures.length && !r.raised ? "failed" : "ok", summary: [`${r.raised} reminders`, `${r.tenants} accounts`, r.failures.length && `${r.failures.length} failures`].filter(Boolean).join(" · ") });
+    const eventFailures = r.events?.failures ?? 0;
+    const failedSteps = failedStepsOf([...r.failures.map((f) => ({ step: "Reminders", error: f.error })), ...(eventFailures ? [{ step: "Event reminders", error: "An event reminder couldn't be raised", times: eventFailures }] : [])]);
+    const failures = r.failures.length + eventFailures;
+    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: r.failures.length && !r.raised ? "failed" : "ok", summary: [`${r.raised} reminders`, `${r.tenants} accounts`, failures && `${failures} ${failures === 1 ? "failure" : "failures"}`].filter(Boolean).join(" · "), ...(failures ? { failedSteps } : {}) });
     return NextResponse.json({ ok: true, ...r, failures: r.failures.length, at: new Date().toISOString() });
   } catch (e) {
     routeFailed("cron reminders failed", e);
-    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Reminders failed" }).catch(() => undefined);
+    await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Reminders failed", failedSteps: failedStepsOf([{ step: "Finding due reminders", error: e }]) }).catch(() => undefined);
     return NextResponse.json({ ok: false, error: "Reminders failed" }, { status: 500 });
   }
 }

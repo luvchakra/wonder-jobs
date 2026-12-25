@@ -4,7 +4,7 @@
  * spending the keys on the list one after another. A run that ran out of time carries on at the next tick. When the
  * last key is gone with companies still waiting, the owner is emailed once for that run.
  */
-import { RATINGS_FREQUENCIES, ratingsDue } from "@/domain/scheduler/settings";
+import { RATINGS_FREQUENCIES, failedStepsOf, ratingsDue } from "@/domain/scheduler/settings";
 import { siteUrl } from "@/lib/siteUrl";
 import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "@/server/email/layout";
 import { sendMail } from "@/server/notify";
@@ -63,6 +63,7 @@ export async function runScheduledRatings(opts: { now?: Date; budgetMs?: number;
   const busy = runs.find((r) => r.trigger === "manual" && r.status === "more" && now.getTime() - new Date(r.updatedAt).getTime() < 3 * 60_000);
   if (busy) return { outcome: "skipped", reason: "A manual run is in progress" };
 
+  let step = "Looking up ratings";
   try {
     const report = await (opts.run ?? runRatings)({ budgetMs: opts.budgetMs ?? 40_000 });
     let email: RatingRun["email"];
@@ -70,10 +71,12 @@ export async function runScheduledRatings(opts: { now?: Date; budgetMs?: number;
     // daily schedule with no key added doesn't email every day: not again within a week of the last email.
     const lastEmailed = last?.email?.sent && now.getTime() - new Date(last.updatedAt).getTime() < 7 * 86_400_000;
     if (report.status === "needs_key" && !lastEmailed) {
+      step = "Emailing the owner";
       const mail = renderNeedsKeyEmail({ left: report.left, origin: siteUrl().origin });
       const sent = await (opts.send ?? sendMail)({ to: settings.notifyEmail, ...mail });
       email = { to: settings.notifyEmail, sent: sent.sent, ...(sent.reason ? { reason: sent.reason } : {}) };
     }
+    step = "Saving the run";
     // A run that was carrying on from an earlier tick is the same run.
     const run = await recordRatingSlice({ id: last?.status === "more" ? last.id : undefined, trigger: "scheduled", report, email, now });
     await recordCronRun({
@@ -87,7 +90,7 @@ export async function runScheduledRatings(opts: { now?: Date; budgetMs?: number;
     return { outcome: "ok", report, email: run.email };
   } catch (e) {
     const reason = e instanceof Error ? e.message : String(e);
-    await recordCronRun({ job: "jobslake-ratings", trigger: "cron", startedAt, finishedAt: new Date().toISOString(), outcome: "failed", summary: `Failed: ${reason}` });
+    await recordCronRun({ job: "jobslake-ratings", trigger: "cron", startedAt, finishedAt: new Date().toISOString(), outcome: "failed", summary: "The ratings run stopped", failedSteps: failedStepsOf([{ step, error: e }]) });
     return { outcome: "failed", reason };
   }
 }

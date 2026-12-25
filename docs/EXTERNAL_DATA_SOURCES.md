@@ -438,7 +438,7 @@ All are `modules: ["therapists"]`, `publicBusinesses`, paused until Admin → So
 
 Two small generic changes to shared code went with it (said in the PR): the gateway's page reader (`collect.mjs::parseStructured`) reads schema.org MedicalBusiness, MedicalClinic, Hospital and Psychiatric as businesses (never Physician or Person), and `server/gateway/listings.ts::gatewayListings` takes `sourceNames`, so a module reads one source's listings at a time. Without that, OpenStreetMap's practices (read from the module's first 1,000 gateway rows) would have been crowded out by the registers.
 
-**More practices in India (2026-12-25, WJ-1480)**
+**More practices in India (2026-12-25, WJ-1487)**
 
 - **Overture Maps:** its December release files 2,473 Indian places under mental health, but about half are something else (marriage bureaus, wedding halls, physiotherapy, people listed by name). `readsAsPractice` (`modules/therapists/directories.ts`) keeps the ones whose name or website says they are a practice: 960 in 283 towns and cities on a dry run. Licences read again on docs.overturemaps.org/attribution (CDLA Permissive 2.0, Apache 2.0 for Foursquare rows, CC0). Goes live once an admin adds `overture-therapists-in.json` and the collection next delivers.
 - **OpenStreetMap:** the weekly job now takes practices anywhere in India: 41 more on a dry run, beside the 87 in the 31 cities.
