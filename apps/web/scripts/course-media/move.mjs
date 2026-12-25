@@ -11,7 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ORIGIN, bucket } from "./bucket.mjs";
+import { OLD_ORIGIN, ORIGIN, bucket } from "./bucket.mjs";
 
 /** The most the new bucket may hold (owner, 2026-12-25: 8 GB), inside Cloudflare's free 10 GB. */
 export const MOVE_MAX_BYTES = 8e9;
@@ -23,7 +23,7 @@ export function newOrigin(account) {
   const id = String(account ?? "").trim().toLowerCase();
   if (!/^[0-9a-f]{32}$/.test(id)) throw new Error("The Account ID must be 32 letters and digits (0-9, a-f)");
   const origin = `https://${id}.r2.cloudflarestorage.com`;
-  if (origin === ORIGIN) throw new Error("That is the old account's ID");
+  if (origin === OLD_ORIGIN) throw new Error("That is the old account's ID");
   return origin;
 }
 
@@ -60,6 +60,12 @@ export async function move(from, to, { max = MOVE_MAX_BYTES } = {}) {
   return { copied: todo.length, ...(await check(from, to)) };
 }
 
+/**
+ * Node's fetch adds "cache-control: no-cache" to an upload that must not replace a file, and R2 keeps it. Files uploaded by
+ * upload.mjs have always had it; it only makes a browser ask again, and each link is new anyway.
+ */
+const addedByFetch = (h, a, b) => h === "cache-control" && !a.headers[h] && b.headers[h] === "no-cache";
+
 /** Compares the two buckets afresh: every file's name, size, contents and served headers. */
 export async function check(from, to) {
   const [source, copy] = await Promise.all([from.list(), to.list()]);
@@ -73,7 +79,7 @@ export async function check(from, to) {
     if (!c) return void wrong.push(`${p} (missing)`);
     if (!(await same(from, to, p, f, c))) return void wrong.push(`${p} (contents)`);
     const [a, b] = await Promise.all([from.head(p), to.head(p)]);
-    const names = [...new Set([...Object.keys(a.headers), ...Object.keys(b.headers)])].filter((h) => a.headers[h] !== b.headers[h]);
+    const names = [...new Set([...Object.keys(a.headers), ...Object.keys(b.headers)])].filter((h) => a.headers[h] !== b.headers[h] && !addedByFetch(h, a, b));
     if (!names.length) return;
     wrong.push(`${p} (headers)`);
     const how = names.map((h) => `${h}: ${a.headers[h] ?? "none"} → ${b.headers[h] ?? "none"}`).join("; ");
@@ -101,8 +107,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const env = await platformEnv();
     const old = { id: env.COURSE_MEDIA_KEY_ID?.trim(), secret: env.COURSE_MEDIA_SECRET?.trim() };
     if (!old.id || !old.secret) throw new Error("The app's course video keys can't be read from Admin → Platform keys");
-    const r = await move(bucket(old), bucket({ id, secret }, { origin }));
+    const r = await move(bucket(old, { origin: OLD_ORIGIN }), bucket({ id, secret }, { origin }));
     say("notice", "result", `copied ${r.copied}; ${r.checked} files match in name, size, contents and headers, ${gb(r.bytes)}; ${r.extra} files only in the new bucket`);
+    // The key the app plays videos with, which the admin sets apart from the one that copies.
+    const app = { id: env.WW_COURSE_MEDIA_KEY_ID?.trim(), secret: env.WW_COURSE_MEDIA_SECRET?.trim() };
+    if (!app.id || !app.secret) say("warning", "playback key", "not set yet in Admin → Platform keys");
+    else {
+      const seen = bucket(app, { origin: ORIGIN });
+      const files = await seen.list();
+      const film = [...files.keys()].find((p) => p.endsWith(".mp4"));
+      const { data } = await seen.get(film);
+      if (md5(data) !== files.get(film).etag) throw new Error(`The playback key read ${film} but it didn't arrive whole`);
+      say("notice", "playback key", `works: it sees ${files.size} files and read a whole lesson`);
+    }
   } catch (e) {
     say("error", "result", e.message);
     process.exitCode = 1;

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ORIGIN } from "../../../scripts/course-media/bucket.mjs";
+import { OLD_ORIGIN } from "../../../scripts/course-media/bucket.mjs";
 import { check, move, newOrigin } from "../../../scripts/course-media/move.mjs";
 
 const md5 = (b: Buffer) => createHash("md5").update(b).digest("hex");
@@ -58,9 +58,17 @@ describe("moving the course bucket", () => {
     await expect(check(from, to)).rejects.toThrow(/3 of 3 files don't match.*a\/1\.mp4 \(contents\).*Missing 1, contents 1, headers 1 \[1 × content-type: application\/json → text\/plain\]/);
   });
 
+  it("accepts the no-cache that Node's fetch adds to an upload, and no other change to it", async () => {
+    await move(from, to);
+    to.files.get("a/1.mp4")!.headers = { "content-type": "video/mp4", "cache-control": "no-cache" };
+    expect(await check(from, to)).toMatchObject({ checked: 3 });
+    to.files.get("a/1.mp4")!.headers["cache-control"] = "public";
+    await expect(check(from, to)).rejects.toThrow("headers 1 [1 × cache-control: none → public]");
+  });
+
   it("only goes to another account", () => {
     expect(newOrigin(" 0123456789ABCDEF0123456789abcdef ")).toBe("https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com");
     expect(() => newOrigin("evil.example/#")).toThrow("Account ID");
-    expect(() => newOrigin(new URL(ORIGIN).host.split(".")[0])).toThrow("old account");
+    expect(() => newOrigin(new URL(OLD_ORIGIN).host.split(".")[0])).toThrow("old account");
   });
 });
