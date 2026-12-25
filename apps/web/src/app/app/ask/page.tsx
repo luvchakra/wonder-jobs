@@ -153,7 +153,7 @@ function AskWonder() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className={cn("flex items-center justify-between gap-3 lg:mb-3 lg:min-h-9", talking && "min-h-9")}>
+      <div className={cn("flex items-center justify-between gap-3 lg:mb-3 lg:min-h-9 lg:justify-start", talking && "min-h-9")}>
         {/* Below 1024px the top bar already names the page, so there the heading is only for screen readers. */}
         <h1 className="sr-only items-center gap-2 text-[20px] font-semibold text-ink lg:not-sr-only lg:flex">
           <ASK_TAB.icon className="size-5 text-brand-600" aria-hidden /> {ASK_TAB.label}
@@ -162,7 +162,7 @@ function AskWonder() {
           <Button
             size="sm"
             variant="ghost"
-            className="ml-auto"
+            className="ml-auto lg:ml-0"
             icon={<Plus className="size-4" aria-hidden />}
             onClick={() => {
               clear();

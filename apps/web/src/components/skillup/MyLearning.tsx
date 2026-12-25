@@ -223,7 +223,7 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
       )}
       {path.length ? (
         <section aria-labelledby={`${id}-path`} className={card}>
-          <div className="-mt-3 flex items-center justify-between gap-3">
+          <div className="-mt-3 flex items-center justify-between lg:justify-start gap-3">
             <h2 id={`${id}-path`} className={heading}>
               My learning path
             </h2>

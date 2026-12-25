@@ -69,7 +69,7 @@ export function ChipRow({ chips, active, onPick, label, className }: { chips: Ch
 /** A section's title, an optional grey line under it, and "See all" on the right. */
 export function SectionHeader({ title, subtitle, seeAllHref, seeAllLabel = "See all" }: { title: string; subtitle?: string; seeAllHref?: string; seeAllLabel?: string }) {
   return (
-    <div className="flex items-end justify-between gap-3 px-4">
+    <div className="flex items-end justify-between gap-3 px-4 lg:justify-start">
       <div className="min-w-0">
         <h2 className="truncate text-[18px] font-semibold leading-snug text-ink">{title}</h2>
         {subtitle && <p className="mt-0.5 truncate text-[12px] text-ink-3">{subtitle}</p>}

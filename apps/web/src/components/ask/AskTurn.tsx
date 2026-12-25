@@ -70,7 +70,7 @@ export function AskTurn({ turn, ctx, there, onAnswer }: { turn: Turn; ctx: Reply
             Get an answer
           </Button>
         ) : state === "failed" ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-start">
             <p className="text-[14px] text-ink-2">{turn.error}</p>
             <Button size="sm" variant="secondary" onClick={onAnswer}>
               Try again
