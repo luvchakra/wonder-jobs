@@ -14,11 +14,11 @@ const AS: { value: As; label: string }[] = [
   { value: "network", label: "Network member" },
   { value: "connection", label: "My connection" },
 ];
-const FOR = { public: "anyone with the link", network: "network members", connections: "your connections" };
+export const FOR = { public: "anyone with the link", network: "network members", connections: "your connections" };
 
 /**
- * The page before it goes out, as each kind of visitor would get it, at a phone's or a computer's width. Publish is
- * only here: what's on screen is what goes live, and the server refuses any other page.
+ * The page before it goes out, as each kind of visitor would get it, at a phone's or a computer's width. It can
+ * also be published from here: what's on screen is what goes live, and the server refuses any other page.
  */
 export function PreviewDialog({ content, draft, photoSrc, imageBase, live, problem, busy, onPublish, onClose }: { content: PortfolioContent; draft: PortfolioDraft; photoSrc?: string; imageBase: string; /** Published already, and exactly this page. */ live: boolean; /** Why it can't be published yet. */ problem: string; busy: boolean; onPublish: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);

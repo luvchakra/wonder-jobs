@@ -90,11 +90,22 @@ test.describe("My portfolio", () => {
     // The owner looks at it as a visitor would, and publishes from there.
     await page.goto("/app/network/portfolio");
     await expect(page.getByText("Not published. Only you can see this.")).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Preview and publish" }).filter({ visible: true }).click();
+    await page.getByRole("button", { name: "Preview", exact: true }).filter({ visible: true }).click();
     const preview = page.getByRole("dialog", { name: "Preview of your portfolio" });
     await expect(preview.getByText(WORK)).toBeVisible();
     await expect(preview.getByText(PRIVATE_NOTE)).toHaveCount(0);
-    await preview.getByRole("button", { name: "Publish", exact: true }).click();
+    await preview.getByRole("button", { name: "Close preview" }).click();
+    // The page beside the editor scrolls to its end.
+    const pane = page.getByRole("region", { name: /Your page so far/ });
+    await pane.hover();
+    await page.mouse.wheel(0, 20_000);
+    await expect.poll(() => pane.evaluate((e) => e.scrollTop > 100 && e.scrollTop + e.clientHeight >= e.scrollHeight - 2)).toBe(true);
+    // Publish has its own button, and says who will be able to open the page first.
+    await page.getByRole("button", { name: "Publish", exact: true }).filter({ visible: true }).click();
+    const ask = page.getByRole("dialog", { name: "Publish your portfolio?" });
+    await expect(ask.getByText(`It goes live for anyone with the link at ${address}.`)).toBeVisible();
+    expect((await open.goto(address))?.status()).toBe(404);
+    await ask.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(page.getByText("Your portfolio is live")).toBeVisible({ timeout: 30_000 });
 
     // Someone with the link and no account.

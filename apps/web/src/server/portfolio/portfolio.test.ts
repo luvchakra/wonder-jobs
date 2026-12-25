@@ -56,7 +56,7 @@ describe("publishing", () => {
     const hash = await previewOf(asha);
     await expect(publishPortfolio(asha, hash)).rejects.toMatchObject({ status: 409 });
     await career(asha, "Asha R. Rao");
-    await expect(publishPortfolio(asha, hash, true)).rejects.toThrow(/changed since this preview/);
+    await expect(publishPortfolio(asha, hash, true)).rejects.toThrow(/changed since this page/);
     expect((await viewPortfolio("asha-rao", null)).state).toBe("none");
   });
 

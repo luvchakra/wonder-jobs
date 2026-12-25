@@ -7,8 +7,8 @@
  *   - the page opens only to the people it's for (anyone, network members, connections), and each section only to its own;
  *   - people who blocked each other don't get each other's page while signed in;
  *   - a page moderation took down opens for nobody but its owner.
- * Publishing goes through `resolveCapability` ("network.portfolio"), needs the member's own press on the preview, and is
- * refused when the page to be published isn't the one they previewed. Account ids never leave the server.
+ * Publishing goes through `resolveCapability` ("network.portfolio"), needs the member's own confirmed press, and is
+ * refused when the page to be published isn't the one on their screen. Account ids never leave the server.
  */
 import { buildPortfolio, careerSources, cleanDraft, defaultDraft, IMAGE_ID, interestSources, LEVEL, MAX_IMAGES, maySee, MODULE_INTERESTS, portfolioHash, SLUG, slugProblem, visibleTo, type ModuleUse, type OpenTo, type PortfolioContent, type PortfolioDraft, type PortfolioSources, type SourceItem, type ViewerLevel } from "@/domain/portfolio/portfolio";
 import { EMPTY_DNA, type CareerDNA } from "@/domain/career/types";
@@ -236,7 +236,7 @@ export async function publishPortfolio(s: Session, hash: string, confirmed?: boo
     if (!content.sections.length) throw new HiringError("There's nothing on the page yet. Add something, or show a section.", 400);
     const problem = slugProblem(draft.slug);
     if (problem) throw new HiringError(problem, 400);
-    if (portfolioHash(content, draft) !== hash) throw new HiringError("Something changed since this preview. Look at it again, then publish.", 409);
+    if (portfolioHash(content, draft) !== hash) throw new HiringError("Something changed since this page was drawn. Look at it again, then publish.", 409);
     await gate(s.tenantId, "network.portfolio", confirmed, "Publishing your portfolio");
     // Pressed twice, or nothing new: the page is already this one.
     if (row.published && row.published_hash === hash && row.slug === draft.slug) return (await statusOf(row))!;

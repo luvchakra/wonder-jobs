@@ -14,13 +14,14 @@ import { ResumeImport } from "@/components/career/ResumeImport";
 import { Button } from "@/components/common/Button";
 import { Card } from "@/components/common/Card";
 import { EmptyState, PageLoading } from "@/components/common/States";
+import { Modal } from "@/components/common/Modal";
 import { Tabs } from "@/components/common/Tabs";
 import { toast } from "@/components/feedback/Toast";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { ShareButton, type ShareBuild } from "@/wonderworks/listing/ShareButton";
 import { ContentTab } from "./ContentTab";
 import { DesignTab } from "./DesignTab";
-import { PreviewDialog } from "./PreviewDialog";
+import { FOR, PreviewDialog } from "./PreviewDialog";
 import { Scaled } from "./Scaled";
 import { SharingTab } from "./SharingTab";
 
@@ -34,7 +35,7 @@ const SAVE_AFTER = 900;
 
 /**
  * My portfolio (owner, 2026-12-23): pick a template, choose what's on the page and who sees each part, preview it as a
- * visitor, and publish from there. Choices are kept as they're made; the live page changes only on Publish.
+ * visitor, and publish. Choices are kept as they're made; the live page changes only on Publish.
  */
 export function PortfolioEditor() {
   const [data, setData] = useState<MyPortfolio | null | undefined>(undefined);
@@ -43,6 +44,7 @@ export function PortfolioEditor() {
   const [status, setStatus] = useState<PortfolioStatus | null>(null);
   const [tab, setTab] = useState<Tab>("design");
   const [previewing, setPreviewing] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [taken, setTaken] = useState("");
   const [unsaved, setUnsaved] = useState(false);
@@ -140,6 +142,7 @@ export function PortfolioEditor() {
       const r = await portfolioApi.publish(hash);
       setStatus(r.status);
       setPreviewing(false);
+      setAsking(false);
       toast.success("Your portfolio is live", "Share it from the top of this page.");
     } catch (e) {
       toast.error("Not published", (e as Error).message);
@@ -189,6 +192,19 @@ export function PortfolioEditor() {
     }
   };
   const outgrown = storyOutgrown(clean);
+  // Two buttons, side by side: look at it as a visitor, or publish it (owner, 2026-12-25).
+  const buttons = (size?: "lg") => (
+    <div className="flex gap-3">
+      <Button size={size} variant="outline" className="flex-1" icon={<Eye className="size-4" aria-hidden />} onClick={() => setPreviewing(true)}>
+        Preview
+      </Button>
+      {!same && (
+        <Button size={size} className="flex-1" onClick={() => setAsking(true)}>
+          {live ? "Publish changes" : "Publish"}
+        </Button>
+      )}
+    </div>
+  );
   const importer = (label: string) => (
     <ResumeImport
       current={dna}
@@ -268,17 +284,31 @@ export function PortfolioEditor() {
           {tab === "sharing" && <SharingTab draft={draft} sources={sources} status={status} slugProblem={badSlug} change={change} onUnpublish={unpublish} busy={busy} onDownload={download} />}
         </Card>
         <div className="hidden lg:sticky lg:top-5 lg:block">
-          <Scaled content={content} at={1100} className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...shared} />
-          <Button full className="mt-3" icon={<Eye className="size-4" aria-hidden />} onClick={() => setPreviewing(true)}>
-            {same ? "Preview" : "Preview and publish"}
-          </Button>
+          <Scaled content={content} at={1100} scroll="Your page so far. Press Preview to read it as a visitor" className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...shared} />
+          <div className="mt-3">{buttons()}</div>
         </div>
       </div>
       <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 pr-16 md:static md:mt-4 md:pr-0 lg:hidden">
-        <Button full size="lg" icon={<Eye className="size-4" aria-hidden />} onClick={() => setPreviewing(true)}>
-          {same ? "Preview" : "Preview and publish"}
-        </Button>
+        {buttons("lg")}
       </div>
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        size="sm"
+        title={live ? "Publish your changes?" : "Publish your portfolio?"}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setAsking(false)}>
+              Not yet
+            </Button>
+            <Button onClick={publish} loading={busy} disabled={!!problem}>
+              Publish
+            </Button>
+          </>
+        }
+      >
+        <p className={problem ? "text-[14px] text-danger-600" : "text-[14px] text-ink-2"}>{problem || `It goes live for ${FOR[clean.openTo]} at /p/${clean.slug}.`}</p>
+      </Modal>
       {previewing && <PreviewDialog content={content} draft={clean} live={same} problem={problem} busy={busy} onPublish={publish} onClose={() => setPreviewing(false)} {...shared} />}
     </div>
   );
