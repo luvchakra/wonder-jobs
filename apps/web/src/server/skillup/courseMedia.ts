@@ -71,9 +71,12 @@ export async function lessonMedia(keys: MediaKeys, base: string): Promise<Lesson
 const MAX_FILM_BYTES = 80 * 1024 * 1024;
 
 /** One lesson's whole video, for the server's own use; null when it can't be had. */
-export async function lessonFilm(keys: MediaKeys, base: string): Promise<Buffer | null> {
+export const lessonFilm = (keys: MediaKeys, base: string) => mediaFile(keys, `${base}.mp4`);
+
+/** One whole file of the bucket's, for the server's own use; null when it can't be had. */
+export async function mediaFile(keys: MediaKeys, path: string): Promise<Buffer | null> {
   try {
-    const r = await fetch(signedUrl(keys, `${base}.mp4`, { seconds: 60 }), { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    const r = await fetch(signedUrl(keys, path, { seconds: 60 }), { cache: "no-store", signal: AbortSignal.timeout(20_000) });
     if (!r.ok || Number(r.headers.get("content-length") ?? 0) > MAX_FILM_BYTES) return null;
     return Buffer.from(await r.arrayBuffer());
   } catch {

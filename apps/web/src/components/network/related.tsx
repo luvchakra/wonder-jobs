@@ -53,6 +53,8 @@ export function CourseCommunity({ course, attach }: { course: Course; /** The co
     </Button>
   ) : null;
   const empty = !r.discussions.length && !r.communities.length;
+  // Nothing to read, and nothing this member could start.
+  if (empty && !action) return null;
   return (
     <section aria-labelledby="course-community" className="overflow-hidden rounded-[18px] border border-line bg-surface">
       <div className="flex min-h-14 items-center justify-between gap-3 px-3.5 py-2">

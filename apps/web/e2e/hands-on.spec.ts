@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { openApp } from "./fixtures/sample";
 
 /**
- * Hands on, on a Skill Up course's page (WJ-1200): empty on most courses, the Bloch sphere playground on Quantum Gates
+ * Hands on, on a Skill Up course's page (WJ-1200): only on a course with something to try, the Bloch sphere playground on Quantum Gates
  * and Entanglement. Reads the words and odds, not the 3D picture, so it holds on a machine without WebGL.
  */
 test.skip(!!process.env.PLAYWRIGHT_BASE_URL, "Uses the sample candidate, which only a local server has.");
@@ -19,10 +19,16 @@ async function playground(page: Page) {
   await expect(handsOn(page).getByRole("group", { name: /^Ball for q0/ })).toBeVisible({ timeout: 30_000 });
 }
 
-test("a course with nothing to try says so", async ({ page }) => {
+test("a course with nothing to try has no such section, on its page or beside its lessons", async ({ page }) => {
+  await openApp(page, "/app/skill-up/courses/quantum-computing-basics");
+  await expect(page.getByRole("heading", { name: "Requirements" })).toBeVisible();
+  await expect(handsOn(page)).toHaveCount(0);
   await openApp(page, "/app/skill-up/courses/quantum-computing-basics?learn=1");
+  await expect(page.locator("#lesson")).toBeVisible();
+  await expect(handsOn(page)).toHaveCount(0);
+  // The one that has something keeps it in both places.
+  await openApp(page, "/app/skill-up/courses/quantum-gates-and-entanglement");
   await expect(handsOn(page).getByRole("heading", { name: "Hands on" })).toBeVisible();
-  await expect(handsOn(page)).toContainText("Nothing here yet.");
 });
 
 test("the circuits to try give their odds, and say what is entangled", async ({ page }) => {
