@@ -1,4 +1,5 @@
 import { ExternalLink } from "lucide-react";
+import { LicenceLinks } from "./LicenceLinks";
 import type { ListingShareProps } from "./ShareButton";
 import { distinctText } from "./share";
 
@@ -40,6 +41,7 @@ export function SharedListingView({ l, tile, children }: { l: ListingShareProps;
         </a>
       )}
       {l.credit && <p className="mt-2 text-[12px] text-ink-4">{l.credit}</p>}
+      {l.credit && l.creditLinks && <LicenceLinks links={l.creditLinks} />}
       {children}
     </article>
   );

@@ -28,6 +28,8 @@ export interface Directory {
   termsPending: string;
   /** Open data's credit, shown on every listing it gave. */
   credit?: string;
+  /** The credit short enough for a card's one line on a phone, naming everyone the full one names. */
+  cardCredit?: string;
   /** The licences and notices its credit must come with, linked on the practice's page. */
   licences?: { label: string; href: string }[];
   /** Its licence asks us to say that we changed the data (we filter it and reword the kind of practice). */
@@ -177,6 +179,7 @@ export const DIRECTORIES: Directory[] = [
     description: "Counselling, psychology, psychiatry and addiction-treatment practices in India from Overture Maps' open places data (its mental-health group), businesses only: name, town and region, published phone and own website. Delivered by the data gateway's Overture collection, never per search.",
     termsPending: "Open data (CDLA Permissive 2.0, Foursquare rows Apache 2.0). The owner confirmed the credit wording on 2026-12-25.",
     credit: "Overture Maps Foundation, with data from Foursquare",
+    cardCredit: "Overture, Foursquare",
     licences: [
       { label: "CDLA Permissive 2.0", href: "https://cdla.dev/permissive-2-0/" },
       { label: "Apache 2.0", href: "https://www.apache.org/licenses/LICENSE-2.0" },
