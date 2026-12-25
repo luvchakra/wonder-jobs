@@ -6,8 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-/** Supabase Auth waits five seconds, then tells the person it failed. Answer before that; a slow mailbox finishes after. */
-const ANSWER_MS = 3_500;
+/** Supabase Auth waits five seconds, start-up included, then tells the person it failed. Our mailbox can take over 3 on the live site, so answer well before that and let it finish after; a refusal comes sooner and is told. */
+const ANSWER_MS = 2_500;
 
 /** In the shape Supabase Auth reads a hook's failure from. */
 const refuse = (status: number, message: string) => Response.json({ error: { http_code: status, message } }, { status });
