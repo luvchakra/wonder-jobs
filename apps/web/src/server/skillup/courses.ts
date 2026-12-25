@@ -2662,6 +2662,36 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "html-and-css-basics",
+    title: "HTML and CSS Basics",
+    area: "Software development",
+    summary: "Build a web page from an empty file: text, links, images and forms, then style it for phones and computers.",
+    level: "beginner",
+    interests: ["development"],
+    skills: ["HTML", "HTML5", "CSS", "CSS3", "Web Development", "Front-End Development", "Responsive Web Design", "Web Accessibility", "Frontend"],
+    status: "live",
+    modules: [
+      {
+        title: "Structure with HTML",
+        lessons: [
+          { id: "1.1", title: "How a web page works", goal: "Explain what happens when a page opens, and build and open your first complete HTML file.", seconds: 107, file: "1-1-how-a-web-page-works" },
+          { id: "1.2", title: "Text, links and images", goal: "Mark up headings, paragraphs and lists, and add links and images that everyone can use.", seconds: 104, file: "1-2-text-links-and-images" },
+          { id: "1.3", title: "Give a page a clear structure", goal: "Divide a page into meaningful regions, and choose the right element for each part.", seconds: 96, file: "1-3-give-a-page-a-clear-structure" },
+          { id: "1.4", title: "Build a form people can use", goal: "Build a form with labels, suitable input types and clear help, and know what the server must check.", seconds: 99, file: "1-4-build-a-form-people-can-use" },
+        ],
+      },
+      {
+        title: "Style with CSS",
+        lessons: [
+          { id: "2.1", title: "Rules, selectors and the cascade", goal: "Write CSS rules, link a stylesheet, and explain which rule wins when two rules disagree.", seconds: 112, file: "2-1-rules-selectors-and-the-cascade" },
+          { id: "2.2", title: "The box model and spacing", goal: "Control the size of a box and the space inside and around it, with suitable units.", seconds: 107, file: "2-2-the-box-model-and-spacing" },
+          { id: "2.3", title: "Layout with flexbox and grid", goal: "Arrange items in a row with flexbox, and build a product grid that fits its space.", seconds: 108, file: "2-3-layout-with-flexbox-and-grid" },
+          { id: "2.4", title: "A responsive, accessible page", goal: "Make a page work on small and large screens, check that everyone can use it, and publish it.", seconds: 115, file: "2-4-a-responsive-accessible-page" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "digital-marketing-basics",
     title: "Digital Marketing Basics",
     area: "Digital marketing",
