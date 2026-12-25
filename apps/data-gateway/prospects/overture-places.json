@@ -61,7 +61,7 @@
  "groups": [
   {
    "id": "trades",
-   "share": 0.31,
+   "share": 0.29,
    "basic": [
     "home_service",
     "building_or_construction_service"
@@ -192,7 +192,7 @@
   },
   {
    "id": "mental_health",
-   "share": 0.03,
+   "share": 0.05,
    "basic": [
     "behavioral_or_mental_health_clinic"
    ],

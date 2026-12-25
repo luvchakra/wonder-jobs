@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { clausesOf, featuresFor, notAdded } from "../scripts/osm-collect.mjs";
+import { clausesOf, featuresFor, notAdded, REST_OF_INDIA, restOfIndia } from "../scripts/osm-collect.mjs";
 
 const SOURCES = new URL("../sources/", import.meta.url);
 const read = (f) => JSON.parse(readFileSync(new URL(f, SOURCES), "utf8"));
@@ -39,6 +39,17 @@ test("a practice matches on either of the therapists query's two halves", () => 
   const clinic = node(2, 12.97, 77.6, { amenity: "clinic", "healthcare:speciality": "psychiatry;neurology" });
   const dentist = node(3, 12.97, 77.6, { amenity: "clinic", "healthcare:speciality": "dentistry" });
   assert.deepEqual(featuresFor(south, [psychologist, clinic, dentist]), [psychologist, clinic]);
+});
+
+test("practices outside every listed city go to one source, once", () => {
+  const defs = files.filter((f) => f.startsWith("osm-therapists")).map(read);
+  assert.ok(files.includes(REST_OF_INDIA));
+  const bengaluru = node(1, 12.97, 77.6, { healthcare: "psychologist" });
+  const smallTown = node(2, 24.0, 84.0, { healthcare: "counselling" });
+  const clinic = { type: "way", id: 3, center: { lat: 24.1, lon: 84.1 }, tags: { name: "C", amenity: "clinic", "healthcare:speciality": "psychiatry" } };
+  const plumber = node(4, 24.0, 84.0, { craft: "plumber" });
+  const hospital = node(5, 24.0, 84.0, { amenity: "hospital", "healthcare:speciality": "psychiatry" });
+  assert.deepEqual(restOfIndia(defs, [bengaluru, smallTown, clinic, plumber, hospital]), [smallTown, clinic]);
 });
 
 test("a source not added from Admin is told apart from a refused delivery", () => {

@@ -27,7 +27,7 @@ import type { GatewayListing } from "../../../../data-gateway/src/core.mjs";
 import { nearestCity } from "@/wonderworks/find/cities";
 import { OSM_GATEWAY_NAME } from "@/wonderworks/find/osm";
 import { cleanPhone, isPracticeName, osmTags, practiceKind } from "@/modules/therapists/domain";
-import { DIRECTORIES, directoryBySource, directoryTags, placeNames, type Directory } from "@/modules/therapists/directories";
+import { DIRECTORIES, directoryBySource, directoryTags, placeNames, readsAsPractice, type Directory } from "@/modules/therapists/directories";
 
 const EPOCH = "2026-10-30T00:00:00.000Z";
 
@@ -187,11 +187,13 @@ export function rawFromDirectory(l: GatewayListing, d: Directory): (RawPosting &
   const a = l.attributes;
   const name = str(l.title);
   if (!name || (PERSON_TITLE.test(name) && !isPracticeName(name))) return null;
-  if (d.excludeCategory?.test(str(a.category))) return null;
+  const category = str(a.category);
+  if (d.excludeCategory?.test(category)) return null;
+  if (d.mustReadAsPractice && !readsAsPractice(name, str(a.website))) return null;
   const city = str(a.city) || undefined;
   // A register gives the town and region as fields; a crawled page's place is already "town, region, country".
   const place = city ? [city, str(a.region), d.country].filter(Boolean).join(", ") : str(l.location) || d.country || "";
-  const kind = (d.ownKind ? str(a.kind) : "") || d.kind;
+  const kind = (d.ownKind ? str(a.kind) : "") || d.kindByCategory?.find(([re]) => re.test(category))?.[1] || d.kind;
   const web = /^https:\/\/[^\s]+$/i.test(str(a.website)) ? str(a.website) : undefined;
   const phone = cleanPhone(str(a.phone));
   const said = str(l.description);
