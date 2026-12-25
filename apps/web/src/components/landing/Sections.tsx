@@ -96,13 +96,13 @@ export function AgentSection() {
  * sample candidate, not drawn) except the employer's form, which is drawn because
  * it's the employer's page, not ours, and says so.
  */
-type JourneyStep = { key: string; t: string; s: string; body: string; shot?: { src: string; w: number; h: number; alt: string }; plan?: string };
+type JourneyStep = { key: string; t: string; s: string; body: string; shot?: { src: string; w: number; h: number; alt: string } };
 const JOURNEY: JourneyStep[] = [
   { key: "ask", t: "Tell Wonder the role", s: "Or upload your CV and let it read the rest", body: "Type a role and a place, say it, or let your Career Profile decide. One tap searches.", shot: { src: "/landing/step-1-search.webp", w: 780, h: 620, alt: "The Find screen: what you're looking for, the search box, and the jobs found" } },
   { key: "search", t: "It searches real job sources", s: "Employers' own career sites, job boards and feeds", body: "Every listing shows the designation, the pay and where it was found — duplicates merged, closed postings dropped.", shot: { src: "/landing/step-2-listing.webp", w: 716, h: 446, alt: "A job listing with designation, salary and source" } },
   { key: "why", t: "Every match explains itself", s: "Why it fits, and what to weigh", body: "Wonder compares each posting with your profile and says why it ranked it there — and what might make you hesitate.", shot: { src: "/landing/step-3-why.webp", w: 716, h: 500, alt: "Wonder's take: why this job fits and why you might hesitate" } },
-  { key: "apply", t: "Tap Apply with Wonder", s: "Résumé, details and answers, checked first", body: "Wonder checks what the form will need, picks your résumé, and lists what stays yours to answer. Then one button: Start application.", shot: { src: "/landing/step-4-ready.webp", w: 716, h: 958, alt: "Ready to apply: résumé, contact details and answers checked, with a Start application button" }, plan: "Pro" },
-  { key: "fill", t: "Wonder fills the employer's form", s: "On your computer, with the browser helper", body: "The browser helper fills the form on the employer's own site. You review and press Submit, or turn on Submit for me.", plan: "Pro" },
+  { key: "apply", t: "Tap Apply with Wonder", s: "Résumé, details and answers, checked first", body: "Wonder checks what the form will need, picks your résumé, and lists what stays yours to answer. Then one button: Start application.", shot: { src: "/landing/step-4-ready.webp", w: 716, h: 958, alt: "Ready to apply: résumé, contact details and answers checked, with a Start application button" } },
+  { key: "fill", t: "Wonder fills the employer's form", s: "On your computer, with the browser helper", body: "The browser helper fills the form on the employer's own site. You review and press Submit, or turn on Submit for me." },
   { key: "track", t: "Track it in Pipeline", s: "Follow-ups, interviews and outcomes", body: "Preparing, applied, interview, outcome — with the next step on every card, and a nudge when something needs you.", shot: { src: "/landing/step-6-pipeline.webp", w: 780, h: 606, alt: "Pipeline: counts by stage and an application with its next step" } },
 ];
 
@@ -156,7 +156,6 @@ export function JourneySection() {
                   <button type="button" onClick={() => setActive(i)} aria-pressed={active === i} className="text-left">
                     <span className={cn("flex flex-wrap items-center gap-2 text-[22px] font-semibold transition-colors", active === i ? "text-white" : "text-white/70")}>
                       {j.t}
-                      {j.plan && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-100">{j.plan}</span>}
                     </span>
                     <span className="block text-[13px] text-brand-200">{j.s}</span>
                     <span className={cn("mt-2 block max-w-sm text-[14px] transition-opacity duration-300", active === i ? "text-white/80 opacity-100" : "text-white/60 opacity-70")}>{j.body}</span>
@@ -229,22 +228,22 @@ function FormFillDrawing() {
 
 /* ------------------------------------------------------------ features */
 /** `cta` overrides "Get started free" for features that link somewhere other than sign-up. */
-const FEATURES: { icon: typeof Search; t: string; s: string; href: string; cta?: string; id?: string; plan?: string }[] = [
+const FEATURES: { icon: typeof Search; t: string; s: string; href: string; cta?: string; id?: string }[] = [
   { icon: Search, t: "Jobs on the first screen", s: "Signed in, your jobs are already there — searched, ranked by fit, with each company's logo. Type or say anything else to search for it.", href: "/sign-up" },
-  { icon: MousePointerClick, t: "Apply with Wonder", s: "Fills the employer's form with your details, résumé and saved answers, and leaves what's yours to answer. You submit — or turn on Submit for me.", href: "/sign-up", plan: "Pro" },
-  { icon: Smartphone, t: "Apply from your phone", s: "Fill in the employer's form yourself, with your details and answers ready to copy.", href: "/sign-up", plan: "Pro" },
+  { icon: MousePointerClick, t: "Apply with Wonder", s: "Fills the employer's form with your details, résumé and saved answers, and leaves what's yours to answer. You submit — or turn on Submit for me.", href: "/sign-up" },
+  { icon: Smartphone, t: "Apply from your phone", s: "Fill in the employer's form yourself, with your details and answers ready to copy.", href: "/sign-up" },
   { icon: Target, t: "Why it fits", s: "Every match explains itself: why it surfaced, what to weigh, what to do next.", href: "/sign-up" },
   { icon: Radar, t: "Scheduled searches", s: "Ready-made schedules — a weekday shortlist, a weekly roundup, remote only — that run while you're away and tell you only when it's worth it.", href: "/sign-up" },
   { icon: Bell, t: "Notifications with a next step", s: "A search finished, a draft is ready, a saved job closed — each notice says what happened and takes you straight to what to do.", href: "/sign-up" },
   { icon: MessageCircleQuestion, t: "Ask Wonder", s: "“What should I focus on today?” — answered from your own applications, matches and follow-ups.", href: "/sign-up" },
   { icon: FileText, t: "Application Pack", s: "Résumé, cover letter and answers in one place — each labelled AI draft or yours, and yours to download as Word.", href: "/sign-up" },
-  { icon: LayoutTemplate, id: "templates", t: "Résumé templates", s: "ATS-friendly designs drawn from your own facts — two on Free, all eight on Pro. Preview, then download PDF or Word.", href: "/sign-up" },
+  { icon: LayoutTemplate, id: "templates", t: "Résumé templates", s: "Eight ATS-friendly designs drawn from your own facts. Preview, then download PDF or Word.", href: "/sign-up" },
   { icon: LayoutList, t: "Pipeline", s: "Preparing, applied, interview, outcome — the next step on every card, follow-ups and interviews first.", href: "/sign-up" },
   { icon: GitCompareArrows, t: "Compare opportunities", s: "Put two to four roles side by side. Real differences, no fake winner.", href: "/sign-up" },
   { icon: Dna, t: "Career Profile", s: "Read from your CV — role, places, skills, history, links. Conflicts are shown side by side, never silently overwritten.", href: "/sign-up" },
   { icon: Sparkles, t: "Your own AI in one paste", s: "Paste a ChatGPT, Claude or Gemini key — Wonder tells which it is, checks it works, and your drafts use it. Or use WonderWorks AI, included.", href: "/sign-up" },
   { icon: CalendarDays, t: "Your calendar and phone", s: "One tap subscribes Google, Outlook or Apple Calendar to your interviews and follow-ups; install WonderWorks like an app for nudges.", href: "/sign-up" },
-  { icon: KeyRound, t: "WorksLake API", s: "Search the same live job sources from your own code with an API key. A free monthly allowance, then pay as you go.", href: "/api-reference", cta: "API reference" },
+  { icon: KeyRound, t: "WorksLake API", s: "Search the same live job sources from your own code with an API key and a free monthly allowance.", href: "/api-reference", cta: "API reference" },
 ];
 
 export function FeatureGrid() {
@@ -271,7 +270,6 @@ export function FeatureGrid() {
                 </span>
                 <span className="relative mt-4 flex flex-wrap items-center gap-2 text-[17px] font-semibold text-ink">
                   {f.t}
-                  {f.plan && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700">{f.plan}</span>}
                 </span>
                 <span className="relative mt-1.5 flex-1 text-[14px] leading-relaxed text-ink-3">{f.s}</span>
                 <span className="relative mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-brand-600">
@@ -461,7 +459,7 @@ export function ExtensionSection() {
 }
 
 /* ------------------------------------------------------------ final CTA */
-export function FinalCTA() {
+export function FinalCTA({ freeUntil = null }: { /** The last free day, while everything is free for everyone. */ freeUntil?: string | null }) {
   return (
     <section id="cta" className="relative overflow-hidden bg-[#04061a] py-24 text-center text-white md:py-32" aria-labelledby="cta-title">
       <div className="absolute inset-0" aria-hidden>
@@ -478,7 +476,7 @@ export function FinalCTA() {
         <Button href="/sign-up" size="xl" className="mt-8 rounded-full" iconRight={<ArrowRight className="size-4" aria-hidden />}>
           Get Started Free
         </Button>
-        <p className="mt-4 text-[12px] text-white/60">Free plan, no card · Pro and Max when you need more</p>
+        <p className="mt-4 text-[12px] text-white/60">{freeUntil ? `Free to use until ${freeUntil} · No card needed` : "Free to start, no card needed"}</p>
         <p className="wj-handwritten mt-10 text-[20px] text-white/70">The future works for you.</p>
       </ScrollReveal>
     </section>

@@ -13,6 +13,7 @@ import { receiptHref } from "@/domain/skills/courseReceipt";
 import { discountTerm } from "@/domain/billing/discounts";
 import { formatDate } from "@/lib/format";
 import { useBillingStore } from "@/store/billing";
+import { FreeNotice } from "./FreeNotice";
 import { openRazorpayCheckout, type Paid } from "./razorpayCheckout";
 
 type CheckoutStart =
@@ -142,7 +143,11 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
   const prepaidSub = paid && !!sub?.prepaid;
   // The launch gift isn't paid for: every paid plan is listed, but can't be chosen until the gift ends (owner, 2026-12-03).
   const gift = !!data.gift && !sub;
-  const upgrades = (["pro", "max"] as const).filter((p) => (gift || (prepaidSub ? PLAN_RANK[p] >= PLAN_RANK[data.plan] : PLAN_RANK[p] > PLAN_RANK[data.plan])) && data.plans?.[p]);
+  // While everything is free for everyone, no plan, price or payment is shown: they're published afterwards (owner,
+  // 2026-12-26). An admin who switched to a smaller testing plan still sees checkout, to try it.
+  const freeUntil = sub ? null : (data.freeUntil ?? null);
+  const paying = !freeUntil || !!(data.testing?.allowed && data.testing.active);
+  const upgrades = !paying ? [] : (["pro", "max"] as const).filter((p) => (gift || (prepaidSub ? PLAN_RANK[p] >= PLAN_RANK[data.plan] : PLAN_RANK[p] > PLAN_RANK[data.plan])) && data.plans?.[p]);
   // Razorpay without Subscriptions sells one month at a time (Standard Checkout with an order).
   const monthByMonth = ready.some((r) => r.provider === "razorpay" && r.price.ref.startsWith("order:"));
   const live = data.testing?.paymentsLive ?? ready.length > 0;
@@ -157,16 +162,20 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[15px] font-semibold text-ink">Plan &amp; billing</p>
-            <Badge tone={paid ? "brand" : "neutral"}>{planLabel}</Badge>
+            {!freeUntil && <Badge tone={paid ? "brand" : "neutral"}>{planLabel}</Badge>}
           </div>
-          <p className="mt-0.5 text-[13px] text-ink-2">
-            {data.reason}
-            {sub && ` · confirmed by ${BILLING_PROVIDERS[sub.provider].name}`}
-          </p>
+          {freeUntil ? (
+            <FreeNotice until={freeUntil} feedbackHref="/app/feedback?from=/app/profile" className="mt-1" />
+          ) : (
+            <p className="mt-0.5 text-[13px] text-ink-2">
+              {data.reason}
+              {sub && ` · confirmed by ${BILLING_PROVIDERS[sub.provider].name}`}
+            </p>
+          )}
         </div>
       </div>
 
-      {gift && data.until && (
+      {gift && !freeUntil && data.until && (
         <p className="mt-3 flex items-start gap-2 rounded-[12px] bg-brand-50 px-3 py-2 text-[13px] text-brand-700" role="status">
           <Gift className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>Our launch gift: {planLabel} is free until {formatDate(data.until)}. No card needed and nothing to cancel. The plans below can be chosen once it ends; until you choose one you&apos;re on {data.plans?.free?.label ?? "Free"}.</span>
@@ -273,7 +282,7 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
         </ul>
       )}
 
-      {!paid && ready.length === 0 && (
+      {!freeUntil && !paid && ready.length === 0 && (
         <p className="mt-3 text-[12.5px] text-ink-3">
           {data.providers.some((p) => p.state === "unavailable") ? "Payments are unavailable just now. Try again in a little while." : "Paid plans open soon."}
         </p>
@@ -302,7 +311,7 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
         </div>
       )}
 
-      {payWith.length > 0 && (
+      {payWith.length > 0 && (upgrades.length > 0 || !!sub) && (
         <p className="mt-4 flex items-start gap-1.5 text-[12px] text-ink-3">
           <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />
           You pay in {payWith.join("'s or ")}&apos;s own secure window. WonderWorks never sees your card, UPI or bank details.

@@ -5,7 +5,7 @@ import { entitlement, paymentsLive, providerAvailability } from "@/server/billin
 import { isAdminSession } from "@/server/jobslake/access";
 import { getPlansConfig } from "@/server/billing/plansConfig";
 import { onTestKeys } from "@/server/billing/config";
-import { limitsFor } from "@/domain/billing/plans";
+import { freeUntilDay, limitsFor } from "@/domain/billing/plans";
 import { billingStore } from "@/server/billing/store";
 import { planDiscounts } from "@/server/billing/live";
 import type { ProviderAvailability } from "@/domain/billing/types";
@@ -47,6 +47,7 @@ export async function GET() {
       reason: ent.reason,
       until: ent.until ?? null,
       gift: !!ent.gift,
+      freeUntil: freeUntilDay(config),
       subscription: sub ? { provider: sub.provider, status: sub.status, cancelAtPeriodEnd: sub.cancelAtPeriodEnd, currentPeriodEnd: sub.currentPeriodEnd ?? null, canManage: sub.provider === "stripe" ? !!sub.customerId : sub.status !== "canceled", prepaid: isPrepaid(sub) } : null,
       payments,
       // Pre-launch: switch plans without paying, to try each plan's limits.

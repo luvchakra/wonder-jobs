@@ -20,6 +20,8 @@ export interface BillingSnapshot {
   until: string | null;
   /** The plan is the launch gift, free until `until` (domain/billing/plans.ts::launchGiftUntil). */
   gift?: boolean;
+  /** The last day everything is free for everyone ("31 March 2027"), while it hasn't passed. */
+  freeUntil?: string | null;
   subscription: { provider: BillingProviderId; status: SubscriptionStatus; cancelAtPeriodEnd: boolean; currentPeriodEnd: string | null; canManage: boolean; prepaid?: boolean } | null;
   payments: { at: string; provider: BillingProviderId; kind: "payment_succeeded" | "payment_failed"; amount: number | null; currency: string | null; /** The order of a Skill Up course, which has a receipt. */ order?: string }[];
   /** Pre-launch: whether this account may switch plans without paying, and whether it has; `paymentsLive` once candidates can pay. */
