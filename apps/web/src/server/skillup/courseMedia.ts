@@ -1,6 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import { platformEnv } from "@/server/jobslake/platformKeys";
-import { COURSE_MEDIA_BUCKET, COURSE_MEDIA_ORIGIN } from "@/domain/skills/courseMedia";
+import { COURSE_MEDIA_BUCKET, COURSE_MEDIA_OLD_ORIGIN, COURSE_MEDIA_ORIGIN } from "@/domain/skills/courseMedia";
 
 /**
  * The private Cloudflare R2 bucket holding WonderWorks' course videos (owner, 2026-12-23). Nothing in it is public: the
@@ -10,17 +10,43 @@ import { COURSE_MEDIA_BUCKET, COURSE_MEDIA_ORIGIN } from "@/domain/skills/course
 export interface MediaKeys {
   id: string;
   secret: string;
+  /** The account the keys belong to; WonderWorks' own when left out. */
+  origin?: string;
 }
 
 /** A lesson's link outlasts watching it, with pauses; a copied one soon stops working. */
 export const LINK_SECONDS = 2 * 60 * 60;
 
-/** The bucket's keys, or null while they aren't set. */
+/** A small file that is always in the bucket, asked for to see whether a key works. */
+const PROBE = "upload-test/readme.txt";
+let probe: { id: string; secret: string; ok: boolean; at: number } | null = null;
+
+/** Whether the new account's keys open the bucket. A yes is kept while the keys stay the same, a no for a minute. */
+async function opens(keys: MediaKeys, now = Date.now()): Promise<boolean> {
+  if (probe && probe.id === keys.id && probe.secret === keys.secret && (probe.ok || now - probe.at < 60_000)) return probe.ok;
+  const ok = await fetch(signedUrl(keys, PROBE, { method: "HEAD", seconds: 60 }), { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(5000) })
+    .then((r) => r.ok)
+    .catch(() => false);
+  if (!ok) console.warn("[course media] the new account's key doesn't open the bucket");
+  probe = { id: keys.id, secret: keys.secret, ok, at: now };
+  return ok;
+}
+
+/**
+ * The bucket's keys, or null while they aren't set. The new account's are used once both are set and open its bucket;
+ * until then the old account's, so a missing or mistyped key never stops the lessons (WJ-1411).
+ */
 export async function mediaKeys(): Promise<MediaKeys | null> {
   const env = await platformEnv();
-  const id = env.COURSE_MEDIA_KEY_ID?.trim();
-  const secret = env.COURSE_MEDIA_SECRET?.trim();
-  return id && secret ? { id, secret } : null;
+  const pair = (idName: string, secretName: string, origin: string): MediaKeys | null => {
+    const id = env[idName]?.trim();
+    const secret = env[secretName]?.trim();
+    return id && secret ? { id, secret, origin } : null;
+  };
+  const current = pair("WW_COURSE_MEDIA_KEY_ID", "WW_COURSE_MEDIA_SECRET", COURSE_MEDIA_ORIGIN);
+  const old = pair("COURSE_MEDIA_KEY_ID", "COURSE_MEDIA_SECRET", COURSE_MEDIA_OLD_ORIGIN);
+  if (current && old) return (await opens(current)) ? current : old;
+  return current ?? old;
 }
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -31,7 +57,8 @@ const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${
 export function signedUrl(keys: MediaKeys, path: string, { method = "GET", seconds = LINK_SECONDS, now = new Date() }: { method?: "GET" | "HEAD"; seconds?: number; now?: Date } = {}): string {
   const at = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const scope = `${at.slice(0, 8)}/auto/s3/aws4_request`;
-  const host = new URL(COURSE_MEDIA_ORIGIN).host;
+  const origin = keys.origin ?? COURSE_MEDIA_ORIGIN;
+  const host = new URL(origin).host;
   const uri = `/${COURSE_MEDIA_BUCKET}/${path.split("/").map(enc).join("/")}`;
   const query = Object.entries({
     "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
@@ -45,7 +72,7 @@ export function signedUrl(keys: MediaKeys, path: string, { method = "GET", secon
   const request = [method, uri, query, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
   const toSign = ["AWS4-HMAC-SHA256", at, scope, sha(request)].join("\n");
   const key = ["auto", "s3", "aws4_request"].reduce<Buffer>((k, part) => hmac(k, part), hmac(`AWS4${keys.secret}`, at.slice(0, 8)));
-  return `${COURSE_MEDIA_ORIGIN}${uri}?${query}&X-Amz-Signature=${hmac(key, toSign).toString("hex")}`;
+  return `${origin}${uri}?${query}&X-Amz-Signature=${hmac(key, toSign).toString("hex")}`;
 }
 
 export type LessonMedia = { ok: true; url: string; captions: string | null } | { ok: false; reason: "missing" | "refused" | "unreachable" };

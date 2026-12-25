@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ORIGIN } from "../../../scripts/course-media/bucket.mjs";
+import { OLD_ORIGIN } from "../../../scripts/course-media/bucket.mjs";
 import { check, move, newOrigin } from "../../../scripts/course-media/move.mjs";
 
 const md5 = (b: Buffer) => createHash("md5").update(b).digest("hex");
@@ -61,6 +61,6 @@ describe("moving the course bucket", () => {
   it("only goes to another account", () => {
     expect(newOrigin(" 0123456789ABCDEF0123456789abcdef ")).toBe("https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com");
     expect(() => newOrigin("evil.example/#")).toThrow("Account ID");
-    expect(() => newOrigin(new URL(ORIGIN).host.split(".")[0])).toThrow("old account");
+    expect(() => newOrigin(new URL(OLD_ORIGIN).host.split(".")[0])).toThrow("old account");
   });
 });

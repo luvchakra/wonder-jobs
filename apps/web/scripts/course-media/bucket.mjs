@@ -2,7 +2,9 @@
 import { createHash, createHmac } from "node:crypto";
 
 /** The same place the app reads from (`domain/skills/courseMedia.ts`; a test keeps the two equal). */
-export const ORIGIN = "https://b894268132173e18d6dcd735bb6f7f84.r2.cloudflarestorage.com";
+export const ORIGIN = "https://8a1b11f72e8a6bcdeb33757971f4bb39.r2.cloudflarestorage.com";
+/** The account the files moved from (WJ-1410), read by move.mjs only. */
+export const OLD_ORIGIN = "https://b894268132173e18d6dcd735bb6f7f84.r2.cloudflarestorage.com";
 export const BUCKET = "skillup-courses-media-apac";
 
 const TYPES = { mp4: "video/mp4", vtt: "text/vtt", json: "application/json", pdf: "application/pdf", csv: "text/csv", txt: "text/plain", zip: "application/zip", gz: "application/gzip" };

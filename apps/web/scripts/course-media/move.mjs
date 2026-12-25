@@ -11,7 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ORIGIN, bucket } from "./bucket.mjs";
+import { OLD_ORIGIN, bucket } from "./bucket.mjs";
 
 /** The most the new bucket may hold (owner, 2026-12-25: 8 GB), inside Cloudflare's free 10 GB. */
 export const MOVE_MAX_BYTES = 8e9;
@@ -23,7 +23,7 @@ export function newOrigin(account) {
   const id = String(account ?? "").trim().toLowerCase();
   if (!/^[0-9a-f]{32}$/.test(id)) throw new Error("The Account ID must be 32 letters and digits (0-9, a-f)");
   const origin = `https://${id}.r2.cloudflarestorage.com`;
-  if (origin === ORIGIN) throw new Error("That is the old account's ID");
+  if (origin === OLD_ORIGIN) throw new Error("That is the old account's ID");
   return origin;
 }
 
@@ -90,7 +90,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const env = await platformEnv();
     const old = { id: env.COURSE_MEDIA_KEY_ID?.trim(), secret: env.COURSE_MEDIA_SECRET?.trim() };
     if (!old.id || !old.secret) throw new Error("The app's course video keys can't be read from Admin → Platform keys");
-    const r = await move(bucket(old), bucket({ id, secret }, { origin }));
+    const r = await move(bucket(old, { origin: OLD_ORIGIN }), bucket({ id, secret }, { origin }));
     say("notice", "result", `copied ${r.copied}; ${r.checked} files match in name, size, contents and headers, ${gb(r.bytes)}; ${r.extra} files only in the new bucket`);
   } catch (e) {
     say("error", "result", e.message);

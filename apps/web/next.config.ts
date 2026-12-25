@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { COURSE_MEDIA_ORIGIN } from "./src/domain/skills/courseMedia";
+import { COURSE_MEDIA_OLD_ORIGIN, COURSE_MEDIA_ORIGIN } from "./src/domain/skills/courseMedia";
 
 /**
  * Security headers on every response (OWASP Secure Headers).
@@ -35,7 +35,7 @@ function contentSecurityPolicy(): string {
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     // The private bucket holding WonderWorks' own courses (Skill Up); captions are read by the server and played from a blob.
-    "media-src": ["'self'", "blob:", COURSE_MEDIA_ORIGIN],
+    "media-src": ["'self'", "blob:", COURSE_MEDIA_ORIGIN, COURSE_MEDIA_OLD_ORIGIN],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

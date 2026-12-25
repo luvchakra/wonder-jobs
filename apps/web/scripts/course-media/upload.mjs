@@ -17,10 +17,10 @@ import { bucket } from "./bucket.mjs";
 /** `<course>/<file>`, plain characters only. */
 export const PATH = /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
 /**
- * The most this bucket may hold (owner, 2026-12-24: nothing may cost money without asking). Cloudflare stores 10 GB free for the
- * whole account, shared with the owner's other apps, whose use this job can't see. Raise it only when the owner agrees.
+ * The most this bucket may hold (owner, 2026-12-25: 8 GB; nothing may cost money without asking). Cloudflare stores 10 GB
+ * free, and the bucket is alone in WonderWorks' own account. Raise it only when the owner agrees.
  */
-export const MAX_BYTES = 3e9;
+export const MAX_BYTES = 8e9;
 const gb = (n) => `${(n / 1e9).toFixed(2)} GB`;
 const md5 = (b) => createHash("md5").update(b).digest("hex");
 
