@@ -2662,6 +2662,186 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "ux-design-basics",
+    title: "UX Design Basics",
+    area: "Design",
+    summary: "Learn how UX designers work: understand people, map a journey, design a task flow, apply usability principles and test.",
+    level: "beginner",
+    interests: ["design"],
+    skills: ["UX Design", "User Experience", "User-Centered Design", "Information Architecture", "User Flows", "Usability"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand",
+        lessons: [
+          { id: "1.1", title: "What UX design is", goal: "Explain what UX design is, how it differs from UI design, and judge if a screen is useful and usable.", seconds: 87, file: "1-1-what-ux-design-is" },
+          { id: "1.2", title: "The design process", goal: "Name the five steps of the design process, say what each one produces, and know when to go back.", seconds: 102, file: "1-2-the-design-process" },
+          { id: "1.3", title: "Learn about your users", goal: "Collect evidence about users, find the need behind a request, and write a persona from it.", seconds: 99, file: "1-3-learn-about-your-users" },
+          { id: "1.4", title: "Map the journey and define the problem", goal: "Draw a journey map, find its lowest point, and turn it into a clear design question.", seconds: 100, file: "1-4-map-the-journey-and-define-the-problem" },
+        ],
+      },
+      {
+        title: "Design and test",
+        lessons: [
+          { id: "2.1", title: "Organise content and navigation", goal: "Group content the way users expect, choose clear labels, and design a simple menu.", seconds: 98, file: "2-1-organise-content-and-navigation" },
+          { id: "2.2", title: "Design a task flow", goal: "Draw the steps and decisions in a task, remove steps that aren't needed, and plan what happens when things go wrong.", seconds: 98, file: "2-2-design-a-task-flow" },
+          { id: "2.3", title: "Usability principles", goal: "Use five usability principles to find problems on a screen and improve it.", seconds: 98, file: "2-3-usability-principles" },
+          { id: "2.4", title: "Test and improve", goal: "Run a quick usability test with five people, rate the findings, and choose the next change.", seconds: 96, file: "2-4-test-and-improve" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ux-research-and-usability-testing",
+    title: "UX Research and Usability Testing",
+    area: "Design",
+    summary: "Choose a method, plan and run interviews, surveys and usability tests, and report findings that a team acts on.",
+    level: "intermediate",
+    interests: ["design"],
+    skills: ["UX Research", "User Research", "Usability Testing", "User Interviews", "Survey Design"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan and learn",
+        lessons: [
+          { id: "1.1", title: "Choose the right method", goal: "Start with a question, and choose a research method that can answer it.", seconds: 101, file: "1-1-choose-the-right-method" },
+          { id: "1.2", title: "Plan a study and recruit", goal: "Write a one-page research plan, and recruit suitable people with a fair screener.", seconds: 100, file: "1-2-plan-a-study-and-recruit" },
+          { id: "1.3", title: "Consent and respectful research", goal: "Ask for clear consent, protect people's privacy, and know when to stop.", seconds: 102, file: "1-3-consent-and-respectful-research" },
+          { id: "1.4", title: "Run an interview", goal: "Lead an interview with open questions, follow-ups, silence and accurate notes.", seconds: 99, file: "1-4-run-an-interview" },
+        ],
+      },
+      {
+        title: "Test and report",
+        lessons: [
+          { id: "2.1", title: "Surveys that give honest answers", goal: "Write neutral survey questions, use a balanced scale, and check who didn't answer.", seconds: 103, file: "2-1-surveys-that-give-honest-answers" },
+          { id: "2.2", title: "Run a usability test", goal: "Write tasks without clues, and moderate a test without helping.", seconds: 94, file: "2-2-run-a-usability-test" },
+          { id: "2.3", title: "Analyse what you saw", goal: "Group your observations, count people, and rate severity and confidence.", seconds: 107, file: "2-3-analyse-what-you-saw" },
+          { id: "2.4", title: "Report findings people act on", goal: "Write a one-page report that links each finding to evidence, impact and a next step.", seconds: 101, file: "2-4-report-findings-people-act-on" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ui-design-basics",
+    title: "UI Design Basics",
+    area: "Design",
+    summary: "Design clear screens: hierarchy, layout, type, colour, buttons, forms and lists, shown on real-looking app screens.",
+    level: "beginner",
+    interests: ["design"],
+    skills: ["UI Design", "User Interface Design", "Visual Design", "Typography", "Responsive Design"],
+    status: "live",
+    modules: [
+      {
+        title: "Visual foundations",
+        lessons: [
+          { id: "1.1", title: "Guide the eye", goal: "Use size, weight, colour and space to show people what matters first on a screen.", seconds: 101, file: "1-1-guide-the-eye" },
+          { id: "1.2", title: "Layout, grid and spacing", goal: "Arrange a screen with columns, consistent spacing, clear groups and shared edges.", seconds: 98, file: "1-2-layout-grid-and-spacing" },
+          { id: "1.3", title: "Typography", goal: "Set up a small type scale, and make text comfortable to read.", seconds: 97, file: "1-3-typography" },
+          { id: "1.4", title: "Colour", goal: "Give each colour a role, check its contrast, and never rely on colour alone.", seconds: 104, file: "1-4-colour" },
+        ],
+      },
+      {
+        title: "Build the screen",
+        lessons: [
+          { id: "2.1", title: "Buttons and actions", goal: "Rank the actions on a screen, write clear labels, and design every button state.", seconds: 98, file: "2-1-buttons-and-actions" },
+          { id: "2.2", title: "Forms", goal: "Design a form with clear labels, suitable inputs, sensible groups and helpful errors.", seconds: 98, file: "2-2-forms" },
+          { id: "2.3", title: "Lists, cards, icons and images", goal: "Design lists that are easy to scan, clear icons and images, and useful empty, loading and error states.", seconds: 98, file: "2-3-lists-cards-icons-and-images" },
+          { id: "2.4", title: "Responsive screens and a design review", goal: "Adapt a screen from phone to desktop, make targets easy to tap, and review it with a checklist.", seconds: 100, file: "2-4-responsive-screens-and-a-design-review" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "wireframes-and-prototypes",
+    title: "Wireframes and Prototypes",
+    area: "Design",
+    summary: "Sketch ideas, wireframe every state, choose patterns, and build a clickable prototype that you can test.",
+    level: "beginner",
+    interests: ["design"],
+    skills: ["Wireframing", "Prototyping", "Interaction Design", "UX Writing", "UX Design"],
+    status: "live",
+    modules: [
+      {
+        title: "Sketch and structure",
+        lessons: [
+          { id: "1.1", title: "Why wireframe", goal: "Choose the right level of fidelity for a question, and explain why early changes cost less.", seconds: 98, file: "1-1-why-wireframe" },
+          { id: "1.2", title: "Sketch many ideas quickly", goal: "Sketch six ideas in ten minutes, score them against criteria, and combine the best parts.", seconds: 96, file: "1-2-sketch-many-ideas-quickly" },
+          { id: "1.3", title: "From flow to wireframes", goal: "Turn a task flow into a screen list, rank the content, and draw a wireframe from it.", seconds: 100, file: "1-3-from-flow-to-wireframes" },
+          { id: "1.4", title: "Wireframe every state", goal: "Draw the loading, empty, error, success and offline states, and test a layout with long content.", seconds: 99, file: "1-4-wireframe-every-state" },
+        ],
+      },
+      {
+        title: "Make it interactive",
+        lessons: [
+          { id: "2.1", title: "Common patterns", goal: "Choose between tabs, search and filter, list and detail, and steps, and say why the pattern fits.", seconds: 101, file: "2-1-common-patterns" },
+          { id: "2.2", title: "Interaction and feedback", goal: "Describe an interaction as trigger, rule and feedback, and choose between undo and confirmation.", seconds: 106, file: "2-2-interaction-and-feedback" },
+          { id: "2.3", title: "Build a clickable prototype", goal: "Plan and build a prototype of one task, with realistic content and honest labels.", seconds: 101, file: "2-3-build-a-clickable-prototype" },
+          { id: "2.4", title: "Words on the screen, then test", goal: "Write clear buttons, errors and empty states, then walk through the prototype and log each change.", seconds: 100, file: "2-4-words-on-the-screen-then-test" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "accessible-design",
+    title: "Accessible Design",
+    area: "Design",
+    summary: "Design for people with different abilities: contrast, structure, alt text, keyboard, touch, forms and accessibility checks with WCAG 2.2.",
+    level: "intermediate",
+    interests: ["design", "development"],
+    skills: ["Accessibility", "Web Accessibility", "WCAG", "Inclusive Design", "UX Design"],
+    status: "live",
+    modules: [
+      {
+        title: "See, read and understand",
+        lessons: [
+          { id: "1.1", title: "Who accessibility helps", goal: "Explain who accessible design helps, and describe the principles and levels of WCAG 2.2.", seconds: 118, file: "1-1-who-accessibility-helps" },
+          { id: "1.2", title: "Colour and contrast", goal: "Check text and interface parts against the WCAG 2.2 contrast minimums, and stop relying on colour alone.", seconds: 115, file: "1-2-colour-and-contrast" },
+          { id: "1.3", title: "Text and structure", goal: "Plan headings, reading order, text that enlarges and clear wording for a screen.", seconds: 114, file: "1-3-text-and-structure" },
+          { id: "1.4", title: "Images, video and sound", goal: "Write alternative text by purpose, and plan captions, transcripts and audio description.", seconds: 125, file: "1-4-images-video-and-sound" },
+        ],
+      },
+      {
+        title: "Operate and check",
+        lessons: [
+          { id: "2.1", title: "Keyboard and focus", goal: "Design a logical focus order, a visible focus indicator and dialogs that work from a keyboard.", seconds: 114, file: "2-1-keyboard-and-focus" },
+          { id: "2.2", title: "Touch, time and movement", goal: "Size and space targets, replace drag-only actions, and give people control of time and motion.", seconds: 132, file: "2-2-touch-time-and-movement" },
+          { id: "2.3", title: "Accessible forms and messages", goal: "Design labels, instructions, errors and status messages that everyone can notice and understand.", seconds: 116, file: "2-3-accessible-forms-and-messages" },
+          { id: "2.4", title: "Test accessibility", goal: "Combine automated checks, manual passes and sessions with disabled people, then write a fix list.", seconds: 115, file: "2-4-test-accessibility" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "product-design-in-practice",
+    title: "Product Design in Practice",
+    area: "Design",
+    summary: "Work as a product designer: frame the bet, decide between options, use a design system, hand over, measure and present your work.",
+    level: "intermediate",
+    interests: ["design", "management"],
+    skills: ["Product Design", "Design Systems", "Design Thinking", "Design Handoff", "UX Design"],
+    status: "live",
+    modules: [
+      {
+        title: "Design with a team",
+        lessons: [
+          { id: "1.1", title: "What product designers do", goal: "Explain how a product designer balances a user need, a business goal and what can be built.", seconds: 101, file: "1-1-what-product-designers-do" },
+          { id: "1.2", title: "Frame the bet", goal: "Write a short design brief and a bet, and test the riskiest assumption first.", seconds: 102, file: "1-2-frame-the-bet" },
+          { id: "1.3", title: "Explore and decide", goal: "Compare options in a trade-off table, record the decision and run a useful design critique.", seconds: 99, file: "1-3-explore-and-decide" },
+          { id: "1.4", title: "Design systems", goal: "Use tokens, components and variants, and decide when to add or change one.", seconds: 103, file: "1-4-design-systems" },
+        ],
+      },
+      {
+        title: "Deliver and show your work",
+        lessons: [
+          { id: "2.1", title: "Hand over to engineers", goal: "Give engineers the specs, states, edge cases, text and checks that they need.", seconds: 101, file: "2-1-hand-over-to-engineers" },
+          { id: "2.2", title: "Measure a design", goal: "Measure task success, time and errors, read a funnel, and compare two designs fairly.", seconds: 107, file: "2-2-measure-a-design" },
+          { id: "2.3", title: "Improve after launch", goal: "Sort feedback into themes, choose what to fix first, and manage design debt.", seconds: 108, file: "2-3-improve-after-launch" },
+          { id: "2.4", title: "Portfolio and interviews", goal: "Write an honest case study, protect confidential work, and discuss a design in an interview.", seconds: 100, file: "2-4-portfolio-and-interviews" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "digital-marketing-basics",
     title: "Digital Marketing Basics",
     area: "Digital marketing",

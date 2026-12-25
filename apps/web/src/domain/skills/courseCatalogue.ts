@@ -23,6 +23,7 @@ export const INTERESTS: { id: InterestId; label: string; /** Words in a headline
   { id: "management", label: "Management and leadership", words: ["team lead", "team leader", "people manager", "leadership", "project management", "product management", "project manager", "program manager", "scrum", "agile", "product manager", "product owner"] },
   { id: "communication", label: "Communication", words: ["communication", "writing", "presentation", "public speaking", "negotiation", "interview", "english"] },
   { id: "sap", label: "SAP and ERP", words: ["sap", "erp", "s/4hana", "s4hana", "abap", "fico"] },
+  { id: "design", label: "UX and product design", words: ["ux", "ui/ux", "ui ux", "ux/ui", "user experience", "ui design", "ui designer", "ux designer", "product design", "product designer", "interaction design", "interaction designer", "user research", "ux researcher", "usability", "accessibility"] },
   { id: "operations", label: "Business operations", words: ["operations", "process", "admin", "project management", "business analyst"] },
 ];
 const INTEREST = new Map(INTERESTS.map((i) => [i.id, i]));

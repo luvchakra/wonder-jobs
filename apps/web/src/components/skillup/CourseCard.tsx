@@ -21,6 +21,7 @@ const COVERS: Record<string, string> = {
   Leadership: "from-[#1e293b] via-[#334155] to-[#1e3a8a]",
   Finance: "from-[#365314] via-[#3f6212] to-[#854d0e]",
   "Digital marketing": "from-[#701a75] via-[#a21caf] to-[#be123c]",
+  Design: "from-[#4c1d95] via-[#a21c5b] to-[#c2410c]",
   Data: "from-[#065f46] via-[#047857] to-[#0f766e]",
   "AI at work": "from-[#9d174d] via-[#be185d] to-[#9a3412]",
 };
