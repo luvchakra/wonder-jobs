@@ -113,7 +113,7 @@ describe("help assistant retrieval", () => {
     ["wonder found nothing what now", "troubleshooting", "Wonder found nothing. What now?"],
     ["how do I contact someone", "troubleshooting", "How do I contact someone about a problem?"],
     ["does the helper press next on the employer form", "apply-with-wonder", "Does the helper press buttons on the employer's form?"],
-    ["the browser helper isn't installed", "apply-with-wonder", "The Apply page says the browser helper isn't installed."],
+    ["the browser helper isn't installed", "apply-with-wonder", "The browser helper isn't installed. How do I set it up?"],
     ["can I apply from my phone", "apply-with-wonder", "Can I apply from my phone?"],
     ["where does wonder use ai", "ai", "Where does Wonder use AI, and what does it never decide?"],
     ["does ai decide which jobs I see", "jobs", "Does AI decide which jobs I see?"],

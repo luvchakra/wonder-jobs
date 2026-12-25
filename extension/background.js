@@ -117,6 +117,13 @@ async function writeSessions(all) {
   await chrome.storage.local.set({ [SESSIONS_KEY]: all });
 }
 
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+};
 const hostMatches = (host, domain) => host === domain || host.endsWith(`.${domain}`);
 
 /**
@@ -135,6 +142,23 @@ async function bindTab(tabId, sessionId) {
   all[tabId] = sessionId;
   await chrome.storage.session.set({ [TABS_KEY]: all }).catch(() => undefined);
 }
+
+/**
+ * Jobs listed on a job board: the application opens the board, and the candidate's own press of Apply there leads to
+ * the employer's form, often in a new tab. The tab WonderWorks opened belongs to the application, and so does a tab
+ * opened from it, until the form is found. Only tab numbers are kept, for as long as the browser is open; no address is read.
+ */
+chrome.tabs.onCreated.addListener(async (tab) => {
+  if (tab.id == null || tab.openerTabId == null) return;
+  const bound = await tabSession(tab.openerTabId);
+  if (bound && (await readSessions())[bound]?.board) await bindTab(tab.id, bound);
+});
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const all = (await chrome.storage.session.get(TABS_KEY).catch(() => ({})))[TABS_KEY] ?? {};
+  if (!(tabId in all)) return;
+  delete all[tabId];
+  await chrome.storage.session.set({ [TABS_KEY]: all }).catch(() => undefined);
+});
 
 /** The paired session whose destination (or a related / approved host) this page is on. */
 async function sessionFor(url) {
@@ -184,7 +208,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (granted) await injectInto(tabId);
 });
 
-async function jobsApplyCall({ sessionId, path, method = "GET", body }) {
+async function jobsApplyCall({ sessionId, path, method = "GET", body }, sender) {
   if (typeof path !== "string" || !JOBSAPPLY_PATHS.test(path)) return { error: "not_allowed" };
   const all = await readSessions();
   const s = all[sessionId];
@@ -204,7 +228,18 @@ async function jobsApplyCall({ sessionId, path, method = "GET", body }) {
   const data = await res.json().catch(() => null);
   if (!res.ok) return { error: "request_failed", status: res.status, data };
   if (data?.approvedDomains && all[sessionId]) {
-    all[sessionId].approvedDomains = data.approvedDomains;
+    const known = all[sessionId];
+    known.approvedDomains = data.approvedDomains;
+    if (known.board && data.destination && data.destination.type !== "aggregator") {
+      // The board led to the employer's form: that is the application now, in this tab alone. The board itself, and
+      // a careers page that only frames the form, are left alone rather than reported as somewhere unexpected.
+      const around = sender?.frameId && sender.tab?.url ? hostOf(sender.tab.url) : null;
+      known.aside = [known.domain, ...(known.relatedDomains ?? []), ...(around ? [around] : [])].filter((h) => !hostMatches(data.destination.domain, h));
+      known.domain = data.destination.domain;
+      known.relatedDomains = data.destination.relatedDomains ?? [];
+      known.board = false;
+      await chrome.storage.session.set({ [TABS_KEY]: sender?.tab?.id != null ? { [sender.tab.id]: sessionId } : {} }).catch(() => undefined);
+    }
     await writeSessions(all);
   }
   return { data };
@@ -349,13 +384,21 @@ const handlers = {
   async jobsApplyPair({ origin, sessionId, token, expiresAt, destination }) {
     if (!origin || !sessionId || !token || !destination?.domain) return { ok: false };
     const all = await readSessions();
-    all[sessionId] = { origin, sessionId, token, expiresAt, domain: destination.domain, relatedDomains: destination.relatedDomains ?? [], approvedDomains: [], pairedAt: Date.now() };
+    all[sessionId] = { origin, sessionId, token, expiresAt, domain: destination.domain, relatedDomains: destination.relatedDomains ?? [], board: destination.type === "aggregator", aside: all[sessionId]?.aside ?? [], approvedDomains: [], pairedAt: Date.now() };
     await writeSessions(all);
     // A tab already on the destination (opened before pairing finished) picks the session up now.
     const tabs = await chrome.tabs.query({});
     for (const t of tabs) {
       if (t.id && t.url && (await sessionFor(t.url))?.sessionId === sessionId) chrome.tabs.sendMessage(t.id, { type: "jobsApplyPaired", sessionId }).catch(() => injectInto(t.id));
     }
+    return { ok: true };
+  },
+  /** From the bridge: WonderWorks just opened this application's page. For a job board, remember which tab that is. */
+  async jobsApplyOpened({ sessionId }, sender) {
+    if (sender?.tab?.id == null || !(await readSessions())[sessionId]?.board) return { ok: false };
+    const opened = (await chrome.tabs.query({})).filter((t) => t.openerTabId === sender.tab.id).sort((a, b) => Number(b.active) - Number(a.active) || b.id - a.id)[0];
+    if (!opened) return { ok: false };
+    await bindTab(opened.id, sessionId);
     return { ok: true };
   },
   async jobsApplyFor({ url }, sender) {
@@ -367,8 +410,12 @@ const handlers = {
     }
     // Same tab, different host: the application moved somewhere unexpected.
     const bound = tabId != null ? await tabSession(tabId) : null;
-    if (bound && (await readSessions())[bound]) return { sessionId: bound, offDestination: true };
-    return null;
+    const known = bound ? (await readSessions())[bound] : null;
+    if (!known) return null;
+    // Opened from a job board: this may be the employer's form its Apply link leads to.
+    if (known.board) return { sessionId: bound, board: true };
+    if ((known.aside ?? []).some((h) => hostMatches(hostOf(url) ?? "", h))) return null;
+    return { sessionId: bound, offDestination: true };
   },
   jobsApplyCall,
   /**

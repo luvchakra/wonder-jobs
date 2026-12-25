@@ -44,7 +44,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 
 /** Strong matches the candidate hasn't rejected or started a pack for, best first. */
-function openStrongMatches(ctx: WonderContext): CanonicalJob[] {
+export function openStrongMatches(ctx: WonderContext): CanonicalJob[] {
   const withPack = new Set(Object.values(ctx.applications).map((a) => a.jobId));
   return ctx.jobsOrder
     .map((id) => ctx.jobs[id])

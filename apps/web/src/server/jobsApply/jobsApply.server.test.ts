@@ -310,6 +310,44 @@ describe("JobsApply server", () => {
     expect(ok.body).toMatchObject({ session: { approvedDomains: ["login-example-careers.xyz"] } });
   });
 
+  it("WJ-1551 a job board's Apply link, followed by the candidate, becomes the destination: filled, never submitted for them", async () => {
+    const t = tenant();
+    const board = { ...job(), applyUrl: "https://himalayas.app/companies/example/jobs/1", companyDomain: undefined, onEmployerSite: false, lake: undefined };
+    const c = await svc.create(t, { job: board, pack: pack(), mode: "fill", submit: "on" });
+    const id = (c.body as { session: JobsApplySession }).session.id;
+    await svc.act(t, id, "start", {});
+    const minted = (await svc.act(t, id, "token", {})).body as { token: string; destination: { type: string } };
+    expect(minted.destination.type).toBe("aggregator");
+    const follow = async (url: string) => (await svc.helperEvents(await helper(minted.token), { events: [{ type: "LISTING_FOLLOWED", url, by: "helper" }] })).body;
+    // A sign-in provider, or the board again, is not the employer: nothing changes and nothing is reported as failed.
+    for (const url of ["https://accounts.google.com/signin", "https://www.linkedin.com/jobs/1"]) {
+      const same = await follow(url);
+      expect(same).toMatchObject({ destination: { domain: "himalayas.app", type: "aggregator" } });
+      expect((same as { failure?: string }).failure).toBeUndefined();
+    }
+    expect(await follow("https://boards.greenhouse.io/example/jobs/1")).toMatchObject({ destination: { type: "ats" }, status: "OPENING" });
+    // Only once: a later page can't take the application over.
+    expect(await follow("https://evil.example/apply")).toMatchObject({ destination: { type: "ats" } });
+    // "Submit for me: Always" is on, every answer is there, and still the candidate presses Submit.
+    const simple = { ...form(), fields: form().fields.filter((f) => f.id === "first_name") };
+    await svc.helperInspect(await helper(minted.token), simple);
+    const plan = (await svc.helperFillPlan(await helper(minted.token), { host: "boards.greenhouse.io", clicked: true })).body;
+    expect(plan).toMatchObject({ allowed: true, submit: false });
+    // Another account can't reach the session.
+    expect((await svc.get(tenant(), id)).status).toBe(404);
+  });
+
+  it("WJ-1551 a guided session remembers whether the candidate chose it", async () => {
+    const t = tenant();
+    const made = async (guidedChosen?: boolean) => (await svc.create(t, { job: job(), pack: pack(), mode: "guided", startOver: true, ...(guidedChosen ? { guidedChosen } : {}) })).body as { session: JobsApplySession };
+    expect((await made()).session.guidedChosen).toBeUndefined();
+    const chosen = (await made(true)).session;
+    expect(chosen.guidedChosen).toBe(true);
+    expect((await svc.act(t, chosen.id, "mode", { mode: "fill" })).body).toMatchObject({ session: { mode: "fill" } });
+    const back = (await svc.act(t, chosen.id, "mode", { mode: "guided" })).body as { session: JobsApplySession };
+    expect(back.session.guidedChosen).toBe(true);
+  });
+
   it("SEC-012 CSRF: a cross-site or non-JSON write is refused", () => {
     const mk = (headers: Record<string, string>) => new Request("https://works.wonderapps.biz/api/jobs-apply/sessions", { method: "POST", headers: { host: "works.wonderapps.biz", ...headers } });
     expect(http.sameOrigin(mk({ origin: "https://works.wonderapps.biz", "content-type": "application/json" }))).toBe(true);
