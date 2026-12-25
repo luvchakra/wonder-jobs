@@ -30,6 +30,10 @@ export function sign(keys, method, path, { query = {}, seconds = 600, now = new 
 const unxml = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&");
 const tag = (xml, name) => { const m = xml.match(new RegExp(`<${name}>([^<]*)</${name}>`)); return m ? unxml(m[1]) : null; };
 
+/** What a browser is told about a file, which a copy must keep. */
+const SERVED = ["content-type", "cache-control", "content-disposition", "content-language"];
+const servedWith = (r) => Object.fromEntries(SERVED.map((h) => [h, r.headers.get(h)]).filter(([, v]) => v));
+
 export function bucket(keys, { origin = ORIGIN, fetch: get = fetch, wait = 1500 } = {}) {
   /** Tries again when the network or the store fails; an answer such as "refused" is final. */
   async function ask(method, path, { query, headers, body } = {}) {
@@ -58,12 +62,21 @@ export function bucket(keys, { origin = ORIGIN, fetch: get = fetch, wait = 1500 
         if (!token) return all;
       }
     },
+    /** One file with the headers it is served with. */
+    async get(path) {
+      const r = must(await ask("GET", path), path);
+      return { data: Buffer.from(await r.arrayBuffer()), headers: servedWith(r) };
+    },
+    async head(path) {
+      const r = must(await ask("HEAD", path), path);
+      return { size: Number(r.headers.get("content-length")), headers: servedWith(r) };
+    },
     async read(path) {
       return Buffer.from(await must(await ask("GET", path), path).arrayBuffer());
     },
     /** Without `replace`, the bucket itself refuses a path that already holds a file. */
-    async put(path, data, { replace = false } = {}) {
-      must(await ask("PUT", path, { body: data, headers: { "content-type": typeOf(path), ...(replace ? {} : { "if-none-match": "*" }) } }), path);
+    async put(path, data, { replace = false, headers = {} } = {}) {
+      must(await ask("PUT", path, { body: data, headers: { "content-type": typeOf(path), ...headers, ...(replace ? {} : { "if-none-match": "*" }) } }), path);
     },
   };
 }

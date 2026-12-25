@@ -85,6 +85,9 @@ export const PLATFORM_KEYS: PlatformKeySpec[] = [
   { group: "runner", name: "GITHUB_DISPATCH_TOKEN", label: "GitHub token for the collection runner", usedBy: "Lets Import now and Import this module start the collection on GitHub Actions. A fine-grained token with Actions: read and write on this repository, nothing else", signup: "https://github.com/settings/personal-access-tokens/new", free: true },
   { group: "courses", name: "COURSE_MEDIA_KEY_ID", label: "R2 access key ID", usedBy: "Playing Skill Up's course videos from the private Cloudflare bucket skillup-courses-media-apac. Create an R2 API token with Object Read only, for that bucket alone", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
   { group: "courses", name: "COURSE_MEDIA_SECRET", label: "R2 secret access key", usedBy: "With the R2 access key ID. Members see the live courses once both are set", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
+  // WJ-1410: the same bucket in WonderWorks' own Cloudflare account. Kept beside the two above until the move is done, so lessons never stop.
+  { group: "courses", name: "WW_COURSE_MEDIA_KEY_ID", label: "New account: R2 access key ID", usedBy: "Playing Skill Up's course videos once they have moved to WonderWorks' own Cloudflare account. Create it in that account, with Object Read only, for the bucket skillup-courses-media-apac alone. Leave the two keys above as they are", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
+  { group: "courses", name: "WW_COURSE_MEDIA_SECRET", label: "New account: R2 secret access key", usedBy: "With the new account's R2 access key ID", signup: "https://dash.cloudflare.com/?to=/:account/r2/api-tokens", free: true },
 ];
 
 const NAMES = new Set(PLATFORM_KEYS.map((k) => k.name));
