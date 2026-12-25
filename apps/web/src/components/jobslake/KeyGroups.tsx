@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Loader2, Play, Search, Square, X } from "lucide-react";
 import type { PlatformKeyStatus } from "@/server/jobslake/platformKeys";
 import type { KeyNote } from "@/server/jobslake/keyNotes";
+import { runSummary } from "@/domain/jobslake/keyRunSummary";
 import type { KeyFamily, KeyRun } from "@/server/jobslake/keyRuns";
 import { Button } from "@/components/common/Button";
 import { Input, Textarea } from "@/components/common/Input";
@@ -177,11 +178,9 @@ function RunLine({ f, run }: { f: KeyFamily; run?: KeyRun }) {
         {run.stopRequested ? "Stopping" : "Running"}: {done} of {run.items.length} sources done · {found} listings so far
       </span>
     );
-  const label = run.status === "stopped" ? "Stopped" : run.status === "failed" ? "Failed" : "Last run";
   return (
-    <span className={`block text-[11.5px] ${run.status === "failed" ? "text-danger-600" : "text-ink-3"}`} title={failed.map((i) => `${i.name}: ${i.message ?? "failed"}`).join("\n") || undefined}>
-      {label} {ago(run.finishedAt ?? run.startedAt)}: {found} listings from {run.items.filter((i) => i.status === "ok" || i.status === "empty").length} of {run.items.length} sources
-      {failed.length ? ` · ${failed.length} failed (${failed[0].message ?? "error"})` : ""}
+    <span className={`block text-[11.5px] ${failed.length ? "text-danger-600" : found ? "text-ink-3" : "text-warning-600"}`} title={failed.map((i) => `${i.name}: ${i.message ?? "failed"}`).join("\n") || undefined}>
+      {runSummary(run, ago(run.finishedAt ?? run.startedAt))}
     </span>
   );
 }

@@ -53,6 +53,25 @@ describe("Test on Admin → Keys", () => {
     expect(r.message).not.toContain("jk-secret");
   });
 
+  it("says in plain words when the provider's address is gone, it's in trouble, or the account isn't subscribed (WJ-1520)", async () => {
+    await setPlatformKey("TICKETMASTER_API_KEY", "tm-1");
+    const answer = (status: number, message: string) => vi.fn(async () => new Response(JSON.stringify({ message }), { status })) as unknown as typeof fetch;
+    const gone = await testPlatformKey("TICKETMASTER_API_KEY", answer(404, "Endpoint '/search' does not exist"));
+    expect(gone.ok).toBe(false);
+    expect(gone.message).toMatch(/no longer exists at the provider \(404\).*key isn't the problem.*does not exist/);
+    expect((await testPlatformKey("TICKETMASTER_API_KEY", answer(503, ""))).message).toMatch(/having trouble \(503\)/);
+    expect((await testPlatformKey("TICKETMASTER_API_KEY", answer(403, "You are not subscribed to this API."))).message).toMatch(/isn't subscribed.*free plan/);
+  });
+
+  it("counts JSearch's Test against its caps, and asks nothing once they're spent", async () => {
+    vi.stubEnv("JSEARCH_API_KEY", "jk");
+    vi.stubEnv("JSEARCH_DAILY_MAX", "0");
+    const f = reply(200);
+    const r = await testPlatformKey("JSEARCH_API_KEY", f);
+    expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/^Not tested: Daily limit reached/) });
+    expect(f).not.toHaveBeenCalled();
+  });
+
   it("says Unavailable when the provider can't be reached", async () => {
     await setPlatformKey("JOOBLE_API_KEY", "jb-1234");
     const down = vi.fn(async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch;
