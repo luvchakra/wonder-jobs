@@ -19,6 +19,7 @@ import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
 import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
+import { FEATURE_TINTS } from "@/wonderworks/brand/tiles";
 import { useSecondLayout, useUi } from "@/lib/ui";
 
 /** The bottom bar: the module's four places with Skill Up between them, nothing else. Each place's own pages are tabs at its top (or rows
@@ -124,8 +125,8 @@ export function MobileNav() {
       key: "ask",
       label: ASK_TAB.label,
       node: (
-        <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} className={cn("border border-line bg-surface text-brand-600", round)}>
-          <ASK_TAB.icon className="size-6" aria-hidden />
+        <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} className={cn("border border-line bg-surface", round)}>
+          <ASK_TAB.icon className={cn("size-6", FEATURE_TINTS.ask.icon)} aria-hidden />
         </Link>
       ),
     },
@@ -179,8 +180,8 @@ export function MobileNav() {
         <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-2.5 md:hidden">
           <ToTop />
           {!askHidden(pathname) && (
-            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={ASK_TAB.label} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-brand-200 bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-brand-700 shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">
-              <ASK_TAB.icon className="size-5" aria-hidden />
+            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={ASK_TAB.label} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-[#fcd34d] bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-ink shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">
+              <ASK_TAB.icon className={cn("size-5", FEATURE_TINTS.ask.icon)} aria-hidden />
               Ask
             </Link>
           )}
