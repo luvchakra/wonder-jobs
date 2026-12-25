@@ -23,7 +23,6 @@ export function renderLoadAlert(w: Pick<LoadWatch, "name" | "sourceId">, o: Outc
   const line = o.kind === "loaded" ? `Its listings are in Find now, and its test passed with ${o.valid.toLocaleString("en")} valid listings.` : `${o.reason.replace(/\.?$/, ".")} ${o.final ? "Sources → Import shows where it stands." : "It's tried again on its next collection, and you'll hear if that works."}`;
   const mail = renderEmailLayout({
     origin,
-    preheader: line,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 12px">${escapeHtml(head)}</div>
 <div style="font-size:14px;line-height:1.55;margin:0 0 14px">${escapeHtml(line)}</div>
 <div style="font-size:14px"><a href="${escapeHtml(link)}" style="color:${EMAIL_COLORS.brand600}">Open the source</a></div>`,

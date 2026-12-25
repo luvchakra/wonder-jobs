@@ -303,7 +303,6 @@ export async function alertTeam(r: Filed, now = Date.now()): Promise<boolean> {
   const line = `Someone reported a ${what} in ${where}.`;
   const mail = renderEmailLayout({
     origin,
-    preheader: line,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 12px">A report to review</div>
 <div style="font-size:14px;margin:0 0 14px">${escapeHtml(line)}</div>
 <div style="font-size:14px"><a href="${escapeHtml(link)}" style="color:${EMAIL_COLORS.brand600}">Open Moderation</a></div>`,

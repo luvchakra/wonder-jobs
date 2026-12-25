@@ -57,7 +57,6 @@ export function receiptEmail(r: CourseReceipt, firstName?: string): { subject: s
   ];
   const mail = renderEmailLayout({
     origin,
-    preheader: `${r.course}, ${receiptDay(r.paidAt)}`,
     bodyHtml: `<p style="margin:0 0 10px">${escapeHtml(hi)}</p><p style="margin:0 0 16px">${escapeHtml(said)}</p>${test ? `<p style="margin:0 0 16px;font-weight:700">${test}</p>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border-top:1px solid ${C.line}">${rows.map((x) => `<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid ${C.line};font-size:14px;color:${C.muted};vertical-align:top">${escapeHtml(x.label)}</td><td align="right" style="padding:8px 0;border-bottom:1px solid ${C.line};font-size:14px;word-break:break-word${x.label === "Total paid" ? ";font-weight:700" : ""}">${escapeHtml(x.amount)}</td></tr>`).join("")}</table>
 <p style="margin:0 0 16px"><a href="${escapeHtml(link)}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:${C.brand600};color:#ffffff;text-decoration:none;font-weight:600">Open receipt</a></p><p style="margin:0;font-size:13px;color:${C.muted}">${escapeHtml(RECEIPT_NOTE)}</p>`,

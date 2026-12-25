@@ -238,7 +238,6 @@ export async function requestVerificationReview(s: Session, orgId: string, note:
   const text = note.trim().slice(0, 2000);
   const mail = renderEmailLayout({
     origin: siteUrl().origin,
-    preheader: `${org.name} asks to be verified`,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 10px">Company verification request</div><p style="margin:0 0 6px"><b>${escapeHtml(org.name)}</b> · ${escapeHtml(org.website ?? "")}</p><p style="margin:0 0 6px">Requested by ${escapeHtml(s.email ?? "an Owner without an email")}</p>${text ? `<p style="margin:0 0 6px;white-space:pre-wrap">${escapeHtml(text)}</p>` : ""}<p style="margin:12px 0 0"><a href="${escapeHtml(new URL("/platform/companies", siteUrl().origin).toString())}">Review it in Platform → Companies</a></p>`,
     bodyText: [`Company verification request`, `${org.name} · ${org.website ?? ""}`, `Requested by ${s.email ?? "an Owner without an email"}`, text, `Review it: ${new URL("/platform/companies", siteUrl().origin)}`].filter(Boolean).join("\n\n"),
     reason: "You're getting this because this address receives WonderWorks operator messages.",
@@ -268,7 +267,6 @@ export async function setCompanyVerified(orgId: string, verified: boolean): Prom
   const owners = (await members().find({ org_id: orgId, role: "owner" })).flatMap((m) => (m.email ? [m.email] : []));
   const mail = renderEmailLayout({
     origin: siteUrl().origin,
-    preheader: `${org.name} is verified on WonderWorks`,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 10px">${escapeHtml(org.name)} is verified</div><p style="margin:0">Your open jobs no longer carry the unverified-employer note, so job seekers can apply with confidence.</p>`,
     bodyText: `${org.name} is verified\n\nYour open jobs no longer carry the unverified-employer note, so job seekers can apply with confidence.`,
     reason: "You're getting this because you're an Owner of this hiring workspace on WonderWorks.",
@@ -316,7 +314,6 @@ export function inviteEmail(orgName: string, role: OrgRole, inviter?: string): {
   const line = `${who} to join ${orgName}'s hiring workspace on WonderWorks as ${ORG_ROLE_LABEL[role]}. Sign in with this email address to accept.`;
   return renderEmailLayout({
     origin,
-    preheader: `Join ${orgName} on WonderWorks`,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 10px">Join ${escapeHtml(orgName)} on WonderWorks</div><p style="margin:0 0 16px">${escapeHtml(line)}</p><p style="margin:0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:${EMAIL_COLORS.brand600};color:#ffffff;text-decoration:none;font-weight:600">Open invitation</a></p>`,
     bodyText: [`Join ${orgName} on WonderWorks`, line, `Open invitation: ${link}`].join("\n\n"),
     reason: "You're getting this because someone invited this address to a hiring workspace on WonderWorks. Ignore it if you don't want to join.",
