@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WonderWorks helper",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Scores and saves jobs you view, and fills applications and other forms with your own details. Submits only if you allow it.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -56,6 +56,7 @@
         "https://*.myworkdayjobs.com/*"
       ],
       "js": [
+        "content/brand.js",
         "content/autofill.js"
       ],
       "run_at": "document_idle",

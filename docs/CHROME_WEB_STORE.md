@@ -15,7 +15,7 @@ upload and submit an update (*publish* is off unless ticked).
 | Narrowest permissions, no unused ones | Manifest; `extension.test.ts` holds the list |
 | No remote code, no obfuscation | All scripts ship in the package as written; the server returns data only |
 | One narrow purpose | The single-purpose text below |
-| No new data without a new agreement | 0.5.1 follows a job board by tab number, kept on the device only while the browser is open; the answers below stay true |
+| No new data without a new agreement | 0.5.2 (the one to upload) also reads the name and colour the site uses, which say nothing about anyone; it follows a job board by tab number, kept on the device only while the browser is open; the answers below stay true |
 | Working links | `works.wonderapps.biz` only; `jobs.wonderapps.biz` no longer answers |
 
 ## One-time setup (owner)

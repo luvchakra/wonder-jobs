@@ -502,7 +502,8 @@
       el.setAttribute(MARK, m.status);
       el.style.outline = `2px solid ${color}`;
       el.style.outlineOffset = "2px";
-      el.title = m.status === "needs_you" ? (m.classification === "human-only" ? "WonderWorks: only you can answer this" : "WonderWorks: needs you") : m.status === "filled" ? "Filled by WonderWorks from your profile" : "WonderWorks couldn't fill this";
+      const says = m.status === "needs_you" ? (m.classification === "human-only" ? "WonderWorks: only you can answer this" : "WonderWorks: needs you") : m.status === "filled" ? "Filled by WonderWorks from your profile" : "WonderWorks couldn't fill this";
+      el.title = globalThis.wjBrand?.words(says) ?? says;
     }
   }
 
@@ -520,8 +521,8 @@
     root.innerHTML = `
       <style>
         * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-        .pill { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:999px; padding:10px 16px; background:#6d4cf5; color:#fff; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 6px 20px rgba(17,24,39,.25); }
-        .pill:hover { background:#5b3ae0; } .pill[disabled] { opacity:.6; cursor:default; }
+        .pill { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:999px; padding:10px 16px; background:var(--wj-brand, #6d4cf5); color:#fff; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 6px 20px rgba(17,24,39,.25); }
+        .pill:hover { background:color-mix(in srgb, var(--wj-brand, #6d4cf5) 88%, #000); } .pill[disabled] { opacity:.6; cursor:default; }
         .ghost { background:#fff; color:#374151; border:1px solid #d1d5db; box-shadow:none; }
         .ghost:hover { background:#f9fafb; }
         .card { width:340px; max-width:calc(100vw - 32px); max-height:calc(100vh - 32px); overflow:auto; background:#fff; color:#111827; border-radius:16px; box-shadow:0 12px 40px rgba(17,24,39,.28); padding:14px; font-size:13px; line-height:1.45; }
@@ -533,9 +534,10 @@
         .box { margin-top:10px; padding:10px; border-radius:12px; background:#fef3c7; }
         .box.bad { background:#fee2e2; color:#111827; }
         .close { border:0; background:transparent; color:#6b7280; cursor:pointer; font-size:18px; line-height:1; }
-        .bar { height:6px; border-radius:99px; background:#eef2ff; overflow:hidden; margin-top:8px; } .bar > div { height:100%; background:#6d4cf5; }
+        .bar { height:6px; border-radius:99px; background:#eef2ff; overflow:hidden; margin-top:8px; } .bar > div { height:100%; background:var(--wj-brand, #6d4cf5); }
       </style>
       <div id="slot"></div>`;
+    globalThis.wjBrand?.follow(root);
     document.documentElement.appendChild(host);
     return root;
   }

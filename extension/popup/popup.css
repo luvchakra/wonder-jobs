@@ -66,11 +66,11 @@ dd {
   cursor: pointer;
 }
 .primary {
-  background: #6d4cf5;
+  background: var(--wj-brand, #6d4cf5);
   color: #fff;
 }
 .primary:hover {
-  background: #5b3ae0;
+  background: color-mix(in srgb, var(--wj-brand, #6d4cf5) 88%, #000);
 }
 .ghost {
   margin-top: 6px;
@@ -89,7 +89,7 @@ footer {
   border-top: 1px solid #e5e7eb;
 }
 footer a {
-  color: #6d4cf5;
+  color: var(--wj-brand, #6d4cf5);
   font-size: 12px;
   text-decoration: none;
 }

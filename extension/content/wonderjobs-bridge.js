@@ -10,9 +10,19 @@
  */
 const helperAgreed = async () => !!(await chrome.runtime.sendMessage({ type: "agreement" }).catch(() => null))?.ok;
 
+/** The name and colour WonderWorks is using now, for the helper's own panels (content/brand.js). Public, about nobody. */
+async function keepBrand() {
+  const res = await fetch(`${location.origin}/api/brand`);
+  if (!res.ok) return;
+  const { name, assistant, color } = await res.json();
+  const word = (v) => (typeof v === "string" ? v.replace(/[<>]/g, "").slice(0, 30) : undefined);
+  await chrome.storage.local.set({ "wj.brand": { name: word(name), assistant: word(assistant), color: /^#[0-9a-f]{6}$/i.test(color ?? "") ? color : undefined } });
+}
+
 async function connectHelper() {
   try {
     if (!(await helperAgreed())) return;
+    void keepBrand().catch(() => undefined);
     const res = await fetch(`${location.origin}/api/extension/token`, { credentials: "include", cache: "no-store" });
     if (!res.ok) return;
     const body = await res.json();

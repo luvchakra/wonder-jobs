@@ -1,0 +1,94 @@
+import { createHmac } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setCurrentBrand } from "@/lib/brand/current";
+import { authEmails, readAuthEmail, signedByAuth, type AuthEmailPayload } from "./authEmail";
+
+const KEY = Buffer.from("a-test-only-key-of-some-length");
+const SECRET = `v1,whsec_${KEY.toString("base64")}`;
+const AUTH = "https://auth.example.co";
+const sign = (body: string, at = Math.floor(Date.now() / 1000), key = KEY) =>
+  new Headers({ "webhook-id": "msg_1", "webhook-timestamp": String(at), "webhook-signature": `v1,${createHmac("sha256", key).update(`msg_1.${at}.${body}`).digest("base64")}` });
+const asked = (type: string, more: Record<string, string> = {}, user: Record<string, string> = {}): AuthEmailPayload => {
+  const r = readAuthEmail({ user: { email: "old@example.com", ...user }, email_data: { token: "123456", token_hash: "hash", redirect_to: "https://works.example/auth/callback?next=/app", email_action_type: type, ...more } });
+  if (!r.success) throw r.error;
+  return r.data;
+};
+
+afterEach(() => setCurrentBrand({}));
+
+describe("signedByAuth: nobody else can send mail from our mailbox", () => {
+  it("accepts what Supabase Auth signed, also beside a signature with another key", () => {
+    const headers = sign("{}");
+    expect(signedByAuth(headers, "{}", SECRET)).toBe(true);
+    headers.set("webhook-signature", `v1,AAAA ${headers.get("webhook-signature")}`);
+    expect(signedByAuth(headers, "{}", SECRET)).toBe(true);
+  });
+  it("refuses a changed body, another key, an old request, a missing header, and everything when no secret is set", () => {
+    expect(signedByAuth(sign("{}"), '{"a":1}', SECRET)).toBe(false);
+    expect(signedByAuth(sign("{}", undefined, Buffer.from("another-key-of-some-length")), "{}", SECRET)).toBe(false);
+    expect(signedByAuth(sign("{}", Math.floor(Date.now() / 1000) - 600), "{}", SECRET)).toBe(false);
+    expect(signedByAuth(new Headers(), "{}", SECRET)).toBe(false);
+    for (const none of [undefined, "", "v1,whsec_"]) expect(signedByAuth(sign("{}", undefined, Buffer.alloc(0)), "{}", none)).toBe(false);
+  });
+});
+
+describe("authEmails", () => {
+  it.each(["signup", "magiclink", "email", "recovery", "invite"])("%s: one email with Supabase Auth's own link", (type) => {
+    const mails = authEmails(asked(type), AUTH)!;
+    expect(mails.map((m) => m.to)).toEqual(["old@example.com"]);
+    const link = new URL(mails[0].text.match(/https:\/\/auth\.example\.co\S+/)![0]);
+    expect(link.pathname).toBe("/auth/v1/verify");
+    expect(Object.fromEntries(link.searchParams)).toEqual({ token: "hash", type, redirect_to: "https://works.example/auth/callback?next=/app" });
+    expect(mails[0].html).toContain(link.toString().replace(/&/g, "&amp;"));
+  });
+  it("a change of address goes to both, each with its own link", () => {
+    const mails = authEmails(asked("email_change", { token_hash_new: "for-current" }, { new_email: "new@example.com" }), AUTH)!;
+    expect(mails.map((m) => [m.to, m.text.match(/token=([\w-]+)/)?.[1]])).toEqual([
+      ["old@example.com", "for-current"],
+      ["new@example.com", "hash"],
+    ]);
+    expect(authEmails(asked("email_change", {}, { new_email: "new@example.com" }), AUTH)!.map((m) => m.to)).toEqual(["new@example.com"]);
+  });
+  it("a code is shown, without a link", () => {
+    const [m] = authEmails(asked("reauthentication"), AUTH)!;
+    expect(m.subject).toBe("123456 is your verification code");
+    expect(m.text).not.toContain("/verify");
+  });
+  it("writes nothing for a kind it doesn't know", () => {
+    for (const type of ["constructor", "phone_changed_notification"]) expect(authEmails(asked(type), AUTH)).toBeNull();
+  });
+});
+
+describe("POST /api/auth-email", () => {
+  const sendMail = vi.fn();
+  beforeEach(() => {
+    vi.resetModules();
+    sendMail.mockReset();
+    vi.doMock("@/server/notify", () => ({ sendMail }));
+    vi.doMock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: () => undefined }));
+    vi.doMock("@/server/platform/crash", () => ({ routeFailed: vi.fn() }));
+    vi.stubEnv("AUTH_EMAIL_HOOK_SECRET", SECRET);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", AUTH);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.doUnmock("@/server/notify");
+    vi.doUnmock("next/server");
+    vi.doUnmock("@/server/platform/crash");
+  });
+  const post = async (body: string, headers = sign(body)) => (await import("@/app/api/auth-email/route")).POST(new Request("http://localhost/api/auth-email", { method: "POST", headers, body }));
+  const BODY = JSON.stringify(asked("magiclink"));
+
+  it("sends a signed request's email and nothing for an unsigned one", async () => {
+    sendMail.mockResolvedValue({ sent: true });
+    expect((await post(BODY, new Headers())).status).toBe(401);
+    expect(sendMail).not.toHaveBeenCalled();
+    expect((await post(BODY)).status).toBe(200);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+  it("tells Supabase Auth when it couldn't be sent, so the person is told too", async () => {
+    sendMail.mockResolvedValue({ sent: false, reason: "send failed" });
+    expect((await post(BODY)).status).toBe(500);
+  });
+});

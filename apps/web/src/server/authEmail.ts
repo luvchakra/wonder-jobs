@@ -1,0 +1,116 @@
+/**
+ * Sign-in emails in our own frame, so they follow the branding like every other email (Admin → Settings → Branding).
+ *
+ * Supabase Auth makes the link and counts the emails; its Send Email Hook hands each one here to be written and sent.
+ * The hook signs what it sends (Standard Webhooks) with `AUTH_EMAIL_HOOK_SECRET`; anything unsigned is refused, since a
+ * caller could otherwise send mail from our mailbox. Turning the hook off in Supabase brings its own plain emails back.
+ */
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import { supabaseAuthEnv } from "@/lib/auth/config";
+import { siteUrl } from "@/lib/siteUrl";
+import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "./email/layout";
+import { sendMail } from "./notify";
+import { freshBrand } from "./platform/brand";
+
+const TOLERANCE_S = 300;
+
+/** Whether Supabase Auth sent this: signed with our secret, in the last five minutes. */
+export function signedByAuth(headers: Headers, body: string, secret: string | undefined, now = Date.now()): boolean {
+  const key = Buffer.from(secret?.replace(/^v1,/, "").replace(/^whsec_/, "") ?? "", "base64");
+  const id = headers.get("webhook-id");
+  const at = headers.get("webhook-timestamp");
+  const given = headers.get("webhook-signature");
+  if (key.length < 16 || !id || !at || !given || !(Math.abs(now / 1000 - Number(at)) <= TOLERANCE_S)) return false;
+  const expected = createHmac("sha256", key).update(`${id}.${at}.${body}`).digest();
+  return given.split(" ").some((one) => {
+    const [version, signature] = one.split(",");
+    const bytes = Buffer.from(signature ?? "", "base64");
+    return version === "v1" && bytes.length === expected.length && timingSafeEqual(bytes, expected);
+  });
+}
+
+const Payload = z.object({
+  user: z.object({ email: z.string(), new_email: z.string().nullish() }),
+  email_data: z.object({
+    token: z.string().default(""),
+    token_hash: z.string().default(""),
+    token_hash_new: z.string().default(""),
+    redirect_to: z.string().default(""),
+    email_action_type: z.string(),
+  }),
+});
+export type AuthEmailPayload = z.infer<typeof Payload>;
+export const readAuthEmail = (raw: unknown) => Payload.safeParse(raw);
+
+interface Words {
+  subject: string;
+  head: string;
+  lines: string[];
+  button?: string;
+  after?: string;
+}
+
+const IGNORE = "If you didn't ask for this, you can ignore this email.";
+const WORDS: Record<string, Words> = {
+  signup: { subject: "Confirm your email address", head: "Confirm your email address", lines: ["Open the link below to confirm this address and finish signing up to WonderWorks."], button: "Confirm email address", after: IGNORE },
+  magiclink: { subject: "Your sign-in link", head: "Your sign-in link", lines: ["Open the link below to sign in to WonderWorks. It works once, for an hour."], button: "Sign in", after: IGNORE },
+  recovery: { subject: "Reset your password", head: "Reset your password", lines: ["Open the link below to choose a new WonderWorks password. It works once, for an hour."], button: "Choose a new password", after: IGNORE },
+  invite: { subject: "You've been invited to WonderWorks", head: "You've been invited", lines: ["Open the link below to set up your WonderWorks account."], button: "Accept invitation", after: IGNORE },
+};
+WORDS.email = WORDS.magiclink;
+
+export interface AuthEmail {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}
+
+function write(to: string, w: Words, link: string | null, code?: string): AuthEmail {
+  const C = EMAIL_COLORS;
+  const p = (s: string) => `<p style="margin:0 0 14px">${escapeHtml(s)}</p>`;
+  const bodyHtml = `<div style="font-size:18px;font-weight:700;margin:0 0 12px">${escapeHtml(w.head)}</div>
+${w.lines.map(p).join("\n")}
+${code ? `<p style="margin:0 0 14px;font-size:24px;font-weight:700;letter-spacing:4px">${escapeHtml(code)}</p>` : ""}${link && w.button ? `<p style="margin:0 0 18px"><a href="${escapeHtml(link)}" style="display:inline-block;background:${C.brand600};color:#ffffff;text-decoration:none;font-weight:600;border-radius:10px;padding:11px 18px">${escapeHtml(w.button)}</a></p>` : ""}
+${w.after ? `<p style="margin:0;font-size:13px;color:${C.muted}">${escapeHtml(w.after)}</p>` : ""}`;
+  const bodyText = [w.head, "", ...w.lines, ...(code ? ["", code] : []), ...(link && w.button ? ["", `${w.button}: ${link}`] : []), ...(w.after ? ["", w.after] : [])].join("\n");
+  const mail = renderEmailLayout({ origin: siteUrl().origin, bodyHtml, bodyText, reason: "You're getting this because this address was used to sign in or sign up to WonderWorks.", settingsLink: false });
+  return { to, subject: w.subject, ...mail };
+}
+
+/** The emails one request needs: one, or for a change of address one to each. Null for a kind we don't write. */
+export function authEmails({ user, email_data: d }: AuthEmailPayload, authUrl: string): AuthEmail[] | null {
+  const link = (hash: string) => {
+    const url = new URL(`${authUrl}/auth/v1/verify`);
+    url.search = new URLSearchParams({ token: hash, type: d.email_action_type, ...(d.redirect_to ? { redirect_to: d.redirect_to } : {}) }).toString();
+    return url.toString();
+  };
+  if (d.email_action_type === "reauthentication") return [write(user.email, { subject: `${d.token} is your verification code`, head: "Your verification code", lines: ["Enter this code to go on. It expires shortly."], after: IGNORE }, null, d.token)];
+  if (d.email_action_type === "email_change") {
+    if (!user.new_email) return null;
+    const words: Words = {
+      subject: "Confirm your new sign-in email",
+      head: "Change your WonderWorks sign-in email",
+      lines: [`Someone signed in to your WonderWorks account asked to change its sign-in email from ${user.email} to ${user.new_email}.`, ...(d.token_hash_new ? ["We sent a link to both addresses. The email changes only once both are opened."] : [])],
+      button: "Confirm this change",
+      after: "If you didn't ask for this, don't open the link, and reset your password.",
+    };
+    // Supabase's naming runs backwards: `token_hash_new` is for the current address, `token_hash` for the new one.
+    return [...(d.token_hash_new ? [write(user.email, words, link(d.token_hash_new))] : []), write(user.new_email, words, link(d.token_hash))];
+  }
+  const words = Object.hasOwn(WORDS, d.email_action_type) ? WORDS[d.email_action_type] : null;
+  return words && d.token_hash ? [write(user.email, words, link(d.token_hash))] : null;
+}
+
+/** Writes and sends what Supabase Auth asked for. */
+export async function sendAuthEmail(payload: AuthEmailPayload): Promise<{ sent: boolean; reason?: string }> {
+  const env = supabaseAuthEnv();
+  if (!env) return { sent: false, reason: "sign-in isn't configured" };
+  // The frame takes the branding's colours as it is written.
+  await freshBrand();
+  const mails = authEmails(payload, env.url);
+  if (!mails) return { sent: false, reason: `no email for ${payload.email_data.email_action_type}` };
+  const all = await Promise.all(mails.map((m) => sendMail(m)));
+  return all.find((r) => !r.sent) ?? { sent: true };
+}

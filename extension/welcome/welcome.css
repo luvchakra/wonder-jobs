@@ -44,7 +44,7 @@ dd {
   color: #4b5563;
 }
 a {
-  color: #5b3ae0;
+  color: color-mix(in srgb, var(--wj-brand, #6d4cf5) 88%, #000);
 }
 .actions {
   display: flex;
@@ -63,11 +63,11 @@ a {
   cursor: pointer;
 }
 .primary {
-  background: #6d4cf5;
+  background: var(--wj-brand, #6d4cf5);
   color: #fff;
 }
 .primary:hover {
-  background: #5b3ae0;
+  background: color-mix(in srgb, var(--wj-brand, #6d4cf5) 88%, #000);
 }
 .ghost {
   background: #f3f4f6;
