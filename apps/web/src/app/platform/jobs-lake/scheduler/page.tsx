@@ -30,12 +30,12 @@ const JOB_LABEL: Record<CronRun["job"], string> = { "scheduled-runs": "Daily run
 export default function SchedulerPage() {
   const { data, error, reload } = useAdmin<Data>("scheduler");
   return (
-    <>
+    <div className="max-w-4xl">
       <PageTitle title="Scheduler" subtitle="The platform's scheduled jobs, what they last did, and the limits they run with." />
       {error && <LoadError error={error} onRetry={reload} />}
       {!data && !error && <Loading />}
       {data && <Scheduler data={data} reload={reload} />}
-    </>
+    </div>
   );
 }
 

@@ -125,7 +125,7 @@ export function CourseRail({ title, hint, action, children }: { title: string; h
   const arrow = "hidden size-9 place-items-center rounded-full border border-line bg-surface text-ink-2 hover:bg-bg-soft md:grid";
   return (
     <section aria-labelledby={id}>
-      <div className="mb-3 flex items-end justify-between gap-3">
+      <div className="mb-3 flex items-end justify-between gap-3 lg:justify-start lg:gap-5">
         <div className="min-w-0">
           <h2 id={id} className="text-[18px] font-semibold leading-tight tracking-tight text-ink">
             {title}
