@@ -24,7 +24,7 @@ export interface Directory {
   /** The source states each listing's kind in words a client reads (New York's programme types). */
   ownKind?: boolean;
   description: string;
-  /** What the owner still confirms. Never shown to a client. */
+  /** What the owner still confirms ("terms pending: …"), or what they confirmed and when. Never shown to a client. */
   termsPending: string;
   /** Open data's credit, shown on every listing it gave. */
   credit?: string;
@@ -175,7 +175,7 @@ export const DIRECTORIES: Directory[] = [
     country: "India",
     kind: "Mental-health practice",
     description: "Counselling, psychology, psychiatry and addiction-treatment practices in India from Overture Maps' open places data (its mental-health group), businesses only: name, town and region, published phone and own website. Delivered by the data gateway's Overture collection, never per search.",
-    termsPending: "terms pending: the owner confirms the credit, worded from the CDLA Permissive 2.0 and Foursquare's Apache 2.0 notice.",
+    termsPending: "Open data (CDLA Permissive 2.0, Foursquare rows Apache 2.0). The owner confirmed the credit wording on 2026-12-25.",
     credit: "Overture Maps Foundation, with data from Foursquare",
     licences: [
       { label: "CDLA Permissive 2.0", href: "https://cdla.dev/permissive-2-0/" },

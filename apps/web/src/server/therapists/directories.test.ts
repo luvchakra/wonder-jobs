@@ -104,6 +104,9 @@ describe("Overture's places and Athena's centres (WJ-981)", () => {
   });
 });
 
+/** Directories whose open question Kunal has answered. Add one only on the owner's own word. */
+const OWNER_CONFIRMED = new Set(["overture"]);
+
 describe("the NPI Registry (WJ-982)", () => {
   const folder = join(process.cwd(), "..", "data-gateway", "sources");
   // An NPI-2 record as the registry's API returned it on 2026-11-29 (CA, taxonomy "Mental Health"): its mailing address first.
@@ -169,8 +172,8 @@ describe("reading a directory from the gateway", () => {
     for (const d of DIRECTORIES) {
       const rec = THERAPISTS_SOURCES.find((x) => x.id === d.sourceId)!;
       expect(rec).toMatchObject({ module: "therapists", liveRead: true, name: d.name });
-      // Never says a source's terms are cleared.
-      expect(rec.statusReason).toMatch(/^terms pending: /);
+      // Never says a source's terms are cleared: pending, unless the owner's own confirmation is recorded with its date.
+      expect(rec.statusReason).toMatch(OWNER_CONFIRMED.has(d.key) ? /The owner confirmed the credit wording on \d{4}-\d{2}-\d{2}/ : /^terms pending: /);
       expect(rec.description).not.toMatch(/verified|cleared|approved by/i);
     }
     expect(new Set(THERAPISTS_SOURCES.map((x) => x.id)).size).toBe(THERAPISTS_SOURCES.length);
@@ -208,7 +211,7 @@ describe("the Therapists directory source files", () => {
       expect(s.publicBusinesses, f).toBe(true);
       expect(s.externalRedistributionAllowed, f).toBe(false);
       expect(DIRECTORIES.some((d) => d.gatewayName === s.attribution), f).toBe(true);
-      expect(String(def.permissionEvidence), f).toMatch(/Terms pending: /);
+      expect(String(def.permissionEvidence), f).toMatch(def.attribution === dir("overture").gatewayName ? /The owner confirmed that credit on \d{4}-\d{2}-\d{2}/ : /Terms pending: /);
       // What is kept of a record (its id is only hashed): never an email, a street address or a named person.
       const kept = Object.entries((def.mapping ?? {}) as Record<string, unknown>).filter(([k]) => k !== "id");
       expect(JSON.stringify(kept), f).not.toMatch(/email|street|address_1|authorized_official/i);
