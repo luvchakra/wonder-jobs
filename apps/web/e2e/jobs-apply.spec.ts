@@ -139,7 +139,7 @@ async function sessionJson(page: Page): Promise<string> {
 
 /* ------------------------------------------------------------- agreement */
 
-test("WJ-1540: the helper reads, sends and fills nothing until the person agrees; Disconnect takes it back", async ({}, info) => {
+test("WJ-1550: the helper reads, sends and fills nothing until the person agrees; Disconnect takes it back", async ({}, info) => {
   test.skip(info.project.name !== "chromium", "The helper runs in desktop Chromium");
   test.setTimeout(90_000);
   const ext = buildTestExtension();
