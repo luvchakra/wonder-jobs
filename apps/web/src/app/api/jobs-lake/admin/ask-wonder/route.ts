@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cleanLimit, MAX_LIMIT_USD } from "@/domain/ask/budget";
 import { askAiReport, setAskAi } from "@/server/ai/askBudget";
+import { platformUsageReport } from "@/server/ai/platformUsage";
 import { jlError, requireAdmin } from "@/server/jobslake/access";
 import { audit } from "@/server/jobslake/core";
 import { badJson, json, readJson } from "@/server/jobslake/http";
@@ -8,11 +9,12 @@ import { badJson, json, readJson } from "@/server/jobslake/http";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** What Ask Wonder's AI has cost, its switch and its monthly limit. Platform admins only; totals, never a question or a name. */
+/** What Ask Wonder's AI has cost, its switch and its monthly limit; and what the other AI features used. Platform admins only; totals, never a question or a name. */
 export async function GET() {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
-  return json({ report: await askAiReport() });
+  const [report, others] = await Promise.all([askAiReport(), platformUsageReport()]);
+  return json({ report, others });
 }
 
 /** Turn it on or off, or change the limit; in force from the next question, and audited. */

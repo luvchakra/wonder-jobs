@@ -228,6 +228,24 @@ describe("extractPdfText — one BT…ET per word (a common résumé/ATS builder
   });
 });
 
+describe("extractPdfText — lines placed by height (a browser's own PDF export, Google Docs, Word)", () => {
+  const page = (content: string) => Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF`, "latin1");
+  const at = (x: number, y: number, text: string, size = 12) => `BT\n/F1 ${size} Tf\n1 0 0 -1 ${x} ${y} Tm\n(${text}) Tj\nET`;
+
+  it("starts a new line where the text is drawn lower, and keeps one height on one line", () => {
+    const text = extractPdfText(page([at(40, 60, "Priya Raman", 20), at(40, 90, "Experience"), at(40, 110, "Product Manager"), at(300, 110, "Jan 2021 - Present")].join("\n")));
+    expect(text.split("\n").map((l) => l.trim())).toEqual(["Priya Raman", "Experience", "Product Manager Jan 2021 - Present"]);
+  });
+
+  it("keeps a superscript on its line", () => {
+    expect(extractPdfText(page([at(40, 60, "Ranked 1"), at(90, 56, "st", 8), at(100, 60, "of 400 teams")].join("\n"))).trim()).toBe("Ranked 1 st of 400 teams");
+  });
+
+  it("reads a line wrapped with Td inside one text object as two lines", () => {
+    expect(extractPdfText(page("BT\n/F1 12 Tf\n1 0 0 1 40 700 Tm\n(Built the analytics) Tj\n0 -15 Td\n(the team trusted) Tj\nET")).split("\n").map((l) => l.trim())).toEqual(["Built the analytics", "the team trusted"]);
+  });
+});
+
 describe("extractDocxText", () => {
   it("reads paragraphs as lines", () => {
     const text = extractDocxText(makeDocx(["Priya Raman", "Senior Product Manager"]));

@@ -5,6 +5,7 @@ import { Button } from "@/components/common/Button";
 import { Field, Input, Switch } from "@/components/common/Input";
 import { adminFetch, LoadError, Loading, Note, num, PageTitle, Panel, useAdmin } from "@/components/jobslake/ui";
 import { cn } from "@/lib/cn";
+import type { PlatformUsageReport } from "@/domain/ai/platformUsage";
 import { MAX_LIMIT_USD, type AskAiReport, type AskTally } from "@/domain/ask/budget";
 
 const PROVIDER: Record<string, string> = { anthropic: "Anthropic", openai: "OpenAI", gemini: "Google Gemini" };
@@ -49,13 +50,53 @@ function Usage({ title, first, rows }: { title: string; first: string; rows: { n
   );
 }
 
+/** Every other feature on WonderWorks' own AI key (WJ-1573): this month by feature, earlier months as totals. */
+function Others({ report }: { report: PlatformUsageReport }) {
+  const [now, ...earlier] = report.months;
+  const cost = (t: { micros: number; uncosted: number; calls: number }) => (t.uncosted === t.calls ? "Not known" : `${usd(t.micros)}${t.uncosted ? " or more" : ""}`);
+  const rows = now ? [...now.features.map((f) => ({ ...f, bold: false })), { ...now.total, name: `All in ${monthName(now.key)}`, bold: true }, ...earlier.map((m) => ({ ...m.total, name: monthName(m.key), bold: false }))] : [];
+  return (
+    <Panel title={now ? `Other AI features in ${monthName(now.key)}` : "Other AI features"}>
+      <p className="mb-2 text-[12px] text-ink-3">
+        Drafts, matching, course suggestions and the rest on WonderWorks&apos; own key, across all members. The limit above doesn&apos;t cover them.{report.since ? ` Counted since ${when(report.since)}.` : ""}
+      </p>
+      {rows.length ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[13px]">
+            <thead>
+              <tr className="border-b border-line text-right text-[12px] text-ink-3">
+                <th scope="col" className="py-1.5 pr-3 text-left font-medium">Feature</th>
+                <th scope="col" className="px-3 py-1.5 font-medium">Cost</th>
+                <th scope="col" className="px-3 py-1.5 font-medium">Calls</th>
+                <th scope="col" className="py-1.5 pl-3 font-medium">Tokens</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((f) => (
+                <tr key={f.name} className={cn("border-b border-line text-right tabular-nums text-ink-2 last:border-0", f.bold && "font-semibold text-ink")}>
+                  <th scope="row" className={cn("whitespace-nowrap py-2 pr-3 text-left text-ink", f.bold ? "font-semibold" : "font-medium")}>{f.name}</th>
+                  <td className="whitespace-nowrap px-3 py-2">{cost(f)}</td>
+                  <td className="px-3 py-2">{num(f.calls)}</td>
+                  <td className="py-2 pl-3">{num(f.inputTokens + f.outputTokens)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="py-4 text-center text-[13px] text-ink-4">No data yet</p>
+      )}
+    </Panel>
+  );
+}
+
 /**
  * Ask Wonder AI (owner, 2026-12-25: "Show the usage of this feature in the platform admin … give an option to turn it off
  * … a maximum threshold of $5 by default"): this month's cost against the limit, the switch, the limit, and usage by day
  * and month.
  */
 export default function AskWonderAiPage() {
-  const { data, error, reload } = useAdmin<{ report: AskAiReport }>("ask-wonder");
+  const { data, error, reload } = useAdmin<{ report: AskAiReport; others: PlatformUsageReport }>("ask-wonder");
   const [saved, setSaved] = useState<AskAiReport | null>(null);
   const [limit, setLimit] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -140,9 +181,10 @@ export default function AskWonderAiPage() {
 
           <Usage title="By day" first="Day" rows={r.days.map((t) => ({ name: dayName(t.key), t }))} />
           <Usage title="By month" first="Month" rows={r.months.map((t) => ({ name: monthName(t.key), t }))} />
+          {data && <Others report={data.others} />}
           <p className="text-[12px] text-ink-3">
             {r.model?.price ? `Counted from the tokens ${PROVIDER[r.model.provider] ?? r.model.provider} reports for ${r.model.name}, at $${r.model.price.input} per million in and $${r.model.price.output} out. ` : ""}
-            Your provider&apos;s bill is the final word, and taxes aren&apos;t included. Other WonderWorks AI features, such as drafts and course suggestions, aren&apos;t part of this limit.
+            Your provider&apos;s bill is the final word, and taxes aren&apos;t included.
           </p>
         </div>
       )}

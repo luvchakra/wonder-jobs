@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { z } from "zod";
 import { getServerProvider } from "@/server/providers";
+import { countPlatformAi } from "./platformUsage";
 import { loadPlatformAI, platformAI } from "@/server/providers/platform";
 import { ServerProviderError } from "@/server/providers/types";
 
@@ -55,14 +56,18 @@ export function assistAvailable(): boolean {
   return !!completeImpl || !!platformAI();
 }
 
-async function callModel(system: string, prompt: string, maxTokens: number, meter?: AssistMeter): Promise<string> {
+async function callModel(task: string, system: string, prompt: string, maxTokens: number, meter?: AssistMeter): Promise<string> {
   if (completeImpl) return completeImpl(system, prompt, maxTokens);
   await loadPlatformAI();
   const platform = platformAI();
   const adapter = platform && getServerProvider(platform.provider);
   if (!platform || !adapter) throw new Error("no platform model");
   const call = { model: platform.model, system, prompt, maxTokens };
-  if (!meter) return (await adapter.complete(platform.apiKey, call)).text;
+  if (!meter) {
+    const reply = await adapter.complete(platform.apiKey, call);
+    await countPlatformAi(task, reply);
+    return reply.text;
+  }
   const settle = await meter.hold(call);
   if (!settle) throw new Error("not within its spending limit");
   let used: AssistUse = "unknown";
@@ -103,7 +108,7 @@ export async function assist<T>(req: AssistRequest<T>): Promise<T | null> {
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;
   try {
     const text = await Promise.race([
-      callModel(system, prompt, req.maxTokens ?? 1024, req.meter),
+      callModel(req.task, system, prompt, req.maxTokens ?? 1024, req.meter),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), req.timeoutMs ?? 8000)),
     ]);
     const parsed = req.schema.safeParse(firstJsonObject(text));

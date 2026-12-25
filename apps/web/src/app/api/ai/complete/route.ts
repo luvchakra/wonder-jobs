@@ -10,6 +10,7 @@ import { tenantPlan } from "@/server/billing/service";
 import { countDraft, draftUsage } from "@/server/billing/plansConfig";
 import { draftQuota } from "@/domain/billing/plans";
 import { PROMPT_IDS, type PromptId } from "@/domain/ai/prompts";
+import { countPlatformAi } from "@/server/ai/platformUsage";
 import { leaksInstructions, systemPrompt } from "@/server/ai/systemPrompts";
 
 export const runtime = "nodejs";
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
     if (!quota.allowed) return NextResponse.json({ error: `You've used this month's ${quota.limit} WonderWorks AI drafts on ${config.plans[plan].label}. Connect your own AI (no limit) or move up a plan.`, kind: "quota", plan, limit: quota.limit }, { status: 402 });
     try {
       const result = await getServerProvider(platform.provider)!.complete(platform.apiKey, { model: platform.model, system, prompt, maxTokens: maxTokens ?? 2048 });
-      await countDraft(tenantId).catch(() => {});
+      await Promise.all([countDraft(tenantId).catch(() => {}), countPlatformAi(promptId, result)]);
       if (repeatsInstructions(promptId, result.text, system)) return NextResponse.json({ error: "WonderWorks AI couldn't write this draft. Try again.", kind: "invalid_response" }, { status: 502 });
       return NextResponse.json(result);
     } catch (e) {

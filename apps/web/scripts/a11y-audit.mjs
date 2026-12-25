@@ -5,7 +5,7 @@
  * candidate of e2e/fixtures/sample.ts (signed in by cookie against a server
  * with no Supabase, so no real account is needed), and fails the process if any "serious" or
  * "critical" violation is found. "Minor"/"moderate" findings are reported
- * but do not fail the run.
+ * but do not fail the run; a page that could not be audited does. Runs every night (e2e-nightly.yml).
  *
  * Usage:
  *   npm run build && npm run a11y            # against a server this script starts
@@ -59,7 +59,10 @@ const INTERACTIONS = [
     name: "/app/career-dna (resume import dialog)",
     url: "/app/career-dna",
     open: async (page) => {
-      await page.getByRole("button", { name: /import from resume/i }).click();
+      const open = page.getByRole("button", { name: /import from resume/i });
+      // It sits in a section that starts closed.
+      if (!(await open.isVisible())) await page.locator("summary", { hasText: /update from your résumé/i }).click();
+      await open.click();
       await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5_000 });
       // The paste panel is part of the same dialog and is worth auditing with it.
       await page.getByRole("button", { name: /paste the text instead/i }).click();
@@ -87,11 +90,14 @@ const INTERACTIONS = [
     open: async () => {}, // the URL param alone drives the filtered state; nothing to click
   },
   {
-    name: "/app/jobs (Why Was This Filtered — zero results)",
+    name: "/app/jobs (Part Time, a typed search that finds nothing)",
     url: "/app/jobs",
     open: async (page) => {
-      await page.getByLabel("Search jobs").fill("zzzznonexistentqueryzzzz");
-      await page.waitForTimeout(400); // the search is debounced
+      // Only Part Time has the search box; Full Time searches from the Career Profile.
+      await page.getByRole("button", { name: "Part Time Jobs", exact: true }).click();
+      await page.getByRole("textbox", { name: "Search jobs" }).fill("zzzznonexistentqueryzzzz");
+      await page.getByRole("button", { name: "Search", exact: true }).click();
+      await page.waitForTimeout(3_000);
     },
   },
 ];
@@ -154,6 +160,8 @@ async function main() {
   // page audited here reflects its final state instead of a random transition frame.
 
   const findings = [];
+  // A page that couldn't be opened hasn't passed: it fails the run like a violation does.
+  const unaudited = [];
   try {
     // Sign in as the sample candidate once; its cookie and saved state carry across the rest of the pages in this context.
     await openApp(page, "/app");
@@ -162,6 +170,7 @@ async function main() {
     for (const p of [...PUBLIC_PAGES, ...APP_PAGES]) {
       const violations = await auditPage(page, base + p).catch((e) => {
         console.error(`  ! ${p}: could not audit (${e.message})`);
+        unaudited.push(p);
         return [];
       });
       for (const v of violations) findings.push({ page: p, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) });
@@ -170,6 +179,7 @@ async function main() {
     for (const step of INTERACTIONS) {
       const violations = await auditInteraction(page, base, step).catch((e) => {
         console.error(`  ! ${step.name}: could not audit (${e.message})`);
+        unaudited.push(step.name);
         return [];
       });
       for (const v of violations) findings.push({ page: step.name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) });
@@ -192,8 +202,9 @@ async function main() {
   }
 
   const blocking = findings.filter((f) => (IMPACT_RANK[f.impact] ?? 0) >= IMPACT_RANK[FAIL_AT]);
-  if (blocking.length) {
-    console.error(`\n✖ ${blocking.length} violation(s) at "${FAIL_AT}" impact or above.`);
+  if (blocking.length || unaudited.length) {
+    if (blocking.length) console.error(`\n✖ ${blocking.length} violation(s) at "${FAIL_AT}" impact or above.`);
+    if (unaudited.length) console.error(`\n✖ ${unaudited.length} not audited: ${unaudited.join("; ")}`);
     process.exit(1);
   }
   console.log(findings.length ? `\n✓ No "${FAIL_AT}"+ violations (${findings.length} lower-impact note(s) above, worth a look but not blocking).` : "\n✓ Clean run — axe-core found nothing on any audited page.");

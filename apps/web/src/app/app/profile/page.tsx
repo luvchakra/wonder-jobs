@@ -64,7 +64,7 @@ function ProfileInner() {
       <Card className="flex items-center gap-4">
         <ProfilePhoto name={displayName} size={56} />
         {/* The card opens the Career Profile, where the name and target are edited (owner, 2026-11-03); the photo keeps its own button. */}
-        <Link href="/app/career-dna" aria-label={`${displayName}: open your Career Profile`} className="-my-2 -mr-2 flex min-w-0 flex-1 items-center gap-2 rounded-[14px] py-2 pr-2 hover:bg-bg-soft">
+        <Link href="/app/career-dna" className="-my-2 -mr-2 flex min-w-0 flex-1 items-center gap-2 rounded-[14px] py-2 pr-2 hover:bg-bg-soft">
           <div className="min-w-0 flex-1">
             <p className="text-[17px] font-semibold text-ink">{displayName}</p>
             <p className="truncate text-[13px] text-ink-3">{dna.headline || email || ""}</p>
@@ -73,6 +73,7 @@ function ProfileInner() {
               <Badge>{AI_PROVIDERS[config.activeProvider].name}</Badge>
             </div>
           </div>
+          <span className="sr-only">Open your Career Profile</span>
           <ChevronRight className="size-5 shrink-0 text-ink-4" aria-hidden />
         </Link>
       </Card>

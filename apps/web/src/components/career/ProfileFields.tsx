@@ -25,7 +25,7 @@ export function ProfileFields({ id, value, onChange, typedSkill, onTypedSkill, f
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Role you want" htmlFor={`${id}-goal`} hint={follow ? undefined : "What Wonder searches for, e.g. “Director, identity and access management”."}>
+        <Field label="Role you want" htmlFor={id === "main" ? "goal" : `${id}-goal`} hint={follow ? undefined : "What Wonder searches for, e.g. “Director, identity and access management”."}>
           <Input id={id === "main" ? "goal" : `${id}-goal`} value={value.goal} onChange={(e) => onChange({ goal: e.target.value })} maxLength={300} />
         </Field>
         <Field label="Search words" htmlFor={`${id}-words`} hint={value.searchWords.trim() ? "Sent to job sources as written." : derivedWords ? `Empty searches for “${derivedWords}”.` : undefined}>

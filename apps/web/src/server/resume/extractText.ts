@@ -320,11 +320,10 @@ export function inflate(slice: Buffer): Buffer {
 }
 
 /**
- * Pull the strings out of a page's drawing operators. `Td`/`TD` move text anywhere from one glyph
- * over to a whole new paragraph — the same two operators do both jobs, and without tracking the
- * actual transform stack there is no reliable way to tell which from the operator alone. Real
- * generators split two ways instead: some (a browser's own PDF export) put one visual line in each
- * `BT…ET` text object; others (many résumé/ATS builders, which position every word — sometimes every
+ * Pull the strings out of a page's drawing operators. Text drawn at a different height is a new line:
+ * that is how a browser's own PDF export, Google Docs and Word place each line (`Tm`, or `Td` for a
+ * wrapped one). `Td`/`TD` sideways can be anything from one glyph over to the next word, so that alone
+ * says nothing. Other generators (many résumé/ATS builders, which position every word — sometimes every
  * glyph — for exact kerning) put a fresh `BT…ET` around each *word*, and instead re-issue a `cm`
  * coordinate transform once per visual line. `T*` is the one operator the spec defines as an
  * unconditional new line, so that's still a hard break; a `cm` — a real paragraph boundary in the
@@ -342,12 +341,28 @@ function readContentStream(content: string, merged: CMap, fonts: Map<string, CMa
   const marked: { actual?: string }[] = [];
   let actualForNextBDC: string | undefined;
   const inActual = () => marked.some((m) => m.actual !== undefined);
-  const re = /\/ActualText\s*(\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>)|\/([^\s/<>[\]()]+)\s+-?\d*\.?\d+\s+Tf\b|\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>|\bTJ\b|\bTj\b|\bBDC\b|\bBMC\b|\bEMC\b|T\*|\bBT\b|(?:-?\d*\.?\d+\s+){5}-?\d*\.?\d+\s+cm\b/g;
+  const re = /\/ActualText\s*(\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>)|\/([^\s/<>[\]()]+)\s+(-?\d*\.?\d+)\s+Tf\b|\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>|\bTJ\b|\bTj\b|\bBDC\b|\bBMC\b|\bEMC\b|T\*|\bBT\b|(?:-?\d*\.?\d+\s+){5}-?\d*\.?\d+\s+(?:cm|Tm)\b|-?\d*\.?\d+\s+-?\d*\.?\d+\s+T[dD]\b/g;
+  // Where the text is up the page (the text matrix: `Tm` sets it, `Td`/`TD` move it, `BT` clears it), the font's size,
+  // and the height the last text was drawn at, unless a coordinate transform has changed what a height means.
+  let at = { scale: 1, y: 0 };
+  let size = 0;
+  let lineY: number | undefined;
+  const newLine = () => {
+    out = out.replace(/ +$/, "");
+    if (out && !out.endsWith("\n")) out += "\n";
+  };
   let m: RegExpExecArray | null;
   while ((m = re.exec(content))) {
     const tok = m[0];
     if (m[1] !== undefined) actualForNextBDC = decodeTextString(m[1]);
-    else if (m[2] !== undefined) cmap = fonts.get(m[2]) ?? merged;
+    else if (m[2] !== undefined) {
+      cmap = fonts.get(m[2]) ?? merged;
+      size = Math.abs(Number(m[3])) || size;
+    } else if (/T[mdD]$/.test(tok)) {
+      const n = tok.split(/\s+/).map(Number);
+      if (tok.endsWith("Tm")) at = { scale: n[3], y: n[5] };
+      else at = { ...at, y: at.y + n[1] * at.scale };
+    }
     else if (tok === "BDC") {
       marked.push({ actual: actualForNextBDC });
       actualForNextBDC = undefined;
@@ -358,16 +373,20 @@ function readContentStream(content: string, merged: CMap, fonts: Map<string, CMa
     } else if (tok.startsWith("(")) pending.push(decodePdfString(tok.slice(1, -1), cmap));
     else if (tok.startsWith("<")) pending.push(decodeHexString(tok.slice(1, -1), cmap));
     else if (tok === "Tj" || tok === "TJ") {
+      // More than half a line up or down from the last text: a new line. Less is a superscript or a nudge.
+      if (lineY !== undefined && Math.abs(at.y - lineY) > 0.6 * size * (Math.abs(at.scale) || 1)) newLine();
+      lineY = at.y;
       if (!inActual()) out += pending.join("");
       pending = [];
     } else if (tok === "BT") {
       pending = [];
+      at = { scale: 1, y: 0 };
       if (out && !/\s$/.test(out)) out += " ";
     } else {
       // T* or a coordinate transform: a real line/paragraph boundary.
       pending = [];
-      out = out.replace(/ +$/, "");
-      if (out && !out.endsWith("\n")) out += "\n";
+      newLine();
+      lineY = undefined;
     }
   }
   return out;
