@@ -114,12 +114,14 @@ export class WonderJobsAIProvider implements AIProvider {
     if (enabled !== false && typeof fetch !== "undefined") {
       try {
         const res = await fetch("/api/ai/complete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: "wonderjobs", task: req.task, promptId: req.promptId, prompt: composePrompt(req), maxTokens: req.maxTokens }) });
-        const data = (await res.json().catch(() => ({}))) as Partial<CompletionResult> & { error?: string; kind?: ProviderError["kind"] };
+        const data = (await res.json().catch(() => ({}))) as Partial<CompletionResult> & { error?: string; kind?: ProviderError["kind"]; paused?: boolean };
         if (res.ok && typeof data.text === "string") {
           WonderJobsAIProvider.remote = true;
           return { text: data.text, model: data.model ?? "wonderjobs", inputTokens: data.inputTokens ?? 0, outputTokens: data.outputTokens ?? 0 };
         }
-        if (res.status === 409 || res.status === 401) WonderJobsAIProvider.remote = false; // not configured / not signed in → templates
+        if (data.paused) {
+          // Off or at its monthly limit for now: a template this time, and asked again next time.
+        } else if (res.status === 409 || res.status === 401) WonderJobsAIProvider.remote = false; // not configured / not signed in → templates
         else throw new ProviderError("wonderjobs", data.kind ?? "unknown", data.error ?? `WonderWorks AI request failed (${res.status})`);
       } catch (e) {
         if (e instanceof ProviderError) throw e;

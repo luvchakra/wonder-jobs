@@ -25,6 +25,7 @@ export async function aiRankJobs(input: RankInput): Promise<AiRank[] | null> {
   const jobs = input.jobs.slice(0, 30);
   if (!jobs.length) return null;
   const reply = await assist({
+    feature: "job_match",
     task: "rank_jobs",
     instructions:
       `Score how well each job posting fits this candidate's wanted role, level, skills and locations, 0–100 (90+ = squarely the role they want at their level; 60–89 = a close, credible fit; 30–59 = adjacent; under 30 = a different field or level). Judge the work the posting describes, not keyword overlap, and read titles by meaning ("IAM", "identity governance", "access management" are one field). The reason is one short sentence a candidate would find useful, naming the deciding factor, with no invented facts. Also list warning signs the posting text itself shows, only from: ${Object.keys(POSTING_FLAGS).map((k) => `"${k}"`).join(", ")}, each with a short quote copied exactly from that posting; an empty list when there are none. Shape: {"scores":[{"id":"<job id>","score":<0-100>,"reason":"<sentence>","flags":[{"flag":"<flag>","quote":"<exact words>"}]}]}.`,

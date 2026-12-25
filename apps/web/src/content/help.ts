@@ -440,7 +440,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: "AI providers and your own keys",
     summary: "WonderWorks AI, bringing your own key, where AI is used, fallback and billing.",
     keywords: ["ai", "provider", "byok", "api key", "anthropic", "openai", "gemini", "claude", "gpt", "chatgpt", "billing", "cost", "fallback", "model", "wonderjobs ai", "paste key", "usage", "tokens", "drafts", "quota", "limit"],
-    updated: "2026-10-29",
+    updated: "2026-12-25",
     body: [
       "Wonder uses AI in two ways, and the rules around both are fixed: AI proposes, Wonder's own checks decide. It never decides whether something is sent, whether an employer is contacted, or what your Career Profile says.",
       "**Drafting** (résumé, cover letter, answers, follow-ups, insights, interview practice) uses the provider you choose under avatar menu → AI provider. WonderWorks AI is the default and is included in your plan: when this deployment has a model connected it writes real drafts at no charge to you, otherwise it produces clearly labelled template drafts. Every AI draft is labelled as AI-generated, and the AI provider page says which one is active.",
@@ -449,6 +449,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       "- If your provider fails, Wonder explains what went wrong (key rejected, rate limit, outage) and lets you retry or switch. It only switches to WonderWorks AI on its own when you have turned on Fall back to WonderWorks AI automatically (off by default), and it tells you when it did.",
       "- Usage lists AI requests, tokens and an estimated cost for your own keys; your provider's invoice is the source of truth.",
       "- WonderWorks AI drafts a month are limited by your plan; when you've used them Wonder says so and offers connecting your own AI or moving up a plan.",
+      "- WonderWorks AI can be paused for everyone, for one feature or for all of them, for example when its budget for the month is used up. Until it's back, drafts are labelled templates, Wonder's rules do the reading and checking, and interview practice, translation and Read with AI say they aren't available. Your own key isn't affected.",
     ],
   },
   {
@@ -730,7 +731,7 @@ export const HELP_FAQ: HelpFaq[] = [
   { q: "How do I rename a résumé?", a: "My Resume → My resumes: tap the file's name (or a generated résumé's name) and save the new one. It is the name employers see on downloads and when it is attached to an application.", section: "resume-templates" },
   { q: "Does Wonder apply for me?", a: "It prepares everything and can fill the employer's form, then hands off: you submit on the employer's page and mark it submitted so it is tracked. It presses Submit itself only on an application where you set Submit for me to Always.", section: "applications" },
   { q: "Can I download my tailored résumé and cover letter?", a: "Yes. On the application's page, “Download resume (.docx)” and “Download cover letter (.docx)” save the current versions as Word files. For a designed PDF, pick one of the résumé templates.", section: "applications" },
-  { q: "What can I ask Wonder?", a: "Things like “What should I focus on today?”, “Why didn't you show the Razorpay role?”, “What skills am I missing?” or “Search for backend roles weekly”. Wonder answers from your own data and opens the right place; anything else becomes a job search.", section: "ask-wonder" },
+  { q: "What can I ask Wonder?", a: "Things like “What should I focus on today?”, “Why didn't you show the Razorpay role?”, “What skills am I missing?” or “Search for backend roles weekly”. Wonder answers from your own data and opens the right place; a question about anything else gets a short AI-written answer.", section: "ask-wonder" },
   { q: "Can I say what I'm looking for instead of typing?", a: "Yes. Tap the mic in the search box on Find and speak; your words land in the box so you can fix them, then press Search. Your browser's own speech service does the transcription, and the mic only appears in browsers that have one.", section: "finding-jobs" },
   { q: "Which role is Wonder searching for, and how do I change it?", a: "The top line of Find says “Looking for …”. The pencil beside it (Change profile) opens your Career Profile at Role you want (searching as a role, it opens that role instead); Save (or Back to Find) returns and searches again with it, as you wrote it — a role and its field finds the closest jobs.", section: "finding-jobs" },
   { q: "Why doesn't the list change while I type in the search box?", a: "Your words apply when you press Search (or Enter), which searches every source you have switched on. Refine holds location, level, work mode, posted, salary and sort.", section: "finding-jobs" },

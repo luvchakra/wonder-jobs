@@ -357,7 +357,7 @@ _Last updated: 2026-12-25 — Scheduled searches run hourly with the app closed,
 - ✅ Usage transparency (tokens, cost, request log) — WJ-043
 - ✅ AI settings page tells operators exactly which environment variable to set (no admin page exists) — WJ-082
 - ✅ Help assistant uses the platform model when configured, retrieval otherwise
-- ✅ Platform admin page: platform keys are added, replaced and removed in Admin → Keys. AI usage across accounts is under Ask Wonder AI (WJ-1573)
+- ✅ Platform admin page: platform keys are added, replaced and removed in Admin → Keys. AI usage by feature, with switches and one monthly limit, is under AI usage (WJ-1590)
 
 ## 10. Persistence & sync (request "wire it up to Supabase")
 

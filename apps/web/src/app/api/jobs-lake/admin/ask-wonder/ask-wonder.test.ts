@@ -14,7 +14,7 @@ beforeEach(() => {
   admin = "admin@wonderapps.biz";
 });
 
-describe("Admin → Ask Wonder AI", () => {
+describe("Admin → AI usage", () => {
   it("is for admins only", async () => {
     admin = null;
     expect((await GET()).status).toBe(403);
@@ -26,6 +26,13 @@ describe("Admin → Ask Wonder AI", () => {
     expect((await (await put({ enabled: false })).json()).report).toMatchObject({ enabled: false, limitUsd: 2.5 });
   });
   it("refuses anything that isn't a switch or an amount", async () => {
-    for (const bad of [{}, { limitUsd: -1 }, { limitUsd: "5" }, { limitUsd: 5000 }, { enabled: "no" }]) expect((await put(bad)).status).toBe(400);
+    for (const bad of [{}, { limitUsd: -1 }, { limitUsd: "5" }, { limitUsd: 5000 }, { enabled: "no" }, { feature: { id: "nope", on: false } }, { feature: { id: "drafts" } }, { feature: { id: "drafts", limitUsd: 3 } }, { feature: { id: "portfolio", limitUsd: -3 } }]) expect((await put(bad)).status).toBe(400);
+  });
+  it("turns one feature off, and gives one with its own limit a new one", async () => {
+    type F = { id: string; on: boolean; limitUsd?: number };
+    const of = async (body: unknown, id: string) => ((await (await put(body)).json()).report.features as F[]).find((f) => f.id === id);
+    expect(await of({ feature: { id: "drafts", on: false } }, "drafts")).toMatchObject({ on: false });
+    expect((await of({ feature: { id: "drafts", on: true } }, "drafts"))).toMatchObject({ on: true });
+    expect(await of({ feature: { id: "portfolio", limitUsd: 8 } }, "portfolio")).toMatchObject({ on: true, limitUsd: 8 });
   });
 });
