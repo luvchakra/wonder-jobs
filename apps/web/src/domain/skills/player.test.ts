@@ -14,6 +14,11 @@ describe("lesson player rules", () => {
     expect(parsePrefs("null")).toEqual(DEFAULT_PREFS);
     expect(parsePrefs(JSON.stringify({ speed: 1.5, captions: false, volume: 7, captionSize: "huge", muted: "yes" }))).toEqual({ ...DEFAULT_PREFS, speed: 1.5, captions: false });
   });
+  it("starts with sound unless the learner muted", () => {
+    expect(parsePrefs(JSON.stringify({ volume: 0, muted: false }))).toMatchObject({ volume: 1, muted: false });
+    expect(parsePrefs(JSON.stringify({ volume: 0, muted: true }))).toMatchObject({ volume: 0, muted: true });
+    expect(parsePrefs(JSON.stringify({ volume: 0.4, muted: false }))).toMatchObject({ volume: 0.4, muted: false });
+  });
   it("answers YouTube's shortcuts", () => {
     expect(keyAction({ key: "k" }, "other")).toEqual({ do: "toggle" });
     expect(keyAction({ key: "J" }, "page")).toEqual({ do: "seek", by: -10 });

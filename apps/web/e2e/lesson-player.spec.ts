@@ -467,6 +467,42 @@ test.describe("Lesson player", () => {
     });
   });
 
+  test("PLAYER-007 lessons start with sound; a mute lasts until the learner unmutes, and no longer", async ({ page, context }, info) => {
+    info.skip(info.project.name === "firefox" || info.project.name === "webkit" || LIVE, "Chromium and Android, with the test video");
+    const phone = info.project.name === "Mobile Chrome";
+    const restart = async (p: Page) => {
+      await p.reload();
+      await lesson(p).getByRole("button", { name: /^Play lesson/ }).click();
+      await expect.poll(async () => (await state(p)).time, { timeout: 30_000 }).toBeGreaterThan(0.3);
+    };
+    await playing(page);
+    await becomes(page, { muted: false, volume: 1 });
+    await press(page, phone, "Mute");
+    await press(page, phone, "Next lesson");
+    await expect.poll(async () => (await state(page)).name).toMatch(/^1\.2 /);
+    await becomes(page, { muted: true, paused: false });
+    await restart(page);
+    await becomes(page, { muted: true });
+    // The same course in a second tab, unmuted there.
+    const other = await context.newPage();
+    await sampleCourse(other);
+    await other.goto(page.url());
+    await restart(other);
+    await becomes(other, { muted: true });
+    await press(other, phone, "Unmute");
+    await becomes(other, { muted: false });
+    await becomes(page, { muted: false });
+    // Another choice made in the first tab doesn't bring the mute back.
+    await page.bringToFront();
+    await page.keyboard.press("c");
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("wj.lesson-player") ?? "{}"))).toMatchObject({ captions: false, muted: false });
+    await restart(page);
+    await becomes(page, { muted: false });
+    await page.keyboard.press("Shift+N");
+    await expect.poll(async () => (await state(page)).name).toMatch(/^1\.3 /);
+    await becomes(page, { muted: false, paused: false });
+  });
+
   test("PLAYER-003 the sleep timer pauses the lesson when its minutes are up", async ({ page }, info) => {
     info.skip(info.project.name === "firefox" || info.project.name === "webkit", "Chromium and Android");
     await playing(page, { clock: true });

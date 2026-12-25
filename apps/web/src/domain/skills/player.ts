@@ -14,6 +14,7 @@ export function stepSpeed(now: number, dir: 1 | -1): number {
 /** What this device remembers between lessons. */
 export interface PlayerPrefs {
   volume: number;
+  /** Only ever the learner's own press: a video starts with sound until they mute one, and again once they unmute. */
   muted: boolean;
   speed: number;
   captions: boolean;
@@ -35,9 +36,11 @@ export function parsePrefs(raw: string | null): PlayerPrefs {
     // Unreadable: the defaults.
   }
   const flag = (k: "muted" | "captions" | "autoplay" | "audioOnly") => (typeof p[k] === "boolean" ? p[k] : DEFAULT_PREFS[k]);
+  const muted = flag("muted");
   return {
-    volume: typeof p.volume === "number" && p.volume >= 0 && p.volume <= 1 ? p.volume : DEFAULT_PREFS.volume,
-    muted: flag("muted"),
+    // Unmuted but at nothing would start in silence that nobody asked for.
+    volume: typeof p.volume === "number" && p.volume >= 0 && p.volume <= 1 && (p.volume || muted) ? p.volume : DEFAULT_PREFS.volume,
+    muted,
     speed: SPEEDS.find((s) => s === p.speed) ?? DEFAULT_PREFS.speed,
     captions: flag("captions"),
     captionSize: CAPTION_SIZES.find((s) => s === p.captionSize) ?? DEFAULT_PREFS.captionSize,
