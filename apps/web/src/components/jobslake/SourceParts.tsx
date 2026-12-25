@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { CheckCircle2, Eye, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Eye, XCircle } from "lucide-react";
 import { getPath, MAPPABLE_FIELDS, validateMapping, type MappableField, type MappingResult, type ResponseMapping } from "@/domain/jobslake/mapping";
 import type { CredentialStatus } from "@/server/jobslake/credentials";
 import type { PreviewResult } from "@/server/jobslake/admin";
@@ -28,6 +28,21 @@ export function CheckList({ checks }: { checks: { label: string; ok: boolean; de
 
 /** A test run, exactly as it happened: only the checks that ran, and the real counts. */
 export function TestReportView({ report }: { report: TestReport }) {
+  // Nothing has loaded yet, so there is nothing to pass or fail: what to do, and no row of zeros.
+  if (report.waiting)
+    return (
+      <div role="status">
+        <Note>
+          <span className="flex items-start gap-2 text-[13px]">
+            <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>
+              {report.waiting}
+              <span className="block text-[12px] text-ink-3">Checked {formatDate(report.at, { dateStyle: "medium", timeStyle: "short" })}</span>
+            </span>
+          </span>
+        </Note>
+      </div>
+    );
   return (
     <div className="flex flex-col gap-3">
       <Note tone={report.ok ? "success" : "danger"}>

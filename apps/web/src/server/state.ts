@@ -34,6 +34,7 @@ export type StateStoreName = (typeof STATE_STORES)[number];
 // wj.importruns: every import run (Import now, a module's import, each hourly collection) with each source's outcome, the newest 60, platform tenant only.
 // wj.gatewayrefresh: when gateway listings were last stored in WorksLake for every module, and how many per module, platform tenant only.
 // wj.setupjob: Sources → Import's server job (Test & activate all): its items, each one's outcome, and its lease, platform tenant only.
+// wj.loadalerts: admins waiting to hear that a source's listings have loaded (server/jobslake/loadAlerts.ts), platform tenant only.
 // wj.datadb: the optional WorksLake data database's connection (URL, encrypted service key, on/off), platform tenant only.
 // wj.dbsafeguards: the storage safeguards' settings and last run (Admin → Settings → Storage), platform tenant only.
 // wj.schedruns: each module scheduled search's run state (next run, what it last found, listing ids seen), cron-written.
@@ -50,7 +51,7 @@ export type StateStoreName = (typeof STATE_STORES)[number];
 // wj.coursereviews: the ratings and reviews a member gave Skill Up courses (server/skillup/reviews.ts); other members see the stars, words, first name and initial.
 // wj.noticecount: how many notification emails went today (a count, never to whom), platform tenant only.
 // wj.crashes: what broke on the live site lately (server/platform/crash.ts), platform tenant only; never who it happened to.
-export const SERVER_STORES = ["wj.jobsapply", "wj.plan", "wj.plans", "wj.digest", "wj.billingadmin", "wj.apiplan", "wj.sensitive", "wj.scheduler", "wj.cronruns", "wj.ratingruns", "wj.companynames", "wj.avatar", "wj.accountmenu", "wj.youmenu", "wj.findkindsmenu", "wj.mailed", "wj.notifyprefs", "wj.notifyadmin", "wj.schedruns", "wj.setupdecisions", "wj.dbsafeguards", "wj.datadb", "wj.datadbs", "wj.setupjob", "wj.gatewayrefresh", "wj.importruns", "wj.moderation", "wj.jsearchcap", "wj.landing", "wj.liverun", "wj.keynotes", "wj.keyruns", "wj.coverage", "wj.look", "wj.study", "wj.studyrules", "wj.courses", "wj.learnlog", "wj.courseshares", "wj.coursereviews", "wj.crashes", "wj.noticecount", "wj.suspensions"] as const;
+export const SERVER_STORES = ["wj.jobsapply", "wj.plan", "wj.plans", "wj.digest", "wj.billingadmin", "wj.apiplan", "wj.sensitive", "wj.scheduler", "wj.cronruns", "wj.ratingruns", "wj.companynames", "wj.avatar", "wj.accountmenu", "wj.youmenu", "wj.findkindsmenu", "wj.mailed", "wj.notifyprefs", "wj.notifyadmin", "wj.schedruns", "wj.setupdecisions", "wj.dbsafeguards", "wj.datadb", "wj.datadbs", "wj.setupjob", "wj.gatewayrefresh", "wj.importruns", "wj.moderation", "wj.jsearchcap", "wj.landing", "wj.liverun", "wj.keynotes", "wj.keyruns", "wj.coverage", "wj.look", "wj.study", "wj.studyrules", "wj.courses", "wj.learnlog", "wj.courseshares", "wj.coursereviews", "wj.crashes", "wj.noticecount", "wj.suspensions", "wj.loadalerts"] as const;
 export type ServerStoreName = (typeof SERVER_STORES)[number];
 export type AnyStoreName = StateStoreName | ServerStoreName;
 export const MAX_STATE_BYTES = 2_000_000;

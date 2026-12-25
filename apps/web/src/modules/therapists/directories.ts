@@ -28,6 +28,10 @@ export interface Directory {
   termsPending: string;
   /** Open data's credit, shown on every listing it gave. */
   credit?: string;
+  /** The licences and notices its credit must come with, linked on the practice's page. */
+  licences?: { label: string; href: string }[];
+  /** Its licence asks us to say that we changed the data (we filter it and reword the kind of practice). */
+  changed?: boolean;
   /** Categories the source lists that the module leaves out (crisis services wait on legal review, §7). */
   excludeCategory?: RegExp;
   /** The source's own category is too broad to trust: a listing stays only if its name or website says it is this kind of practice. */
@@ -170,9 +174,15 @@ export const DIRECTORIES: Directory[] = [
     geography: ["IN"],
     country: "India",
     kind: "Mental-health practice",
-    description: "Counselling, psychology, psychiatry and addiction-treatment practices in India from Overture Maps' open places data (its mental-health group), businesses only: name, town and region, published phone and own website. Delivered by the gateway's Overture collection, never per search.",
-    termsPending: "terms pending: the Overture attribution wording.",
-    credit: "Source: Overture Maps Foundation (CDLA Permissive 2.0)",
+    description: "Counselling, psychology, psychiatry and addiction-treatment practices in India from Overture Maps' open places data (its mental-health group), businesses only: name, town and region, published phone and own website. Delivered by the data gateway's Overture collection, never per search.",
+    termsPending: "terms pending: the owner confirms the credit, worded from the CDLA Permissive 2.0 and Foursquare's Apache 2.0 notice.",
+    credit: "Overture Maps Foundation, with data from Foursquare",
+    licences: [
+      { label: "CDLA Permissive 2.0", href: "https://cdla.dev/permissive-2-0/" },
+      { label: "Apache 2.0", href: "https://www.apache.org/licenses/LICENSE-2.0" },
+      { label: "Foursquare's notice", href: "https://opensource.foursquare.com/places-notice-txt/" },
+    ],
+    changed: true,
     excludeCategory: /crisis/i,
     mustReadAsPractice: true,
     kindByCategory: [[/addiction/i, "Addiction treatment centre"]],

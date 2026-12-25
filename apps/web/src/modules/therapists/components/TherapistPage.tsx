@@ -19,6 +19,7 @@ import { FIT, useMatch } from "./Listing";
 import { RequestSession } from "./Request";
 import { UrgentHelp } from "./UrgentHelp";
 import { shareOf } from "../share";
+import { directoryBySource } from "../directories";
 import { THERAPISTS_OUTSIDE } from "../outside";
 import { OutsideTracker } from "@/wonderworks/listing/OutsideProgress";
 
@@ -54,6 +55,7 @@ function Page({ l }: { l: TherapistListing }) {
   const [expanded, setExpanded] = useState(false);
   const t = l.terms;
   const outside = l.origin === "outside";
+  const directory = directoryBySource(l.sourceId);
   const rows: [string, string][] = outside
     ? [
         ["Kind of practice", l.practiceKind ?? "Not stated"],
@@ -154,7 +156,20 @@ function Page({ l }: { l: TherapistListing }) {
               {outside ? (
                 <>
                   <p className="text-[13px] text-ink-2">{l.listedOn ? "Listed" : "Mapped"} on {l.sourceName}, not listed by the practice itself and not verified by WonderWorks. Contact them directly; WonderWorks can&apos;t book a session with them.</p>
-                  {l.attribution && l.listedOn && <p className="mt-2 text-[12px] text-ink-4">{l.attribution}. Only what it states: the name, kind of practice, place, and a phone or website if it gives one.</p>}
+                  {l.attribution && l.listedOn && <p className="mt-2 text-[12px] text-ink-4">{l.attribution}. Only what it states: the name, kind of practice, place, and a phone or website if it gives one.{directory?.changed ? " WonderWorks selected and reformatted this data." : ""}
+                    {directory?.licences && (
+                      <>
+                        {" "}Licences:{" "}
+                        {directory.licences.map((x, i) => (
+                          <span key={x.href}>
+                            {i > 0 && ", "}
+                            <a href={x.href} target="_blank" rel="noopener noreferrer" className="underline">{x.label}</a>
+                          </span>
+                        ))}
+                        .
+                      </>
+                    )}
+                  </p>}
                   {l.attribution && !l.listedOn && (
                     <p className="mt-2 text-[12px] text-ink-4">
                       {l.attribution}, under the{" "}
