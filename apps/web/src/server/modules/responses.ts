@@ -98,7 +98,7 @@ export async function emailTeam(r: ResponseRow<string, unknown>, mail: { subject
     const href = new URL(mail.href, siteUrl().origin).toString();
     const bodyHtml = `<div style="font-size:18px;font-weight:700;margin:0 0 8px">${escapeHtml(mail.heading)}</div><div style="margin:0 0 10px;color:${C.ink2}">${escapeHtml(mail.intro)}</div>${mail.rows.map(([a, b]) => `<div style="padding:6px 0;border-bottom:1px solid ${C.line}"><div style="font-size:12px;color:${C.muted}">${escapeHtml(a)}</div><div style="font-size:14px;color:${C.ink}">${escapeHtml(b)}</div></div>`).join("")}<p style="margin:16px 0 0"><a href="${escapeHtml(href)}">${escapeHtml(mail.link ?? "Review the application")}</a></p>`;
     const bodyText = [mail.heading, "", ...mail.rows.map(([a, b]) => `${a}: ${b}`), "", `${mail.link ?? "Review the application"}: ${href}`].join("\n");
-    const rendered = renderEmailLayout({ origin: siteUrl().origin, preheader: mail.intro, bodyHtml, bodyText, reason: "You're getting this because you can decide on applications in this hiring workspace on WonderWorks.", settingsLink: false });
+    const rendered = renderEmailLayout({ origin: siteUrl().origin, bodyHtml, bodyText, reason: "You're getting this because you can decide on applications in this hiring workspace on WonderWorks.", settingsLink: false });
     let sent = 0;
     for (const to of team) if ((await sendMail({ to, subject: mail.subject, replyTo: r.email, ...rendered })).sent) sent++;
     await record(r, "email:team", "system", team.length ? `${sent} of ${team.length} sent` : "no one with an email can decide");

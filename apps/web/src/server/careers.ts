@@ -735,7 +735,7 @@ export function renderTeamEmail(p: { heading: string; intro: string; rows: [stri
   const rows = p.rows.map(([a, b]) => `<tr><td style="padding:6px 0;border-bottom:1px solid ${C.line}"><div style="font-size:14px;font-weight:600;color:${C.ink}">${escapeHtml(a)}</div><div style="font-size:12px;color:${C.muted}">${escapeHtml(b)}</div></td></tr>`).join("");
   const bodyHtml = `<div style="font-size:18px;font-weight:700;margin:0 0 8px">${escapeHtml(p.heading)}</div><div style="margin:0 0 10px;color:${C.ink2}">${escapeHtml(p.intro)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${button(p.button)}`;
   const bodyText = [p.heading, "", p.intro, "", ...p.rows.map(([a, b]) => `- ${a} (${b})`), "", `${p.button.label}: ${p.button.href}`].join("\n");
-  return renderEmailLayout({ origin: siteUrl().origin, preheader: p.intro, bodyHtml, bodyText, reason: "You're getting this because you can decide on applications in this hiring workspace on WonderWorks.", settingsLink: false });
+  return renderEmailLayout({ origin: siteUrl().origin, bodyHtml, bodyText, reason: "You're getting this because you can decide on applications in this hiring workspace on WonderWorks.", settingsLink: false });
 }
 
 /** An email to an applicant, under the company's name. */
@@ -747,7 +747,6 @@ export function renderCandidateEmail(p: { orgName: string; careersUrl: string; p
   const bodyText = [...p.paragraphs, ...(p.note ? ["", p.note, ...(p.noteFrom ? [`— ${p.noteFrom}`] : [])] : []), ...(p.action ? ["", `${p.action.label}: ${p.action.href}`] : [])].join("\n\n").replace(/\n{3,}/g, "\n\n");
   return renderEmailLayout({
     origin: siteUrl().origin,
-    preheader: p.paragraphs[1] ?? p.paragraphs[0] ?? "",
     bodyHtml,
     bodyText,
     reason: `You're getting this because you applied for a position at ${p.orgName}.`,
