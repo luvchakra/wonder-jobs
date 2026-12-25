@@ -49,7 +49,7 @@ export function renderImportEmail(run: ImportRun, counts: ModuleCount[], origin:
 ${rows ? `<table style="font-size:14px;border-collapse:collapse;margin:0 0 12px"><tr><th style="text-align:left;padding:4px 12px 4px 0">Module</th><th style="text-align:right;padding:4px 12px 4px 0">Since last run</th><th style="text-align:right;padding:4px 0">Now</th></tr>${rows}</table>` : ""}
 <div><a href="${escapeHtml(link)}" style="color:${C.brand600};font-weight:600">Open Import</a></div>`;
   const bodyText = `${what} finished: ${head}.\n${run.summary}\n\n${counts.map((c) => `${c.label}: ${signed(c.added)} (${c.inFind.toLocaleString("en")} in Find)`).join("\n")}\n\n${link}`;
-  const mail = renderEmailLayout({ origin, preheader: head, bodyHtml, bodyText, reason: "You're getting this because you're a WonderWorks admin and an import job finished.", settingsLink: false });
+  const mail = renderEmailLayout({ origin, bodyHtml, bodyText, reason: "You're getting this because you're a WonderWorks admin and an import job finished.", settingsLink: false });
   return { subject: `WonderWorks: ${what} finished · ${head}`, ...mail };
 }
 

@@ -91,7 +91,6 @@ export async function mailCrash(g: CrashGroup): Promise<boolean> {
   const C = EMAIL_COLORS;
   const mail = renderEmailLayout({
     origin,
-    preheader: `${g.where}: ${g.message}`,
     bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 12px">${head} on WonderWorks</div>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px">${facts.map(([k, v]) => `<tr><td width="60" style="padding:3px 12px 3px 0;color:${C.muted};font-size:13px;vertical-align:top">${k}</td><td style="padding:3px 0;font-size:14px;word-break:break-word">${escapeHtml(v)}</td></tr>`).join("")}</table>
 <div style="font-size:14px"><a href="${escapeHtml(health)}" style="color:${C.brand600}">See recent crashes</a></div>`,

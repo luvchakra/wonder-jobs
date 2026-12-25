@@ -1,24 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { emailLogoUrl, escapeHtml, renderEmailLayout } from "./layout";
+import { escapeHtml, renderEmailLayout } from "./layout";
 import { renderContactEmail } from "@/server/notify";
+import { platformTestEmail } from "./testEmail";
 
-const base = { origin: "https://works.wonderapps.biz", preheader: "3 strong matches", bodyHtml: "<p>Body</p>", bodyText: "Body", reason: "You're getting this because you asked for it." };
+const base = { origin: "https://works.wonderapps.biz", bodyHtml: "<p>Body</p>", bodyText: "Body", reason: "You're getting this because you asked for it." };
 
 describe("renderEmailLayout — the one branded frame for every email", () => {
-  it("puts the mark (a PNG built from the site URL) and the name as live text in the header, so dark mode can't hide it", () => {
-    const { html } = renderEmailLayout(base);
-    expect(emailLogoUrl("https://works.wonderapps.biz")).toBe("https://works.wonderapps.biz/brand/wonderstar-mark-square.png");
-    expect(html).toContain('<img src="https://works.wonderapps.biz/brand/wonderstar-mark-square.png"');
-    expect(html).toMatch(/>Wonder<span style="color:#6d4cf5">Works<\/span>/);
-    expect(renderEmailLayout({ ...base, origin: "http://localhost:3000" }).html).toContain('src="http://localhost:3000/brand/wonderstar-mark-square.png"');
+  it("heads the email with the name as live text linked to the site", () => {
+    expect(renderEmailLayout(base).html).toMatch(/<a href="https:\/\/works\.wonderapps\.biz\/"[^>]*>Wonder<span style="color:#6d4cf5">Works<\/span><\/a>/);
   });
 
-  it("is table-based with inline styles only, max 560px, and a hidden preheader", () => {
+  it("loads no image and hides nothing, for WonderWorks and for a company's own email", () => {
+    for (const { html } of [renderEmailLayout(base), renderEmailLayout({ ...base, brand: { name: "Acme", home: "/careers/acme" } }), platformTestEmail(base.origin)]) {
+      expect(html).not.toMatch(/<img|background(-image)?:\s*url|display:none|mso-hide|opacity:0|font-size:[01]px|&#8203;|\u200b/i);
+    }
+  });
+
+  it("is table-based with inline styles only, max 560px", () => {
     const { html } = renderEmailLayout(base);
     expect(html).not.toMatch(/<style|<link|<script|<svg|data:image/i);
     expect(html).toContain('role="presentation"');
     expect(html).toContain("max-width:560px");
-    expect(html).toMatch(/<div style="display:none;[^"]*mso-hide:all[^"]*">3 strong matches/);
     expect(html).toContain("<p>Body</p>");
   });
 
@@ -51,8 +53,7 @@ describe("renderEmailLayout — the one branded frame for every email", () => {
 
   it("escapes the values it inserts", () => {
     expect(escapeHtml(`<a href="x">Tom & Jerry's</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#39;s&lt;/a&gt;");
-    const { html } = renderEmailLayout({ ...base, preheader: "<img src=x onerror=alert(1)>", reason: "<b>why</b>", links: [{ label: "<i>x</i>", href: '/x?a="1"' }] });
-    expect(html).not.toContain("<img src=x");
+    const { html } = renderEmailLayout({ ...base, reason: "<b>why</b>", links: [{ label: "<i>x</i>", href: '/x?a="1"' }] });
     expect(html).not.toContain("<b>why</b>");
     expect(html).toContain("&lt;b&gt;why&lt;/b&gt;");
     expect(html).toContain("&lt;i&gt;x&lt;/i&gt;");
@@ -65,7 +66,6 @@ describe("the contact notification goes through the layout", () => {
   it("produces branded HTML and a plain-text twin with the same content", () => {
     const mail = renderContactEmail(payload, "https://works.wonderapps.biz");
     expect(mail.subject).toBe("[WonderWorks contact] support — Sample <Visitor>");
-    expect(mail.html).toContain('src="https://works.wonderapps.biz/brand/wonderstar-mark-square.png"');
     expect(mail.html).toContain("set to receive WonderWorks contact-form messages");
     expect(mail.html).not.toContain("/app/settings/notifications");
     expect(mail.html).toContain("Sample &lt;Visitor&gt;");

@@ -25,7 +25,6 @@ export async function alertRefundAsked(row: Pick<PurchaseRow, "order_id" | "tena
     const next = "They keep the course until you refund or decline it.";
     const mail = renderEmailLayout({
       origin,
-      preheader: line,
       bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 12px">A refund to answer</div>
 <div style="font-size:14px;margin:0 0 8px">${escapeHtml(line)}</div><div style="font-size:14px;margin:0 0 14px">${next}</div>
 <div style="font-size:14px"><a href="${escapeHtml(link)}" style="color:${EMAIL_COLORS.brand600}">Open Sales &amp; coupons</a></div>`,
