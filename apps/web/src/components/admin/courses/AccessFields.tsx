@@ -90,6 +90,7 @@ export function AccessFields({ value, plans, payments, onChange }: { value: Acce
               <option value="max">{plans.max} only</option>
             </Select>
           </Field>
+          <p className="text-[13px] text-ink-3 sm:col-span-2">The site says everything is free until the day set in Billing → Plans &amp; features. A price before then goes against that.</p>
           {payments !== "live" && <p className="text-[13px] text-warning-600 sm:col-span-2">{payments === "test" ? "Razorpay is on its test keys: only admins can try buying." : "Razorpay isn't connected."} Members can&apos;t pay until its live keys are in Billing → Payments.</p>}
         </div>
       )}

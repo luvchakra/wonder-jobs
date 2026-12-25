@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LAUNCH_GIFT, DEFAULT_PLANS, launchGiftLine, launchGiftUntil, draftQuota, mergePlansConfig, planAtLeast, planForRef, planThatAllows, scheduleAllowance } from "./plans";
+import { DEFAULT_LAUNCH_GIFT, DEFAULT_PLANS, freeUntilDay, launchGiftLine, launchGiftUntil, draftQuota, mergePlansConfig, planAtLeast, planForRef, planThatAllows, scheduleAllowance } from "./plans";
 
 describe("mergePlansConfig", () => {
   it("keeps every default the stored copy doesn't override, and ignores garbage", () => {
@@ -118,8 +118,12 @@ describe("launch gift (owner, 2026-11-28)", () => {
     expect(mergePlansConfig({ launchGift: { on: false, days: 0, plan: "gold" } }).launchGift).toEqual({ ...DEFAULT_LAUNCH_GIFT, on: false });
     expect(mergePlansConfig({ launchGift: { freeUntil: "2027-02-31" } }).launchGift?.freeUntil).toBe("2027-03-31");
     expect(mergePlansConfig({ launchGift: { freeUntil: "" } }).launchGift?.freeUntil).toBe("");
-    expect(launchGiftLine(mergePlansConfig({}), now)).toBe("Launch gift: Max is free until 31 March 2027. No card needed.");
-    expect(launchGiftLine(mergePlansConfig({}), new Date("2027-04-01T00:00:00Z"))).toBe("Launch gift: your first month of Max is free. No card needed.");
+    expect(freeUntilDay(mergePlansConfig({}), now)).toBe("31 March 2027");
+    expect(freeUntilDay(mergePlansConfig({}), new Date("2027-03-31T18:29:00Z"))).toBe("31 March 2027");
+    expect(freeUntilDay(mergePlansConfig({}), new Date("2027-03-31T18:30:00Z"))).toBeNull();
+    expect(freeUntilDay(mergePlansConfig({ launchGift: { on: false } }), now)).toBeNull();
+    expect(freeUntilDay(mergePlansConfig({ launchGift: { freeUntil: "" } }), now)).toBeNull();
+    expect(launchGiftLine(mergePlansConfig({}))).toBe("Launch gift: your first month of Max is free. No card needed.");
     expect(launchGiftLine(mergePlansConfig({ launchGift: { on: false } }))).toBeNull();
   });
 });
