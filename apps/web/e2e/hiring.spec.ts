@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { randomBytes } from "node:crypto";
+import { PRIVACY_NOTICE_VERSION } from "../src/content/privacy";
 import { CLEANUP_TIMEOUT_MS, createTestAccount, removeTestAccount, signInThroughUI, skipOnboardingIfShown, supabaseConfigured, type TestAccount } from "./fixtures/auth";
 import { uniqueTestEmail } from "./utils/testUser";
 
@@ -41,6 +42,9 @@ async function signedIn(browser: Browser, tag: string, accounts: TestAccount[]):
       { name: "wj_uid", value: account.id, domain: url.hostname, path: "/" },
       { name: "wj_e2e_email", value: encodeURIComponent(account.email), domain: url.hostname, path: "/" },
     ]);
+    // The privacy notice accepted, as `createTestAccount` does for a real account: the server refuses anything until it is.
+    const accepted = await page.request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age: "adult" } });
+    expect(accepted.ok()).toBe(true);
     await page.goto("/app");
   }
   await skipOnboardingIfShown(page);

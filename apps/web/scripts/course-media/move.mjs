@@ -64,6 +64,8 @@ export async function move(from, to, { max = MOVE_MAX_BYTES } = {}) {
 export async function check(from, to) {
   const [source, copy] = await Promise.all([from.list(), to.list()]);
   const wrong = [];
+  /** Each way the served headers differ → how many files. */
+  const differences = new Map();
   let bytes = 0;
   await each(source, async ([p, f]) => {
     bytes += f.size;
@@ -71,9 +73,18 @@ export async function check(from, to) {
     if (!c) return void wrong.push(`${p} (missing)`);
     if (!(await same(from, to, p, f, c))) return void wrong.push(`${p} (contents)`);
     const [a, b] = await Promise.all([from.head(p), to.head(p)]);
-    if (JSON.stringify(a.headers) !== JSON.stringify(b.headers)) wrong.push(`${p} (headers)`);
+    const names = [...new Set([...Object.keys(a.headers), ...Object.keys(b.headers)])].filter((h) => a.headers[h] !== b.headers[h]);
+    if (!names.length) return;
+    wrong.push(`${p} (headers)`);
+    const how = names.map((h) => `${h}: ${a.headers[h] ?? "none"} → ${b.headers[h] ?? "none"}`).join("; ");
+    differences.set(how, (differences.get(how) ?? 0) + 1);
   });
-  if (wrong.length) throw new Error(`${wrong.length} of ${source.size} files don't match: ${wrong.slice(0, 20).join(", ")}`);
+  if (wrong.length) {
+    const count = (kind) => wrong.filter((w) => w.endsWith(`(${kind})`)).length;
+    const first = [...wrong].sort((x, y) => Number(x.endsWith("(headers)")) - Number(y.endsWith("(headers)"))).slice(0, 10);
+    const headers = [...differences].map(([how, n]) => `${n} × ${how}`).slice(0, 10);
+    throw new Error(`${wrong.length} of ${source.size} files don't match: ${first.join(", ")}. Missing ${count("missing")}, contents ${count("contents")}, headers ${count("headers")}${headers.length ? ` [${headers.join(" | ")}]` : ""}`);
+  }
   return { checked: source.size, bytes, extra: [...copy.keys()].filter((p) => !source.has(p)).length };
 }
 

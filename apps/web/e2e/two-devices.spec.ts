@@ -15,7 +15,8 @@ async function sameAccount(browser: Browser, first: Page, path: string): Promise
 }
 
 type Docs = Record<string, { state: { state: { saved?: Record<string, string>; roles?: { title: string }[]; onboarded?: boolean } } }>;
-const account = async (page: Page) => ((await (await page.request.get("/api/state")).json()) as { docs: Docs }).docs;
+// Retried once when the server has just closed the connection this test left idle past Node's 5 seconds (ECONNRESET), as a browser does.
+const account = async (page: Page) => ((await (await page.request.get("/api/state", { maxRetries: 1 })).json()) as { docs: Docs }).docs;
 const saved = async (page: Page) => Object.keys((await account(page))["wj.jobs"]?.state.state.saved ?? {}).sort();
 
 test.describe("Two devices", () => {

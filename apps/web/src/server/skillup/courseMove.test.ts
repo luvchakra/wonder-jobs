@@ -55,7 +55,7 @@ describe("moving the course bucket", () => {
     to.set("a/1.mp4", "FILM");
     to.files.delete("a/big.mp4");
     to.files.get("a/study.json")!.headers = { "content-type": "text/plain" };
-    await expect(check(from, to)).rejects.toThrow(/3 of 3 files don't match.*a\/1\.mp4 \(contents\)/);
+    await expect(check(from, to)).rejects.toThrow(/3 of 3 files don't match.*a\/1\.mp4 \(contents\).*Missing 1, contents 1, headers 1 \[1 × content-type: application\/json → text\/plain\]/);
   });
 
   it("only goes to another account", () => {

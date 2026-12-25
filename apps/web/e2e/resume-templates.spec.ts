@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openApp } from "./fixtures/sample";
+import { openApp, type SampleOptions } from "./fixtures/sample";
 
 /**
  * Résumé template gallery journeys RESUME-TPL-001…030 (spec §54) and visual baselines (§52, §87).
@@ -10,8 +10,8 @@ import { openApp } from "./fixtures/sample";
 const STUDIO = "/app/resume-studio?tab=templates";
 const cards = (page: Page) => page.getByRole("list", { name: "Resume templates" }).getByRole("article");
 
-async function open(page: Page) {
-  await openApp(page, STUDIO);
+async function open(page: Page, opts?: SampleOptions) {
+  await openApp(page, STUDIO, opts);
   await expect(page.getByRole("heading", { name: "Choose a resume template" })).toBeVisible({ timeout: 20_000 });
   await page.evaluate(() => document.fonts.ready);
 }
@@ -40,17 +40,13 @@ async function generate(page: Page) {
   await expect(page.getByText(/^Résumé ready|isn't ready yet|needs attention/).first()).toBeVisible({ timeout: 20_000 });
 }
 
-/** Adds roles to the sample candidate's stored profile so the résumé runs to two pages. */
-async function lengthenHistory(page: Page) {
-  await page.evaluate(() => {
-    const key = Object.keys(localStorage).find((k) => k.endsWith("wj.career"))!;
-    const s = JSON.parse(localStorage.getItem(key)!);
-    const exp = s.state.dna.history.experience;
-    for (let i = 0; i < 5; i++)
-      exp.push({ id: `extra_${i}`, employer: `Sample Employer ${i + 1}`, title: "Product Manager", startDate: `${2012 - i * 2}-01`, endDate: `${2013 - i * 2}-12`, provenance: "USER_PROVIDED", bullets: Array.from({ length: 5 }, (_, j) => ({ id: `eb_${i}_${j}`, text: `Owned a product area end to end, working with engineering, design and analytics on the roadmap (${j + 1})`, provenance: "USER_PROVIDED" })) });
-    localStorage.setItem(key, JSON.stringify(s));
-  });
-}
+/** The sample candidate with more roles, so the résumé runs to two pages. */
+const longHistory: SampleOptions = {
+  experience: (sample) => [
+    ...sample,
+    ...Array.from({ length: 5 }, (_, i) => ({ id: `extra_${i}`, employer: `Sample Employer ${i + 1}`, title: "Product Manager", startDate: `${2012 - i * 2}-01`, endDate: `${2013 - i * 2}-12`, provenance: "USER_PROVIDED" as const, bullets: Array.from({ length: 5 }, (_, j) => ({ id: `eb_${i}_${j}`, text: `Owned a product area end to end, working with engineering, design and analytics on the roadmap (${j + 1})`, provenance: "USER_PROVIDED" as const })) })),
+  ],
+};
 
 test.describe("Résumé templates", () => {
   test.beforeEach(async ({}, info) => {
@@ -112,10 +108,7 @@ test.describe("Résumé templates", () => {
   });
 
   test("RESUME-TPL-017/018 page navigation and zoom", async ({ page }) => {
-    await open(page);
-    await lengthenHistory(page);
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Choose a resume template" })).toBeVisible({ timeout: 20_000 });
+    await open(page, longHistory);
     await useTemplate(page, "Classic ATS");
     await generate(page);
     await expect(page.getByText("Page 1 of 2")).toBeVisible();
@@ -177,15 +170,7 @@ test.describe("Résumé templates", () => {
   });
 
   test("RESUME-TPL-028/029 a résumé that can't be validated is never offered for download; retry re-runs", async ({ page }) => {
-    await open(page);
-    await page.evaluate(() => {
-      const key = Object.keys(localStorage).find((k) => k.endsWith("wj.career"))!;
-      const s = JSON.parse(localStorage.getItem(key)!);
-      s.state.dna.history.experience = [];
-      localStorage.setItem(key, JSON.stringify(s));
-    });
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Choose a resume template" })).toBeVisible({ timeout: 20_000 });
+    await open(page, { experience: () => [] });
     await useTemplate(page, "Executive");
     await generate(page);
     const alert = page.getByRole("alert").filter({ hasText: "isn't ready yet" });
