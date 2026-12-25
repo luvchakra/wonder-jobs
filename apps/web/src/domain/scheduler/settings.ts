@@ -114,7 +114,7 @@ export function cleanScheduler(raw: unknown): SchedulerSettings {
 
 /** One cron invocation, as the admin page lists it. */
 export interface CronRun {
-  job: "scheduled-runs" | "jobslake-companies" | "jobslake-ratings" | "application-reminders" | "gateway-collect" | "reminders";
+  job: "scheduled-runs" | "jobslake-companies" | "jobslake-ratings" | "application-reminders" | "gateway-collect" | "reminders" | "due-searches";
   trigger: "cron" | "admin";
   startedAt: string;
   finishedAt: string;
@@ -149,13 +149,13 @@ export function failedStepsOf(failures: { step: string; error: unknown; times?: 
   return [...by.values()].slice(0, MAX_FAILED_STEPS);
 }
 
-export const MAX_CRON_RUNS = 60;
+export const MAX_CRON_RUNS = 84;
 /** Of one job, so the hourly ones never push the daily ones off the list. */
 export const MAX_RUNS_PER_JOB = 12;
 
 /**
  * The platform's cron jobs as `vercel.json` declares them (a unit test holds the two together). Times are UTC. The gateway
- * collection and the reminders are one job each here; their timers are COLLECTION_CRONS (domain/gateway/budget.ts) and REMINDER_CRONS.
+ * collection and the reminders are one job each here; their timers are COLLECTION_CRONS (domain/gateway/budget.ts) and REMINDER_CRONS; the scheduled searches' is DUE_SEARCH_CRONS.
  */
 export const CRON_JOBS = [
   { id: "scheduled-runs", runner: "vercel", path: "/api/cron/scheduled-runs", schedule: "0 2 * * *", label: "Daily run", description: "Candidates' saved schedules, follow-up and interview reminders, activity digests, billing reconciliation and retention purges." },
@@ -167,6 +167,8 @@ export const CRON_JOBS = [
   { id: "gateway-collect", runner: "github", workflow: "gateway-collect.yml", path: "/api/cron/gateway-collect", schedule: "41 */3 * * *", label: "Gateway collection", description: "Collects the gateway sources that are live and due (robots and permission checked again each time), carries on an unfinished Setup job and, when switched on below, tests and activates the sources waiting on Sources → Import. When anything new arrives, every module's Find is refreshed with it. Vercel's timer starts it every 3 hours on the GitHub Actions runner (gateway-collect.yml); GitHub's own schedule is the backup; Import now on Sources → Import starts the same run." },
   // Its timer is REMINDER_CRONS; GitHub Actions (.github/workflows/reminders.yml) calls it too, as the backup.
   { id: "reminders", runner: "github", workflow: "reminders.yml", path: "/api/cron/reminders", schedule: "17 * * * *", label: "Reminders", description: "Interview and follow-up reminders between daily runs, so one due this evening isn't raised tomorrow morning. Vercel's timer runs it every hour; GitHub Actions is the backup, and the daily run raises them too." },
+  // Its timer is DUE_SEARCH_CRONS.
+  { id: "due-searches", runner: "vercel", path: "/api/cron/due-searches", schedule: "35 * * * *", label: "Scheduled searches", description: "Members' scheduled searches that fell due in the last hour, in every module, so one set for the afternoon doesn't wait for tomorrow's daily run. The daily run takes its own hour." },
 ] as const satisfies readonly { id: CronRun["job"]; runner: "vercel" | "github"; /** The GitHub Actions workflow that runs it (runner "github"). */ workflow?: string; path: string; schedule: string; label: string; description: string }[];
 
 /**
@@ -174,6 +176,10 @@ export const CRON_JOBS = [
  * allows 100). GitHub's own hourly schedule ran only about every 7 hours. Each tick may land anywhere in its hour.
  */
 export const REMINDER_CRONS = Array.from({ length: 24 }, (_, h) => ({ path: "/api/cron/reminders", schedule: `17 ${h} * * *` }));
+/** The daily run's hour (UTC). */
+const DAILY_RUN_HOUR = 2;
+/** The scheduled searches' timer as vercel.json declares it: every hour except the daily run's, which does the same. */
+export const DUE_SEARCH_CRONS = Array.from({ length: 24 }, (_, h) => h).filter((h) => h !== DAILY_RUN_HOUR).map((h) => ({ path: "/api/cron/due-searches", schedule: `35 ${h} * * *` }));
 /** Raised this much early, so a reminder goes before its time instead of at the first check after it. */
 export const REMINDER_EARLY_MS = 3_600_000;
 
