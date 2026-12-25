@@ -2842,6 +2842,186 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "cybersecurity-basics",
+    title: "Cybersecurity Basics",
+    area: "Security",
+    summary: "Start here: who attacks and how, the habits that stop many attacks, the first hour of an incident, and the jobs in the field.",
+    level: "beginner",
+    interests: ["cybersecurity"],
+    skills: ["Cybersecurity", "Cyber Security", "Information Security", "Security Awareness", "Malware", "Ransomware"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand the threats",
+        lessons: [
+          { id: "1.1", title: "What cybersecurity protects", goal: "Explain confidentiality, integrity and availability, and tell a threat from a vulnerability and a risk.", seconds: 106, file: "1-1-what-cybersecurity-protects" },
+          { id: "1.2", title: "Who attacks and why", goal: "Describe the main types of attacker, and explain how an attack brings them a benefit.", seconds: 108, file: "1-2-who-attacks-and-why" },
+          { id: "1.3", title: "How an attack unfolds", goal: "Describe the four stages of a typical attack, and identify where each one could be stopped.", seconds: 103, file: "1-3-how-an-attack-unfolds" },
+          { id: "1.4", title: "Malware in plain words", goal: "Tell the main types of malware apart, and respond correctly to the signs of an infection.", seconds: 105, file: "1-4-malware-in-plain-words" },
+        ],
+      },
+      {
+        title: "Protect and respond",
+        lessons: [
+          { id: "2.1", title: "Layers of defence", goal: "Plan controls that prevent, detect, respond and recover, so that one failure isn't a disaster.", seconds: 105, file: "2-1-layers-of-defence" },
+          { id: "2.2", title: "The basics that stop many attacks", goal: "Put five basic protections in place, and check that each one works.", seconds: 106, file: "2-2-the-basics-that-stop-many-attacks" },
+          { id: "2.3", title: "The first hour of an incident", goal: "Take the right steps in the first hour, whether you're an employee or run a small firm.", seconds: 107, file: "2-3-the-first-hour-of-an-incident" },
+          { id: "2.4", title: "Jobs and skills in cybersecurity", goal: "Compare five areas of work, and make a learning plan with safe practice.", seconds: 107, file: "2-4-jobs-and-skills-in-cybersecurity" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ethical-hacking-basics",
+    title: "Ethical Hacking Basics",
+    area: "Security",
+    summary: "Test systems with written permission: scope, a safe lab, scanning, checking weaknesses and a report that gets them fixed.",
+    level: "intermediate",
+    interests: ["cybersecurity"],
+    skills: ["Ethical Hacking", "Penetration Testing", "Pentesting", "Vulnerability Assessment", "VAPT", "Nmap", "Security Testing", "Red Teaming"],
+    status: "live",
+    modules: [
+      {
+        title: "Plan and explore",
+        lessons: [
+          { id: "1.1", title: "Permission, scope and rules", goal: "Agree written permission, a clear scope and stop conditions before you test anything.", seconds: 93, file: "1-1-permission-scope-and-rules" },
+          { id: "1.2", title: "A safe practice lab", goal: "Build an isolated lab where you can practise without risk to other systems.", seconds: 98, file: "1-2-a-safe-practice-lab" },
+          { id: "1.3", title: "Learn about the target", goal: "Collect public facts about a system in scope, and tell the owner what to remove.", seconds: 106, file: "1-3-learn-about-the-target" },
+          { id: "1.4", title: "Find open doors with a scan", goal: "Scan your own machine with Nmap, read the result, and record it properly.", seconds: 105, file: "1-4-find-open-doors-with-a-scan" },
+        ],
+      },
+      {
+        title: "Test and report",
+        lessons: [
+          { id: "2.1", title: "From service to weakness", goal: "Match a service to known weaknesses, judge the real risk, and confirm it without harm.", seconds: 103, file: "2-1-from-service-to-weakness" },
+          { id: "2.2", title: "Test a web application", goal: "Test access, input and sessions in order, and give a fix for each weakness.", seconds: 104, file: "2-2-test-a-web-application" },
+          { id: "2.3", title: "Test passwords and access safely", goal: "Check password rules and access rights without locking accounts or exposing data.", seconds: 111, file: "2-3-test-passwords-and-access-safely" },
+          { id: "2.4", title: "Write a report that gets fixed", goal: "Write findings that a team can repeat, understand, fix and retest.", seconds: 99, file: "2-4-write-a-report-that-gets-fixed" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "cryptography-basics",
+    title: "Cryptography Basics",
+    area: "Security",
+    summary: "Hashes, encryption, signatures and certificates in plain words, and how to prepare for quantum computers.",
+    level: "intermediate",
+    interests: ["cybersecurity", "development"],
+    skills: ["Cryptography", "Encryption", "PKI", "Public Key Infrastructure", "TLS", "SSL", "OpenSSL", "Key Management", "Post-Quantum Cryptography"],
+    status: "live",
+    modules: [
+      {
+        title: "The building blocks",
+        lessons: [
+          { id: "1.1", title: "What cryptography does", goal: "Name the three goals of cryptography, and tell encoding, hashing and encryption apart.", seconds: 105, file: "1-1-what-cryptography-does" },
+          { id: "1.2", title: "Hash functions", goal: "Compare files with SHA-256, and explain what a hash can and can't prove.", seconds: 101, file: "1-2-hash-functions" },
+          { id: "1.3", title: "Symmetric encryption", goal: "Explain how a shared key protects data, and choose a safe mode for AES.", seconds: 107, file: "1-3-symmetric-encryption" },
+          { id: "1.4", title: "Public keys", goal: "Choose the correct key to encrypt or sign, and explain why systems combine two kinds of encryption.", seconds: 103, file: "1-4-public-keys" },
+        ],
+      },
+      {
+        title: "Cryptography at work",
+        lessons: [
+          { id: "2.1", title: "Digital signatures and message codes", goal: "Sign and verify a file, and choose between a signature and an HMAC.", seconds: 104, file: "2-1-digital-signatures-and-message-codes" },
+          { id: "2.2", title: "Certificates and TLS", goal: "Follow a chain of trust and a TLS connection, and read a certificate that you made yourself.", seconds: 106, file: "2-2-certificates-and-tls" },
+          { id: "2.3", title: "Store passwords and keys", goal: "Store passwords with a salt and a slow hash, and manage a key from creation to destruction.", seconds: 105, file: "2-3-store-passwords-and-keys" },
+          { id: "2.4", title: "Prepare for quantum computers", goal: "Identify which algorithms are at risk, and plan a change to the new standards.", seconds: 111, file: "2-4-prepare-for-quantum-computers" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "digital-forensics-basics",
+    title: "Digital Forensics Basics",
+    area: "Security",
+    summary: "Preserve evidence, copy it and prove it, build a timeline, and write a report that stands up.",
+    level: "intermediate",
+    interests: ["cybersecurity"],
+    skills: ["Digital Forensics", "Computer Forensics", "DFIR", "Forensic Analysis", "Evidence Handling", "Malware Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Collect evidence",
+        lessons: [
+          { id: "1.1", title: "What digital forensics answers", goal: "Explain what a digital investigation can answer, and what must be agreed before it begins.", seconds: 100, file: "1-1-what-digital-forensics-answers" },
+          { id: "1.2", title: "Preserve before you touch", goal: "Protect evidence in the right order, and avoid the mistakes that destroy it.", seconds: 107, file: "1-2-preserve-before-you-touch" },
+          { id: "1.3", title: "Copy and prove it", goal: "Make an exact copy, check it with a hash, and record who held the evidence.", seconds: 106, file: "1-3-copy-and-prove-it" },
+          { id: "1.4", title: "What a disk keeps", goal: "Explain what remains after deletion, and identify a file by its content and metadata.", seconds: 102, file: "1-4-what-a-disk-keeps" },
+        ],
+      },
+      {
+        title: "Examine and report",
+        lessons: [
+          { id: "2.1", title: "Build a timeline", goal: "Correct the times from several sources, and join them in one timeline.", seconds: 110, file: "2-1-build-a-timeline" },
+          { id: "2.2", title: "Traces of a person's activity", goal: "Read common traces of use, and separate an account from the person behind it.", seconds: 113, file: "2-2-traces-of-a-persons-activity" },
+          { id: "2.3", title: "Look at a suspicious file safely", goal: "Examine an unknown file without running it, and know when to hand it over.", seconds: 108, file: "2-3-look-at-a-suspicious-file-safely" },
+          { id: "2.4", title: "Write a report that stands up", goal: "Write findings that separate facts from opinion, and that another person can repeat.", seconds: 110, file: "2-4-write-a-report-that-stands-up" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "python-for-security-teams",
+    title: "Python for Security Teams",
+    area: "Security",
+    summary: "Write small, safe Python tools: read logs, find patterns, check files, call an API and run a daily check.",
+    level: "intermediate",
+    interests: ["cybersecurity", "development"],
+    skills: ["Python for Security", "Security Automation", "Python Scripting", "Log Analysis", "Scripting"],
+    status: "live",
+    modules: [
+      {
+        title: "Read and check",
+        lessons: [
+          { id: "1.1", title: "Why Python for security work", goal: "Choose a small, safe first check, and recognise the parts of a security script.", seconds: 113, file: "1-1-why-python-for-security-work" },
+          { id: "1.2", title: "Read logs and count what matters", goal: "Read a sign-in log line by line, and count the failed sign-ins for each address.", seconds: 108, file: "1-2-read-logs-and-count-what-matters" },
+          { id: "1.3", title: "Find patterns with regular expressions", goal: "Write a pattern that extracts the time, user and address, and test it properly.", seconds: 107, file: "1-3-find-patterns-with-regular-expressions" },
+          { id: "1.4", title: "Work with JSON and CSV", goal: "Filter an export of alerts, add the owner of each device, and write a report.", seconds: 105, file: "1-4-work-with-json-and-csv" },
+        ],
+      },
+      {
+        title: "Automate safely",
+        lessons: [
+          { id: "2.1", title: "Check files with hashes", goal: "Record a baseline of file hashes, and find files that are new, changed or missing.", seconds: 111, file: "2-1-check-files-with-hashes" },
+          { id: "2.2", title: "Call an API safely", goal: "Request data with a time limit, handle errors correctly, and keep the key out of your code.", seconds: 108, file: "2-2-call-an-api-safely" },
+          { id: "2.3", title: "Turn a script into a tool", goal: "Add options, a dry run, exit codes and tests, so that colleagues can use your script.", seconds: 97, file: "2-3-turn-a-script-into-a-tool" },
+          { id: "2.4", title: "A daily check you can trust", goal: "Combine your checks, schedule them with minimum rights, and review them regularly.", seconds: 106, file: "2-4-a-daily-check-you-can-trust" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "zero-trust-in-practice",
+    title: "Zero Trust in Practice",
+    area: "Security",
+    summary: "Design and roll out zero trust: what to protect, how access is decided, devices, segments and a one-year plan.",
+    level: "advanced",
+    interests: ["cybersecurity", "identity", "cloud"],
+    skills: ["Zero Trust", "Zero Trust Architecture", "ZTNA", "Microsegmentation", "Security Architecture", "NIST 800-207"],
+    status: "live",
+    modules: [
+      {
+        title: "Design it",
+        lessons: [
+          { id: "1.1", title: "What zero trust means", goal: "Explain the main ideas of zero trust, and recognise claims that misuse the term.", seconds: 105, file: "1-1-what-zero-trust-means" },
+          { id: "1.2", title: "Map what you protect", goal: "Record users, devices, applications, data and flows, and choose what to protect first.", seconds: 106, file: "1-2-map-what-you-protect" },
+          { id: "1.3", title: "The policy decision", goal: "Write an access policy that uses several facts, and explain where it's decided and enforced.", seconds: 114, file: "1-3-the-policy-decision" },
+          { id: "1.4", title: "Trust the device", goal: "Use an inventory and health signals to decide what each device may open.", seconds: 115, file: "1-4-trust-the-device" },
+        ],
+      },
+      {
+        title: "Roll it out",
+        lessons: [
+          { id: "2.1", title: "Replace broad network access", goal: "Move an application from a wide VPN to application-level access through a controlled pilot.", seconds: 118, file: "2-1-replace-broad-network-access" },
+          { id: "2.2", title: "Limit movement inside", goal: "Build micro-segments from observed flows, and block other traffic without stopping valid work.", seconds: 121, file: "2-2-limit-movement-inside" },
+          { id: "2.3", title: "Protect data and watch everything", goal: "Connect data labels and logs to access decisions, and respect the privacy of staff.", seconds: 127, file: "2-3-protect-data-and-watch-everything" },
+          { id: "2.4", title: "Run the programme", goal: "Plan a year of zero-trust work, measure it, and keep a safe route for emergencies.", seconds: 119, file: "2-4-run-the-programme" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "html-and-css-basics",
     title: "HTML and CSS Basics",
     area: "Software development",
