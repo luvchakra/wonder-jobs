@@ -3,8 +3,6 @@ import { createHash, createHmac } from "node:crypto";
 
 /** The same place the app reads from (`domain/skills/courseMedia.ts`; a test keeps the two equal). */
 export const ORIGIN = "https://8a1b11f72e8a6bcdeb33757971f4bb39.r2.cloudflarestorage.com";
-/** The account the files moved from (WJ-1410), read by move.mjs only. */
-export const OLD_ORIGIN = "https://b894268132173e18d6dcd735bb6f7f84.r2.cloudflarestorage.com";
 export const BUCKET = "skillup-courses-media-apac";
 
 const TYPES = { mp4: "video/mp4", vtt: "text/vtt", json: "application/json", pdf: "application/pdf", csv: "text/csv", txt: "text/plain", zip: "application/zip", gz: "application/gzip" };
@@ -31,10 +29,6 @@ export function sign(keys, method, path, { query = {}, seconds = 600, now = new 
 
 const unxml = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&");
 const tag = (xml, name) => { const m = xml.match(new RegExp(`<${name}>([^<]*)</${name}>`)); return m ? unxml(m[1]) : null; };
-
-/** What a browser is told about a file, which a copy must keep. */
-const SERVED = ["content-type", "cache-control", "content-disposition", "content-language"];
-const servedWith = (r) => Object.fromEntries(SERVED.map((h) => [h, r.headers.get(h)]).filter(([, v]) => v));
 
 export function bucket(keys, { origin = ORIGIN, fetch: get = fetch, wait = 1500 } = {}) {
   /** Tries again when the network or the store fails; an answer such as "refused" is final. */
@@ -64,21 +58,12 @@ export function bucket(keys, { origin = ORIGIN, fetch: get = fetch, wait = 1500 
         if (!token) return all;
       }
     },
-    /** One file with the headers it is served with. */
-    async get(path) {
-      const r = must(await ask("GET", path), path);
-      return { data: Buffer.from(await r.arrayBuffer()), headers: servedWith(r) };
-    },
-    async head(path) {
-      const r = must(await ask("HEAD", path), path);
-      return { size: Number(r.headers.get("content-length")), headers: servedWith(r) };
-    },
     async read(path) {
       return Buffer.from(await must(await ask("GET", path), path).arrayBuffer());
     },
     /** Without `replace`, the bucket itself refuses a path that already holds a file. */
-    async put(path, data, { replace = false, headers = {} } = {}) {
-      must(await ask("PUT", path, { body: data, headers: { "content-type": typeOf(path), ...headers, ...(replace ? {} : { "if-none-match": "*" }) } }), path);
+    async put(path, data, { replace = false } = {}) {
+      must(await ask("PUT", path, { body: data, headers: { "content-type": typeOf(path), ...(replace ? {} : { "if-none-match": "*" }) } }), path);
     },
   };
 }

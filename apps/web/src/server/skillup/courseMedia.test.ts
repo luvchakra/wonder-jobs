@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { COURSE_MEDIA_BUCKET, COURSE_MEDIA_OLD_ORIGIN, COURSE_MEDIA_ORIGIN } from "@/domain/skills/courseMedia";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { COURSE_MEDIA_BUCKET, COURSE_MEDIA_ORIGIN } from "@/domain/skills/courseMedia";
 import { lessonMedia, mediaKeys, signedUrl } from "./courseMedia";
 
 const env = vi.hoisted(() => ({ now: {} as Record<string, string> }));
@@ -10,14 +10,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("course video links", () => {
   it("signs one file for a limited time and never carries the secret", () => {
-    const u = new URL(signedUrl({ ...keys, origin: COURSE_MEDIA_OLD_ORIGIN }, "iam-season-1/1-1-a.mp4", { now: new Date("2026-12-23T03:00:00.000Z"), seconds: 60 }));
-    expect(u.origin).toBe(COURSE_MEDIA_OLD_ORIGIN);
-    expect(new URL(signedUrl(keys, "a.mp4")).origin).toBe(COURSE_MEDIA_ORIGIN);
+    const u = new URL(signedUrl(keys, "iam-season-1/1-1-a.mp4", { now: new Date("2026-12-23T03:00:00.000Z"), seconds: 60 }));
+    expect(u.origin).toBe(COURSE_MEDIA_ORIGIN);
     expect(u.pathname).toBe(`/${COURSE_MEDIA_BUCKET}/iam-season-1/1-1-a.mp4`);
     expect(u.searchParams.get("X-Amz-Credential")).toBe("KEYID/20261223/auto/s3/aws4_request");
     expect(u.searchParams.get("X-Amz-Date")).toBe("20261223T030000Z");
     expect(u.searchParams.get("X-Amz-Expires")).toBe("60");
-    expect(u.searchParams.get("X-Amz-Signature")).toBe("c2f7e45f00cfdc077524e645ea1296cca26ef58b69da6ab43eeecb4c86ccce20");
+    expect(u.searchParams.get("X-Amz-Signature")).toBe("131887d3e3d679c1c7e9b7d877ef9c6fc70dffd993006c733e458cf2ce02457d");
     expect(u.href).not.toContain(keys.secret);
   });
 
@@ -38,34 +37,11 @@ describe("course video links", () => {
   });
 });
 
-describe("the account lessons play from", () => {
-  const old = { COURSE_MEDIA_KEY_ID: "old", COURSE_MEDIA_SECRET: "old-secret" };
-  let answer: () => Promise<Response>;
-  beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => answer())));
-  const added = (id: string) => ({ ...old, WW_COURSE_MEDIA_KEY_ID: id, WW_COURSE_MEDIA_SECRET: "new-secret" });
-
-  it("is the old one until both new keys are set", async () => {
-    env.now = {};
+describe("the bucket's keys", () => {
+  it("are used only once both are set, and the old account's never are", async () => {
+    env.now = { COURSE_MEDIA_KEY_ID: "old", COURSE_MEDIA_SECRET: "old-secret", WW_COURSE_MEDIA_KEY_ID: "id" };
     expect(await mediaKeys()).toBeNull();
-    env.now = { ...old, WW_COURSE_MEDIA_KEY_ID: "new" };
-    expect(await mediaKeys()).toEqual({ id: "old", secret: "old-secret", origin: COURSE_MEDIA_OLD_ORIGIN });
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  it("stays the old one while the new key is refused or can't be tried", async () => {
-    env.now = added("mistyped");
-    answer = async () => new Response(null, { status: 403 });
-    expect((await mediaKeys())?.origin).toBe(COURSE_MEDIA_OLD_ORIGIN);
-    env.now = added("offline");
-    answer = async () => Promise.reject(new Error("offline"));
-    expect((await mediaKeys())?.origin).toBe(COURSE_MEDIA_OLD_ORIGIN);
-  });
-
-  it("is the new one once its key works, asked about once", async () => {
-    env.now = added("right");
-    answer = async () => new Response(null, { status: 200 });
-    expect(await mediaKeys()).toEqual({ id: "right", secret: "new-secret", origin: COURSE_MEDIA_ORIGIN });
-    await mediaKeys();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    env.now.WW_COURSE_MEDIA_SECRET = " secret ";
+    expect(await mediaKeys()).toEqual({ id: "id", secret: "secret" });
   });
 });
