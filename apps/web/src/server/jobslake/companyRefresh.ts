@@ -40,8 +40,10 @@ export const WIKIDATA_TTL_MS = 30 * 86_400_000;
 const MAX_POSTINGS = 1000;
 
 export async function refreshCompanies(
-  opts: { now?: number; logoLimit?: number; budgetMs?: number; concurrency?: number; store?: CompanyStore; postings?: () => Promise<CanonicalOpportunity[]>; savePostings?: (opps: CanonicalOpportunity[]) => Promise<void>; fetcher?: typeof fetch; wikidataLimit?: number; wikidata?: typeof wikidataFacts; websites?: typeof wikidataWebsites; nameLimit?: number } = {},
+  opts: { now?: number; logoLimit?: number; budgetMs?: number; concurrency?: number; store?: CompanyStore; postings?: () => Promise<CanonicalOpportunity[]>; savePostings?: (opps: CanonicalOpportunity[]) => Promise<void>; fetcher?: typeof fetch; wikidataLimit?: number; wikidata?: typeof wikidataFacts; websites?: typeof wikidataWebsites; nameLimit?: number; /** Told each step as it starts, so a failed run can say where it stopped. */ onStep?: (step: string) => void } = {},
 ): Promise<CompanyRefreshReport> {
+  const step = opts.onStep ?? (() => undefined);
+  step("Reading postings");
   const now = opts.now ?? Date.now();
   const startedAt = Date.now();
   const budget = opts.budgetMs ?? 45_000;
@@ -64,13 +66,16 @@ export async function refreshCompanies(
       counts.set(r.domain, (counts.get(r.domain) ?? 0) + 1);
       if (o.postedAt >= weekAgo) fresh.set(r.domain, (fresh.get(r.domain) ?? 0) + 1);
     }
+  step("Saving companies");
   await store.upsert(records.map((r) => ({ ...r, openJobs: counts.get(r.domain) ?? 0, newJobs7d: fresh.get(r.domain) ?? 0, countedAt: at })));
 
   // Companies whose postings name no domain: their official website from Wikidata, by exact name, so they get a row too.
+  step("Finding company websites");
   const names = await resolveNameDomains(opps, { store, at, limit: opts.nameLimit, fetcher: opts.fetcher, lookup: opts.websites });
 
   // Postings stored without a job type, or with a source's "Full-time" their title contradicts ("Intern - Sales"):
   // the one their title states.
+  step("Filling job types");
   const typed = jobsOpps.flatMap((o) => {
     const t = retypeFromTitle({ ...o, title: o.title ?? "" });
     return t ? [{ ...o, jobType: t, jobTypeFrom: "title" as const }] : [];
@@ -78,6 +83,7 @@ export async function refreshCompanies(
   if (typed.length) await (opts.savePostings ?? ((x) => jobsLakeStore().upsertOpportunities(x)))(typed);
 
   // Wikidata's facts for companies never looked up (or not for a month), 40 to a query, within the time budget.
+  step("Wikidata facts");
   const wiki = { checked: 0, found: 0 };
   const due2 = await store.needingWikidata(opts.wikidataLimit ?? 200, new Date(now - WIKIDATA_TTL_MS).toISOString());
   for (let i = 0; i < due2.length && Date.now() - startedAt < budget; i += 40) {
@@ -91,6 +97,7 @@ export async function refreshCompanies(
   }
 
   // Logos never looked for (or not for a month), a few at a time, within the time budget.
+  step("Company logos");
   const due = await store.needingLogo(opts.logoLimit ?? 150, new Date(now - LOGO_TTL_MS).toISOString());
   let checked = 0;
   let found = 0;
