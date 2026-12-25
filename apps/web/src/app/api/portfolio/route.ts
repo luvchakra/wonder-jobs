@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { hiringRoute } from "@/server/hiringRoute";
 import { myPortfolio, publishPortfolio, saveDraft, unpublishPortfolio } from "@/server/portfolio/portfolio";
+import { writePortfolio } from "@/server/portfolio/story";
 
+export const maxDuration = 60;
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,9 @@ const Act = z.discriminatedUnion("action", [
   // Publish the page the caller is looking at in the preview (`hash` is that page's), checked on the server.
   z.object({ action: z.literal("publish"), hash: z.string().min(1).max(40), confirmed: z.boolean().optional() }),
   z.object({ action: z.literal("unpublish") }),
+  // Write the page's first version, from the choices already saved. It comes back as a draft; nothing is saved or published.
+  z.object({ action: z.literal("write") }),
 ]);
 export async function POST(req: Request) {
-  return hiringRoute(req, async (s, b) => (b.action === "publish" ? { status: await publishPortfolio(s, b.hash, b.confirmed) } : unpublishPortfolio(s)), { schema: Act, write: true });
+  return hiringRoute(req, async (s, b) => (b.action === "publish" ? { status: await publishPortfolio(s, b.hash, b.confirmed) } : b.action === "write" ? writePortfolio(s) : unpublishPortfolio(s)), { schema: Act, write: true });
 }

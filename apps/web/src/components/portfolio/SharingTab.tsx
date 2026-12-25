@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { OpenTo, PortfolioDraft, PortfolioSources } from "@/domain/portfolio/portfolio";
 import type { PortfolioStatus } from "@/services/portfolio/client";
+import { Button } from "@/components/common/Button";
 import { Input, Switch } from "@/components/common/Input";
 
 const OPEN: { id: OpenTo; label: string; hint: string }[] = [
@@ -11,8 +12,16 @@ const OPEN: { id: OpenTo; label: string; hint: string }[] = [
   { id: "connections", label: "My connections only", hint: "Nobody else can open it" },
 ];
 
+const AS_SEEN = { public: "anyone", network: "a network member", connections: "a connection" };
+
 /** Who may open the page, its address, and whether search engines may list it. */
-export function SharingTab({ draft, sources, status, slugProblem, change, onUnpublish, busy }: { draft: PortfolioDraft; sources: PortfolioSources; status: PortfolioStatus | null; slugProblem: string; change: (patch: Partial<PortfolioDraft>) => void; onUnpublish: () => void; busy: boolean }) {
+export function SharingTab({ draft, sources, status, slugProblem, change, onUnpublish, busy, onDownload }: { onDownload: (as: "pdf" | "docx") => Promise<void>; draft: PortfolioDraft; sources: PortfolioSources; status: PortfolioStatus | null; slugProblem: string; change: (patch: Partial<PortfolioDraft>) => void; onUnpublish: () => void; busy: boolean }) {
+  const [saving, setSaving] = useState<"pdf" | "docx" | null>(null);
+  const download = async (as: "pdf" | "docx") => {
+    setSaving(as);
+    await onDownload(as);
+    setSaving(null);
+  };
   const [host, setHost] = useState("");
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is known only in the browser
   useEffect(() => setHost(window.location.host), []);
@@ -63,6 +72,25 @@ export function SharingTab({ draft, sources, status, slugProblem, change, onUnpu
           <Switch checked={draft.indexable} onChange={(indexable) => change({ indexable })} label="Let search engines list it" />
         </div>
       )}
+      <div className="flex items-center justify-between gap-3 text-[14px] text-ink">
+        <span>
+          Likes and comments
+          <span className="block text-[12.5px] text-ink-3">From people with an account. You can remove any comment</span>
+        </span>
+        <Switch checked={draft.talk} onChange={(talk) => change({ talk })} label="Likes and comments" />
+      </div>
+      <div>
+        <p className="text-[15px] font-semibold text-ink">Download</p>
+        <p className="text-[12.5px] text-ink-3">To print or send, as {AS_SEEN[draft.openTo]} would see it. Visitors can download it from your page too.</p>
+        <div className="mt-2 flex gap-2">
+          <Button variant="outline" loading={saving === "pdf"} disabled={!!saving} onClick={() => void download("pdf")}>
+            PDF
+          </Button>
+          <Button variant="outline" loading={saving === "docx"} disabled={!!saving} onClick={() => void download("docx")}>
+            Word
+          </Button>
+        </div>
+      </div>
       {status?.slug && (
         <button type="button" onClick={onUnpublish} disabled={busy} className="min-h-10 self-start text-[14px] font-medium text-danger-600 hover:underline">
           Unpublish my page

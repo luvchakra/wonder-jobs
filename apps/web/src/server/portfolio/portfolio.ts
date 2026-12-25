@@ -24,7 +24,9 @@ import { hiddenListingIds } from "../moderation";
 import { cleanPhoto } from "../modules/photo";
 import { blockedBetween, hiddenFrom } from "../modules/safety";
 import { cmembers, communities } from "../network/communities";
-import { audit, conns, gate, NETWORK, now, profiles } from "../network/network";
+import { listings } from "../modules/responses";
+import { audit, conns, gate, NETWORK, now, profiles, updates } from "../network/network";
+import { EVERYONE } from "../network/social";
 import { decryptFile, encryptFile } from "../resume/files";
 import { coursesOpenToAll } from "../skillup/catalogue";
 import { certificatesOf } from "../skillup/study";
@@ -47,15 +49,22 @@ export type PortfolioRow = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  /** How often the member had it written today (migration 0070). */
+  written_on?: string | null;
+  written_count?: number;
 };
 type MediaRow = { id: string; tenant_id: string; mime: string; ciphertext: string; created_at: string };
+export type LikeRow = { portfolio_id: string; tenant_id: string; created_at: string };
+export type RemarkRow = { id: string; portfolio_id: string; tenant_id: string; name: string; body: string; created_at: string };
+export const likes = () => table<LikeRow>("portfolio_likes");
+export const remarks = () => table<RemarkRow>("portfolio_comments");
 export const portfolios = () => table<PortfolioRow>("portfolios");
 export const pictures = () => table<MediaRow>("portfolio_media");
 const mediaKey = (tenant: string) => `portfolio-media:${tenant}`;
 
 const noTables = (e: unknown) => /portfolio.*(schema cache|does not exist)|(schema cache|does not exist).*portfolio/i.test(e instanceof Error ? e.message : "");
 /** Before migration 0065 the tables aren't there: say so, rather than "Something went wrong". */
-async function ready<T>(work: () => Promise<T>): Promise<T> {
+export async function ready<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
   } catch (e) {
@@ -85,6 +94,31 @@ async function publicCommunities(tenant: string): Promise<SourceItem[]> {
   return rows.sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ key: `com:${c.id}`, title: c.name, ...(c.about ? { text: c.about.slice(0, 160) } : {}), url: `/c/${encodeURIComponent(c.id)}`, auto: true }));
 }
 
+/** What the member offers on WonderWorks and anyone can open already: their own open listings. Never Therapists or Buy & Sell. */
+const OFFERED: Record<string, string> = { services: "Service", teaching: "Teaching", events: "Event" };
+async function openOffers(tenant: string): Promise<SourceItem[]> {
+  const rows = await listings().find({ created_by: tenant, status: "open" }, { order: "updated_at", desc: true, limit: 50 });
+  return rows
+    .filter((l) => Object.hasOwn(OFFERED, l.module))
+    .slice(0, 12)
+    .map((l) => ({ key: `ls:${l.id}`, title: l.title, sub: [OFFERED[l.module], l.location].filter(Boolean).join(", "), ...(l.description ? { text: opening(l.description) } : {}), url: `/s/${l.module}/ws_${l.id}`, linkLabel: "See details", auto: true }));
+}
+
+/** The start of a longer text, ending at a word. */
+const opening = (s: string, n = 240) => {
+  const t = s.replace(/\s+/g, " ").trim();
+  return t.length <= n ? t : `${t.slice(0, n).replace(/\s+\S*$/, "")}…`;
+};
+
+/** Their latest posts addressed to everyone on the network; one for connections only is never offered. */
+async function openPosts(tenant: string): Promise<SourceItem[]> {
+  const rows = await updates().find({ tenant_id: tenant, kind: EVERYONE }, { order: "created_at", desc: true, limit: 30 });
+  return rows
+    .filter((u) => u.text.trim().length >= 40 && !u.reshare_of)
+    .slice(0, 12)
+    .map((u, i) => ({ key: `post:${u.id}`, title: opening(u.text, 280), when: day(u.created_at), auto: i < 3 }));
+}
+
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /** Courses finished on Skill Up (only those open to every member, so a page never names a closed one), and certificates. */
@@ -99,16 +133,23 @@ async function finishedCourses(tenant: string, watched: readonly string[]): Prom
   const items: SourceItem[] = done.map((c) => ({ key: `course:${c.slug}`, title: c.title, sub: "WonderWorks Skill Up", text: `${lessonsOf(c).length} lessons, ${courseMinutes(c)} minutes`, tags: c.skills.slice(0, 5), ...(!c.plainCover && !c.charged && thumbnailOf(c.slug) ? { image: thumbnailOf(c.slug)! } : {}), ...proof(c.slug), auto: true }));
   // A certificate stands even if its course has since closed.
   for (const c of certs) if (!done.some((d) => d.slug === c.slug)) items.push({ key: `course:${c.slug}`, title: c.course, sub: "WonderWorks Skill Up", ...proof(c.slug), auto: true });
+  // Started and not finished: offered, and off until the member wants it said.
+  for (const c of open ?? []) {
+    const p = courseProgress(c, watched);
+    if (p.next && watched.some((k) => k.startsWith(`${c.slug}/`))) items.push({ key: `course:${c.slug}`, title: c.title, sub: "Learning now on WonderWorks Skill Up", tags: c.skills.slice(0, 5), auto: false, why: "You're part way through" });
+  }
   return { items, learning: [...new Set(done.flatMap((c) => c.interests.slice(0, 1)).map(interestLabel))] };
 }
 
 export async function sourcesFor(tenant: string): Promise<PortfolioSources> {
-  const [career, modules, coms, avatar, net] = await Promise.all([
+  const [career, modules, coms, avatar, net, offers, posts] = await Promise.all([
     readClientState<CareerDoc>(tenant, "wj.career"),
     moduleUse(tenant),
     publicCommunities(tenant).catch(() => []),
     stateStore.get(tenant, "wj.avatar").catch(() => undefined),
     profiles().one({ tenant_id: tenant }).catch(() => undefined),
+    openOffers(tenant).catch(() => []),
+    openPosts(tenant).catch(() => []),
   ]);
   const dna: CareerDNA = { ...EMPTY_DNA, ...(career?.dna ?? {}) };
   const { industries, items, ...head } = careerSources(dna);
@@ -118,7 +159,7 @@ export async function sourcesFor(tenant: string): Promise<PortfolioSources> {
     ...head,
     hasPhoto: !!(avatar?.state as { data?: string } | undefined)?.data,
     onNetwork: !!net,
-    items: { ...items, courses: courses.items, communities: coms, interests: interestSources({ industries, research: dna.history?.researchInterests ?? [], learning, modules }) },
+    items: { ...items, courses: courses.items, listings: offers, posts, communities: coms, interests: interestSources({ industries, research: dna.history?.researchInterests ?? [], learning, modules }) },
   };
 }
 
@@ -148,7 +189,7 @@ export async function myPortfolio(s: Session): Promise<MyPortfolio> {
 }
 
 /** Their choices, cleaned. With no address yet (a draft can be saved before the Career Profile has a name), the name gives one. */
-async function draftOf(tenant: string, row: PortfolioRow | undefined, sources: PortfolioSources): Promise<PortfolioDraft> {
+export async function draftOf(tenant: string, row: PortfolioRow | undefined, sources: PortfolioSources): Promise<PortfolioDraft> {
   const base = defaultDraft(sources);
   const draft = cleanDraft(row?.draft, base);
   return row?.draft && draft.slug ? draft : { ...draft, slug: await freeSlug(tenant, base.slug) };
@@ -246,7 +287,7 @@ export async function addPicture(s: Session, bytes: Buffer, claimed?: string): P
   });
 }
 
-const none = () => new HiringError("Not found", 404);
+export const none = () => new HiringError("Not found", 404);
 async function picture(tenant: string, id: string): Promise<{ mime: string; bytes: Buffer }> {
   const m = IMAGE_ID.test(id) ? await pictures().one({ id, tenant_id: tenant }) : undefined;
   if (!m) throw none();
@@ -271,7 +312,8 @@ export type PortfolioView =
   | { state: "closed"; openTo: OpenTo }
   | { state: "none" };
 
-async function open(slug: string, viewer: Session | null): Promise<{ row: PortfolioRow; content: PortfolioContent; level: ViewerLevel } | { closed: OpenTo } | null> {
+/** The one door to a published page: who is asking decides what comes back, or nothing. */
+export async function open(slug: string, viewer: Session | null): Promise<{ row: PortfolioRow; content: PortfolioContent; level: ViewerLevel } | { closed: OpenTo } | null> {
   const row = SLUG.test(slug) ? await portfolios().one({ slug }).catch(() => undefined) : undefined;
   if (!row?.published) return null;
   const level = await levelOf(row.tenant_id, viewer);
@@ -363,10 +405,19 @@ const orNothing = <T>(work: Promise<T>, nothing: T): Promise<T> =>
     throw e;
   });
 export async function exportPortfolio(tenantId: string): Promise<unknown> {
+  const [liked, said] = await Promise.all([orNothing(likes().find({ tenant_id: tenantId }, { limit: 1000 }), []), orNothing(remarks().find({ tenant_id: tenantId }, { order: "created_at", limit: 1000 }), [])]);
   const [row, pics] = await Promise.all([orNothing(portfolios().one({ tenant_id: tenantId }), undefined), orNothing(pictures().find({ tenant_id: tenantId }, { limit: 100 }), [])]);
-  return { address: row?.slug ? `/p/${row.slug}` : null, choices: row?.draft ?? null, published: row?.published ?? null, publishedAt: row?.published_at ?? null, openTo: row?.open_to ?? null, pictures: pics.map((p) => ({ id: p.id, type: p.mime, addedAt: p.created_at, download: `/api/portfolio/media/${p.id}` })) };
+  return { address: row?.slug ? `/p/${row.slug}` : null, choices: row?.draft ?? null, published: row?.published ?? null, publishedAt: row?.published_at ?? null, openTo: row?.open_to ?? null, pictures: pics.map((p) => ({ id: p.id, type: p.mime, addedAt: p.created_at, download: `/api/portfolio/media/${p.id}` })), portfoliosLiked: liked.length, commentsOnPortfolios: said.map((c) => ({ postedAs: c.name, comment: c.body, at: c.created_at })) };
 }
 export async function erasePortfolio(tenantId: string): Promise<void> {
+  await orNothing(Promise.resolve(likes().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
+  await orNothing(Promise.resolve(remarks().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
+  // What others said on this page goes with it.
+  const mine = await orNothing(portfolios().one({ tenant_id: tenantId }), undefined);
+  if (mine) {
+    await orNothing(Promise.resolve(likes().remove({ portfolio_id: mine.id })).then(() => undefined), undefined);
+    await orNothing(Promise.resolve(remarks().remove({ portfolio_id: mine.id })).then(() => undefined), undefined);
+  }
   await orNothing(Promise.resolve(pictures().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
   await orNothing(Promise.resolve(portfolios().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ImagePlus, Plus, Trash2 } from "lucide-react";
-import { AUDIENCES, MAX_CUSTOM, SECTIONS, isOn, safeUrl, type Audience, type CustomEntry, type PortfolioDraft, type PortfolioSources, type SectionId, type SourceItem } from "@/domain/portfolio/portfolio";
+import { AUDIENCES, MAX_CUSTOM, MAX_NOTE, SECTIONS, isOn, safeUrl, type Audience, type CustomEntry, type PortfolioDraft, type PortfolioSources, type SectionId, type SourceItem } from "@/domain/portfolio/portfolio";
 import { NET_STATUSES } from "@/domain/network/network";
 import { newId } from "@/lib/ids";
 import { cn } from "@/lib/cn";
@@ -11,8 +11,9 @@ import { Field, Input, Select, Switch, Textarea } from "@/components/common/Inpu
 import { toast } from "@/components/feedback/Toast";
 
 type Change = (patch: Partial<PortfolioDraft>) => void;
-type OwnList = "achievements" | "work" | "links";
+type OwnList = "offers" | "achievements" | "work" | "links";
 const OWN: Partial<Record<SectionId, { list: OwnList; add: string; title: string; detail?: string; url?: string; picture?: boolean }>> = {
+  offers: { list: "offers", add: "Add something you do", title: "What you do, in a few words", detail: "How, with an example from your work" },
   highlights: { list: "achievements", add: "Add an achievement", title: "What you achieved", detail: "More about it (optional)", url: "Link (optional)" },
   work: { list: "work", add: "Add a piece of work", title: "Name", detail: "What it is, and your part in it", url: "Link (optional)", picture: true },
   links: { list: "links", add: "Add a link", title: "Name (GitHub, Behance…)", url: "Address" },
@@ -152,7 +153,12 @@ function SectionRow({ id, at, count, draft, sources, change, open, onOpen }: { i
           {from.length > 0 && (
             <div className="flex flex-col">
               {from.map((i) => (
-                <Pick key={i.key} i={i} on={isOn(draft, i)} toggle={() => toggle(i)} />
+                <div key={i.key}>
+                  <Pick i={i} on={isOn(draft, i)} toggle={() => toggle(i)} />
+                  {(id === "experience" || id === "work") && isOn(draft, i) && (
+                    <Textarea value={draft.notes[i.key] ?? ""} onChange={(e) => change({ notes: { ...draft.notes, [i.key]: e.target.value } })} placeholder={i.text || "Tell it in a sentence or two (optional)"} aria-label={`The story of ${i.title}`} maxLength={MAX_NOTE} rows={3} className="mb-3" />
+                  )}
+                </div>
               ))}
             </div>
           )}
@@ -210,12 +216,18 @@ export function ContentTab({ draft, sources, change }: { draft: PortfolioDraft; 
         <button type="button" aria-expanded={open === "top"} onClick={() => setOpen(open === "top" ? null : "top")} className="flex min-h-14 w-full items-center gap-2 text-left">
           <ChevronDown className={cn("size-4 shrink-0 text-ink-4 transition-transform", open !== "top" && "-rotate-90")} aria-hidden />
           <span className="min-w-0">
-            <span className="block text-[15px] font-medium text-ink">Top of the page</span>
-            <span className="block truncate text-[12.5px] text-ink-3">{["Name", "headline", draft.photo && sources.hasPhoto && "photo", draft.location && sources.location && "place"].filter(Boolean).join(", ")}. Everyone who opens the page sees it</span>
+            <span className="block text-[15px] font-medium text-ink">First and last words</span>
+            <span className="block truncate text-[12.5px] text-ink-3">{["Name", "headline", draft.tagline && "opening line", draft.photo && sources.hasPhoto && "photo", draft.location && sources.location && "place"].filter(Boolean).join(", ")}. Everyone who opens the page sees it</span>
           </span>
         </button>
         {open === "top" && (
           <div className="flex flex-col gap-2 pb-4 pl-6">
+            <Field label="Opening line" htmlFor="pf-tagline">
+              <Input id="pf-tagline" value={draft.tagline} onChange={(e) => change({ tagline: e.target.value })} placeholder="The first thing a visitor reads" maxLength={200} />
+            </Field>
+            <Field label="Closing line" htmlFor="pf-closing">
+              <Input id="pf-closing" value={draft.closing} onChange={(e) => change({ closing: e.target.value })} placeholder="Get in touch" maxLength={200} />
+            </Field>
             <Field label="Headline" htmlFor="pf-headline">
               <Input id="pf-headline" value={draft.headline} onChange={(e) => change({ headline: e.target.value })} placeholder={sources.headline || "What you do, in one line"} maxLength={160} />
             </Field>

@@ -96,6 +96,13 @@ describe("network.portfolio (WJ-1120)", () => {
   });
 });
 
+describe("network.portfolio_draft (WJ-1600)", () => {
+  it("only drafts: low risk, nothing external, and Off means no model", () => {
+    expect(CAPABILITY_META["network.portfolio_draft"]).toMatchObject({ risk: "low", external: false, default: "automatic" });
+    for (const level of ["assist", "guided", "autonomous", "continuous"] as const) expect(resolveCapability("network.portfolio_draft", { ...defaultPolicy(), "network.portfolio_draft": "off" }, level)).toBe("skip");
+  });
+});
+
 describe("marketplace.share_contact (WJ-626)", () => {
   it("stays a medium-risk, external capability that asks by default, and says the other side sees it masked until they share back", async () => {
     const { CAPABILITY_META, MODULE_CAPABILITIES } = await import("./policy");

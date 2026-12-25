@@ -1,5 +1,6 @@
 "use client";
 import type { PortfolioDraft, PortfolioSources, OpenTo } from "@/domain/portfolio/portfolio";
+import type { StoryPatch } from "@/domain/portfolio/story";
 import { sections, xPost, type ShareMessage } from "@/wonderworks/listing/share";
 
 export interface PortfolioStatus {
@@ -29,6 +30,8 @@ export const portfolioApi = {
   save: (draft: PortfolioDraft) => call<{ slugProblem: string }>("PUT", { draft }),
   // Pressed in the preview, which shows exactly the page this hash names: the press is the confirmation.
   publish: (hash: string) => call<{ status: PortfolioStatus }>("POST", { action: "publish", hash, confirmed: true }),
+  /** The page's first version, written from the choices saved so far; the caller shows it and saves it like any other change. */
+  write: () => call<{ patch: StoryPatch; without?: "off" | "unavailable" | "today" }>("POST", { action: "write" }),
   unpublish: () => call("POST", { action: "unpublish" }),
   pictures: "/api/portfolio/media",
   addPicture: async (file: File): Promise<string> => {

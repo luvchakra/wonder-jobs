@@ -80,6 +80,13 @@ test.describe("My portfolio", () => {
     const open = await visitor.newPage();
     expect((await open.goto(address))?.status()).toBe(404);
 
+    // A first version, written on the owner's press; nothing is public yet.
+    await page.goto("/app/network/portfolio");
+    await page.getByRole("button", { name: "Create my portfolio" }).click();
+    await expect(page.getByText("Your page is ready")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole("button", { name: "Write it again" })).toBeVisible();
+    expect((await open.goto(address))?.status()).toBe(404);
+
     // The owner looks at it as a visitor would, and publishes from there.
     await page.goto("/app/network/portfolio");
     await expect(page.getByText("Not published. Only you can see this.")).toBeVisible({ timeout: 30_000 });
@@ -95,6 +102,30 @@ test.describe("My portfolio", () => {
     await expect(open.getByText(WORK)).toBeVisible();
     await expect(open.getByText(PRIVATE_NOTE)).toHaveCount(0);
     expect(await open.content()).not.toContain(PRIVATE_NOTE);
+    // They can take it away on paper, and are asked to sign in before they say anything.
+    for (const [as, name] of [["PDF, to print", /-portfolio\.pdf$/], ["Word document", /-portfolio\.docx$/]] as const) {
+      await open.getByRole("button", { name: "Download" }).click();
+      const file = open.waitForEvent("download");
+      await open.getByRole("button", { name: as }).click();
+      expect((await file).suggestedFilename()).toMatch(name);
+    }
+    // Without Supabase every browser counts as signed in.
+    if (REAL) await expect(open.getByRole("link", { name: "Sign in to comment" })).toBeVisible();
+
+    // A member likes it and comments; the visitor sees both, and the owner removes the comment.
+    await member.page.goto(address);
+    await member.page.getByRole("button", { name: /^Like/ }).click();
+    await expect(member.page.getByRole("button", { name: /^Unlike, 1/ })).toBeVisible();
+    await member.page.getByLabel("Your comment").fill(`Lovely work ${token}`);
+    await member.page.getByRole("button", { name: "Post comment" }).click();
+    await expect(member.page.getByRole("list").getByText(`Lovely work ${token}`)).toBeVisible();
+    await open.reload();
+    await expect(open.getByText(`Lovely work ${token}`)).toBeVisible();
+    await page.goto(address);
+    await page.getByRole("button", { name: "Remove", exact: true }).click();
+    await page.getByRole("button", { name: "Remove for good?" }).click();
+    await expect(page.getByText(`Lovely work ${token}`)).toHaveCount(0);
+
     const src = await open.locator(`img[src^="${address}/media/"]`).getAttribute("src");
     expect((await open.request.get(src!)).headers()["content-type"]).toBe("image/jpeg");
 
