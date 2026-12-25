@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUp, ChevronUp, MessageSquarePlus, MoreHorizontal, Plus, Undo2, Users } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { cn } from "@/lib/cn";
-import { NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, rememberAppPath, type NavItem } from "./nav";
+import { ASK_TAB, NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, rememberAppPath, type NavItem } from "./nav";
 import { Modal } from "@/components/common/Modal";
 import { getClientMode } from "@/lib/mode";
 import { useHydration } from "@/store/hydration";
@@ -25,7 +25,7 @@ import { useSecondLayout, useUi } from "@/lib/ui";
  * on You); help, account and sign-out are in the account menu (the top-bar avatar, or ⋯ in the quick actions). Above the
  * bar, at the bottom right, one round up-arrow button opens the quick actions (owner, 2026-11-22: "by default just show
  * one up arrow kind of icon, on click open up these icons in animated way, also wrap up the icons again if not used"):
- * the +, Network (it opens network mode, where the bar steps away and the way back takes its place) and ⋯. */
+ * the +, Ask Wonder, Network (it opens network mode, where the bar steps away and the way back takes its place) and ⋯. */
 /** A screen showing its own action bar at the bottom: the floating menu button hides meanwhile, so it never covers it. */
 export function useBottomBar(active = true) {
   const add = useUIStore((s) => s.addBottomBar);
@@ -120,6 +120,15 @@ export function MobileNav() {
           },
         ]
       : []),
+    {
+      key: "ask",
+      label: ASK_TAB.label,
+      node: (
+        <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} className={cn("border border-line bg-surface text-brand-600", round)}>
+          <ASK_TAB.icon className="size-6" aria-hidden />
+        </Link>
+      ),
+    },
     onNetwork
       ? {
           key: "back",
@@ -164,8 +173,19 @@ export function MobileNav() {
       {/* The quick actions: one small, plain round up arrow (owner, 2026-11-22: "should not have any colour to it, should
           be smaller"); pressed, the actions rise from it one after another, each with its name. */}
       {/* The second UI: the + lives in the top bar (CreateButton) and the account menu behind the avatar, so the round
-          arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. */}
-      {!barShown && floating && <ToTop />}
+          arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Under it, Ask
+          Wonder, one tap from every page (owner, 2026-12-25). */}
+      {!barShown && floating && (
+        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-2.5 md:hidden">
+          <ToTop />
+          {!askHidden(pathname) && (
+            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={ASK_TAB.label} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-brand-200 bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-brand-700 shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">
+              <ASK_TAB.icon className="size-5" aria-hidden />
+              Ask
+            </Link>
+          )}
+        </div>
+      )}
       {!barShown && !floating && (
         <div ref={dial} className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-3 md:hidden">
           <div inert={!open} aria-hidden={!open} className="flex flex-col items-end gap-3">
@@ -324,6 +344,10 @@ function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string })
   );
 }
 
+/** Where the Ask button would sit on something else at the screen's foot, or lead to the page already open: Ask Wonder
+ * itself, a conversation (its message box) and a running search (its own bar). */
+const askHidden = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`) || pathname.startsWith("/app/runs/");
+
 /** Back to the top of the page, shown once the page has scrolled past a screen's worth. */
 function ToTop() {
   const [shown, setShown] = useState(false);
@@ -351,8 +375,8 @@ function ToTop() {
       aria-hidden={!shown}
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
       className={cn(
-        "fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 grid size-11 place-items-center rounded-full border border-line bg-surface/95 text-ink-2 shadow-md backdrop-blur transition-all duration-200 active:scale-95 motion-reduce:transition-none md:hidden",
-        shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+        "grid size-11 place-items-center rounded-full border border-line bg-surface/95 text-ink-2 shadow-md backdrop-blur transition-all duration-200 active:scale-95 motion-reduce:transition-none",
+        shown ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >
       <ArrowUp className="size-5" strokeWidth={2.4} aria-hidden />

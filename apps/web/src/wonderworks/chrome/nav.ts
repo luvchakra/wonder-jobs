@@ -1,4 +1,4 @@
-import { Bookmark, CalendarCheck, CalendarClock, CalendarHeart, GraduationCap, Handshake, IdCard, LayoutList, LifeBuoy, Search, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Bookmark, CalendarCheck, CalendarClock, CalendarHeart, GraduationCap, Handshake, IdCard, LayoutList, LifeBuoy, Search, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react";
 import type { ModuleManifest } from "@/wonderworks/manifest";
 
 export interface NavItem {
@@ -25,7 +25,7 @@ export function isActivePath(pathname: string, item: NavItem) {
 
 const PIPELINE_ICONS: Record<string, LucideIcon> = { LayoutList, Handshake, CalendarCheck, CalendarClock, CalendarHeart };
 // The pages under You that belong to every module (account, settings, workspaces), so opening one keeps the module's tabs.
-const SHARED_YOU = ["/app/ask", "/app/career-dna", "/app/recruiters", "/app/resume-studio", "/app/settings", "/app/automation", "/app/hiring", "/app/profile", "/app/notifications"];
+const SHARED_YOU = ["/app/career-dna", "/app/recruiters", "/app/resume-studio", "/app/settings", "/app/automation", "/app/hiring", "/app/profile", "/app/notifications"];
 
 type Tab = keyof ModuleManifest["routes"];
 
@@ -48,6 +48,14 @@ export const PORTFOLIO_TAB: NavItem = { href: `${NETWORK_HREF}/portfolio`, label
 /** Skill Up: WonderWorks' courses, the same page in every module. Below Network in the sidebar, the middle of the bottom bar. */
 export const SKILL_UP_HREF = "/app/skill-up";
 export const SKILL_UP_TAB: NavItem = { href: SKILL_UP_HREF, label: "Skill Up", icon: GraduationCap };
+/**
+ * Ask Wonder, one tap from every page (owner, 2026-12-25: "can you make this feature more accessible"): its own entry in the
+ * sidebar, a round button above a phone's bottom bar, and ⌘K / Ctrl+K. The same page in every module.
+ */
+export const ASK_HREF = "/app/ask";
+export const ASK_TAB: NavItem = { href: ASK_HREF, label: "Ask Wonder", icon: Sparkles };
+/** The places that belong to no module: on them the Modules list marks none (owner, 2026-12-25: "why part time job is selected by default"). */
+export const onSharedPlace = (pathname: string) => under(ASK_HREF, NETWORK_HREF, SKILL_UP_HREF)(pathname);
 export function moduleTabs(m: Pick<ModuleManifest, "id" | "routes" | "pipeline">, match: Partial<Record<Tab, NavItem["match"]>> = {}): NavItem[] {
   const r = m.routes;
   const pick = (t: Tab, dflt: NavItem["match"]) => (t in match ? match[t] : dflt);

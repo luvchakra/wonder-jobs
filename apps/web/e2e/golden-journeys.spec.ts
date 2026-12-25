@@ -642,7 +642,7 @@ test.describe("Golden journey — application preparation", () => {
 test.describe("Golden journey — Ask Wonder", () => {
   test("GJ-014 a real question resolves to a real, data-backed action, not a canned chat reply", async ({ page }) => {
     await openApp(page, "/app");
-    const input = page.getByRole("combobox", { name: "Command" });
+    const input = page.getByRole("combobox", { name: "Ask Wonder" });
     // The shortcut listener attaches when the page hydrates; under load a press can land before that,
     // so press again until the palette opens (the shortcut itself is what's under test).
     await expect(async () => {
@@ -758,7 +758,7 @@ test.describe("Golden journey — the phone keyboard", () => {
     await page.waitForFunction(() => performance.getEntriesByName("wj:hydrated").length > 0);
     await expect(page.getByRole("link", { name: /^Notifications/ })).toBeVisible();
     await page.keyboard.press("ControlOrMeta+k");
-    const input = page.getByRole("combobox", { name: "Command" });
+    const input = page.getByRole("combobox", { name: "Ask Wonder" });
     await expect(input).toBeVisible();
     await page.evaluate(() => (window as unknown as { __kbd: (h: number) => void }).__kbd(430));
     const box = (await input.boundingBox())!;

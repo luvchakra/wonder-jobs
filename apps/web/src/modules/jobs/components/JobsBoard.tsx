@@ -29,6 +29,7 @@ import { useCareerStore } from "@/store/career";
 import { useLinkCheck } from "@/lib/useLinkCheck";
 import { track } from "@/lib/analytics";
 import { toast } from "@/components/feedback/Toast";
+import { useBottomBar } from "@/wonderworks/chrome/MobileNav";
 import { jobBriefKey, useCompanyBriefs } from "./useCompanyBriefs";
 import type { CompanyBrief } from "@/domain/jobslake/companies";
 import { cardStatus } from "@/domain/applications/cardStatus";
@@ -98,6 +99,8 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The compare bar sits at the screen's foot: the round buttons there step aside for it.
+  useBottomBar(compare.length > 0);
   const [compareMode, setCompareMode] = useState(false);
 
   const appByJob = useMemo(() => new Map(Object.values(applications).map((a) => [a.jobId, a])), [applications]);

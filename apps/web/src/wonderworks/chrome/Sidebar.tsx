@@ -1,4 +1,5 @@
 "use client";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -6,11 +7,15 @@ import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { useMediaQuery } from "@/lib/motion";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { TINTS } from "@/wonderworks/brand/tiles";
-import { NETWORK_HREF, PORTFOLIO_TAB, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
+import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
 import { useModuleNav } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { TopBar } from "./TopBar";
 import { NotificationBell } from "./NotificationBell";
+
+const never = () => () => {};
+/** Ask Wonder's keys as this computer writes them. */
+const useAskShortcut = () => useSyncExternalStore(never, () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"), () => undefined);
 
 /** A heading over a group of the sidebar's links (desktop only). */
 function GroupLabel({ children }: { children: React.ReactNode }) {
@@ -38,8 +43,8 @@ function ModuleList() {
             <button
               type="button"
               onClick={m.select}
-              aria-current={m.on ? "true" : undefined}
-              className={cn("flex h-[clamp(26px,4dvh,32px)] w-full items-center gap-2.5 rounded-[10px] px-2 text-left text-[13.5px] transition-colors", m.on ? "bg-bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-bg-soft hover:text-ink")}
+              aria-current={m.marked ? "true" : undefined}
+              className={cn("flex h-[clamp(24px,3.7dvh,32px)] w-full items-center gap-2.5 rounded-[10px] px-2 text-left text-[13.5px] transition-colors", m.marked ? "bg-bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-bg-soft hover:text-ink")}
             >
               <span className={cn("grid size-6 shrink-0 place-items-center rounded-[7px]", TINTS[m.tint].tile, TINTS[m.tint].icon)}>
                 <m.icon className="size-3.5" aria-hidden />
@@ -54,7 +59,7 @@ function ModuleList() {
   );
 }
 
-function NavLink({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
+function NavLink({ item, pathname, collapsed, shortcut }: { item: NavItem; pathname: string; collapsed: boolean; /** The keys that open it from anywhere, shown at the row's end. */ shortcut?: string }) {
   const active = isActivePath(pathname, item);
   const Icon = item.icon;
   return (
@@ -65,13 +70,18 @@ function NavLink({ item, pathname, collapsed }: { item: NavItem; pathname: strin
       title={collapsed ? item.label : undefined}
       className={cn(
         "group flex items-center gap-3 rounded-[12px] px-3 font-medium transition-colors duration-200",
-        collapsed ? "h-11 text-[14px]" : "h-[clamp(30px,4.7dvh,36px)] text-[14px]",
+        collapsed ? "h-11 text-[14px]" : "h-[clamp(28px,4.3dvh,36px)] text-[14px]",
         active ? "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100" : "text-ink-2 hover:bg-bg-soft hover:text-ink",
         collapsed && "justify-center px-0",
       )}
     >
       <Icon className={cn("size-[18px] shrink-0 transition-colors duration-200", active ? "text-brand-600" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
       {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && shortcut && (
+        <kbd aria-hidden className={cn("ml-auto shrink-0 font-sans text-[11.5px] font-medium", active ? "text-brand-600" : "text-ink-3")}>
+          {shortcut}
+        </kbd>
+      )}
     </Link>
   );
 }
@@ -134,7 +144,7 @@ function CoreLink({ item, pathname, collapsed }: { item: NavItem; pathname: stri
 }
 
 /**
- * Sidebar from 768px. Tablets (768–1023px): icons only, the module's four places. Desktops (owner, 2026-11-06: "get
+ * Sidebar from 768px. Tablets (768–1023px): icons only, Ask Wonder and the module's places. Desktops (owner, 2026-11-06: "get
  * different kind of menus in the sidebar as it has enough space now"): the four places and the Modules list (in place
  * of the top bar's menu), the bell beside the logo, and at its foot the avatar and name (the top bar is gone from 1024px). Analytics and the settings (Notifications, Automation, AI provider, Help) left the sidebar
  * (owner, 2026-11-06: "remove these from left sidebar"); they're in the avatar menu, and Notifications on the bell.
@@ -143,6 +153,7 @@ function CoreLink({ item, pathname, collapsed }: { item: NavItem; pathname: stri
 export function Sidebar() {
   const pathname = usePathname();
   const collapsed = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
+  const shortcut = useAskShortcut();
   const all = useModuleNav();
   const network = all.find((i) => i.href === NETWORK_HREF);
   const skillUp = all.find((i) => i.href === SKILL_UP_HREF);
@@ -167,6 +178,7 @@ export function Sidebar() {
             </div>
           </div>
         )}
+        <NavLink item={ASK_TAB} pathname={pathname} collapsed={collapsed} shortcut={shortcut} />
         {nav.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
         ))}

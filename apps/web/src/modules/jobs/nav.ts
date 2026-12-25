@@ -1,5 +1,5 @@
-import { BarChart3, Bot, Building2, CalendarDays, Database, Dna, FileText, History, LayoutDashboard, LayoutList, MessagesSquare, Search } from "lucide-react";
-import { moduleTabs, under, type NavItem } from "@/wonderworks/chrome/nav";
+import { BarChart3, Bot, Building2, CalendarDays, Database, Dna, FileText, History, LayoutDashboard, LayoutList, MessagesSquare } from "lucide-react";
+import { ASK_TAB, moduleTabs, under, type NavItem } from "@/wonderworks/chrome/nav";
 import { jobsManifest } from "./manifest";
 
 /**
@@ -7,14 +7,14 @@ import { jobsManifest } from "./manifest";
  * (applications and follow-ups), You (what Wonder works from) — WonderWorks' tabs, from Jobs' manifest.
  * Account, plan and data live in the avatar menu. The same array drives the desktop sidebar, the mobile bottom bar
  * and the drawer, so they can't drift apart. Each place's own pages are tabs at the top of it (SECTION_TABS). Ask
- * Wonder lives in the top bar.
+ * Wonder has its own entry in every menu (ASK_TAB).
  */
 export const PRIMARY_NAV: NavItem[] = moduleTabs(jobsManifest, {
   // A search's own page ("Details") belongs to Find; the list of past searches is under You.
   find: (p) => p === "/app" || under("/app/jobs")(p) || (p.startsWith("/app/runs/") && p !== "/app/runs/new"),
   saved: undefined,
   pipeline: under("/app/applications", "/app/dashboard", "/app/calendar", "/app/insights", "/app/interview-prep"),
-  you: (p) => p === "/app/runs" || under("/app/you", "/app/ask", "/app/career-dna", "/app/recruiters", "/app/resume-studio", "/app/settings", "/app/automation", "/app/hiring", "/app/profile", "/app/notifications")(p),
+  you: (p) => p === "/app/runs" || under("/app/you", "/app/career-dna", "/app/recruiters", "/app/resume-studio", "/app/settings", "/app/automation", "/app/hiring", "/app/profile", "/app/notifications")(p),
 });
 
 /** Each place's pages, shown as tabs at the top of it and as a group in the mobile menu. Pipeline's are Jobs' views. */
@@ -33,7 +33,7 @@ export const SECTION_TABS: { title: string; items: NavItem[] }[] = [
     items: [
       // Not shown as tabs (SectionTabs): the You page's rows are the way in. Kept for the place's grouping and Ask Wonder's "Go to".
       { href: "/app/career-dna", label: "Career Profile", icon: Dna },
-      { href: "/app/ask", label: "Ask Wonder", icon: Search },
+      ASK_TAB,
       // Whether companies can find and message them, and those conversations.
       { href: "/app/recruiters", label: "Recruiters", icon: MessagesSquare },
       { href: "/app/resume-studio", label: "My Resume", icon: FileText },

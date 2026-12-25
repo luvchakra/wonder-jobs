@@ -10,8 +10,10 @@ export interface SidebarModule {
   label: string;
   icon: LucideIcon;
   tint: ModuleTint;
-  /** The one in use. */
+  /** The one in use: whose tabs show, and which Find opens. */
   on: boolean;
+  /** Marked in the sidebar: the one in use, except on a place every module shares (Ask Wonder, Network, Skill Up). */
+  marked: boolean;
   select: () => void;
 }
 
