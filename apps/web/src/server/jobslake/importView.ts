@@ -42,6 +42,8 @@ export interface ImportJobView {
   total: number;
   live: number;
   failed: number;
+  /** Added, and waiting for a collection to bring their listings. */
+  waiting: number;
   /** The source being worked on now, and its step. */
   current?: { name: string; step?: string; since?: string };
   items: { name: string; status: string; step?: string; message?: string; valid?: number }[];
@@ -304,10 +306,11 @@ function jobSummary(job: SetupJob | null): ImportJobView | null {
     by: job.by,
     startedAt: job.createdAt,
     ...(job.finishedAt ? { finishedAt: job.finishedAt } : {}),
-    done: job.items.filter((i) => i.status === "live" || i.status === "failed").length,
+    done: job.items.filter((i) => i.status === "live" || i.status === "failed" || i.status === "waiting").length,
     total: job.items.length,
     live: job.items.filter((i) => i.status === "live").length,
     failed: job.items.filter((i) => i.status === "failed").length,
+    waiting: job.items.filter((i) => i.status === "waiting").length,
     ...(current ? { current: { name: current.name, step: current.step, since: current.startedAt } } : {}),
     items: job.items.map((i) => ({ name: i.name, status: i.status, ...(i.step ? { step: i.step } : {}), ...(i.message ? { message: i.message } : {}), ...(i.valid != null ? { valid: i.valid } : {}) })),
     ...(job.stored ? { stored: job.stored } : {}),

@@ -90,7 +90,7 @@ export const THERAPISTS_SOURCES: SourceRecord[] = [
       geography: d.geography,
       description: `${d.description} Nothing about a practice is checked or claimed.`,
       status: "active",
-      statusReason: `${d.termsPending} Its gateway sources start paused until Test & Activate.`,
+      statusReason: `${d.termsPending} Nothing from it shows until its collection is switched on (Sources → Import).`,
       roleFamilies: [],
       config: { kind: "builtin" },
       limits: DEFAULT_LIMITS,

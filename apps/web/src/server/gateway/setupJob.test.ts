@@ -27,6 +27,15 @@ describe("Sources → Import's server job (2026-11-02: backend, not the page)", 
     expect(job.stored).toEqual({ therapists: 5, services: 660 });
   });
 
+  it("a source whose listings come with a later collection waits; it isn't a failure", async () => {
+    await startSetupJob([item(1)], "admin@example.com");
+    const settle = vi.fn(async () => undefined);
+    await continueSetupJob({ run: async () => ({ ok: false as const, step: "Test", message: "Added. Its listings come with its next collection.", waiting: { sourceId: "src_1" } }), sleep: async () => undefined, refresh: async () => ({ stored: {} }), settle });
+    expect((await readSetupJob())!.items[0]).toMatchObject({ status: "waiting", message: "Added. Its listings come with its next collection." });
+    expect((await listImportRuns())[0].summary).toMatch(/0 of 1 went live · 1 waiting for a collection/);
+    expect(settle).toHaveBeenCalledTimes(1);
+  });
+
   it("stops at its time budget and leaves the rest for the next call, which finishes it", async () => {
     await startSetupJob([item(1), item(2), item(3)], "admin");
     let t = 0;

@@ -32,6 +32,7 @@ import { postingTooOld } from "@/domain/jobs/age";
 import { loadPlatformKeys } from "./platformKeys";
 import { placeWithCountry } from "@/domain/jobslake/country";
 import { gatewayRefreshStamp, isGatewayFed } from "./warm";
+import { loadState, waitingText } from "./loading";
 
 export const newId = (prefix: string) => `${prefix}_${randomBytes(9).toString("base64url")}`;
 
@@ -580,8 +581,8 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
 
 /** How the admin gets a gateway-fed source going: one press on Sources → Import (owner, 2026-11-02: one import page). */
 const SETUP_HOW = "Import now";
-/** A built-in source that only reads what the data gateway collected (it says so in its description): OSM, Houzz… */
-export const gatewayFed = (src: SourceRecord) => src.builtin === true && /data gateway/i.test(src.description);
+/** A built-in source that only reads what the data gateway collected (`liveRead`, or its description says so): OSM, Houzz… */
+export const gatewayFed = (src: SourceRecord) => src.builtin === true && (src.liveRead === true || /data gateway/i.test(src.description));
 
 /** Share of a test's records that must pass the protocol validator for the source to pass. */
 export const MIN_VALID_SHARE = 0.9;
@@ -624,6 +625,10 @@ export async function testSource(src: SourceRecord, actor: string): Promise<Test
   const checks: TestReport["checks"] = [];
   const store = jobsLakeStore();
   let report: TestReport;
+  const notLoadedYet = async (waiting: string): Promise<TestReport> => {
+    await audit(actor, "source.test_waiting", src.id, {});
+    return { at: new Date().toISOString(), ok: false, waiting, durationMs: Date.now() - started, checks: checks.filter((c) => c.ok), discovered: 0, valid: 0, duplicates: 0, sampleTitles: [] };
+  };
   try {
     const word = testQuery(src);
     const run = (query: string) => withTimeout(runConnector(src, { query, locations: [] }, "normal"), Math.max(src.limits.timeoutMs, 15_000));
@@ -645,9 +650,19 @@ export async function testSource(src: SourceRecord, actor: string): Promise<Test
     if (src.secretRef) checks.push({ label: "Authentication", ok: true, detail: "Credential accepted" });
     if (!r.jobs.length && !(r.mapping?.totalItems ?? 0)) {
       // Nothing came back: one plain reason, not a list of checks that all follow from it.
+      const load = await loadState(src);
+      const waiting = waitingText(load);
+      // Not loaded yet is not a fault: no failed check, no run in its health, and the page asks the admin to wait.
+      if (waiting) return await notLoadedYet(waiting);
       const gw = gatewayModuleForSource(src.id);
       const label = MODULES.find((m) => m.id === (gw ?? sourceModule(src)))?.label ?? "this module";
-      checks.push({ label: "Listings found", ok: false, detail: gw ? `The gateway holds no ${label} listings yet. On Sources → Import, press ${SETUP_HOW}, then test again.` : gatewayFed(src) ? `${src.name} shows what the data gateway collected from ${src.provider}, and nothing has been collected yet. On Sources → Import, press ${SETUP_HOW}, then test again once they've collected.` : word ? `The source returned nothing for an empty search or a search for "${word}".` : "The source returned nothing for an empty search." });
+      const why =
+        load?.state === "failed" ? `Its last collection failed: ${load.reason}.`
+        : load?.state === "loaded" ? "Its collection ran, but nothing it brought in can be shown."
+        : gw ? `The gateway holds no ${label} listings yet. On Sources → Import, press ${SETUP_HOW}, then test again.`
+        : gatewayFed(src) ? `${src.name} shows what the data gateway collected from ${src.provider}, and nothing has been collected yet. On Sources → Import, press ${SETUP_HOW}, then test again once they've collected.`
+        : word ? `The source returned nothing for an empty search or a search for "${word}".` : "The source returned nothing for an empty search.";
+      checks.push({ label: "Listings found", ok: false, detail: why });
       report = { at: new Date().toISOString(), ok: false, durationMs: Date.now() - started, checks, discovered: 0, valid: 0, duplicates: 0, sampleTitles: [] };
       await store.recordRuns([{ id: newId("run"), sourceId: src.id, trigger: "test", startedAt: new Date(started).toISOString(), durationMs: report.durationMs, outcome: "empty", retrieved: 0, valid: 0, duplicates: 0 }]);
       await audit(actor, "source.test_failed", src.id, { discovered: 0, valid: 0, error: "no listings" });
@@ -678,6 +693,9 @@ export async function testSource(src: SourceRecord, actor: string): Promise<Test
     report = { at: new Date().toISOString(), ok, durationMs: Date.now() - started, checks, discovered: r.jobs.length, valid: validCount, duplicates: dupes, sampleTitles: canon.opportunities.slice(0, 5).map((o) => `${o.title} · ${o.employer.name}`) };
     await store.recordRuns([{ id: newId("run"), sourceId: src.id, trigger: "test", startedAt: new Date(started).toISOString(), durationMs: report.durationMs, outcome: r.jobs.length ? "ok" : "empty", retrieved: r.jobs.length, valid: validCount, duplicates: dupes }]);
   } catch (e) {
+    // A module that says "not being collected" itself (Services) is the same case as an empty answer.
+    const waiting = e instanceof NeedsSetupError ? waitingText(await loadState(src)) : null;
+    if (waiting) return await notLoadedYet(waiting);
     const c = classify(e);
     checks.push({ label: c.outcome === "needs_setup" ? "Authentication" : "Connection", ok: false, detail: c.message });
     report = { at: new Date().toISOString(), ok: false, durationMs: Date.now() - started, checks, discovered: 0, valid: 0, duplicates: 0, sampleTitles: [], error: c.message };

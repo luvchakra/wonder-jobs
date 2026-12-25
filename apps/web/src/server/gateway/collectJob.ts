@@ -213,7 +213,10 @@ export async function runGatewayCollection(trigger: "cron" | "admin", origin: st
   await recordImportRun(record);
   // The admins hear about every collection that collected or refreshed anything, like an import (importEmail.ts); a chain
   // is one email, from its last call.
-  if (!continues) await notify(record, earlier);
+  if (!continues) {
+    await notify(record, earlier);
+    await (await import("@/server/jobslake/loadAlerts")).settleLoadAlerts().catch(() => undefined);
+  }
   return { ok: !failed, summary, outcomes, queued, ...(refreshed ? { refreshed } : {}), ...(continues ? { next: { hop: hop + 1, chain: runId.slice("hourly_".length), refresh: refreshLeft } } : {}) };
 }
 

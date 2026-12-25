@@ -37,6 +37,12 @@ export const CATEGORY_LABEL: Record<SourceCategory, string> = {
   government: "Government / public",
 };
 
+/** What kind of source it is, in its module's words: only Jobs has job portals and job aggregators. */
+export function categoryLabel(category: SourceCategory, module: string = "jobs"): string {
+  if (module === "jobs" || category === "government") return CATEGORY_LABEL[category];
+  return { portal: "Listing site", ats: "Organisation's own site", aggregator: "Directory or open data", specialist: "Specialist site" }[category];
+}
+
 export const STATUS_LABEL: Record<SourceStatus, string> = {
   draft: "Draft",
   testing: "Testing",
