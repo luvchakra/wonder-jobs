@@ -50,6 +50,12 @@ const serialized = new Map<string, string>();
  */
 type Base = { version: number; value: string | null; defaults?: true };
 const bases = new Map<string, Base>();
+/**
+ * Saves sent from this page that got no answer. One may have landed all the same: when the account's newer copy turns out
+ * to be one of these, it's this page's own, so it's what later changes started from and not another device's.
+ */
+const unanswered = new Map<string, string[]>();
+const UNANSWERED_MAX = 3;
 /** Keys a merge took out of a store's state: handed over as undefined, since rehydrating keeps what isn't mentioned. */
 const removedKeys = new Map<string, string[]>();
 /** The save under way: the next waits for it, so it starts from the version that one makes. */
@@ -334,7 +340,9 @@ function show(name: string, value: string) {
  */
 function takeIn(name: string, doc: Doc): boolean {
   serializePending(); // what was changed a moment ago is part of "here"
-  const base = bases.get(name);
+  const own = unanswered.get(name)?.find((s) => sameJson(parse(s), doc.state));
+  unanswered.delete(name);
+  const base = own ? { version: doc.version, value: own } : bases.get(name);
   const mineText = serialized.get(name) ?? readLocal(localKey(name));
   const mine = parse(mineText);
   const theirs = JSON.stringify(doc.state);
@@ -480,6 +488,7 @@ async function putDocs(docs: Record<string, unknown>, keepalive: boolean, sent: 
       }
       if (!saved[n]) continue; // not said to be saved: still unsent
       const value = sent.get(n)!;
+      unanswered.delete(n);
       bases.set(n, { version: saved[n].version, value });
       // A store that changed again while this request was in flight is still unsynced: its newer copy hasn't
       // been sent, so it keeps its dirty mark (and is merged, not replaced, after a reload).
@@ -491,6 +500,7 @@ async function putDocs(docs: Record<string, unknown>, keepalive: boolean, sent: 
     }
     return merged ? "merged" : "saved";
   } catch {
+    for (const n of Object.keys(docs)) unanswered.set(n, [sent.get(n)!, ...(unanswered.get(n) ?? [])].slice(0, UNANSWERED_MAX));
     return "failed";
   }
 }
@@ -572,6 +582,7 @@ export function createRemoteStorage<S>(): PersistStorage<S> {
       latest.delete(name);
       serialized.delete(name);
       bases.delete(name);
+      unanswered.delete(name);
       writeBase(name, undefined, true);
       clearDirty([name]);
       if (typeof fetch !== "undefined" && syncsToServer()) void fetch(`/api/state/${encodeURIComponent(name)}`, { method: "DELETE" }).catch(() => {});
@@ -589,6 +600,7 @@ export function __resetRemoteStorage() {
   latest.clear();
   serialized.clear();
   bases.clear();
+  unanswered.clear();
   removedKeys.clear();
   pushing = null;
   memoryFallback.clear();

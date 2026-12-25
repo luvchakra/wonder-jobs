@@ -26,7 +26,10 @@ export interface SampleOptions {
    * the server, where the helper's decisions are read, and the page reloads so the app shows the same.
    */
   automation?: Partial<AutomationPolicy>;
+  /** Work history to have instead of the sample's, from the first page on. */
+  experience?: (sample: Experience[]) => Experience[];
 }
+type Experience = NonNullable<typeof SEED_DNA.history>["experience"][number];
 
 /** What the sample candidate's saved jobs and applications refer to, for specs that assert on them. */
 export const SAMPLE = { name: SEED_DNA.name, savedJobIds: ["job_google_pm", "job_amazon_growth", "job_airbnb_pm"] } as const;
@@ -37,7 +40,12 @@ export const SAMPLE = { name: SEED_DNA.name, savedJobIds: ["job_google_pm", "job
  */
 export async function openApp(page: Page, next = "/app", opts: SampleOptions = {}): Promise<{ userId: string }> {
   const userId = `u-e2e-${randomBytes(6).toString("hex")}`;
-  const seed = opts.empty ? {} : sampleDocs();
+  const seed = opts.empty ? {} : { ...sampleDocs() };
+  if (opts.experience) {
+    const career = JSON.parse(seed["wj.career"]) as { state: { dna: { history: { experience: Experience[] } } } };
+    career.state.dna.history.experience = opts.experience(career.state.dna.history.experience);
+    seed["wj.career"] = JSON.stringify(career);
+  }
   await page.addInitScript(
     ({ userId: id, seed: s }) => {
       document.cookie = `wj_user=${id}; Path=/; SameSite=Lax`;
