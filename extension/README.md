@@ -106,17 +106,18 @@ WonderWorks again mints a new one automatically.
 
 ## Install (unpacked)
 
-This isn't on the Chrome Web Store yet, so install it directly:
+Until it is on the Chrome Web Store, install it directly:
 
 1. Download and unzip the extension (or clone this repo and use `extension/`).
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and pick the `extension/` folder.
-5. Open WonderWorks and sign in — the extension connects itself.
+5. On the page the helper opens, choose **Agree and turn on**.
+6. Open WonderWorks and sign in; the extension connects itself.
 
 `http://localhost:3000/*` is in `host_permissions` so the extension works
-against a local WonderWorks during development. Remove that line before any
-Chrome Web Store submission.
+against a local WonderWorks during development. `pack-extension.mjs --store` leaves it
+out of the store package.
 
 ## Files
 
@@ -124,6 +125,7 @@ Chrome Web Store submission.
 | --- | --- |
 | `manifest.json` | MV3 manifest: permissions and which scripts run where |
 | `background.js` | Service worker — holds the token, the only thing that calls WonderWorks |
+| `welcome/*` | What the helper uses and the agreement to it; nothing else works before that |
 | `content/wonderjobs-bridge.js` | Runs on WonderWorks; mints the token |
 | `content/autofill.js` | Runs on employers' sites; finds fields, fills them, shows the panel |
 | `content/read-job.js` | Read-only: the job on the tab the side panel reads (schema.org JobPosting, LinkedIn, Naukri, else the page's main text) |

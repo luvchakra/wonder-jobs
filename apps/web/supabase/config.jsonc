@@ -41,6 +41,7 @@
     "captcha": { "enabled": true, "provider": "turnstile", "secret": "nobody-holds-this" },
     // Every account of a run signs in from one address, twice (its test, then its deletion).
     "rate_limit": { "email_sent": 1000, "sign_in_sign_ups": 1000, "token_refresh": 1000, "token_verifications": 1000 },
-    "email": { "enable_signup": true, "enable_confirmations": true, "double_confirm_changes": true, "max_frequency": "1s" }
+    // require_current_password: on, as on the live project, so a stolen session can't set a new password by asking Auth directly.
+    "email": { "enable_signup": true, "enable_confirmations": true, "double_confirm_changes": true, "require_current_password": true, "max_frequency": "1s" }
   }
 }

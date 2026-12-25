@@ -9,6 +9,7 @@ import { Button } from "@/components/common/Button";
 import { Input, Field } from "@/components/common/Input";
 import { PasswordInput } from "./PasswordInput";
 import { getSupabaseBrowser, rememberUser } from "@/lib/auth/browser";
+import { PASSWORD_PATH, PASSWORD_SET, startedFromEmail } from "@/lib/auth/password";
 
 function Shell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
@@ -103,7 +104,7 @@ export function ForgotPasswordForm() {
   );
 }
 
-/** Step 2: with a recovery session in place, choose a new password. */
+/** Step 2: with a session from the emailed link in place, choose a new password. Any other session changes it in Account, which asks for the current one. */
 export function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -115,9 +116,11 @@ export function ResetPasswordForm() {
   useEffect(() => {
     const sb = getSupabaseBrowser();
     let alive = true;
-    const check: Promise<"yes" | "no"> = sb ? sb.auth.getSession().then(({ data }) => (data.session ? "yes" : "no")) : Promise.resolve("no");
+    const check: Promise<"yes" | "no" | "account"> = sb ? sb.auth.getSession().then(({ data }) => (!data.session ? "no" : startedFromEmail(data.session.access_token) ? "yes" : "account")) : Promise.resolve("no");
     void check.then((v) => {
-      if (alive) setSession(v);
+      if (!alive) return;
+      if (v === "account") window.location.replace(PASSWORD_PATH);
+      else setSession(v);
     });
     return () => {
       alive = false;
@@ -133,7 +136,7 @@ export function ResetPasswordForm() {
     setBusy(true);
     setError(null);
     try {
-      const { data, error: err } = await sb.auth.updateUser({ password });
+      const { data, error: err } = await sb.auth.updateUser({ password, data: { [PASSWORD_SET]: true } });
       if (err) throw err;
       if (data.user) rememberUser(data.user.id);
       setDone(true);

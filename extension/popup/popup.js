@@ -10,6 +10,7 @@ let appOrigin = "https://works.wonderapps.biz";
 let connectedNow = false;
 
 function show(connected, profile, origin) {
+  $("agreement").hidden = true;
   $("connected").hidden = !connected;
   $("disconnected").hidden = connected;
   $("disconnect").hidden = !connected;
@@ -22,8 +23,17 @@ function show(connected, profile, origin) {
   }
 }
 
+/** Off until they agree to what the helper uses: the panel offers that and nothing else. */
+function showOff() {
+  connectedNow = false;
+  for (const id of ["connected", "disconnected", "disconnect"]) $(id).hidden = true;
+  $("agreement").hidden = false;
+  $("status").textContent = "Off";
+}
+
 async function refresh() {
   $("status").textContent = "Checking…";
+  if (!(await chrome.runtime.sendMessage({ type: "agreement" }).catch(() => null))?.ok) return showOff();
   const reply = await chrome.runtime.sendMessage({ type: "status" });
   show(!!reply?.connected, reply?.profile, reply?.origin ?? "https://works.wonderapps.biz");
   // An Apply with Wonder destination the helper hasn't been allowed on yet (an employer's own careers site).
@@ -233,10 +243,18 @@ if (!IS_POPUP) {
   });
 }
 
+$("review").addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "showWelcome", payload: { asked: true } });
+  done();
+});
+// Agreeing happens on the welcome page: the panel beside it turns on by itself.
+chrome.storage.local.onChanged.addListener((changes) => {
+  if (changes["wj.agreement"]) void refresh();
+});
 $("retry").addEventListener("click", refresh);
 $("disconnect").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "disconnect" });
-  refresh();
+  void refresh();
 });
 
 refresh();
