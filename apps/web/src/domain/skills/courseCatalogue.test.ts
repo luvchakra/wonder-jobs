@@ -79,6 +79,8 @@ describe("courses for a search on Find", () => {
     expect(got("python developer")[0]).toBe("python-for-data-analysis-season-1");
     expect(got("IAM director")).toHaveLength(3);
     expect(got("marketing manager")[0]).toBe("digital-marketing-basics");
+    expect(got("ux designer")[0]).toBe("ux-design-basics");
+    expect(got("interior designer")).not.toContain("ux-design-basics");
   });
 
   it("suggests nothing when no course fits", () => {
