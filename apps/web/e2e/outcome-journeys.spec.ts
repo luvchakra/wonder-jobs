@@ -294,6 +294,17 @@ test.describe("WONDER", () => {
     await expect(page.locator("#main").getByRole("button").filter({ hasText: "applications active" }).first()).toBeVisible();
   });
 
+  test("WONDER-002 a question typed on Find is answered on Ask Wonder, with no module marked and no search run", async ({ page }) => {
+    await page.route("**/api/ask", (r) => r.fulfill({ json: { answer: "Quantum computers use qubits.", source: "model" } }));
+    await openApp(page, "/app/m/internships");
+    await page.getByLabel("Search internships").fill("tell me about quantum computing");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/app\/ask\?q=/);
+    await expect(page.getByRole("region", { name: "Answer" })).toContainText("Quantum computers use qubits.");
+    await expect(page.getByRole("button", { name: /Search Internships for “quantum computing”/ })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Modules" }).locator("[aria-current]")).toHaveCount(0);
+  });
+
   test("WONDER-001 a natural-language intent leads to the right action", async ({ page }) => {
     await openApp(page, "/app");
     const top = await askWonder(page, "Show my application progress");

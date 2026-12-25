@@ -55,6 +55,17 @@ describe("translate_job — translating a job description is an AI call the cand
   });
 });
 
+describe("ask_answer — Ask Wonder's written answers", () => {
+  it("runs for a question by default at every level; Ask me waits for a press and Off never asks a model", () => {
+    expect(CAPABILITY_META.ask_answer).toMatchObject({ default: "automatic", risk: "low", external: false });
+    for (const level of ["assist", "guided", "autonomous", "continuous"] as const) {
+      expect(resolveCapability("ask_answer", defaultPolicy(), level)).toBe("run");
+      expect(resolveCapability("ask_answer", { ...defaultPolicy(), ask_answer: "ask" }, level)).toBe("ask");
+      expect(resolveCapability("ask_answer", { ...defaultPolicy(), ask_answer: "off" }, level)).toBe("skip");
+    }
+  });
+});
+
 describe("easy_apply — the candidate's press of Easy Apply sends at once, unless they chose to see it first", () => {
   it("sends in one tap by default, at every level; Ask me shows the details first; Off turns it off", () => {
     expect(CAPABILITY_META.easy_apply).toMatchObject({ default: "automatic", external: true });

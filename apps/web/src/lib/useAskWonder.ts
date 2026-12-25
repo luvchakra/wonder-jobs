@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bookmark, CalendarClock, ClipboardCheck, Play, Search, Sparkles, Star, Timer } from "lucide-react";
+import { Bookmark, CalendarClock, ClipboardCheck, MessageCircleQuestion, Play, Search, Sparkles, Star, Timer } from "lucide-react";
 import { handedOffAt } from "@/domain/applications/types";
 import { profileSearchQuery } from "@/services/jobs/normalize";
 import { useWorkflowStore } from "@/store/workflow";
@@ -13,7 +13,13 @@ import { useApplicationsStore } from "@/store/applications";
 import { useCareerStore } from "@/store/career";
 import { RESOURCES_NAV } from "@/wonderworks/chrome/nav";
 import { PRIMARY_NAV, SECTION_TABS } from "@/modules/jobs/nav";
+import { FIND_MODES_IN_ORDER, askHref, isOwnData, jobsModeOf, jobsSearchHref, looksLikeQuestion, questionTopic } from "@/domain/wonder/question";
+import { resolveCapability } from "@/domain/automation/policy";
+import { useAutomationStore } from "@/store/automation";
 import { track } from "@/lib/analytics";
+
+/** The choice that writes an answer. */
+export const ANSWER_ID = "answer";
 
 export interface Command {
   id: string;
@@ -27,7 +33,8 @@ export interface Command {
 /**
  * Ask Wonder: what a typed line resolves to — read by the rules first, and by a model when the rules
  * only see a plain search (it may name one of Wonder's own actions and quote the typed words, nothing
- * else) — resolved against the candidate's own data, a job search for the words, and matching pages.
+ * else) — resolved against the candidate's own data, a job search for the words, and matching pages. A question about
+ * anything else gets a written answer (`/api/ask`, shown on the Ask Wonder page).
  * Shared by the top-bar palette and the Wonder tab so both answer the same way.
  */
 export function useAskWonder(q: string, onGo?: () => void) {
@@ -60,6 +67,9 @@ export function useAskWonder(q: string, onGo?: () => void) {
   const jobFilters = useJobsStore((s) => s.filters);
   const applications = useApplicationsStore((s) => s.applications);
   const now = useNow();
+  const policy = useAutomationStore((s) => s.policy);
+  const level = useAutomationStore((s) => s.defaultLevel);
+  const answers = resolveCapability("ask_answer", policy, level) !== "skip";
   const schedules = useWorkflowStore((s) => s.schedules);
   // Every page, for typing ("calendar", "learning"…).
   const pages = useMemo<Command[]>(
@@ -82,7 +92,7 @@ export function useAskWonder(q: string, onGo?: () => void) {
     const toApply = Object.keys(saved).filter((id) => jobs[id] && !started.has(id)).length;
     if (toApply) out.push({ id: "saved", label: `${toApply} saved job${toApply === 1 ? "" : "s"} to apply to`, href: "/app/saved", icon: Bookmark, group: "Actions" });
     const query = profileSearchQuery(dna);
-    out.push({ id: "run", label: "Search again", hint: query ? `Every source, for “${query}”` : "Every source, for your Career Profile's role", href: "/app/jobs?refresh=1", icon: Play, group: "Actions" });
+    out.push({ id: "run", label: "Search again", hint: query ? `Every source, for “${query}”` : "Every source, for your Career Profile's role", href: "/app/jobs?refresh=1&mode=full_time", icon: Play, group: "Actions" });
     if (!Object.keys(schedules).length) out.push({ id: "schedule", label: "Keep Wonder looking", hint: "A search that runs on its own and tells you what's worth it", href: "/app/automation/settings#scheduled", icon: Timer, group: "Actions" });
     return [...out, ...PRIMARY_NAV.map((n) => ({ id: n.href, label: n.label, href: n.href, icon: n.icon, group: "Go to" as const }))];
   }, [applications, jobsOrder, jobs, matches, rejected, saved, dna, schedules, now]);
@@ -91,17 +101,25 @@ export function useAskWonder(q: string, onGo?: () => void) {
     const t = q.trim().toLowerCase();
     if (!t) return suggested;
     const hits = commands.filter((c) => c.label.toLowerCase().includes(t) || c.hint?.toLowerCase().includes(t));
-    // Ask Wonder (spec Phase 3.1/3.3): the rules' reading of what was typed, else the model's checked
-    // reading (one of the same actions) — never a free-text reply — resolved against the candidate's own
-    // real data. It only ever returns a concrete action it can back with real data, or null to fall
-    // through to the plain job-search default below.
+    // Ask Wonder (spec Phase 3.1/3.3): the rules' reading of what was typed, else the model's checked reading (one of the
+    // same actions), resolved against the candidate's own real data, or null when there is nothing real behind it.
+    const text = q.trim();
     const ctx = { dna, jobsOrder, jobs, matches, rejected, saved, filters: jobFilters, applications, now };
-    const wonder = resolveWonderQuery(q.trim(), ctx) ?? (ai?.q === q.trim() ? resolveWonderQuery(q.trim(), ctx, ai.intent) : null);
-    // Anything typed can be a job search — Wonder's global field is a search field first (spec §3).
-    const search: Command = { id: "search-q", label: `Search jobs for “${q.trim()}”`, hint: "Titles, companies, skills", href: `/app/jobs?q=${encodeURIComponent(q.trim())}`, icon: Search, group: "Actions" };
-    const results: Command[] = wonder ? [{ id: wonder.id, label: wonder.label, hint: wonder.hint, href: wonder.href, icon: Sparkles, group: "Actions" }, search] : [search];
+    const question = looksLikeQuestion(text);
+    const byRules = resolveWonderQuery(text, ctx);
+    // For a question, a model's reading counts only when it is about their own data: "tell me about X" is not a search for X.
+    const read = !byRules && ai?.q === text && (!question || isOwnData(ai.intent.type)) ? ai.intent : undefined;
+    const wonder = byRules ?? (read ? resolveWonderQuery(text, ctx, read) : null);
+    const own = !!wonder && isOwnData((read ?? parseWonderIntent(text)).type);
+    const action: Command[] = wonder ? [{ id: wonder.id, label: wonder.label, hint: wonder.hint, href: wonder.href, icon: Sparkles, group: "Actions" }] : [];
+    const answer: Command[] = answers ? [{ id: ANSWER_ID, label: `Answer “${text}”`, hint: "Written by AI", href: askHref(text, { answer: true }), icon: MessageCircleQuestion, group: "Actions" }] : [];
+    // Each kind of jobs is its own choice, the one the words name first: the kind opened last is never applied unasked.
+    const mode = jobsModeOf(text);
+    const words = question ? questionTopic(text) || text : text;
+    const searches: Command[] = [mode, FIND_MODES_IN_ORDER.find((m) => m !== mode)!].map((m) => ({ id: `search-${m}`, label: `Search ${m === "part_time" ? "Part Time" : "Full Time"} Jobs for “${words}”`, hint: "Titles, companies, skills", href: jobsSearchHref(words, m), icon: Search, group: "Actions" }));
+    const results = own ? [...action, ...(question ? answer : []), ...searches] : question ? [...answer, ...action, ...searches] : [...action, ...searches, ...answer];
     return [...results, ...hits];
-  }, [q, commands, suggested, dna, jobsOrder, jobs, matches, rejected, saved, jobFilters, applications, now, ai]);
+  }, [q, commands, suggested, dna, jobsOrder, jobs, matches, rejected, saved, jobFilters, applications, now, ai, answers]);
   const go = (c: Command) => {
     // Only the action id is recorded — never the typed text (analytics carries no free text).
     if (c.id.startsWith("wonder-")) track("wonder_intent_submitted", { intent: c.id });

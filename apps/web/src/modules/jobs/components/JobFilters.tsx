@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { GitCompareArrows } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { askHref, looksLikeQuestion } from "@/domain/wonder/question";
 import type { JobFilters as Filters, JobSort, JobSource, WorkMode } from "@/domain/jobs/types";
 import { WORK_MODE_LABEL } from "@/domain/jobs/types";
 import { JOB_TYPE_LABEL } from "@/domain/jobs/jobType";
@@ -111,6 +113,7 @@ export const easyApplyOnly = (sourceIds: string[]) => sourceIds.length === 1 && 
 export function JobFiltersBar({ filters, onChange, views = true, compare, onCompare, sourceSearch, refineTop, searchAs, shortlist, lead, className }: { filters: Filters; onChange: (patch: Partial<Filters>) => void; sources?: JobSource[]; views?: boolean; compare: boolean; onCompare: (on: boolean) => void; sourceSearch?: SourceSearch; /** What was searched and "Search as" — first thing in Refine. */ refineTop?: React.ReactNode; /** A "Search as" role other than My profile is picked: one more setting, and Clear puts My profile back. */ searchAs?: { set: boolean; clear: () => void }; /** Saved: the box only filters the jobs already saved, as you type — no source search, no Refine. */ shortlist?: { text: string; onText: (text: string) => void }; /** Full Time: the role line, in the search box's place at the start of the row (FIND_BOX), so from 1024px everything sits on one line (owner, 2026-11-06). */ lead?: React.ReactNode; className?: string }) {
   const more = useUIStore((s) => s.refineOpen);
   const setMore = useUIStore((s) => s.setRefineOpen);
+  const router = useRouter();
   // Refine is Find's own panel: leaving Find closes it.
   useEffect(() => () => setMore(false), [setMore]);
   useBottomBar(more);
@@ -178,6 +181,11 @@ export function JobFiltersBar({ filters, onChange, views = true, compare, onComp
   const activeCount = refineCount({ ...filters, locations: pickedPlaces() }, sourceSearch?.places) + (searchAs?.set ? 1 : 0);
   // Search: Part Time the typed words (or a history item's), Full Time the Career Profile's own search.
   const submit = (text = draft) => {
+    // A question gets its answer, on Ask Wonder, not a search for its words (owner, 2026-12-25).
+    if (partTime && looksLikeQuestion(text)) {
+      router.push(askHref(text));
+      return;
+    }
     if (partTime) commit(text);
     else onChange({ query: "", locations: pickedPlaces() });
     // Words searched: every source too, not only the jobs already on screen.
