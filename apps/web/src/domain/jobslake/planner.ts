@@ -83,8 +83,15 @@ const pct = (x: number | null) => (x == null ? "no runs yet" : `${Math.round(x *
 /** WonderJobs employers: the source of jobs companies post in their hiring workspace. */
 export const FIRST_PARTY_SOURCE = "employers";
 
+/** A source that is down is left alone this long, then one search asks it again: that is the only way it can be seen to be back. */
+export const DOWN_RETRY_MS = 60 * 60_000;
+
+function restingAfterFailures(h: SourceHealth | undefined, now: number): boolean {
+  return h?.state === "down" && !!h.lastRunAt && now - Date.parse(h.lastRunAt) < DOWN_RETRY_MS;
+}
+
 export function planSearch(
-req: Pick<SearchRequest, "searchMode" | "sourceIds" | "query" | "filters" | "homeCountry">, sources: PlannableSource[], health: Record<string, SourceHealth>): SearchPlan {
+req: Pick<SearchRequest, "searchMode" | "sourceIds" | "query" | "filters" | "homeCountry">, sources: PlannableSource[], health: Record<string, SourceHealth>, now = Date.now()): SearchPlan {
   const scope = locationScope(req.query.locations);
   const skipped: SkippedSource[] = [];
   const eligible: PlannableSource[] = [];
@@ -98,7 +105,7 @@ req: Pick<SearchRequest, "searchMode" | "sourceIds" | "query" | "filters" | "hom
       skipped.push({ id: s.id, name: s.name, reason: "Needs credentials on this deployment" });
       continue;
     }
-    if (health[s.id]?.state === "down" && req.searchMode !== "maximum_coverage") {
+    if (restingAfterFailures(health[s.id], now) && req.searchMode !== "maximum_coverage") {
       skipped.push({ id: s.id, name: s.name, reason: "Down on its recent runs" });
       continue;
     }

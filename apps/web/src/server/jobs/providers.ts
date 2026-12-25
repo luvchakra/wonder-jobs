@@ -64,6 +64,18 @@ export async function getJson<T>(url: string, init: RequestInit & { revalidate?:
   return p;
 }
 
+/**
+ * Several requests to one source: a failed one is left out, but when every one failed the source did not answer,
+ * and that is an error, never "no jobs".
+ */
+export async function answered<T>(requests: Promise<T>[]): Promise<T[]> {
+  const settled = await Promise.allSettled(requests);
+  const ok = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  const failed = settled.find((r) => r.status === "rejected");
+  if (!ok.length && failed) throw failed.reason;
+  return ok;
+}
+
 export function finish(sourceId: string, raws: RawPosting[], criteria: SearchCriteria): Job[] {
   const seen = new Set<string>();
   const out: Job[] = [];
@@ -146,7 +158,7 @@ const himalayas: SourceFetcher = {
   available: () => true,
   async fetch(c) {
     // No server-side search: scan the newest pages of the feed.
-    const pages = await Promise.all([0, 100, 200].map((offset) => getJson<{ jobs: HimalayasJob[] }>(`https://himalayas.app/jobs/api?limit=100&offset=${offset}`).catch(() => ({ jobs: [] as HimalayasJob[] }))));
+    const pages = await answered([0, 100, 200].map((offset) => getJson<{ jobs: HimalayasJob[] }>(`https://himalayas.app/jobs/api?limit=100&offset=${offset}`)));
     const jobs = pages.flatMap((p) => p.jobs ?? []).filter((j) => titleHasCoreTerm(j.title, c.query));
     return finish("himalayas", jobs.map(rawFromHimalayas), c);
   },
@@ -159,8 +171,8 @@ const himalayasParttime: SourceFetcher = {
   available: () => true,
   async fetch(c) {
     const q = corePhrase(c.query);
-    const pages = await Promise.all(
-      HIMALAYAS_FLEXIBLE.map((t) => getJson<{ jobs: HimalayasJob[] }>(`https://himalayas.app/jobs/api/search?employment_type=${encodeURIComponent(t)}${q ? `&q=${encodeURIComponent(q)}` : ""}`).catch(() => ({ jobs: [] as HimalayasJob[] }))),
+    const pages = await answered(
+      HIMALAYAS_FLEXIBLE.map((t) => getJson<{ jobs: HimalayasJob[] }>(`https://himalayas.app/jobs/api/search?employment_type=${encodeURIComponent(t)}${q ? `&q=${encodeURIComponent(q)}` : ""}`)),
     );
     return finish("himalayas_parttime", pages.flatMap((p) => p.jobs ?? []).map(rawFromHimalayas), c);
   },
@@ -321,8 +333,8 @@ export async function adzunaSearch(sourceId: string, c: SearchCriteria, extra = 
   const places = placesToSearch(c);
   const wheres = places.length ? places : [""];
   const pageNos = wheres.length > 1 ? [1] : [1, 2];
-  const pages = await Promise.all(
-    wheres.flatMap((where) => pageNos.map((p) => getJson<{ results: AdzunaJob[] }>(`https://api.adzuna.com/v1/api/jobs/in/search/${p}?app_id=${id}&app_key=${key}&results_per_page=50&what=${encodeURIComponent(corePhrase(c.query))}${where ? `&where=${encodeURIComponent(where)}` : ""}${c.since ? `&max_days_old=${daysSince(c.since)}` : ""}${extra}&content-type=application/json`).catch(() => ({ results: [] as AdzunaJob[] })))),
+  const pages = await answered(
+    wheres.flatMap((where) => pageNos.map((p) => getJson<{ results: AdzunaJob[] }>(`https://api.adzuna.com/v1/api/jobs/in/search/${p}?app_id=${id}&app_key=${key}&results_per_page=50&what=${encodeURIComponent(corePhrase(c.query))}${where ? `&where=${encodeURIComponent(where)}` : ""}${c.since ? `&max_days_old=${daysSince(c.since)}` : ""}${extra}&content-type=application/json`))),
   );
   const seen = new Set<string>();
   const results = pages.flatMap((p) => p.results ?? []).filter((j) => !seen.has(j.id) && !!seen.add(j.id));
@@ -788,7 +800,7 @@ const themuse: SourceFetcher = {
     // Every place on its own, combined (fewer pages each when there are several).
     const queries = [...new Set([...places.map(museLocation), ...(wantsRemote ? ["Flexible / Remote"] : [])])];
     const pageNos = queries.length > 2 ? [1, 2] : [1, 2, 3, 4, 5];
-    const pages = await Promise.all(queries.flatMap((loc) => pageNos.map((p) => getJson<{ results: MuseJob[] }>(`https://www.themuse.com/api/public/jobs?page=${p}&location=${encodeURIComponent(loc)}`).catch(() => ({ results: [] as MuseJob[] })))));
+    const pages = await answered(queries.flatMap((loc) => pageNos.map((p) => getJson<{ results: MuseJob[] }>(`https://www.themuse.com/api/public/jobs?page=${p}&location=${encodeURIComponent(loc)}`))));
     const seen = new Set<string>();
     const jobs = pages
       .flatMap((p) => p.results ?? [])

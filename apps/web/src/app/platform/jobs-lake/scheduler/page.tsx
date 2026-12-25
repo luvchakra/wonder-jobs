@@ -25,7 +25,7 @@ type Data = {
 
 const when = (iso?: string) => (iso ? `${new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · ${relativeTime(iso)}` : "—");
 const tone = (o?: CronRun["outcome"]) => (o === "ok" ? "success" : o === "failed" ? "danger" : "neutral");
-const JOB_LABEL: Record<CronRun["job"], string> = { "scheduled-runs": "Daily run", "jobslake-companies": "Company refresh", "jobslake-ratings": "Company ratings", "application-reminders": "Application reminders", "gateway-collect": "Gateway collection", reminders: "Reminders" };
+const JOB_LABEL: Record<CronRun["job"], string> = { "scheduled-runs": "Daily run", "jobslake-companies": "Company refresh", "jobslake-ratings": "Company ratings", "application-reminders": "Application reminders", "gateway-collect": "Gateway collection", reminders: "Reminders", "due-searches": "Scheduled searches" };
 
 export default function SchedulerPage() {
   const { data, error, reload } = useAdmin<Data>("scheduler");
@@ -126,7 +126,7 @@ function Scheduler({ data, reload }: { data: Data; reload: () => void }) {
     reload();
   };
   // Whether each job is switched on; the jobs without a switch always run.
-  const isOn = (id: CronRun["job"]) => (id === "scheduled-runs" ? draft.scheduledRuns.enabled : id === "jobslake-companies" ? draft.companyRefresh.enabled : id === "jobslake-ratings" ? draft.ratings.enabled : true);
+  const isOn = (id: CronRun["job"]) => (id === "scheduled-runs" || id === "due-searches" ? draft.scheduledRuns.enabled : id === "jobslake-companies" ? draft.companyRefresh.enabled : id === "jobslake-ratings" ? draft.ratings.enabled : true);
   const RUNNABLE: CronRun["job"][] = ["jobslake-companies"];
 
   const num = (value: number, onChange: (n: number) => void, [lo, hi]: readonly [number, number], unit: string) => (
@@ -163,7 +163,7 @@ function Scheduler({ data, reload }: { data: Data; reload: () => void }) {
 
       <Panel title="Daily run">
         <ul className="divide-y divide-line">
-          {row("Run", "Candidates' saved schedules, reminders and digests. Billing reconciliation and retention purges always run.", <Switch label="Daily run" checked={draft.scheduledRuns.enabled} onChange={(v) => sr({ enabled: v })} />)}
+          {row("Run", "Candidates' saved schedules (the hourly check too), reminders and digests. Billing reconciliation and retention purges always run.", <Switch label="Daily run" checked={draft.scheduledRuns.enabled} onChange={(v) => sr({ enabled: v })} />)}
           {row("Accounts per run", "The most accounts one run takes; the rest wait for the next run.", num(draft.scheduledRuns.maxTenants, (n) => sr({ maxTenants: n }), data.limits.maxTenants, "accounts"))}
           {row("Time per account", "How long one account's searches may take before the run moves on.", num(draft.scheduledRuns.tenantBudgetSec, (n) => sr({ tenantBudgetSec: n }), data.limits.tenantBudgetSec, "seconds"))}
           {row("Reminders", "Follow-up and interview reminders.", <Switch label="Reminders" checked={draft.scheduledRuns.reminders} onChange={(v) => sr({ reminders: v })} />)}
