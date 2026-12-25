@@ -145,7 +145,7 @@ describe("published privacy facts", () => {
     expect(grievanceContact({})).toEqual({ name: undefined, email: undefined });
     expect(grievanceContact({ name: " ", email: "privacy@example.com" })).toEqual({ name: undefined, email: "privacy@example.com" });
   });
-  it("enforces exactly one automatic retention period, for contact messages", () => {
-    expect(RETENTION.filter((r) => r.days)).toEqual([expect.objectContaining({ days: 730 })]);
+  it("enforces two automatic retention periods: contact messages, and a suspended account's email code", () => {
+    expect(RETENTION.filter((r) => r.days)).toEqual([expect.objectContaining({ days: 730 }), expect.objectContaining({ days: 365 })]);
   });
 });

@@ -64,6 +64,7 @@ export default function PrivacyPage() {
               <li>Provider keys: if you bring your own AI key it is encrypted (AES-256-GCM) before storage and decrypted only on the server, for the request that uses it.</li>
               <li>Billing, if you pay for a plan or a course: your subscription status, the courses you bought, any refund you ask for, and a ledger of payment events (amounts, currency, dates, provider reference ids). Card, UPI and bank details are entered on the payment provider&apos;s own page and never reach us.</li>
               <li>Records of this notice being accepted, and of any export or erasure you request.</li>
+              <li>If our team suspends your account: when, why, and the name you went by.</li>
               <li>Contact messages: name, email, topic and message when you write to us.</li>
             </ul>
           ),
@@ -79,6 +80,7 @@ export default function PrivacyPage() {
                 <li>Reading a résumé with AI, only when you press &ldquo;Read with AI&rdquo; while filling in your Career Profile — the same basis; that résumé&apos;s text is sent to the provider you chose, and only entries actually written in it are shown to you, each for you to accept or not.</li>
                 <li>Taking payments and keeping financial records — contract, and legal obligation for tax and accounting records (GDPR Art. 6(1)(c)).</li>
                 <li>Security, fraud prevention and the audit trail of what Wonder did on your behalf — legitimate interests (GDPR Art. 6(1)(f)).</li>
+                <li>Keeping out people our team suspended for misuse, including after they delete the account — legitimate interests (GDPR Art. 6(1)(f)). You can object by writing to us.</li>
                 <li>Seeing which Skill Up courses work and which need improving — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who did what.</li>
                 <li>Notifications on a device — only after you turn them on, and you can turn them off at any time.</li>
               </ul>
@@ -102,7 +104,7 @@ export default function PrivacyPage() {
           body: (
             <>
               <Table head={["Data", "Kept for", "Basis"]} rows={RETENTION.map((r) => [r.data, r.period, r.basis])} />
-              <p>Expired contact messages are deleted by a daily job. Deleting your account removes everything except the records the law requires us to keep, listed above.</p>
+              <p>Expired contact messages are deleted by a daily job. Deleting your account removes everything except what is listed above as kept longer: the records the law requires, and, for an account deleted while suspended, a one-way code of its email.</p>
             </>
           ),
         },

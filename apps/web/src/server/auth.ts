@@ -76,9 +76,9 @@ export const SUSPENDED_MESSAGE = "This account is suspended. Reload WonderWorks 
  * accepted the privacy notice in force, "required" until then, "unknown" when either can't be read (nothing runs on a
  * guess). The one check behind every member route.
  */
-export async function noticeState(tenantId: string): Promise<"accepted" | "required" | "suspended" | "unknown"> {
+export async function noticeState(tenantId: string, email?: string): Promise<"accepted" | "required" | "suspended" | "unknown"> {
   try {
-    const [suspended, accepted] = await Promise.all([suspensionOf(tenantId), noticeAccepted(tenantId)]);
+    const [suspended, accepted] = await Promise.all([suspensionOf(tenantId, email), noticeAccepted(tenantId)]);
     return suspended ? "suspended" : accepted ? "accepted" : "required";
   } catch (e) {
     routeFailed("account check failed", e);
@@ -101,7 +101,7 @@ export async function requireSession(opts: { beforeNotice?: true } = {}): Promis
     throw e;
   }
   if (opts.beforeNotice) return session;
-  const notice = await noticeState(session.tenantId);
+  const notice = await noticeState(session.tenantId, session.email);
   if (notice === "suspended") return NextResponse.json({ error: SUSPENDED_MESSAGE, code: "suspended" }, { status: SUSPENDED_STATUS, headers });
   if (notice === "required") return NextResponse.json({ error: NOTICE_REQUIRED_MESSAGE, code: "privacy_notice" }, { status: NOTICE_REQUIRED_STATUS, headers });
   if (notice === "unknown") return NextResponse.json({ error: "We couldn't check your account just now. Try again in a minute." }, { status: 503, headers });

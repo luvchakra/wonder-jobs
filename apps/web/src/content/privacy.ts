@@ -4,7 +4,7 @@
  */
 
 /** Bump when the privacy notice changes materially; signed-in candidates are asked to review it again. */
-export const PRIVACY_NOTICE_VERSION = "2026-12-23.2";
+export const PRIVACY_NOTICE_VERSION = "2026-12-25";
 
 /** The candidate types this exact phrase to delete their account; a stray click or a forged request can't. */
 export const ERASE_PHRASE = "DELETE MY ACCOUNT";
@@ -25,6 +25,9 @@ export interface RetentionRule {
   basis: string;
 }
 
+/** How long the email of an account deleted while suspended stays refused (owner's decision, WJ-1491). */
+export const SUSPENDED_EMAIL_DAYS = 365;
+
 export const RETENTION: RetentionRule[] = [
   { data: "Account, Career Profile, jobs, applications, run history, settings", period: "Until you delete your account", basis: "Contract — providing the service you asked for" },
   { data: "Skill Up activity (lessons you open and finish, time spent, test results, courses you share and shared links you open). Our team sees totals, never who", period: "Until you delete your account; daily activity older than a year goes as you use Skill Up", basis: "Legitimate interest — improving the courses" },
@@ -32,12 +35,13 @@ export const RETENTION: RetentionRule[] = [
   { data: "Encrypted AI provider keys", period: "Until you remove the key or delete your account", basis: "Contract" },
   { data: "Action audit (what Wonder did on your behalf, and when)", period: "Until you delete your account; rows can't be edited", basis: "Legitimate interest — accountability and security" },
   { data: "Contact-form messages and feedback you send", period: "24 months, then deleted automatically", days: 730, basis: "Legitimate interest — answering you and improving the app" },
+  { data: "If your account is deleted while suspended for breaking our rules: a one-way code of its email (not the email itself), so it can't be used to sign up again", period: "12 months after deletion, then deleted automatically", days: SUSPENDED_EMAIL_DAYS, basis: "Legitimate interest — keeping members safe from people suspended for misuse" },
   { data: "Notice acknowledgements and consents", period: "Until you delete your account", basis: "Legal obligation — proof of notice and consent" },
   { data: "Billing ledger (payment events: amounts, currency, dates, provider reference ids and your account id — no card or bank details, no profile data)", period: "At least 8 years (the legal minimum), including after account deletion; it isn't deleted automatically after that yet", basis: "Legal obligation — tax and accounting records (Companies Act 2013 s.128, CGST Act s.36)" },
   { data: "Record that an export or erasure was requested (a one-way hash, not your id)", period: "At least 8 years; not yet deleted automatically", basis: "Legal obligation — demonstrating compliance" },
 ];
 
-export const CONTACT_MESSAGE_RETENTION_DAYS = RETENTION.find((r) => r.days)!.days!;
+export const CONTACT_MESSAGE_RETENTION_DAYS = RETENTION.find((r) => r.data.startsWith("Contact-form"))!.days!;
 
 /** Who the candidate can complain to. From the environment; never invented. */
 export function grievanceContact(env: Record<string, string | undefined> = { name: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER_NAME, email: process.env.NEXT_PUBLIC_PRIVACY_EMAIL }): { name?: string; email?: string } {

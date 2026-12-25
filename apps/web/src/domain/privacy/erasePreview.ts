@@ -15,4 +15,6 @@ export interface ErasePreview {
   /** Communities the person owns: handed to a member, or deleted with their discussions. */
   communitiesHandedOn: number;
   communitiesDeleted: number;
+  /** The account is suspended: a one-way code of its email is kept (server/suspensions.ts). */
+  suspended?: boolean;
 }

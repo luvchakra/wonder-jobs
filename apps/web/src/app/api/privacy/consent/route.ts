@@ -21,7 +21,7 @@ export async function GET() {
   const session = await requireSession({ beforeNotice: true });
   if (session instanceof NextResponse) return session;
   try {
-    const [history, stopped] = await Promise.all([consentHistory(session.tenantId), suspensionOf(session.tenantId)]);
+    const [history, stopped] = await Promise.all([consentHistory(session.tenantId), suspensionOf(session.tenantId, session.email)]);
     const latest = history.find((c) => c.purpose === "privacy_notice");
     return NextResponse.json({ noticeVersion: PRIVACY_NOTICE_VERSION, current: !!latest && latest.granted && latest.noticeVersion === PRIVACY_NOTICE_VERSION, latest: latest ?? null, history, ...(stopped ? { suspended: { since: stopped.at, reason: stopped.reason } satisfies SuspendedNotice } : {}) }, { headers: { "cache-control": "no-store" } });
   } catch (e) {

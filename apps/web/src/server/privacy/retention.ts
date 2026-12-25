@@ -1,5 +1,6 @@
 import { CONTACT_MESSAGE_RETENTION_DAYS } from "@/content/privacy";
 import { getSupabaseAdmin } from "../supabase";
+import { purgeFormerSuspensions } from "../suspensions";
 
 /**
  * Storage limitation (GDPR Art. 5(1)(e), DPDP s.8(7)): deletes what has outlived the retention period
@@ -7,6 +8,7 @@ import { getSupabaseAdmin } from "../supabase";
  * they are kept for the statutory period, and the ledger refuses deletes anyway.
  */
 export async function purgeExpired(now = new Date()): Promise<{ contactMessages: number }> {
+  await purgeFormerSuspensions();
   const sb = getSupabaseAdmin();
   if (!sb) return { contactMessages: 0 };
   const cutoff = new Date(now.getTime() - CONTACT_MESSAGE_RETENTION_DAYS * 86_400_000).toISOString();

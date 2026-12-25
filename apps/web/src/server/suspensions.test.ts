@@ -34,7 +34,7 @@ import { openTeams } from "@/server/cofounders/teams";
 import { viewPortfolio } from "@/server/portfolio/portfolio";
 import { nudge } from "@/server/notifications/deliver";
 import { memberQueue, suspendReported } from "@/server/memberReports";
-import { __resetSuspensionCache, lift, suspend, suspendedIds, suspensionOf, suspensions } from "./suspensions";
+import { __resetSuspensionCache, allSuspensions, eraseSuspension, lift, purgeFormerSuspensions, sameInbox, suspend, suspendedIds, suspensionOf, suspensions } from "./suspensions";
 import { GET, POST } from "@/app/api/jobs-lake/admin/moderation/route";
 import { GET as readConsent } from "@/app/api/privacy/consent/route";
 import { GET as exportData } from "@/app/api/privacy/export/route";
@@ -161,6 +161,62 @@ describe("a suspended account", () => {
   it("two admins at once both count", async () => {
     await Promise.all([stop(asha), suspend(kunal.tenantId, { name: "K", reason: "r", by: ADMIN })]);
     expect(Object.keys(await suspensions(true)).sort()).toEqual([asha.tenantId, kunal.tenantId].sort());
+  });
+});
+
+describe("an account deleted while suspended", () => {
+  const erase = async (email?: string) => {
+    auth.email = email ? { email } : null;
+    const { suspension } = await suspend(asha.tenantId, { name: "Asha Rao", reason: "Asked members for money", by: ADMIN, email: "Asha.Rao@gmail.com" });
+    await eraseSuspension(asha.tenantId);
+    return suspension;
+  };
+  const stored = async () => JSON.stringify((await stateStore.get(PLATFORM_TENANT, "wj.suspensions"))?.state);
+
+  it("keeps only a code of the email, which refuses a new account however it is written", async () => {
+    await erase("asha@new.example");
+    expect(await stored()).not.toMatch(/asha|rao|gmail|money|admin@/i);
+    for (const e of ["asharao@gmail.com", "ASHA.RAO+two@googlemail.com", "asha@new.example"]) expect(await suspensionOf("u-new", e)).toMatchObject({ reason: expect.stringContaining("suspended and then deleted") });
+    expect(await suspensionOf("u-new", "someone@example.com")).toBeNull();
+    expect(await suspensionOf("u-new")).toBeNull();
+    const list = await allSuspensions();
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ name: "", until: expect.any(String) });
+  });
+
+  it("refuses the new account on every member route, and lets it back once lifted", async () => {
+    vi.stubEnv("WJ_E2E_LEGACY_EMAIL", "1");
+    jar.set("wj_e2e_email", "wj-e2e-asha@example.com");
+    const { suspension } = await suspend(asha.tenantId, { name: "A", reason: "r", by: ADMIN, email: "wj-e2e-asha@example.com" });
+    await eraseSuspension(asha.tenantId);
+    expect(await statusOf(kunal)).toBe(423);
+    expect((await (await readConsent()).json()).suspended.reason).toContain("suspended and then deleted");
+    await lift(suspension.id);
+    expect(await statusOf(kunal)).toBe(200);
+    jar.delete("wj_e2e_email");
+  });
+
+  it("ends after 12 months, and the daily job drops the code", async () => {
+    await erase();
+    const t = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(t + 366 * 86_400_000);
+    __resetSuspensionCache();
+    expect(await suspensionOf("u-new", "asharao@gmail.com")).toBeNull();
+    expect(await purgeFormerSuspensions()).toBe(1);
+    expect(JSON.parse(await stored())).toEqual({ people: {}, former: {} });
+    expect(await purgeFormerSuspensions()).toBe(0);
+  });
+
+  it("keeps nothing of an account that wasn't suspended", async () => {
+    auth.email = { email: "kunal@example.com" };
+    await eraseSuspension(kunal.tenantId);
+    expect(await suspensionOf("u-new", "kunal@example.com")).toBeNull();
+  });
+
+  it("the admins' list never carries an email's code", async () => {
+    await suspend(asha.tenantId, { name: "A", reason: "r", by: ADMIN, email: "a@example.com" });
+    expect(JSON.stringify(await (await GET()).json())).not.toMatch(/[0-9a-f]{64}/);
+    expect(sameInbox("A.b+c@Example.com")).toBe("a.b@example.com");
   });
 });
 

@@ -119,6 +119,7 @@ export function YourDataActions() {
             <Consequences p={preview} />
           ) : null}
           <p>Kept, because the law requires it: payment records (amounts, dates, provider ids and your account id — no profile data) for at least 8 years, and a one-way hash showing that an erasure was requested and completed.</p>
+          {preview?.suspended && <p>Also kept, because your account is suspended: a one-way code of your email for 12 months, so it can&apos;t be used to sign up again.</p>}
           <p>If you have an active subscription, cancel it first in Plan &amp; billing.</p>
           <p>Want a copy first? Use Download my data before you continue.</p>
           {sent > 0 && (

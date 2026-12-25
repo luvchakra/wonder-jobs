@@ -25,7 +25,7 @@ import { MARKETPLACE } from "@/modules/marketplace/domain";
 import { SKILL_UP, reviewsById } from "@/server/skillup/reviews";
 import { crashAlertsOn } from "@/server/platform/crash";
 import { authConfigured } from "@/lib/auth/config";
-import { MAX_REASON, lift, suspend, suspensions, type Suspension } from "@/server/suspensions";
+import { MAX_REASON, allSuspensions, lift, suspend, suspensions, type Suspension } from "@/server/suspensions";
 
 const COFOUNDERS = "cofounders";
 /** What the queue reads at most from each table, newest first. */
@@ -222,18 +222,17 @@ async function decided(by: string, key: string, action: MemberAction): Promise<v
 
 /* ------------------------------------------------------------------------------------------------ suspending a person */
 
-/** Everyone suspended, newest first, for the admins' list. */
-export async function suspendedPeople(): Promise<Suspension[]> {
-  return Object.values(await suspensions(true)).sort((a, b) => b.at.localeCompare(a.at));
-}
+/** Everyone suspended, and deleted accounts whose email is still refused, newest first, for the admins' list. */
+export const suspendedPeople = (): Promise<Suspension[]> => allSuspensions();
 
-/** A platform admin is never suspended from here; an account whose email can't be read isn't either (it might be one). */
-async function mayBeSuspended(tenant: string): Promise<void> {
-  if (!authConfigured()) return;
+/** The account's email. A platform admin is never suspended from here; an account whose email can't be read isn't either (it might be one). */
+async function mayBeSuspended(tenant: string): Promise<string | undefined> {
+  if (!authConfigured()) return undefined;
   const [{ accountEmail }, { isAdminEmail }] = await Promise.all([import("@/server/accountEmail"), import("@/server/jobslake/access")]);
   const who = await accountEmail(tenant);
   if (!who) throw new HiringError("Their account couldn't be checked. It may have been deleted. Try again in a minute.", 409);
   if (isAdminEmail(who.email)) throw new HiringError("This is a platform admin's account. Take them off the admin list first.", 403);
+  return who.email;
 }
 
 /** Suspend the person behind a reported subject, with the reason they are told; the report counts as reviewed. Audited without names or the reason. */
@@ -246,8 +245,8 @@ export async function suspendReported(by: string, key: string, reason: string): 
   if (!row) throw new HiringError("That report isn't there any more.", 404);
   const tenant = accounts.get(key);
   if (!tenant) throw new HiringError("This report isn't about one person, so there is no one account to suspend.", 400);
-  await mayBeSuspended(tenant);
-  const { suspension, repeated } = await suspend(tenant, { name: row.name ?? "", reason: why, by });
+  const email = await mayBeSuspended(tenant);
+  const { suspension, repeated } = await suspend(tenant, { name: row.name ?? "", reason: why, by, ...(email ? { email } : {}) });
   await decided(by, key, "reviewed");
   if (repeated) throw new HiringError("They are already suspended.", 409);
   await (await import("@/server/jobslake/core")).audit(by, "member.suspended", undefined, { suspension: suspension.id, module: row.module, kind: row.kind, id: key.split(":").slice(2).join(":") });

@@ -113,7 +113,7 @@ export async function requireCandidateOrService(req: Request): Promise<Caller | 
   if (hasServiceToken(req)) return { kind: "service" };
   try {
     const s = await getSession();
-    const notice = await noticeState(s.tenantId);
+    const notice = await noticeState(s.tenantId, s.email);
     if (notice === "suspended") return jlError("FORBIDDEN", SUSPENDED_MESSAGE, SUSPENDED_STATUS);
     if (notice === "required") return jlError("FORBIDDEN", NOTICE_REQUIRED_MESSAGE, NOTICE_REQUIRED_STATUS);
     if (notice === "unknown") return jlError("INTERNAL", "We couldn't check your account just now. Try again in a minute.", 503);
