@@ -1199,6 +1199,8 @@
   /* ------------------------------------------------------------------ start */
 
   async function boot() {
+    // Nothing on the page is read until the person has agreed, on the helper's own page, to what it uses.
+    if (!IN_CLOUD && !(await ask("agreement"))?.ok) return;
     const s = await ask("jobsApplyFor", { url: location.href });
     // A third-party frame inside the employer's page (a file picker, a tracker, a bot check): not the
     // application, so it stays out of it entirely rather than reporting the session as "elsewhere".
@@ -1223,6 +1225,7 @@
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    // Sent only by the helper's own panel and worker, which do nothing before the person has agreed.
     if (message?.type === "fillNow") {
       (state.sessionId ? fillClicked() : legacyRun()).then(() => sendResponse({ ok: true }));
       return true;

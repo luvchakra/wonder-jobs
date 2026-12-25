@@ -136,6 +136,7 @@ export default function ApplyWithWonderPage({
   const [recovered, setRecovered] = useState(false);
   const [startOver, setStartOver] = useState(false);
   const [helperConnected, setHelperConnected] = useState<boolean | null>(null);
+  const [helperOff, setHelperOff] = useState(false);
   const [method, setMethod] = useState<Method>("helper");
   const [methodTouched, setMethodTouched] = useState(false);
   // Set once in Automation: the default method, and whether the helper fills as soon as a form opens.
@@ -278,6 +279,7 @@ export default function ApplyWithWonderPage({
   const pair = useCallback(async (id: string) => {
     const p = await pairHelper(id);
     setHelperConnected(p.ok);
+    setHelperOff(p.reason === "not_agreed");
     if (p.ok) track("jobsapply_helper_paired", { sessionId: id });
     return p.ok;
   }, []);
@@ -287,12 +289,21 @@ export default function ApplyWithWonderPage({
     if (!sessionId || !live || !helperMode || helperInstalled !== true) return;
     let alive = true;
     void pairHelper(sessionId).then((p) => {
-      if (alive) setHelperConnected(p.ok);
+      if (!alive) return;
+      setHelperConnected(p.ok);
+      setHelperOff(p.reason === "not_agreed");
     });
     return () => {
       alive = false;
     };
   }, [sessionId, live, helperMode, helperInstalled]);
+  // The candidate just turned the helper on: connect it to this application without another press.
+  useEffect(() => {
+    if (!sessionId || !live || !helperMode || !helperOff) return;
+    const onConnected = () => void pair(sessionId);
+    window.addEventListener("wonderjobs:extension-connected", onConnected);
+    return () => window.removeEventListener("wonderjobs:extension-connected", onConnected);
+  }, [sessionId, live, helperMode, helperOff, pair]);
   const connect = useCallback((id: string) => pair(id), [pair]);
 
   if (!job) {
@@ -749,6 +760,7 @@ export default function ApplyWithWonderPage({
                   session={s}
                   progress={view.progress}
                   helperConnected={helperInstalled === false ? false : helperConnected}
+                  helperOff={helperOff}
                   fillDecision={
                     view.decisions
                       ? effectiveFill(view.decisions.fill, s.mode)

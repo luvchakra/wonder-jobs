@@ -87,6 +87,27 @@ describe("browser helper — structural no-submit guarantee", () => {
     expect(m.optional_host_permissions).toEqual(["https://*/*"]);
   });
 
+  it("does nothing before the person agrees to what it uses: one gate in the worker, and every page script asks first", () => {
+    const bg = readFileSync(path.join(ROOT, "background.js"), "utf8");
+    // Every message goes through the gate; only asking, agreeing and showing the page are let past it.
+    expect(bg).toMatch(/const BEFORE_AGREEING = new Set\(\["agreement", "agree", "showWelcome"\]\);/);
+    expect(bg).toMatch(/Promise\.resolve\(BEFORE_AGREEING\.has\(message\.type\) \|\| agreed\(\)\)\s*\.then\(\(ok\) => \(ok \? handler\(/);
+    // Agreement comes only from the helper's own page, never from a script on someone's site.
+    expect(bg).toMatch(/async agree\(_payload, sender\) \{\s*if \(!sender\?\.url\?\.startsWith\(chrome\.runtime\.getURL\("welcome\/"\)\)\) return \{ ok: false \};/);
+    const content = readFileSync(path.join(ROOT, "content/autofill.js"), "utf8");
+    const boot = content.slice(content.indexOf("async function boot()"));
+    expect(boot.indexOf('ask("agreement")')).toBeGreaterThan(-1);
+    expect(boot.indexOf('ask("agreement")')).toBeLessThan(boot.indexOf('ask("jobsApplyFor"'));
+    const bridge = readFileSync(path.join(ROOT, "content/wonderjobs-bridge.js"), "utf8");
+    expect(bridge.indexOf("if (!(await helperAgreed())) return;")).toBeLessThan(bridge.indexOf("/api/extension/token"));
+  });
+  it("Disconnect takes the agreement back, so nothing reconnects by itself", () => {
+    expect(readFileSync(path.join(ROOT, "background.js"), "utf8")).toMatch(/local\.remove\(\[STORAGE_KEY, SESSIONS_KEY, AGREEMENT_KEY\]\)/);
+  });
+  it("names only WonderWorks' current address", () => {
+    for (const f of [...files, path.join(ROOT, "manifest.json"), path.join(ROOT, "popup/popup.html"), path.join(ROOT, "welcome/welcome.html")]) expect(readFileSync(f, "utf8"), path.relative(ROOT, f)).not.toMatch(/jobs\.wonderapps\.biz/);
+  });
+
   it("the side panel's job reader only reads: it presses, types and submits nothing", () => {
     const src = readFileSync(path.join(ROOT, "content/read-job.js"), "utf8");
     expect(src).not.toMatch(/\.click\(|\.submit\(|requestSubmit|dispatchEvent|\.value\s*=|\.checked\s*=|innerHTML\s*=|\.focus\(|fetch\(|chrome\.runtime|localStorage|document\.cookie/);

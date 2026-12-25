@@ -1,69 +1,124 @@
-# Chrome Web Store — the browser helper
+# Chrome Web Store: the browser helper
 
-The helper is packed for the store with `node scripts/pack-extension.mjs --store` (the same files as the
-direct download, minus the localhost entries). `.github/workflows/extension-publish.yml` packs it and, once
-the secrets below exist, uploads and publishes it.
+Checked against the store's program policies, listing, privacy and trader pages on 2026-12-25 (developer.chrome.com/docs/webstore).
+
+`node scripts/pack-extension.mjs --store` writes the store package, `dist/wonderjobs-helper-<version>.zip`: the direct download's
+files without the localhost entries and the README. `.github/workflows/extension-publish.yml` packs it and, once the secrets below exist, can
+upload and submit an update (*publish* is off unless ticked).
+
+## What the store requires, and where it is met
+
+| Rule | Where |
+|---|---|
+| Say what is collected and get agreement inside the product, before any of it | `extension/welcome/`; one gate in `background.js` (`BEFORE_AGREEING`). Raise `AGREEMENT_VERSION` when what the helper uses changes |
+| A privacy policy that matches the helper, with a Limited Use statement | `/privacy#browser-helper` |
+| Narrowest permissions, no unused ones | Manifest; `extension.test.ts` holds the list |
+| No remote code, no obfuscation | All scripts ship in the package as written; the server returns data only |
+| One narrow purpose | The single-purpose text below |
+| Working links | `works.wonderapps.biz` only; `jobs.wonderapps.biz` no longer answers |
 
 ## One-time setup (owner)
 
-1. **Developer account** — register at https://chrome.google.com/webstore/devconsole (one-time US$5 fee), as the
-   publisher name WonderJobs should show.
-2. **First upload** — in the developer console choose *New item* and upload the package: run the workflow
-   with *publish* off and download the `wonderjobs-helper` artifact, or run `node scripts/pack-extension.mjs --store`
-   locally (`dist/wonderjobs-helper-<version>.zip`). Fill in the listing below and submit for review.
-3. **Automatic updates** — in Google Cloud, enable the *Chrome Web Store API*, create an OAuth client
-   (Desktop app), and get a refresh token for the publishing account
-   (https://developer.chrome.com/docs/webstore/using-api). Add four repository secrets:
-   `CWS_EXTENSION_ID` (from the item's URL), `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`.
-4. **Point the site at it** — once the listing is live, set `NEXT_PUBLIC_EXTENSION_STORE_URL` in Vercel to the
-   listing URL. /extension then shows *Add to Chrome* instead of the direct download.
+1. **Account:** https://chrome.google.com/webstore/devconsole, one-time US$5, 2-Step Verification on. Publisher name **Wonder Apps**,
+   contact email **connect@wonderapps.biz**. The account's own email can't be changed later. A trader's legal name, address and phone
+   number are shown on the listing; the trader or non-trader declaration is the owner's to make.
+2. **First upload:** the API can't create an item, so *Add new item* → the package → the texts below → *Submit for review*.
+3. **Automatic updates:** in Google Cloud enable the *Chrome Web Store API*, create an OAuth client and a refresh token
+   (https://developer.chrome.com/docs/webstore/using-api), and add the repository secrets `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`,
+   `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`. The workflow uses API v2; new publishers can't call v1.
+4. **Point the site at it:** once live, set `NEXT_PUBLIC_EXTENSION_STORE_URL` in Vercel to the listing URL and redeploy.
 
 ## Each release
 
-Bump `extension/manifest.json` and `apps/web/src/content/extensionRelease.ts` (a test holds them together),
-repack the direct download (`node scripts/pack-extension.mjs`), merge, then run *Publish browser helper*.
+Bump `extension/manifest.json` and `apps/web/src/content/extensionRelease.ts` (a test holds them together), run
+`node scripts/pack-extension.mjs`, merge, then run *Publish browser helper* with *publish* ticked. When what the helper uses changes, update the
+welcome page, the privacy notice and the answers below together.
 
-## Listing
+## Store listing
 
-- **Name:** WonderJobs helper
-- **Summary (≤132):** the manifest description.
-- **Category:** Productivity → Workflow & Planning
+- **Name** and **summary:** from the manifest (WonderWorks helper).
+- **Category:** Workflow & Planning. **Language:** English.
+- **Homepage URL:** https://works.wonderapps.biz/extension
+- **Support URL:** https://works.wonderapps.biz/contact
+- **Mature content:** no.
 - **Description:**
 
-  WonderJobs helper fills job application forms with the details, résumé and answers you approved in
-  WonderJobs (https://jobs.wonderapps.biz).
+```
+WonderWorks helper fills job application forms with your own details and shows how well a job fits you, right beside the page.
 
-  • Contact, address, education and work history, from your Career Profile and résumé
-  • The résumé and cover letter you prepared for that role, as a file or text
-  • Application answers you saved, such as salary and notice period
-  • Sensitive questions (demographics, work authorization, declarations, ID numbers) only if you turn that
-    group on in WonderJobs and confirm the answers
+You need a free WonderWorks account (https://works.wonderapps.biz).
 
-  Anything it can't match is left blank and listed for you — it never invents a value. It never reads
-  password, one-time-code or payment fields. It presses a page's own Next button to move through a form, and
-  presses the final Submit only if you turned on Submit applications in WonderJobs; otherwise you submit.
+WHAT IT DOES
+• Fills your contact details, work history and education from your WonderWorks profile
+• Attaches the résumé you chose, and adds the cover letter you prepared for that job
+• Reuses answers you saved, such as notice period
+• Marks the questions it left for you, and can remember your answer for next time
+• Scores the job you are viewing against your profile, and saves it to your list when you press Save
 
-  Works on Greenhouse, Lever, Ashby and Workday forms automatically, and on other career sites after you allow
-  that one site.
+YOU STAY IN CONTROL
+• It does nothing until you read what it uses and agree
+• Anything it can't match is left blank. It never makes up an answer
+• Questions about ethnicity, disability, work permission, declarations and ID numbers are left to you, unless you turn that group on in WonderWorks
+• It can fill a form by itself or ask you first. You choose
+• In an application you start in WonderWorks, it can press the form's own Next button. It presses the final Submit only for an application where you turned that on
 
-- **Privacy policy URL:** https://jobs.wonderapps.biz/privacy
-- **Single purpose:** Help the user apply to the job they're viewing: score it against their WonderJobs profile, save it to their Pipeline, and fill its application form with their own approved details.
+WHERE IT WORKS
+On Greenhouse, Lever, Ashby and Workday application pages. On any other site, only when you press Fill, allow that site, or allow every site.
 
-### Permission justifications
+WHAT IT USES
+Your WonderWorks details, the address and questions of the form being filled, what you type into questions it left for you, and the text of a job page while the helper is open beside it. It never reads passwords, one-time codes or card details. Your data is never sold or used for advertising.
 
-| Permission | Why |
+PRICE
+Installing it is free, and nothing is sold inside it. Starting an application from WonderWorks is part of its Pro and Max plans, which are free for everyone until 31 March 2027.
+```
+
+- **Pictures:** screenshots 1280×800, small tile 440×280, marquee 1400×560. The person, employer and job in them are made up.
+
+## Privacy practices tab
+
+**Single purpose**
+
+> Help a person apply for jobs: fill application and registration forms with their own WonderWorks details, and show how well the job they are viewing fits them so they can save it.
+
+**Permission justifications**
+
+| Permission | Answer |
 |---|---|
-| `storage` | Keeps the short-lived WonderJobs session token and the user's per-site choices. |
-| `scripting` | Runs the form filler on an employer site the user has just allowed. |
-| `activeTab` | Reads the job on the tab the user clicked the icon on (to score it), and fills the form there when they press Fill. |
-| `sidePanel` | The helper opens beside the page, so the user can read the job and its score together. |
-| Host: `jobs.wonderapps.biz` | Talks to the user's own WonderJobs account. |
-| Host: Greenhouse, Lever, Ashby, Workday | Recognise and fill application forms on these hiring platforms. |
-| Optional host: `https://*/*` | Requested one site at a time, only when the user allows a company's own careers site — or LinkedIn and Naukri together, when the user chooses "Always read jobs on LinkedIn and Naukri". |
+| `storage` | Keeps the person's agreement, a sign-in token that lasts 30 minutes, and the applications they have in progress, on their own device. |
+| `scripting` | Runs the packaged form filler and job reader on a page the person opened the helper on or allowed. No remote code. |
+| `activeTab` | When the person clicks the helper's icon, reads the job on that tab to score it, and fills the form there when they press Fill. |
+| `sidePanel` | Opens the helper beside the page, so the job and its score can be read together. |
+| Host permissions | works.wonderapps.biz is the person's own WonderWorks account, where their details come from. greenhouse.io, jobs.lever.co, jobs.ashbyhq.com and myworkdayjobs.com are application systems whose forms the helper fills. The optional access to other https sites is off at install. It is requested only when the person presses a button: for one employer's site, for LinkedIn and Naukri job pages, or for every site. With every site allowed, pages are checked on the device, and only a form that asks for a person's own details is sent to WonderWorks to be filled. |
 
-### Data use disclosures
+**Remote code:** No, I am not using remote code.
 
-Collects *personally identifiable information* and *website content* (the job posting the user is viewing while the
-helper's panel is open, to score it, kept only if they press Save; form labels on an application page, to fill it),
-used only for that; not sold, not used for anything unrelated, not used for
-credit decisions.
+**Data usage, tick:**
+
+| Category | Tick | Why |
+|---|---|---|
+| Personally identifiable information | Yes | Name, contact details, work history and, if turned on, ID numbers, put into forms |
+| Health information | Yes | Only a saved answer to a form's disability question, if the person turned that group on |
+| Financial and payment information | No | Payment fields are never read or filled |
+| Authentication information | Yes | A 30-minute token for the person's own WonderWorks account; passwords and codes are never read |
+| Personal communications | No | |
+| Location | No | No GPS, IP or region is collected; a typed city is part of the contact details |
+| Web history | Yes | The addresses of application and job pages the helper is used on, nothing else |
+| User activity | Yes | In an application started in WonderWorks: that Next or Submit was pressed, and answers typed into questions left for the person |
+| Website content | Yes | A form's questions and choices, a job page's text, an employer's confirmation message |
+
+**Certify, tick all three:** not sold or transferred to third parties outside the approved uses; not used for purposes unrelated to the single purpose;
+not used to determine creditworthiness or for lending.
+
+**Privacy policy URL:** https://works.wonderapps.biz/privacy#browser-helper
+
+In January 2027 the form gains *Other user data*. Nothing above needs it.
+
+## Test instructions tab (optional; for the reviewer)
+
+```
+1. Install. A page opens saying what the helper uses. Choose "Agree and turn on".
+2. Create a free account at https://works.wonderapps.biz (no card needed) and add a name, phone number and a few skills to the Career Profile.
+3. Open any application form on Greenhouse or Lever. The helper fills the matching fields and lists what it left. It does not submit.
+4. On any job page, click the helper's icon. The side panel shows how well the job fits and offers Save.
+5. "Disconnect" in the side panel turns everything off until you agree again.
+```

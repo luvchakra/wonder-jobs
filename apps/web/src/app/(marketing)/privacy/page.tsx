@@ -41,7 +41,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy notice"
       intro="What WonderWorks collects, why, who else processes it, how long it is kept, and how to exercise your rights under the EU/UK GDPR and India's Digital Personal Data Protection Act, 2023. It describes how the product actually works today."
-      updated={`23 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
+      updated={`25 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
       sections={[
         {
           id: "who",
@@ -67,6 +67,25 @@ export default function PrivacyPage() {
               <li>If our team suspends your account: when, why, and the name you went by.</li>
               <li>Contact messages: name, email, topic and message when you write to us.</li>
             </ul>
+          ),
+        },
+        {
+          id: "browser-helper",
+          title: "The browser helper",
+          body: (
+            <>
+              <p>WonderWorks helper is an optional browser extension that fills application and other forms with your own details and shows how well a job fits you. It does nothing until you agree, on its own page, to what it uses:</p>
+              <ul>
+                <li>Your details from WonderWorks (name, contact details, work history, education, résumé, saved answers), which it puts into the form in front of you. Answers about ethnicity, disability, work permission, declarations or ID numbers are used only if you turned that group on.</li>
+                <li>The address of the page with the form, and the form&apos;s questions and choices, sent to WonderWorks to work out what to fill. With &ldquo;Allow on every site&rdquo; on, it looks for such forms on your own device and sends nothing about any other page.</li>
+                <li>What you type into a question it left for you: saved for next time in an application you started in WonderWorks; on any other form, only if you press Save.</li>
+                <li>The text of a job page while the helper is open beside it, sent to WonderWorks to be scored, and kept only if you press Save.</li>
+                <li>In an application you started in WonderWorks: that the form was sent, and the employer&apos;s confirmation text and number.</li>
+                <li>On your device: a sign-in token that lasts 30 minutes, and your agreement.</li>
+              </ul>
+              <p>It never reads passwords, one-time codes or card details. What you put in a form goes to the site that form belongs to. Otherwise this data is shared only with the services listed under &ldquo;Who else processes it&rdquo;. Disconnect in the helper, or removing it from your browser, stops all of this.</p>
+              <p>The use of information received from the helper adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements: it is used only to provide and improve what the helper does, never sold, never used for advertising or to decide on credit, and never read by our team unless you ask us to, for security, or where the law requires it.</p>
+            </>
           ),
         },
         {

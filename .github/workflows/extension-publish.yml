@@ -9,7 +9,7 @@ on:
       publish:
         description: "Submit for review and publish (otherwise only build the package)"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -31,13 +31,14 @@ jobs:
       - name: Upload and publish
         if: ${{ inputs.publish }}
         env:
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
           CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
           CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
           CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${CWS_EXTENSION_ID}" ] || [ -z "${CWS_REFRESH_TOKEN}" ]; then
+          if [ -z "${CWS_PUBLISHER_ID}" ] || [ -z "${CWS_EXTENSION_ID}" ] || [ -z "${CWS_REFRESH_TOKEN}" ]; then
             echo "::error::Chrome Web Store secrets are not set. Do the one-time setup in docs/CHROME_WEB_STORE.md."
             exit 1
           fi
@@ -46,9 +47,17 @@ jobs:
             -d client_id="${CWS_CLIENT_ID}" -d client_secret="${CWS_CLIENT_SECRET}" \
             -d refresh_token="${CWS_REFRESH_TOKEN}" -d grant_type=refresh_token | jq -r .access_token)
           echo "::add-mask::${TOKEN}"
-          curl -fsS -X PUT -H "Authorization: Bearer ${TOKEN}" -H "x-goog-api-version: 2" -T "${ZIP}" \
-            "https://www.googleapis.com/upload/chromewebstore/v1.1/items/${CWS_EXTENSION_ID}" | tee upload.json
-          jq -e '.uploadState == "SUCCESS"' upload.json >/dev/null || { echo "::error::Upload was not accepted"; exit 1; }
-          curl -fsS -X POST -H "Authorization: Bearer ${TOKEN}" -H "x-goog-api-version: 2" -H "Content-Length: 0" \
-            "https://www.googleapis.com/chromewebstore/v1.1/items/${CWS_EXTENSION_ID}/publish" | tee publish.json
-          jq -e '.status | index("OK") or index("ITEM_PENDING_REVIEW")' publish.json >/dev/null || { echo "::error::Publish was not accepted"; exit 1; }
+          # API v2: publishers registered since December 2026 can't call v1.
+          ITEM="publishers/${CWS_PUBLISHER_ID}/items/${CWS_EXTENSION_ID}"
+          API="https://chromewebstore.googleapis.com"
+          AUTH="Authorization: Bearer ${TOKEN}"
+          curl -fsS -X POST -H "${AUTH}" -T "${ZIP}" "${API}/upload/v2/${ITEM}:upload" | tee upload.json
+          STATE=$(jq -r .uploadState upload.json)
+          for _ in 1 2 3 4 5 6; do
+            [ "${STATE}" = "IN_PROGRESS" ] || break
+            sleep 10
+            STATE=$(curl -fsS -H "${AUTH}" "${API}/v2/${ITEM}:fetchStatus" | jq -r .lastAsyncUploadState)
+          done
+          [ "${STATE}" = "SUCCEEDED" ] || { echo "::error::Upload was not accepted (${STATE})"; exit 1; }
+          curl -fsS -X POST -H "${AUTH}" -H "Content-Length: 0" "${API}/v2/${ITEM}:publish" | tee publish.json
+          jq -e '.state | IN("PENDING_REVIEW", "PUBLISHED", "STAGED", "PUBLISHED_TO_TESTERS")' publish.json >/dev/null || { echo "::error::Publish was not accepted"; exit 1; }
