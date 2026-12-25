@@ -159,6 +159,7 @@ describe("AutoMod and the mod queue", () => {
     const q = await C.modQueue(asha, c.id);
     expect(q).toMatchObject([{ id: d.id, kind: "discussion", state: "held" }]);
     expect((await C.getCommunity(asha, c.id)).queue).toBe(1);
+    await tick(); // the log is ordered by time, to the millisecond: a moderator never approves in the one it was held in
     await C.modReview(asha, d.id, "approve");
     expect((await C.listDiscussions(rahul, c.id)).map((x) => x.title)).toEqual(["Cheap licences"]);
     expect(told.some((t) => t.tenant === "u-kunal" && /was approved/.test(t.title))).toBe(true);
