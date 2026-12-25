@@ -1053,33 +1053,41 @@
   .page[data-layout="showcase"] .heroIn {
     padding-block: 48px 64px;
   }
-  .page[data-layout="showcase"] .who {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+
+  /* Words and photo share one grid, so the photo keeps a row of its own however long the words run. */
+  .page[data-layout="showcase"] .heroIn {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0 40px;
   }
-  .page[data-layout="showcase"] .who :is(.name, .status) {
-    grid-column: 1 / -1;
+  .page[data-layout="showcase"] .who {
+    display: contents;
+  }
+  .page[data-layout="showcase"] .status {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  .page[data-layout="showcase"] .name {
+    grid-area: 2 / 1 / auto / -1;
+    min-width: 0;
   }
   .page[data-layout="showcase"] .headline {
+    grid-area: 3 / 1;
     margin-top: 36px !important;
   }
   .page[data-layout="showcase"] .tagline {
-    grid-column: 2;
+    grid-area: 3 / 2;
     max-width: 26ch;
     margin-top: 30px !important;
   }
   .page[data-layout="showcase"] .actions {
-    grid-column: 2;
+    grid-area: 4 / 2;
   }
-  .page[data-layout="showcase"][data-photo] .heroIn {
-    position: relative;
+  .page[data-layout="showcase"]:not([data-tagline]) .actions {
+    grid-area: 3 / 2;
   }
   .page[data-layout="showcase"][data-photo] .portrait {
-    position: absolute;
-    bottom: 64px;
-    left: var(--edge);
+    grid-area: 4 / 1;
     width: 116px;
+    margin-top: 28px;
   }
   .page[data-layout="showcase"] .section:not([data-section="work"]) {
     display: grid;
