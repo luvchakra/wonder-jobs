@@ -102,7 +102,7 @@ describe("browser helper — structural no-submit guarantee", () => {
     expect(bridge.indexOf("if (!(await helperAgreed())) return;")).toBeLessThan(bridge.indexOf("/api/extension/token"));
   });
   it("Disconnect takes the agreement back, so nothing reconnects by itself", () => {
-    expect(readFileSync(path.join(ROOT, "background.js"), "utf8")).toMatch(/local\.remove\(\[STORAGE_KEY, SESSIONS_KEY, AGREEMENT_KEY\]\)/);
+    expect(readFileSync(path.join(ROOT, "background.js"), "utf8")).toMatch(/local\.remove\(\[STORAGE_KEY, SESSIONS_KEY, AGREEMENT_KEY, "wj\.brand"\]\)/);
   });
   it("follows a job board only through tabs WonderWorks opened, and only until the form is found (WJ-1551)", () => {
     const bg = readFileSync(path.join(ROOT, "background.js"), "utf8");

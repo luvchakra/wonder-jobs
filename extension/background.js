@@ -176,7 +176,7 @@ async function sessionFor(url) {
 
 async function injectInto(tabId) {
   try {
-    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["content/autofill.js"] });
+    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["content/brand.js", "content/autofill.js"] });
     return true;
   } catch {
     return false; // no permission for that host yet, or a page scripts can't run on
@@ -264,7 +264,7 @@ async function syncEverywhere() {
   if (granted && !registered.length) {
     const builtIn = chrome.runtime.getManifest().content_scripts?.flatMap((c) => c.matches ?? []).filter((m) => m.startsWith("https://")) ?? [];
     await chrome.scripting
-      .registerContentScripts([{ id: EVERYWHERE_ID, matches: [EVERY_SITE], excludeMatches: builtIn, js: ["content/autofill.js"], runAt: "document_idle", allFrames: false, persistAcrossSessions: true }])
+      .registerContentScripts([{ id: EVERYWHERE_ID, matches: [EVERY_SITE], excludeMatches: builtIn, js: ["content/brand.js", "content/autofill.js"], runAt: "document_idle", allFrames: false, persistAcrossSessions: true }])
       .catch(() => undefined);
   }
   if (!granted && registered.length) await chrome.scripting.unregisterContentScripts({ ids: [EVERYWHERE_ID] }).catch(() => undefined);
@@ -375,7 +375,7 @@ const handlers = {
   },
   /** Disconnect also takes the agreement back, so nothing reconnects until they agree again. */
   async disconnect() {
-    await chrome.storage.local.remove([STORAGE_KEY, SESSIONS_KEY, AGREEMENT_KEY]);
+    await chrome.storage.local.remove([STORAGE_KEY, SESSIONS_KEY, AGREEMENT_KEY, "wj.brand"]);
     await chrome.storage.session.remove([FILL_MODE_KEY, TABS_KEY]).catch(() => undefined);
     await syncEverywhere();
     return { ok: true };
