@@ -473,7 +473,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: "Plans, payments and your data",
     summary: "Free until 31 March 2027, how plans and payments work after that, and downloading or deleting your data.",
     keywords: ["pro", "max", "free", "plan", "plans", "upgrade", "billing", "payment", "pay", "razorpay", "stripe", "upi", "card", "subscription", "cancel", "refund", "invoice", "receipt", "export", "download", "delete", "erase", "gdpr", "dpdp", "privacy", "consent", "grievance", "limit", "try a plan", "testing", "your data", "plan & billing"],
-    updated: "2026-12-26",
+    updated: "2026-12-25",
     body: [
       "WonderWorks is free to use until 31 March 2027. No card needed, and nothing is charged. Any payment plans will be published after that. Until then, use it, enjoy it and tell us what you think: avatar menu → Send feedback, or the link on Plan & billing. If you join in March 2027, you still get a full free month.",
       "The rest of this section is how plans and payments work once they're published.",
@@ -696,7 +696,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: "Roadmap and known limitations",
     summary: "What is not there yet, in the open.",
     keywords: ["roadmap", "backlog", "coming", "limitation", "not supported", "missing", "future", "planned", "billing", "pro", "email delivery", "scheduler", "chrome web store"],
-    updated: "2026-12-26",
+    updated: "2026-12-25",
     body: [
       "This is what WonderWorks doesn't do yet, in the open, and what is planned. Anything not listed here is meant to work today; if it doesn't, see When something goes wrong.",
       "- Simplified screens (done): four places — Find, Saved, Pipeline, You — with jobs first on every screen, CV-first onboarding, and every page trimmed to its one job. The product runs on real accounts and real data only.",
