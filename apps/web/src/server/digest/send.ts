@@ -86,6 +86,7 @@ const Reply = z.object({ suggestions: z.array(z.object({ text: z.string().max(40
 async function aiSuggestions(d: Digest): Promise<Digest["suggestions"]> {
   if (!d.hasActivity) return [];
   const reply = await assist({
+    feature: "activity_email",
     task: "activity_digest",
     instructions: [
       "You coach a job seeker using a job-search app. From the facts about their recent activity, give up to 3 specific, practical suggestions to improve their search or applications this week.",

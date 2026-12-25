@@ -17,6 +17,7 @@ export async function aiInsightSuggestions(v: InsightsView): Promise<Suggestion[
   if (!v.sources.length) return null;
   const facts = [...insightFacts(v).values()].map((f) => `${f.key} = ${f.value}  (${f.label})`);
   const reply = await assist({
+    feature: "source_insights",
     task: "jobslake_insights",
     instructions: [
       "You advise the operator of a job-aggregation service on its job sources.",

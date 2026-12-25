@@ -51,7 +51,7 @@ export type StateStoreName = (typeof STATE_STORES)[number];
 // wj.coursereviews: the ratings and reviews a member gave Skill Up courses (server/skillup/reviews.ts); other members see the stars, words, first name and initial.
 // wj.noticecount: how many notification emails went today (a count, never to whom), platform tenant only.
 // wj.crashes: what broke on the live site lately (server/platform/crash.ts), platform tenant only; never who it happened to.
-// wj.askai: Ask Wonder's AI switch, monthly limit and spending (server/ai/askBudget.ts): amounts and counts, never a question or who asked, platform tenant only.
+// wj.askai: WonderWorks AI's switches, monthly limit and spending by feature (server/ai/budget.ts): amounts and counts, never what was asked or who asked, platform tenant only.
 export const SERVER_STORES = ["wj.jobsapply", "wj.plan", "wj.plans", "wj.digest", "wj.billingadmin", "wj.apiplan", "wj.sensitive", "wj.scheduler", "wj.cronruns", "wj.ratingruns", "wj.companynames", "wj.avatar", "wj.accountmenu", "wj.youmenu", "wj.findkindsmenu", "wj.mailed", "wj.notifyprefs", "wj.notifyadmin", "wj.schedruns", "wj.setupdecisions", "wj.dbsafeguards", "wj.datadb", "wj.datadbs", "wj.setupjob", "wj.gatewayrefresh", "wj.importruns", "wj.moderation", "wj.jsearchcap", "wj.landing", "wj.liverun", "wj.keynotes", "wj.keyruns", "wj.coverage", "wj.look", "wj.study", "wj.studyrules", "wj.courses", "wj.learnlog", "wj.courseshares", "wj.coursereviews", "wj.crashes", "wj.noticecount", "wj.suspensions", "wj.loadalerts", "wj.askai"] as const;
 export type ServerStoreName = (typeof SERVER_STORES)[number];
 export type AnyStoreName = StateStoreName | ServerStoreName;
