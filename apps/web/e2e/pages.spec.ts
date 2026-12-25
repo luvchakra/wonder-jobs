@@ -53,6 +53,7 @@ const EXAMPLES: Record<string, string[]> = {
   "/p/[slug]": ["/p/nope"],
   "/platform/jobs-lake/learning-analytics/[slug]": [`/platform/jobs-lake/learning-analytics/${COURSE}`, "/platform/jobs-lake/learning-analytics/nope"],
   "/platform/jobs-lake/sources/[id]": ["/platform/jobs-lake/sources/greenhouse", "/platform/jobs-lake/sources/nope"],
+  "/receipt/[order]": ["/receipt/nope"],
   "/s/[module]/[id]": ["/s/events/nope"],
 };
 

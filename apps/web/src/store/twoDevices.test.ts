@@ -7,6 +7,8 @@ type Doc = { state: { state: Record<string, unknown>; version: number }; version
 let account: Record<string, Doc>;
 let puts = 0;
 let offline = false;
+/** The next save lands, but the connection drops before its answer arrives. */
+let loseAnswer = false;
 async function api(_url: string, init?: RequestInit) {
   if (offline) throw new TypeError("offline");
   if (!init?.method || init.method === "GET") return Response.json({ docs: structuredClone(account) });
@@ -18,6 +20,10 @@ async function api(_url: string, init?: RequestInit) {
     const now = account[n];
     if (now && now.version !== versions[n] && !sameJson(now.state, state)) conflicts[n] = structuredClone(now);
     else saved[n] = account[n] = { state, version: (now?.version ?? 0) + 1, updatedAt: "" };
+  }
+  if (loseAnswer) {
+    loseAnswer = false;
+    throw new TypeError("connection dropped");
   }
   return Response.json({ saved, conflicts });
 }
@@ -56,6 +62,7 @@ async function open(ls: ReturnType<typeof storage>) {
 beforeEach(() => {
   puts = 0;
   offline = false;
+  loseAnswer = false;
   account = { "wj.m.events": { state: { state: { saved: { a: "1" }, name: "Sam", note: "n" }, version: 1 }, version: 7, updatedAt: "" } };
   vi.useFakeTimers();
   vi.stubGlobal("fetch", vi.fn(api));
@@ -124,4 +131,20 @@ it("a new device that couldn't read the account never saves its blanks over it",
   await phone.save();
   expect(stored()).toEqual({ saved: { a: "1", p: "2" }, name: "Sam", note: "n" });
   expect(phone.state().name).toBe("Sam");
+});
+
+it("something added in a save whose answer was lost, then removed, doesn't come back", async () => {
+  const phone = await open(storage());
+  loseAnswer = true;
+  phone.set((s) => ({ saved: { ...s.saved, x: "2" } }));
+  await phone.save();
+  expect(stored().saved).toEqual({ a: "1", x: "2" }); // it had landed
+  offline = true;
+  phone.set({ name: "Sam Rao" });
+  await phone.save();
+  offline = false;
+  phone.set({ saved: { a: "1" } });
+  await phone.save();
+  expect(stored()).toEqual({ saved: { a: "1" }, name: "Sam Rao", note: "n" });
+  expect(phone.state().saved).toEqual({ a: "1" });
 });
