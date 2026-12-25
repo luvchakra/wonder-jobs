@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { z } from "zod";
 import { getServerProvider } from "@/server/providers";
 import { loadPlatformAI, platformAI } from "@/server/providers/platform";
+import { ServerProviderError } from "@/server/providers/types";
 
 /**
  * Internal AI assists — the model proposes, application code decides (CLAUDE.md, AI governance).
@@ -31,6 +32,15 @@ export interface AssistRequest<T> {
   schema: z.ZodType<T>;
   maxTokens?: number;
   timeoutMs?: number;
+  /** Holds the call to a spending limit. Not asked for a reply already in memory: it costs nothing. */
+  meter?: AssistMeter;
+}
+
+/** What a call used: the provider's own token count, or that it wasn't charged, or that nobody can say. */
+export type AssistUse = { inputTokens: number; outputTokens: number } | "not_charged" | "unknown";
+export interface AssistMeter {
+  /** Asked before every call: null means it may not be made, else what to call once it's over. */
+  hold(call: { model: string; system: string; prompt: string; maxTokens: number }): Promise<((used: AssistUse) => Promise<void>) | null>;
 }
 
 /** Test seam: replace the model call. */
@@ -45,13 +55,29 @@ export function assistAvailable(): boolean {
   return !!completeImpl || !!platformAI();
 }
 
-async function callModel(system: string, prompt: string, maxTokens: number): Promise<string> {
+async function callModel(system: string, prompt: string, maxTokens: number, meter?: AssistMeter): Promise<string> {
   if (completeImpl) return completeImpl(system, prompt, maxTokens);
   await loadPlatformAI();
   const platform = platformAI();
   const adapter = platform && getServerProvider(platform.provider);
   if (!platform || !adapter) throw new Error("no platform model");
-  return (await adapter.complete(platform.apiKey, { model: platform.model, system, prompt, maxTokens })).text;
+  const call = { model: platform.model, system, prompt, maxTokens };
+  if (!meter) return (await adapter.complete(platform.apiKey, call)).text;
+  const settle = await meter.hold(call);
+  if (!settle) throw new Error("not within its spending limit");
+  let used: AssistUse = "unknown";
+  try {
+    // Asked once: a retry could be charged twice and only one is counted.
+    const reply = await adapter.complete(platform.apiKey, { ...call, once: true });
+    // A provider that leaves the count out hasn't said it was free.
+    if (reply.inputTokens > 0 && reply.outputTokens > 0) used = { inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
+    return reply.text;
+  } catch (e) {
+    if (e instanceof ServerProviderError && e.notCharged) used = "not_charged";
+    throw e;
+  } finally {
+    await settle(used);
+  }
 }
 
 /** The first JSON object in a reply (models sometimes wrap it in fences despite being asked not to). */
@@ -77,7 +103,7 @@ export async function assist<T>(req: AssistRequest<T>): Promise<T | null> {
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;
   try {
     const text = await Promise.race([
-      callModel(system, prompt, req.maxTokens ?? 1024),
+      callModel(system, prompt, req.maxTokens ?? 1024, req.meter),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), req.timeoutMs ?? 8000)),
     ]);
     const parsed = req.schema.safeParse(firstJsonObject(text));

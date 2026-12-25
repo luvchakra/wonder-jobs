@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { assist } from "@/server/ai/assist";
+import { askMeter } from "@/server/ai/askBudget";
 import { checkedAiIntent, WONDER_INTENT_TYPES } from "@/domain/wonder/intent";
 
 export const runtime = "nodejs";
@@ -29,7 +30,7 @@ const MEANING: Record<string, string> = {
 /**
  * Ask Wonder, read by a model when the rules didn't recognise the request. The model may only name one
  * of Ask Wonder's own actions and quote words the candidate typed; the app then resolves that action
- * against the candidate's real data exactly as for the rules. No free-text reply, no action of its own.
+ * against the candidate's real data exactly as for the rules. It counts towards Ask Wonder's spending limit; past it, the rules' reading stands. No free-text reply, no action of its own.
  */
 export async function POST(req: Request) {
   const session = await requireSession();
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
     schema: Reply,
     maxTokens: 120,
     timeoutMs: 5000,
+    meter: askMeter("read"),
   });
   return NextResponse.json({ intent: checkedAiIntent(text, reply) }, { headers: { "cache-control": "no-store" } });
 }

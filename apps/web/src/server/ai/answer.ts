@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { AskReply } from "@/domain/wonder/question";
-import { HELP_SECTIONS, crisisAnswer, searchHelp } from "@/content/help";
-import { assist } from "./assist";
+import { HELP_SECTIONS, bestFaq, crisisAnswer, searchHelp } from "@/content/help";
+import { askMeter, countFreeQuestion } from "./askBudget";
+import { assist, assistAvailable } from "./assist";
 import { leaksInstructions } from "./systemPrompts";
 
 const Reply = z.object({ answer: z.string().trim().min(1).max(6000), section: z.string().nullish().catch(null) });
@@ -18,7 +19,7 @@ Shape: {"answer":"<the answer, paragraphs separated by \\n\\n>","section":"<guid
 /**
  * Ask Wonder's answer to a question (owner, 2026-12-25). The model is given the words typed and the guide sections that
  * match them, nothing about the member, and what it writes is only ever shown as text, labelled as AI's: it can't act or
- * link anywhere. Talk of self-harm gets the helplines and never reaches a model.
+ * link anywhere. AI switched off or at its spending limit: the guide's own answer when it has one, else none. Talk of self-harm gets the helplines and never reaches a model.
  */
 export async function answerQuestion(question: string): Promise<AskReply> {
   const titled = (id: string | null | undefined) => {
@@ -28,7 +29,15 @@ export async function answerQuestion(question: string): Promise<AskReply> {
   const crisis = crisisAnswer(question);
   if (crisis) return { answer: crisis.a, source: "guide", section: titled(crisis.section) };
   const guide = searchHelp(question, 2).map(({ section }) => ({ id: section.id, title: section.title, text: section.body.join("\n").slice(0, 6000) }));
-  const reply = await assist({ task: "ask_answer", instructions: INSTRUCTIONS, data: JSON.stringify({ question, guide }), schema: Reply, maxTokens: 3000, timeoutMs: 25_000 });
+  const meter = askMeter("answer");
+  const reply = await assist({ task: "ask_answer", instructions: INSTRUCTIONS, data: JSON.stringify({ question, guide }), schema: Reply, maxTokens: 3000, timeoutMs: 25_000, meter });
+  // No key set is the same to the member as AI turned off.
+  const without = meter.refused ?? (assistAvailable() ? undefined : "unavailable");
+  if (!reply && without) {
+    await countFreeQuestion(without);
+    const faq = guide[0] && bestFaq(question, guide[0].id);
+    return faq ? { answer: faq.a, source: "guide", section: titled(faq.section), free: true } : { answer: null, free: true };
+  }
   if (!reply || leaksInstructions(reply.answer, INSTRUCTIONS)) return { answer: null };
   // Only a section it was given counts.
   return { answer: reply.answer, source: "model", section: guide.some((g) => g.id === reply.section) ? titled(reply.section) : undefined };

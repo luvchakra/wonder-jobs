@@ -5,7 +5,7 @@ import { classifyStatus, ServerProviderError, type ServerProviderAdapter } from 
 export const anthropicAdapter: ServerProviderAdapter = {
   id: "anthropic",
   async complete(apiKey, req) {
-    const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 });
+    const client = new Anthropic({ apiKey, maxRetries: req.once ? 0 : 1, timeout: 60_000 });
     try {
       const response = await client.messages.create({
         model: req.model,
@@ -25,10 +25,11 @@ export const anthropicAdapter: ServerProviderAdapter = {
       return { text, model: response.model, inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens };
     } catch (e) {
       if (e instanceof ServerProviderError) throw e;
+      // Before APIError, which it extends: no answer came, so whether it was charged isn't known.
+      if (e instanceof Anthropic.APIConnectionError) throw new ServerProviderError("anthropic", "network", "Could not reach Anthropic. Check connectivity and retry.");
       if (e instanceof Anthropic.AuthenticationError) throw classifyStatus("anthropic", 401, "Anthropic", e.message);
       if (e instanceof Anthropic.RateLimitError) throw classifyStatus("anthropic", 429, "Anthropic", e.message);
       if (e instanceof Anthropic.APIError) throw classifyStatus("anthropic", e.status ?? 500, "Anthropic", e.message);
-      if (e instanceof Anthropic.APIConnectionError) throw new ServerProviderError("anthropic", "network", "Could not reach Anthropic. Check connectivity and retry.");
       throw new ServerProviderError("anthropic", "unknown", e instanceof Error ? e.message : "Unknown error");
     }
   },
