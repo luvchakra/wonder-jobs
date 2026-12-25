@@ -159,7 +159,7 @@ export function SimpleScheduleSetup({ initialRequest, initialFrequency, advanced
       </Card>
 
       {gate && <PlanGate reason={gate.reason} needs={gate.needs} plans={plans} />}
-      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-row-reverse lg:justify-end lg:gap-5">
         <Link href={advancedHref} className="text-center text-[13px] font-medium text-brand-600 hover:underline">
           Advanced search automation
         </Link>

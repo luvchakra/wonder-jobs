@@ -107,11 +107,11 @@ export default function CalendarPage() {
   const kindsOf = (list: CalendarItem[]) => (["interview", "follow_up", "scheduled_run"] as const).filter((k) => list.some((e) => e.kind === k));
 
   return (
-    <div>
+    <div className="mx-auto max-w-6xl">
       <PageHeader title="Calendar" description="Interviews, follow-ups and scheduled searches, with reminders." actions={<CalendarSubscribe />} />
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Card>
-          <div className="mb-4 flex items-center justify-between">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <Card className="lg:col-start-2 lg:row-start-1">
+          <div className="mb-4 flex items-center justify-between gap-3 lg:justify-start">
             <h2 className="text-[17px] font-semibold text-ink">{month.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</h2>
             <div className="flex gap-1">
               <Button size="sm" variant="ghost" aria-label="Previous month" onClick={() => setMonthOverride(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
@@ -180,7 +180,7 @@ export default function CalendarPage() {
           </div>
         </Card>
 
-        <Card ref={dayRef} aria-labelledby="cal-day" className="scroll-mb-24">
+        <Card ref={dayRef} aria-labelledby="cal-day" className="scroll-mb-24 lg:col-start-1 lg:row-start-1">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="cal-day" className="text-[15px] font-semibold text-ink">
               {new Date(selected).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}

@@ -59,8 +59,8 @@ export function GeneratePanel({ dna, template, target, applicationId, onChooseAn
 
   return (
     <Card aria-labelledby="generate-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3 lg:justify-start lg:gap-x-5">
+        <div className="lg:max-w-2xl">
           <h2 id="generate-title" className="text-[16px] font-semibold text-ink">
             {template.name} selected
           </h2>

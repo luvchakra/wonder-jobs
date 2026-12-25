@@ -240,7 +240,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
               <p className="text-sm text-ink-3">Wonder hasn&apos;t compared this role with your Career Profile yet — find opportunities to see how it fits.</p>
             )}
           </Fold>
-          <div className="mt-4 flex items-center justify-between gap-2">
+          <div className="mt-4 flex items-center justify-between gap-2 lg:justify-start">
             <h2 className="text-[15px] font-semibold text-ink">Job description</h2>
             {translation.allowed && <DescriptionLanguage value={translation.state?.language ?? null} busy={translation.state?.status === "loading"} onChange={(v) => void translation.pick(v)} />}
           </div>
@@ -346,7 +346,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                 </p>
               )}
               {/* The posting on its own site, always one tap away — on the same line as Not for me. */}
-              <div className="mt-1 flex items-center justify-between gap-2">
+              <div className="mt-1 flex items-center justify-between gap-2 lg:justify-start lg:gap-5">
                 {job.applyUrl ? (
                   <a href={job.applyUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 text-[13px] font-medium text-brand-600 hover:underline">
                     Read the full description <ExternalLink className="size-3.5" aria-hidden />
