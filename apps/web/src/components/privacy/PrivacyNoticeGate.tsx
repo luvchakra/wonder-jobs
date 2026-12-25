@@ -9,8 +9,42 @@ import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privac
 import { signOutEverywhere } from "@/lib/auth/browser";
 import { getClientMode } from "@/lib/mode";
 import { onNoticeRequired } from "@/lib/privacyNotice";
+import type { SuspendedNotice } from "@/domain/privacy/suspended";
+import { formatDate } from "@/lib/format";
 
 const YourDataActions = dynamic(() => import("./YourDataActions").then((m) => m.YourDataActions), { ssr: false });
+
+async function signOut() {
+  const m = getClientMode();
+  await signOutEverywhere(m.mode === "user" ? m.userId : null);
+  // Full reload on purpose, as in Profile → Sign out: drop every in-memory store.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.href = "/";
+}
+
+/** The account is suspended (Admin → Moderation): since when, why, and what they can still do. */
+function Suspended({ notice }: { notice: SuspendedNotice }) {
+  return (
+    <Modal open dismissible={false} onClose={() => {}} title="Your account is suspended" description={`Our team suspended it on ${formatDate(notice.since)}. Nothing was deleted: other members can't see your profile or posts until it's lifted.`} footer={<Button onClick={signOut}>Sign out</Button>}>
+      <div className="space-y-3 text-[14px] text-ink-2">
+        <p className="whitespace-pre-wrap break-words">
+          <span className="font-medium text-ink">Reason: </span>
+          {notice.reason}
+        </p>
+        <p>
+          Think this is a mistake?{" "}
+          <Link href="/contact" className="font-medium text-brand-700 underline">
+            Write to us
+          </Link>
+          .
+        </p>
+        <Fold title="Your data" hint="Download or delete it.">
+          <YourDataActions />
+        </Fold>
+      </div>
+    </Modal>
+  );
+}
 
 const RELOADED_KEY = "wj.notice.reloaded";
 
@@ -31,7 +65,8 @@ function reloadForVersion(version: string): boolean {
  * parent or guardian's agreement) whenever there is no record of them accepting this version: new accounts, Google
  * sign-ins and existing accounts after a material notice change alike. The server decides: until the acceptance is in
  * `consent_records`, every member route refuses (`requireSession`), so there is no way past this but accepting.
- * Someone who won't can still download or delete their data, or sign out.
+ * Someone who won't can still download or delete their data, or sign out. A suspended account sees why instead
+ * (`Suspended`), with the same ways out.
  */
 export function PrivacyNoticeGate() {
   const [needed, setNeeded] = useState(false);
@@ -39,6 +74,7 @@ export function PrivacyNoticeGate() {
   const [read, setRead] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [suspended, setSuspended] = useState<SuspendedNotice | null>(null);
 
   useEffect(() => {
     // Read from the browser, not the auth store: that is filled only once the stores load, which waits for this answer.
@@ -46,18 +82,20 @@ export function PrivacyNoticeGate() {
     let alive = true;
     const check = () =>
       fetch("/api/privacy/consent", { cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<{ current: boolean; noticeVersion: string }>) : null))
+        .then((r) => (r.ok ? (r.json() as Promise<{ current: boolean; noticeVersion: string; suspended?: SuspendedNotice }>) : null))
         .then((d) => {
-          if (!alive || !d || d.current) return;
+          if (!alive || !d) return;
+          if (d.suspended) return setSuspended(d.suspended);
+          if (d.current) return;
           if (d.noticeVersion !== PRIVACY_NOTICE_VERSION && reloadForVersion(d.noticeVersion)) return;
           setNeeded(true);
         })
         .catch(() => {});
     void check();
-    // Refused later on, in a tab that was open when the notice changed.
-    const off = onNoticeRequired(() => {
+    // Refused later on, in a tab that was open when the notice changed or the account was suspended.
+    const off = onNoticeRequired((why) => {
       if (!alive) return;
-      setNeeded(true);
+      if (why === "notice") setNeeded(true);
       void check();
     });
     return () => {
@@ -80,6 +118,7 @@ export function PrivacyNoticeGate() {
     }
   };
 
+  if (suspended) return <Suspended notice={suspended} />;
   if (!needed) return null;
   return (
     <Modal
@@ -90,16 +129,7 @@ export function PrivacyNoticeGate() {
       description={`Our privacy notice (version ${PRIVACY_NOTICE_VERSION}) explains what WonderWorks stores, why, who processes it, how long it's kept, and your rights to access, correct, export and erase it.`}
       footer={
         <>
-          <Button
-            variant="ghost"
-            onClick={async () => {
-              const m = getClientMode();
-              await signOutEverywhere(m.mode === "user" ? m.userId : null);
-              // Full reload on purpose, as in Profile → Sign out: drop every in-memory store.
-              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-              window.location.href = "/";
-            }}
-          >
+          <Button variant="ghost" onClick={signOut}>
             Sign out
           </Button>
           <Button loading={busy} disabled={!age || !read} onClick={accept}>

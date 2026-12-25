@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { jlError, requireAdmin } from "@/server/jobslake/access";
 import { json, readJson } from "@/server/jobslake/http";
 import { deleteListing, moderationQueue, setListingAction, setThreshold } from "@/server/moderation";
-import { decideMember, isMemberAction, memberQueue } from "@/server/memberReports";
+import { decideMember, isMemberAction, liftSuspension, memberQueue, suspendReported, suspendedPeople } from "@/server/memberReports";
 import { HiringError } from "@/server/hiring";
 import { PORTFOLIO } from "@/server/portfolio/portfolio";
 import { isModuleId } from "@/modules/registry";
@@ -13,11 +13,11 @@ export const runtime = "nodejs";
 export async function GET() {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
-  const [listings, members] = await Promise.all([moderationQueue(), memberQueue()]);
-  return json({ ...listings, members });
+  const [listings, members, suspended] = await Promise.all([moderationQueue(), memberQueue(), suspendedPeople()]);
+  return json({ ...listings, members, suspended });
 }
 
-/** Decide on a reported person, post or message; hide, ban, restore or delete a listing; or set the report threshold. Platform admins only; audited. */
+/** Decide on a reported person, post or message; suspend the person behind it, or lift that; hide, ban, restore or delete a listing; or set the report threshold. Platform admins only; audited. */
 export async function POST(req: Request) {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
@@ -28,6 +28,18 @@ export async function POST(req: Request) {
     if (typeof b?.key !== "string" || !isMemberAction(b.decision)) return jlError("INVALID_REQUEST", "Name the report and the decision.", 400);
     try {
       await decideMember(a.actor, b.key.slice(0, 200), b.decision);
+      return json({ ok: true });
+    } catch (e) {
+      if (e instanceof HiringError) return jlError("INVALID_REQUEST", e.message, e.status);
+      throw e;
+    }
+  }
+  if (action === "suspend" || action === "lift") {
+    const id = action === "suspend" ? b?.key : b?.id;
+    if (typeof id !== "string" || !id) return jlError("INVALID_REQUEST", "Name the report or the suspension.", 400);
+    try {
+      if (action === "suspend") await suspendReported(a.actor, id.slice(0, 200), typeof b?.reason === "string" ? b.reason : "");
+      else await liftSuspension(a.actor, id.slice(0, 200));
       return json({ ok: true });
     } catch (e) {
       if (e instanceof HiringError) return jlError("INVALID_REQUEST", e.message, e.status);

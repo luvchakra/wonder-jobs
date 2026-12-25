@@ -30,6 +30,7 @@ import { coursesOpenToAll } from "../skillup/catalogue";
 import { certificatesOf } from "../skillup/study";
 import { stateStore, type StateStoreName } from "../state";
 import { touchTenant } from "../supabase";
+import { suspensionOf } from "../suspensions";
 
 /** Its name in the reports and in Admin → Moderation. */
 export const PORTFOLIO = "portfolio";
@@ -275,8 +276,9 @@ async function open(slug: string, viewer: Session | null): Promise<{ row: Portfo
   if (!row?.published) return null;
   const level = await levelOf(row.tenant_id, viewer);
   if (level === LEVEL.self) return { row, content: row.published, level };
-  // Whether it was taken down, or the two blocked each other, must be known before anything is shown: a failure throws.
+  // Whether it was taken down, its owner is suspended, or the two blocked each other, must be known before anything is shown: a failure throws.
   if ((await hiddenListingIds(PORTFOLIO)).has(row.id)) return null;
+  if (await suspensionOf(row.tenant_id)) return null;
   if (viewer && (await blockedBetween(NETWORK, viewer.tenantId, row.tenant_id))) return null;
   if (!maySee(row.open_to, level)) return { closed: row.open_to };
   return { row, content: visibleTo(row.published, level), level };

@@ -6,6 +6,7 @@
  * Tenant isolation: only the listing's seller adds, orders or removes photos (seller_tenant filter). Anyone signed in may read
  * a photo of an open, unhidden listing; after it is sold or taken down only the seller and buyers with a conversation on it may.
  */
+import { suspensionOf } from "../suspensions";
 import { HiringError } from "../hiring";
 import { decryptFile, encryptFile } from "../resume/files";
 import type { Session } from "../auth";
@@ -47,6 +48,7 @@ export async function readPhoto(s: Session, listingId: string, photoId: string):
   if (!l) return null;
   // Open listings are public to anyone signed in; otherwise only the seller, and a buyer who has a conversation on it.
   if (l.state !== "open" && l.seller_tenant !== s.tenantId && !(await threads().one({ listing_id: listingId, buyer_tenant: s.tenantId }))) return null;
+  if (l.seller_tenant !== s.tenantId && (await suspensionOf(l.seller_tenant))) return null;
   const p = await photos().one({ id: photoId, listing_id: listingId });
   return p ? { mime: p.mime, bytes: decryptFile(key(listingId), p.id, p.ciphertext) } : null;
 }

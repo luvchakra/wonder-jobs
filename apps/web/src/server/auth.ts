@@ -2,9 +2,11 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { authConfigured } from "@/lib/auth/config";
 import { NOTICE_REQUIRED_STATUS } from "@/domain/privacy/notice";
+import { SUSPENDED_STATUS } from "@/domain/privacy/suspended";
 import { routeFailed } from "./platform/crash";
 import { noticeAccepted } from "./privacy/records";
 import { readStoredSession, verifyAccessToken } from "./session";
+import { suspensionOf } from "./suspensions";
 
 /**
  * Session lookup for API routes. With Supabase Auth configured the tenant is
@@ -67,23 +69,27 @@ export async function getSession(): Promise<Session> {
 
 export const NOTICE_REQUIRED_MESSAGE = "Read and accept the privacy notice to continue. Reload WonderWorks to see it.";
 
+export const SUSPENDED_MESSAGE = "This account is suspended. Reload WonderWorks to see why.";
+
 /**
- * Whether the account may use the product: "accepted" once it has accepted the privacy notice in force, "required"
- * until then, "unknown" when that can't be read (nothing runs on a guess). The one check behind every member route.
+ * Whether the account may use the product: "suspended" while a platform admin has stopped it, "accepted" once it has
+ * accepted the privacy notice in force, "required" until then, "unknown" when either can't be read (nothing runs on a
+ * guess). The one check behind every member route.
  */
-export async function noticeState(tenantId: string): Promise<"accepted" | "required" | "unknown"> {
+export async function noticeState(tenantId: string): Promise<"accepted" | "required" | "suspended" | "unknown"> {
   try {
-    return (await noticeAccepted(tenantId)) ? "accepted" : "required";
+    const [suspended, accepted] = await Promise.all([suspensionOf(tenantId), noticeAccepted(tenantId)]);
+    return suspended ? "suspended" : accepted ? "accepted" : "required";
   } catch (e) {
-    routeFailed("privacy notice check failed", e);
+    routeFailed("account check failed", e);
     return "unknown";
   }
 }
 
 /**
- * Route helper: the session, or a response to return as is: 401 signed out, 428 until the member has accepted the
- * privacy notice in force, 503 when that can't be checked. `beforeNotice` is only for what someone must be able to do
- * without accepting: answer the notice, take or delete their data, stop paying (`noticeRoutes.test.ts` lists them).
+ * Route helper: the session, or a response to return as is: 401 signed out, 423 while the account is suspended,
+ * 428 until the member has accepted the privacy notice in force, 503 when that can't be checked. `beforeNotice` is only
+ * for what someone must be able to do suspended or without accepting: answer the notice, take or delete their data, stop paying (`noticeRoutes.test.ts` lists them).
  */
 export async function requireSession(opts: { beforeNotice?: true } = {}): Promise<Session | NextResponse> {
   const headers = { "cache-control": "no-store" };
@@ -96,6 +102,7 @@ export async function requireSession(opts: { beforeNotice?: true } = {}): Promis
   }
   if (opts.beforeNotice) return session;
   const notice = await noticeState(session.tenantId);
+  if (notice === "suspended") return NextResponse.json({ error: SUSPENDED_MESSAGE, code: "suspended" }, { status: SUSPENDED_STATUS, headers });
   if (notice === "required") return NextResponse.json({ error: NOTICE_REQUIRED_MESSAGE, code: "privacy_notice" }, { status: NOTICE_REQUIRED_STATUS, headers });
   if (notice === "unknown") return NextResponse.json({ error: "We couldn't check your account just now. Try again in a minute." }, { status: 503, headers });
   return session;

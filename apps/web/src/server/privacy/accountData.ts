@@ -15,6 +15,7 @@ import { eraseCourseInvites, exportCourseInvites } from "../skillup/catalogue";
 import { erasePurchases, exportPurchases } from "../skillup/purchaseStore";
 import { erasePortfolio, exportPortfolio } from "../portfolio/portfolio";
 import { eraseCommunities, exportCommunities } from "../network/communities";
+import { eraseSuspension, exportSuspension } from "../suspensions";
 
 export interface AccountData {
   /** The key this data has in the export. */
@@ -51,4 +52,6 @@ export const ACCOUNT_DATA: AccountData[] = [
   { key: "courseInvites", export: exportCourseInvites, erase: eraseCourseInvites },
   // Skill Up courses bought. The payments themselves stay in the billing ledger, as the law asks.
   { key: "coursePurchases", export: exportPurchases, erase: erasePurchases },
+  // A suspension by a platform admin: when and why (what the person is told); the name kept with it goes too.
+  { key: "suspension", export: exportSuspension, erase: eraseSuspension },
 ];

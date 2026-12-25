@@ -130,6 +130,7 @@ Never show a candidate anything WonderWorks didn't actually find, compute or rec
 
 - **Tenant = the session's user id** (`server/auth.ts`). Every route and query filters by it explicitly.
 - **The server enforces the privacy notice** (WJ-1240): a member route uses `requireSession()`, which refuses (428) until the member has accepted the version in force. `beforeNotice: true` is only for the notice itself, download, delete and stopping a payment; `noticeRoutes.test.ts` lists every exception.
+- **A suspended person is refused and unseen** (WJ-1490): `server/suspensions.ts`, set only from Admin → Moderation. `requireSession()` refuses them (423) except on the `beforeNotice` routes. Any new read that shows one member to others leaves them out: through `hiddenFrom` where the page uses it, else `suspendedIds()`. Nothing of theirs is deleted.
 - **RLS is enabled but there are no policies.**
   - Isolation lives entirely in app code; only the service role, which bypasses RLS, reaches the schema.
   - Never omit the tenant filter.

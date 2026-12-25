@@ -13,6 +13,7 @@ import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "@/server/email/layo
 import { sendMail } from "@/server/notify";
 import { notifyTenant, type PushPayload } from "@/server/push/subscriptions";
 import { stateStore } from "@/server/state";
+import { skipSuspended } from "@/server/suspensions";
 import { readClientStateVersioned, writeClientState } from "@/server/clientState";
 import { newId } from "@/lib/ids";
 import { topicOf } from "@/domain/notifications/prefs";
@@ -48,6 +49,7 @@ export async function addToBell(tenantId: string, notice: Notice, now = new Date
 
 /** The nudge for something already in the bell: push, then email if no push reached anyone. */
 export async function nudge(tenantId: string, told: Notice, opts: NudgeOptions = {}, now = new Date()): Promise<DeliveryOutcome> {
+  if (await skipSuspended(tenantId)) return { pushed: 0, emailed: false };
   const notice = opts.discreetTitle ? { ...told, title: opts.discreetTitle } : told;
   // Their choices for this kind of notification, inside the platform's settings (Admin → Settings → Notifications).
   const topic = topicOf(notice.category);
@@ -66,6 +68,7 @@ export async function nudge(tenantId: string, told: Notice, opts: NudgeOptions =
  * what the platform allows for that kind. The caller has already written the bell. Email once per key.
  */
 export async function nudgeChosen(tenantId: string, notice: Notice, channels: readonly string[], key: string, now = new Date()): Promise<DeliveryOutcome> {
+  if (await skipSuspended(tenantId)) return { pushed: 0, emailed: false };
   const allowed = (await loadNotifyContext(tenantId)).allowed[topicOf(notice.category)];
   const push: PushPayload = { title: notice.title, body: notice.body.slice(0, 140), url: notice.href, tag: key };
   const pushed = channels.includes("push") && allowed.push ? (await notifyTenant(tenantId, push).catch(() => ({ sent: 0 }))).sent : 0;

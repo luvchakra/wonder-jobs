@@ -7,6 +7,8 @@
  * - Of private messages it shows only the reported one. A reported conversation is named, and its messages aren't read.
  * - An admin marks a report reviewed, or hides a post, comment, discussion or reply (and shows it again). A decision is
  *   kept in Moderation's document by the subject's id; a report filed after it opens the subject again.
+ * - An admin can suspend the person behind a report, with a reason they are told, and lift it (server/suspensions.ts).
+ *   Not a team or a conversation: those are several people. Never a platform admin.
  * - The first report of a subject is emailed to the team, without the words, the people or the reasons.
  */
 import { after } from "next/server";
@@ -22,6 +24,8 @@ import * as market from "@/server/marketplace/store";
 import { MARKETPLACE } from "@/modules/marketplace/domain";
 import { SKILL_UP, reviewsById } from "@/server/skillup/reviews";
 import { crashAlertsOn } from "@/server/platform/crash";
+import { authConfigured } from "@/lib/auth/config";
+import { MAX_REASON, lift, suspend, suspensions, type Suspension } from "@/server/suspensions";
 
 const COFOUNDERS = "cofounders";
 /** What the queue reads at most from each table, newest first. */
@@ -52,11 +56,14 @@ export interface MemberReportRow {
   /** It can be hidden and shown again; whether it is hidden now. */
   canHide: boolean;
   hidden: boolean;
+  /** The person behind it can be suspended; whether they are now. */
+  canSuspend: boolean;
+  suspended: boolean;
   by?: string;
   at?: string;
 }
 
-type Raw = { module: string; kind: string; id: string; reporter: string; reason: string; at: string };
+type Raw = { module: string; kind: string; id: string; reporter: string; reason: string; at: string; /** The account reported, where the report kept it. */ about?: string };
 
 const keyOf = (r: Pick<Raw, "module" | "kind" | "id">) => `${r.module}:${r.kind}:${r.id}`;
 
@@ -70,7 +77,7 @@ async function rawReports(): Promise<{ raw: Raw[]; all: boolean }> {
   ]);
   return {
     raw: [
-      ...[...people, ...talks, ...words].map((r) => ({ module: r.module, kind: r.subject_kind, id: r.subject_id, reporter: r.reporter_tenant, reason: r.reason, at: r.created_at })),
+      ...[...people, ...talks, ...words].map((r) => ({ module: r.module, kind: r.subject_kind, id: r.subject_id, reporter: r.reporter_tenant, reason: r.reason, at: r.created_at, ...(r.subject_tenant ? { about: r.subject_tenant } : {}) })),
       ...founders.map((r) => ({ module: COFOUNDERS, kind: r.subject_kind, id: r.subject_id, reporter: r.reporter_tenant, reason: r.reason, at: r.created_at })),
     ],
     all: [people, talks, words, founders].every((x) => x.length < LIMIT),
@@ -80,7 +87,7 @@ async function rawReports(): Promise<{ raw: Raw[]; all: boolean }> {
 const isOpen = (d: MemberDecision | undefined, lastReportAt: string) => !d || lastReportAt > d.at;
 const clip = (s: string) => (s.length > 600 ? `${s.slice(0, 600)}…` : s);
 
-type Found = Pick<MemberReportRow, "kind"> & { tenant?: string } & Partial<Pick<MemberReportRow, "name" | "text" | "href" | "canHide" | "hidden">>;
+type Found = Pick<MemberReportRow, "kind"> & { /** The one person behind it (server only). */ tenant?: string } & Partial<Pick<MemberReportRow, "name" | "text" | "href" | "canHide" | "hidden">>;
 
 /** Reads rows by id, `within` where given; none asked, none read. */
 async function byId<T extends Record<string, unknown>>(t: ReturnType<typeof table<T>>, column: keyof T & string, ids: string[]): Promise<Map<string, T>> {
@@ -110,8 +117,8 @@ async function subjects(raw: Raw[]): Promise<Map<string, Found>> {
 
   const out = new Map<string, Found>();
   const put = (module: string, kind: string, id: string, f: Found) => out.set(keyOf({ module, kind, id }), f);
-  for (const [id, r] of rated) put(SKILL_UP, "message", id, { kind: "review", name: r.name, text: `${r.stars} of 5 stars\n${r.text}`.trim(), href: `/app/skill-up/courses/${r.slug}`, canHide: true });
-  for (const [id, p] of people) put(NETWORK, "person", id, { kind: "person", name: p.name, text: p.headline, href: `/app/network/${id}` });
+  for (const [id, r] of rated) put(SKILL_UP, "message", id, { kind: "review", tenant: r.tenant, name: r.name, text: `${r.stars} of 5 stars\n${r.text}`.trim(), href: `/app/skill-up/courses/${r.slug}`, canHide: true });
+  for (const [id, p] of people) put(NETWORK, "person", id, { kind: "person", tenant: p.tenant_id, name: p.name, text: p.headline, href: `/app/network/${id}` });
   for (const [id, u] of posts) put(NETWORK, "message", id, { kind: "post", tenant: u.tenant_id, text: u.text, canHide: true });
   for (const [id, c] of said) put(NETWORK, "message", id, { kind: "comment", tenant: c.tenant_id, text: c.body, canHide: true });
   const talkHref = (community: string, thread: string) => `/app/network/communities/${community}/${thread}`;
@@ -122,31 +129,35 @@ async function subjects(raw: Raw[]): Promise<Map<string, Found>> {
     put(NETWORK, "message", id, { kind: "reply", tenant: r.tenant_id, text: r.body, ...(t ? { href: `${talkHref(t.community_id, t.id)}#${id}` } : {}), canHide: true, hidden: (r.state ?? "live") !== "live" });
   }
   const cHref = (id: string) => `/app/m/cofounders/listing/${encodeURIComponent(id)}`;
-  for (const [id, p] of cPeople) put(COFOUNDERS, "person", id, { kind: "person", name: p.name, text: p.headline, href: cHref(id) });
+  for (const [id, p] of cPeople) put(COFOUNDERS, "person", id, { kind: "person", tenant: p.tenant_id, name: p.name, text: p.headline, href: cHref(id) });
   for (const [id, t] of cTeams) put(COFOUNDERS, "team", id, { kind: "team", name: t.name, text: t.idea, href: cHref(id) });
   const cWriters = await byId(cofounders.profiles(), "tenant_id", [...cMsgs.values()].map((m) => m.sender_tenant));
-  for (const [id, m] of cMsgs) put(COFOUNDERS, "message", id, { kind: "message", name: cWriters.get(m.sender_tenant)?.name, text: m.body });
+  for (const [id, m] of cMsgs) put(COFOUNDERS, "message", id, { kind: "message", tenant: m.sender_tenant, name: cWriters.get(m.sender_tenant)?.name, text: m.body });
   const side = (t: market.ThreadRow | undefined, tenant: string) => (!t ? undefined : t.buyer_tenant === tenant ? t.buyer_name : undefined);
   const sellers = await byId(market.listings(), "id", [...inThreads.values()].map((t) => t.listing_id));
   for (const [id, m] of mMsgs) {
     const t = inThreads.get(m.thread_id);
-    put(MARKETPLACE, "message", id, { kind: "message", name: side(t, m.sender_tenant) ?? (t ? sellers.get(t.listing_id)?.seller_name : undefined), text: m.body });
+    put(MARKETPLACE, "message", id, { kind: "message", tenant: m.sender_tenant, name: side(t, m.sender_tenant) ?? (t ? sellers.get(t.listing_id)?.seller_name : undefined), text: m.body });
   }
   for (const [id, t] of mThreads) {
     const l = sold.get(t.listing_id);
     put(MARKETPLACE, "thread", id, { kind: "conversation", name: [t.buyer_name, l?.seller_name].filter(Boolean).join(" and "), text: l ? `About: ${l.title}` : undefined });
   }
   // Who wrote each Network post, comment, discussion and reply.
-  const writers = await byId(profiles(), "tenant_id", [...out.values()].flatMap((f) => f.tenant ?? []));
-  for (const f of out.values()) if (f.tenant) f.name = writers.get(f.tenant)?.name;
+  const writers = await byId(profiles(), "tenant_id", [...out.values()].flatMap((f) => (f.name ? [] : (f.tenant ?? []))));
+  for (const f of out.values()) if (f.tenant && !f.name) f.name = writers.get(f.tenant)?.name;
   return out;
 }
 
 const RAW_KIND: Record<string, MemberSubject> = { person: "person", team: "team", thread: "conversation", message: "message" };
 
 /** Every reported person, team, post and message, the ones waiting first, then newest first. Platform admins only: the route checks. */
-export async function memberQueue(): Promise<MemberReportRow[]> {
-  const [{ raw }, decisions] = await Promise.all([rawReports(), memberDecisions(true)]);
+export const memberQueue = async (): Promise<MemberReportRow[]> => (await queue()).rows;
+
+/** The queue, and the account behind each row that has one person behind it; the accounts never leave the server. */
+async function queue(): Promise<{ rows: MemberReportRow[]; accounts: Map<string, string> }> {
+  const [{ raw }, decisions, stopped] = await Promise.all([rawReports(), memberDecisions(true), suspensions(true)]);
+  const accounts = new Map<string, string>();
   const found = await subjects(raw);
   const groups = new Map<string, Raw[]>();
   for (const r of raw) groups.set(keyOf(r), [...(groups.get(keyOf(r)) ?? []), r]);
@@ -156,6 +167,10 @@ export async function memberQueue(): Promise<MemberReportRow[]> {
     const count = new Set(list.map((r) => r.reporter)).size;
     const lastReportAt = list.reduce((a, r) => (r.at > a ? r.at : a), "");
     // Network's posts and comments, and course reviews, hide by decision or by count; a discussion or reply carries its own state.
+    // A conversation is two people, and naming the one reported would say who reported: only its messages lead to a person.
+    const account = list[0].kind === "thread" || list[0].kind === "team" ? undefined : (f?.tenant ?? list.find((r) => r.about)?.about);
+    if (account) accounts.set(key, account);
+    const suspended = !!account && Object.hasOwn(stopped, account);
     const byCount = f?.kind === "post" || f?.kind === "comment" || f?.kind === "review";
     return {
       key,
@@ -163,7 +178,8 @@ export async function memberQueue(): Promise<MemberReportRow[]> {
       kind: f?.kind ?? RAW_KIND[list[0].kind],
       ...(f?.name ? { name: f.name } : {}),
       ...(f?.text ? { text: clip(f.text) } : {}),
-      ...(f?.href ? { href: f.href } : {}),
+      // Their own page opens for nobody while they are suspended.
+      ...(f?.href && !suspended ? { href: f.href } : {}),
       gone: !f,
       reports: count,
       reasons: [...new Set(list.map((r) => r.reason.trim()).filter(Boolean))].slice(0, 10),
@@ -171,10 +187,12 @@ export async function memberQueue(): Promise<MemberReportRow[]> {
       open: isOpen(d, lastReportAt),
       canHide: !!f?.canHide,
       hidden: byCount ? d?.shown === false || (d?.shown !== true && count >= HIDE_AT) : !!f?.hidden,
+      canSuspend: !!account && !suspended,
+      suspended,
       ...(d ? { by: d.by, at: d.at } : {}),
     };
   });
-  return rows.sort((a, b) => Number(b.open) - Number(a.open) || b.lastReportAt.localeCompare(a.lastReportAt));
+  return { rows: rows.sort((a, b) => Number(b.open) - Number(a.open) || b.lastReportAt.localeCompare(a.lastReportAt)), accounts };
 }
 
 export type MemberAction = "reviewed" | "hide" | "show";
@@ -186,6 +204,12 @@ export async function decideMember(by: string, key: string, action: MemberAction
   if (!row) throw new HiringError("That report isn't there any more.", 404);
   if (action !== "reviewed" && !row.canHide) throw new HiringError("Only a post, comment, discussion, reply or course review can be hidden here.", 400);
   if (action !== "reviewed" && (row.kind === "discussion" || row.kind === "reply")) await platformReview(key.split(":").slice(2).join(":"), action === "hide" ? "remove" : "approve");
+  await decided(by, key, action);
+  await (await import("@/server/jobslake/core")).audit(by, `member_report.${action}`, undefined, { module: row.module, kind: row.kind, id: key.split(":").slice(2).join(":") });
+}
+
+/** Keeps an admin's decision on a subject: it leaves the waiting list until it is reported again. */
+async function decided(by: string, key: string, action: MemberAction): Promise<void> {
   const { raw, all } = await rawReports();
   const live = new Set(raw.map(keyOf));
   await saveMemberDecisions((had) => {
@@ -194,7 +218,45 @@ export async function decideMember(by: string, key: string, action: MemberAction
     const shown = action === "hide" ? false : action === "show" ? true : had[key]?.shown;
     return { ...kept, [key]: { by, at: new Date().toISOString(), ...(shown === undefined ? {} : { shown }) } };
   });
-  await (await import("@/server/jobslake/core")).audit(by, `member_report.${action}`, undefined, { module: row.module, kind: row.kind, id: key.split(":").slice(2).join(":") });
+}
+
+/* ------------------------------------------------------------------------------------------------ suspending a person */
+
+/** Everyone suspended, newest first, for the admins' list. */
+export async function suspendedPeople(): Promise<Suspension[]> {
+  return Object.values(await suspensions(true)).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** A platform admin is never suspended from here; an account whose email can't be read isn't either (it might be one). */
+async function mayBeSuspended(tenant: string): Promise<void> {
+  if (!authConfigured()) return;
+  const [{ accountEmail }, { isAdminEmail }] = await Promise.all([import("@/server/accountEmail"), import("@/server/jobslake/access")]);
+  const who = await accountEmail(tenant);
+  if (!who) throw new HiringError("Their account couldn't be checked. It may have been deleted. Try again in a minute.", 409);
+  if (isAdminEmail(who.email)) throw new HiringError("This is a platform admin's account. Take them off the admin list first.", 403);
+}
+
+/** Suspend the person behind a reported subject, with the reason they are told; the report counts as reviewed. Audited without names or the reason. */
+export async function suspendReported(by: string, key: string, reason: string): Promise<void> {
+  const why = reason.trim();
+  if (!why) throw new HiringError("Write the reason. The person is told it.", 400);
+  if (why.length > MAX_REASON) throw new HiringError(`Keep the reason under ${MAX_REASON} characters.`, 400);
+  const { rows, accounts } = await queue();
+  const row = rows.find((r) => r.key === key);
+  if (!row) throw new HiringError("That report isn't there any more.", 404);
+  const tenant = accounts.get(key);
+  if (!tenant) throw new HiringError("This report isn't about one person, so there is no one account to suspend.", 400);
+  await mayBeSuspended(tenant);
+  const { suspension, repeated } = await suspend(tenant, { name: row.name ?? "", reason: why, by });
+  await decided(by, key, "reviewed");
+  if (repeated) throw new HiringError("They are already suspended.", 409);
+  await (await import("@/server/jobslake/core")).audit(by, "member.suspended", undefined, { suspension: suspension.id, module: row.module, kind: row.kind, id: key.split(":").slice(2).join(":") });
+}
+
+/** Lift a suspension: they can use WonderWorks again, and what was theirs shows again. Audited. */
+export async function liftSuspension(by: string, id: string): Promise<void> {
+  if (!(await lift(id))) throw new HiringError("That suspension was already lifted.", 404);
+  await (await import("@/server/jobslake/core")).audit(by, "member.suspension_lifted", undefined, { suspension: id });
 }
 
 /* ---------------------------------------------------------------------------------------------- telling the team */

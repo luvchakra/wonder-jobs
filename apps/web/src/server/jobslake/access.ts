@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import { authConfigured } from "@/lib/auth/config";
 import type { ErrorBody, ErrorCode } from "@/domain/jobslake/protocol";
 import { NOTICE_REQUIRED_STATUS } from "@/domain/privacy/notice";
-import { AuthRequiredError, NOTICE_REQUIRED_MESSAGE, getSession, noticeState, type Session } from "@/server/auth";
+import { SUSPENDED_STATUS } from "@/domain/privacy/suspended";
+import { suspensionOf } from "@/server/suspensions";
+import { AuthRequiredError, NOTICE_REQUIRED_MESSAGE, SUSPENDED_MESSAGE, getSession, noticeState, type Session } from "@/server/auth";
 import { authenticateKey, presentedKey } from "./developer";
 import { jobsLakeFlags } from "./flags";
 
@@ -88,6 +90,7 @@ export async function developerCaller(req: Request): Promise<Caller | NextRespon
   if (!key) return null;
   try {
     const who = await authenticateKey(key);
+    if (who && (await suspensionOf(who.ownerId))) return jlError("FORBIDDEN", "This API key's account is suspended.", 403);
     return who ? { kind: "developer", ...who } : jlError("UNAUTHORIZED", "Invalid or revoked WorksLake API key.", 401);
   } catch (e) {
     console.error(`[jobslake-api] key check failed: ${e instanceof Error ? e.message : "unknown"}`);
@@ -111,6 +114,7 @@ export async function requireCandidateOrService(req: Request): Promise<Caller | 
   try {
     const s = await getSession();
     const notice = await noticeState(s.tenantId);
+    if (notice === "suspended") return jlError("FORBIDDEN", SUSPENDED_MESSAGE, SUSPENDED_STATUS);
     if (notice === "required") return jlError("FORBIDDEN", NOTICE_REQUIRED_MESSAGE, NOTICE_REQUIRED_STATUS);
     if (notice === "unknown") return jlError("INTERNAL", "We couldn't check your account just now. Try again in a minute.", 503);
     return { kind: "candidate", tenantId: s.tenantId };
