@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, GraduationCap, Search, SlidersHorizontal, Target, X } from "lucide-react";
 import { EXPERIENCE, LEVELS, interestLabel, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "@/domain/skills/courseCatalogue";
+import { TOPIC_MAX } from "@/domain/skills/courseRequests";
 import { myLearning } from "@/domain/skills/learningPath";
 import type { Course, CourseLevel, InterestId } from "@/domain/skills/courses";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
@@ -16,6 +17,7 @@ import { useCourses, useLastLessons, usePath, usePaused, useWatched } from "@/co
 import { SharedList, useSharing } from "@/components/skillup/SharedLists";
 import { useSkillGaps } from "@/components/skillup/useSkillGaps";
 import { useCareerStore } from "@/store/career";
+import { Button } from "@/components/common/Button";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { cn } from "@/lib/cn";
 
@@ -41,7 +43,7 @@ function SkillUp() {
   if (courses === null) return <ErrorState page title="Couldn't open the courses" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }]} />;
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Skill Up" description={courses.some((c) => c.charged) ? "Courses in short lessons." : "Free courses, in short lessons."} />
+      <PageHeader title="Skill Up" description={courses.some((c) => c.charged) ? "Courses in short lessons." : "Free courses, in short lessons."} actions={<Button size="sm" variant="outline" href="/app/skill-up/request">Request a course</Button>} />
       {courses.length ? <Catalogue courses={courses} received={sharing?.received} /> : <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="No courses open yet" body="WonderWorks' own courses will be listed here." />}
       <MyCertificates />
       {sharing && sharing.sent.length > 0 && (
@@ -214,7 +216,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
               ))}
             </ul>
           ) : (
-            <EmptyState icon={<Search className="size-5" aria-hidden />} title="No course matches" body="Try another word, or choose any level and topic." action={{ label: "Show all courses", onClick: clear }} />
+            <EmptyState icon={<Search className="size-5" aria-hidden />} title="No course matches" body={typed.trim() ? "Try another word, or ask us for this course." : "Choose any level and topic."} action={typed.trim() ? { label: "Request this course", href: `/app/skill-up/request?topic=${encodeURIComponent(typed.trim().slice(0, TOPIC_MAX))}` } : { label: "Show all courses", onClick: clear }} />
           )}
         </section>
       )}
