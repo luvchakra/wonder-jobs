@@ -2122,6 +2122,186 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "business-analysis-basics",
+    title: "Business Analysis Basics",
+    area: "Management",
+    summary: "Map how work is done, find the real cause, write requirements that can be tested and make the business case.",
+    level: "beginner",
+    interests: ["management", "operations"],
+    skills: ["Business Analysis", "Business Analyst", "Requirements Gathering", "Requirements Analysis", "Requirements Elicitation", "Process Mapping", "Business Process Mapping", "Business Case", "User Acceptance Testing", "UAT", "Gap Analysis"],
+    status: "live",
+    modules: [
+      {
+        title: "Understand the need",
+        lessons: [
+          { id: "1.1", title: "What a business analyst does", goal: "Explain need, solution and value, and tell the business analyst's role from the project and product manager's.", seconds: 108, file: "1-1-what-a-business-analyst-does" },
+          { id: "1.2", title: "Map how the work is done today", goal: "Draw a simple process map with roles, steps and decisions, and find where time is lost.", seconds: 102, file: "1-2-map-how-the-work-is-done-today" },
+          { id: "1.3", title: "Find the real cause", goal: "Measure the gap between today and the target, and use five whys and cause groups to find causes you can test.", seconds: 116, file: "1-3-find-the-real-cause" },
+          { id: "1.4", title: "Elicit requirements", goal: "Choose between interviews, workshops, observation and documents, and turn notes into confirmed statements.", seconds: 117, file: "1-4-elicit-requirements" },
+        ],
+      },
+      {
+        title: "Define and deliver the change",
+        lessons: [
+          { id: "2.1", title: "Write requirements that can be tested", goal: "Write business, user, functional and quality requirements that a tester can pass or fail.", seconds: 119, file: "2-1-write-requirements-that-can-be-tested" },
+          { id: "2.2", title: "Rules, data and use cases", goal: "Write a decision table, a small data dictionary, and a use case with its main and exception flows.", seconds: 123, file: "2-2-rules-data-and-use-cases" },
+          { id: "2.3", title: "Make the business case", goal: "Compare options, including doing nothing, by cost, benefit and payback, and recommend one honestly.", seconds: 113, file: "2-3-make-the-business-case" },
+          { id: "2.4", title: "Trace, test and check the value", goal: "Link each requirement to a need and a test, assess a change, and check the benefit after go-live.", seconds: 124, file: "2-4-trace-test-and-check-the-value" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "project-scheduling-and-control",
+    title: "Project Scheduling and Control",
+    area: "Management",
+    summary: "Build a schedule people trust: link the work, find the critical path, balance people, forecast and recover time.",
+    level: "intermediate",
+    interests: ["management", "operations"],
+    skills: ["Project Scheduling", "Project Planning", "Critical Path Method", "Resource Planning", "Project Controls", "Schedule Management", "Project Management", "Gantt Charts"],
+    status: "live",
+    modules: [
+      {
+        title: "Build the schedule",
+        lessons: [
+          { id: "1.1", title: "From work packages to activities", goal: "Turn work packages into a list of activities, each with one output and one owner, and choose milestones.", seconds: 108, file: "1-1-from-work-packages-to-activities" },
+          { id: "1.2", title: "Link the activities", goal: "Choose the right dependency type, use lead and lag openly, and separate hard logic from soft logic.", seconds: 108, file: "1-2-link-the-activities" },
+          { id: "1.3", title: "Estimate durations", goal: "Turn effort into duration, and use a three-point estimate for uncertain work.", seconds: 111, file: "1-3-estimate-durations" },
+          { id: "1.4", title: "Critical path and float", goal: "Calculate early and late dates for a network, and use total float to see which activities set the finish date.", seconds: 118, file: "1-4-critical-path-and-float" },
+        ],
+      },
+      {
+        title: "Keep it on track",
+        lessons: [
+          { id: "2.1", title: "Balance people and dates", goal: "Find an overload, and choose between smoothing within float and levelling that moves the date.", seconds: 106, file: "2-1-balance-people-and-dates" },
+          { id: "2.2", title: "Baseline and buffers", goal: "Set an approved schedule baseline, add a visible buffer, and agree who may use it.", seconds: 111, file: "2-2-baseline-and-buffers" },
+          { id: "2.3", title: "Update and forecast", goal: "Update a schedule at a status date, forecast the finish, and show the trend and the buffer used.", seconds: 108, file: "2-3-update-and-forecast" },
+          { id: "2.4", title: "Shorten the schedule", goal: "Compare crashing, fast-tracking and a smaller scope with figures, and recommend one.", seconds: 119, file: "2-4-shorten-the-schedule" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "program-and-portfolio-management",
+    title: "Program and Portfolio Management",
+    area: "Management",
+    summary: "Run related projects as one program, choose the right work for the budget and set up a project office that helps.",
+    level: "advanced",
+    interests: ["management"],
+    skills: ["Program Management", "Project Portfolio Management", "Portfolio Management", "PMO", "Project Governance", "Benefits Realization", "Resource Planning", "Project Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Run a program",
+        lessons: [
+          { id: "1.1", title: "Project, program or portfolio", goal: "Tell a project, a program and a portfolio apart by what each one decides, and judge when a program is worth its cost.", seconds: 114, file: "1-1-project-program-or-portfolio" },
+          { id: "1.2", title: "Start with the benefits", goal: "Draw a benefit map from outputs to benefits, and give each benefit a baseline, a target and an owner.", seconds: 114, file: "1-2-start-with-the-benefits" },
+          { id: "1.3", title: "Plan across projects", goal: "Build a program roadmap in tranches, and manage the dependencies between projects before they cause delay.", seconds: 113, file: "1-3-plan-across-projects" },
+          { id: "1.4", title: "Govern the program", goal: "Set up a program board with clear decision rights, gates, an escalation route and a one-page report.", seconds: 122, file: "1-4-govern-the-program" },
+        ],
+      },
+      {
+        title: "Manage the portfolio",
+        lessons: [
+          { id: "2.1", title: "Choose the right projects", goal: "Separate must-do work, score the other proposals, and select a set that fits the budget.", seconds: 120, file: "2-1-choose-the-right-projects" },
+          { id: "2.2", title: "Balance capacity and demand", goal: "Compare the demand for shared specialists with their real capacity, and start projects in an order that people can deliver.", seconds: 122, file: "2-2-balance-capacity-and-demand" },
+          { id: "2.3", title: "Review, stop and restart", goal: "Run a portfolio review, apply stop rules to what is still to come, and pause or restart work in a controlled way.", seconds: 117, file: "2-3-review-stop-and-restart" },
+          { id: "2.4", title: "Set up a project office that helps", goal: "Choose the right type of project office, keep its standards light, and measure whether it's useful.", seconds: 119, file: "2-4-set-up-a-project-office-that-helps" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "product-owner-skills",
+    title: "Product Owner Skills",
+    area: "Management",
+    summary: "Turn a product goal into a small, ordered backlog, work with the team each sprint and forecast a release honestly.",
+    level: "intermediate",
+    interests: ["management", "development"],
+    skills: ["Product Owner", "Product Ownership", "Product Backlog Management", "Backlog Management", "Backlog Grooming", "Backlog Refinement", "User Stories", "User Story Mapping", "Release Planning", "Scrum", "Agile"],
+    status: "live",
+    modules: [
+      {
+        title: "Shape the backlog",
+        lessons: [
+          { id: "1.1", title: "What a product owner is accountable for", goal: "Explain what a product owner decides, what others decide, and why one person holds the job.", seconds: 106, file: "1-1-what-a-product-owner-is-accountable-for" },
+          { id: "1.2", title: "From product goal to backlog", goal: "Write a product goal, link it to outcomes, and draw a story map with a first release.", seconds: 105, file: "1-2-from-product-goal-to-backlog" },
+          { id: "1.3", title: "Slice work small", goal: "Split a large item into thin slices that each give a user something usable.", seconds: 112, file: "1-3-slice-work-small" },
+          { id: "1.4", title: "Order the backlog", goal: "Order items by cost of delay and size, then adjust for risk, learning and dependencies.", seconds: 114, file: "1-4-order-the-backlog" },
+        ],
+      },
+      {
+        title: "Deliver value each sprint",
+        lessons: [
+          { id: "2.1", title: "Refine with the team", goal: "Get items ready for a sprint with short sessions and clear examples, without preparing too much.", seconds: 111, file: "2-1-refine-with-the-team" },
+          { id: "2.2", title: "Work with the team in a sprint", goal: "Protect the sprint goal, answer questions fast, change scope openly, and make room for technical debt.", seconds: 108, file: "2-2-work-with-the-team-in-a-sprint" },
+          { id: "2.3", title: "Forecast a release", goal: "Work out a date range from past sprints, and explain it honestly to stakeholders.", seconds: 116, file: "2-3-forecast-a-release" },
+          { id: "2.4", title: "Reviews and feedback into the backlog", goal: "Run a review as a working session, sort feedback, remove old items and measure value.", seconds: 112, file: "2-4-reviews-and-feedback-into-the-backlog" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "product-strategy-and-discovery",
+    title: "Product Strategy and Discovery",
+    area: "Management",
+    summary: "Choose the market, position and price the product, then test the riskiest idea before you build it.",
+    level: "advanced",
+    interests: ["management", "development"],
+    skills: ["Product Strategy", "Product Discovery", "Product Positioning", "Market Sizing", "Pricing Strategy", "Unit Economics", "Product Management"],
+    status: "live",
+    modules: [
+      {
+        title: "Set the direction",
+        lessons: [
+          { id: "1.1", title: "Vision, strategy and roadmap", goal: "Explain how vision, strategy and roadmap connect, and tell a weak product strategy from a strong one.", seconds: 106, file: "1-1-vision-strategy-and-roadmap" },
+          { id: "1.2", title: "Choose the market and customer", goal: "Compare customer segments, size a market from the bottom up, and say who you won't serve.", seconds: 107, file: "1-2-choose-the-market-and-customer" },
+          { id: "1.3", title: "Position the product", goal: "Compare your product with the real alternatives, and write one positioning statement.", seconds: 103, file: "1-3-position-the-product" },
+          { id: "1.4", title: "Pricing and unit economics", goal: "Compare three ways to set a price, and calculate contribution, cost to win a customer and payback.", seconds: 125, file: "1-4-pricing-and-unit-economics" },
+        ],
+      },
+      {
+        title: "Discover what to build",
+        lessons: [
+          { id: "2.1", title: "From outcome to opportunities", goal: "Build an opportunity tree from one outcome, and keep it current with weekly customer contact.", seconds: 108, file: "2-1-from-outcome-to-opportunities" },
+          { id: "2.2", title: "Test the riskiest assumption", goal: "List the assumptions behind an idea, find the riskiest one, and choose the smallest test for it.", seconds: 111, file: "2-2-test-the-riskiest-assumption" },
+          { id: "2.3", title: "Run small experiments", goal: "Run an interest page, a concierge test and a pilot, with a fair rule set in advance and honest limits.", seconds: 109, file: "2-3-run-small-experiments" },
+          { id: "2.4", title: "Decide and tell the story", goal: "Decide to keep, change or stop, review the strategy, and present it to leaders on one page.", seconds: 114, file: "2-4-decide-and-tell-the-story" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "process-improvement-with-lean-six-sigma",
+    title: "Process Improvement with Lean Six Sigma",
+    area: "Management",
+    summary: "Find waste and variation, prove the cause with data, fix the process and keep the gain.",
+    level: "beginner",
+    interests: ["operations", "management"],
+    skills: ["Lean Six Sigma", "Six Sigma", "Lean", "Process Improvement", "Continuous Improvement", "DMAIC", "Root Cause Analysis", "Value Stream Mapping", "Statistical Process Control", "Kaizen"],
+    status: "live",
+    modules: [
+      {
+        title: "Define and measure",
+        lessons: [
+          { id: "1.1", title: "Lean, Six Sigma and DMAIC", goal: "Tell waste from variation, and decide when a problem needs the five DMAIC steps.", seconds: 107, file: "1-1-lean-six-sigma-and-dmaic" },
+          { id: "1.2", title: "Define the problem", goal: "Write a one-page project charter, turn a customer need into a measurable requirement, and draw a SIPOC.", seconds: 113, file: "1-2-define-the-problem" },
+          { id: "1.3", title: "See the waste", goal: "Name eight kinds of waste, and work out how much of a process's total time adds value.", seconds: 118, file: "1-3-see-the-waste" },
+          { id: "1.4", title: "Measure the process", goal: "Define an error clearly, check that people count it the same way, and set a baseline.", seconds: 114, file: "1-4-measure-the-process" },
+        ],
+      },
+      {
+        title: "Improve and hold",
+        lessons: [
+          { id: "2.1", title: "Find the vital few causes", goal: "Use a Pareto chart to focus, list possible causes, and test them against data.", seconds: 117, file: "2-1-find-the-vital-few-causes" },
+          { id: "2.2", title: "Read variation", goal: "Draw a run chart, work out p chart limits, and respond correctly to common and special causes.", seconds: 127, file: "2-2-read-variation" },
+          { id: "2.3", title: "Improve and test", goal: "Choose a fix that prevents the error, and prove it with a small before-and-after pilot.", seconds: 120, file: "2-3-improve-and-test" },
+          { id: "2.4", title: "Hold the gain", goal: "Write standard work and a control plan, hand over the process, and report the result in money.", seconds: 121, file: "2-4-hold-the-gain" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "business-writing",
     title: "Business Writing",
     area: "Communication",
