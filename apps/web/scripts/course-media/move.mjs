@@ -1,0 +1,99 @@
+/**
+ * Copies the private course bucket to the bucket of the same name in WonderWorks' own Cloudflare account, then checks
+ * every file (WJ-1410). Run by `.github/workflows/course-media-move.yml`.
+ *
+ *   ACCOUNT  the new account's ID (not a secret)
+ *   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY  the new account's keys
+ *   the old bucket is read with the app's own read-only key, from Admin → Platform keys
+ *
+ * It only reads the old bucket. In the new one it adds what is missing; a file already there with other contents stops
+ * the run before anything is written. Nothing is ever deleted or replaced, so it can be run again at any time.
+ */
+import { createHash } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { ORIGIN, bucket } from "./bucket.mjs";
+
+/** The most the new bucket may hold (owner, 2026-12-25: 8 GB), inside Cloudflare's free 10 GB. */
+export const MOVE_MAX_BYTES = 8e9;
+const gb = (n) => `${(n / 1e9).toFixed(2)} GB`;
+const md5 = (b) => createHash("md5").update(b).digest("hex");
+const plain = (etag) => /^[0-9a-f]{32}$/.test(etag);
+
+export function newOrigin(account) {
+  const id = String(account ?? "").trim().toLowerCase();
+  if (!/^[0-9a-f]{32}$/.test(id)) throw new Error("The Account ID must be 32 letters and digits (0-9, a-f)");
+  const origin = `https://${id}.r2.cloudflarestorage.com`;
+  if (origin === ORIGIN) throw new Error("That is the old account's ID");
+  return origin;
+}
+
+async function each(items, work, many = 16) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: many }, async () => { for (let i; (i = queue.shift()) !== undefined; ) await work(i); }));
+}
+
+/** Whether two files hold the same bytes. An ETag that isn't an MD5 (a file sent in parts) is settled by reading. */
+async function same(from, to, path, a, b) {
+  if (a.size !== b.size) return false;
+  const sum = async (store, f) => (plain(f.etag) ? f.etag : md5(await store.read(path)));
+  const [x, y] = await Promise.all([sum(from, a), sum(to, b)]);
+  return x === y;
+}
+
+export async function move(from, to, { max = MOVE_MAX_BYTES } = {}) {
+  const [source, there] = await Promise.all([from.list(), to.list()]);
+  if (!source.size) throw new Error("The old bucket looks empty, so nothing was copied");
+  const todo = [...source.keys()].filter((p) => !there.has(p));
+  const differs = [];
+  await each([...source].filter(([p]) => there.has(p)), async ([p, f]) => { if (!(await same(from, to, p, f, there.get(p)))) differs.push(p); });
+  if (differs.length) throw new Error(`Nothing was copied. Already in the new bucket with other contents: ${differs.slice(0, 20).join(", ")}`);
+  let bytes = 0;
+  for (const f of there.values()) bytes += f.size;
+  for (const p of todo) bytes += source.get(p).size;
+  if (!(bytes <= max)) throw new Error(`Nothing was copied. The new bucket would hold ${gb(bytes)}, over its limit of ${gb(max)}`);
+  await each(todo, async (p) => {
+    const { data, headers } = await from.get(p);
+    const f = source.get(p);
+    if (data.length !== f.size || (plain(f.etag) && md5(data) !== f.etag)) throw new Error(`${p}: the old bucket's file didn't arrive whole`);
+    await to.put(p, data, { headers });
+  });
+  return { copied: todo.length, ...(await check(from, to)) };
+}
+
+/** Compares the two buckets afresh: every file's name, size, contents and served headers. */
+export async function check(from, to) {
+  const [source, copy] = await Promise.all([from.list(), to.list()]);
+  const wrong = [];
+  let bytes = 0;
+  await each(source, async ([p, f]) => {
+    bytes += f.size;
+    const c = copy.get(p);
+    if (!c) return void wrong.push(`${p} (missing)`);
+    if (!(await same(from, to, p, f, c))) return void wrong.push(`${p} (contents)`);
+    const [a, b] = await Promise.all([from.head(p), to.head(p)]);
+    if (JSON.stringify(a.headers) !== JSON.stringify(b.headers)) wrong.push(`${p} (headers)`);
+  });
+  if (wrong.length) throw new Error(`${wrong.length} of ${source.size} files don't match: ${wrong.slice(0, 20).join(", ")}`);
+  return { checked: source.size, bytes, extra: [...copy.keys()].filter((p) => !source.has(p)).length };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const say = (level, title, text) => console.log(`::${level} title=${title}::${text}`);
+  try {
+    const origin = newOrigin(process.env.ACCOUNT);
+    const id = process.env.R2_ACCESS_KEY_ID?.trim();
+    const secret = process.env.R2_SECRET_ACCESS_KEY?.trim();
+    if (!id || !secret) throw new Error("The repository secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY aren't both set");
+    const { createJiti } = await import("jiti");
+    const jiti = createJiti(import.meta.url, { alias: { "@": fileURLToPath(new URL("../../src", import.meta.url)) } });
+    const { platformEnv } = await jiti.import("../../src/server/jobslake/platformKeys.ts");
+    const env = await platformEnv();
+    const old = { id: env.COURSE_MEDIA_KEY_ID?.trim(), secret: env.COURSE_MEDIA_SECRET?.trim() };
+    if (!old.id || !old.secret) throw new Error("The app's course video keys can't be read from Admin → Platform keys");
+    const r = await move(bucket(old), bucket({ id, secret }, { origin }));
+    say("notice", "result", `copied ${r.copied}; ${r.checked} files match in name, size, contents and headers, ${gb(r.bytes)}; ${r.extra} files only in the new bucket`);
+  } catch (e) {
+    say("error", "result", e.message);
+    process.exitCode = 1;
+  }
+}
