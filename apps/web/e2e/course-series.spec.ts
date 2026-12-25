@@ -3,6 +3,8 @@ import { openApp } from "./fixtures/sample";
 
 /** A course that is one of a series: the series' cover and a tab for each of its courses (WJ-1202). */
 test.skip(!!process.env.PLAYWRIGHT_BASE_URL, "Uses the sample candidate, which only a local server has.");
+// Chromium 161 may rest a pinned bar half a pixel past the edge (0.9896 of a 48px tab), which nobody can see.
+const WHOLE = 0.98;
 const at = (slug: string) => `/app/skill-up/courses/${slug}`;
 const tabs = (page: Page, name: string) => page.getByRole("navigation", { name: `${name} series` });
 
@@ -81,11 +83,11 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const)
       await page.evaluate(() => window.scrollTo(0, 1500));
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
       const advanced = nav.getByRole("link", { name: /^Advanced/ });
-      await expect(advanced).toBeInViewport({ ratio: 1 });
+      await expect(advanced).toBeInViewport({ ratio: WHOLE });
       // Nothing lies over it: a plain press reaches it.
       await advanced.click();
       const title = page.getByRole("heading", { level: 1, name: "AI Governance Season 3" });
-      await expect(title).toBeInViewport({ ratio: 1 });
-      await expect(nav).toBeInViewport({ ratio: 1 });
+      await expect(title).toBeInViewport({ ratio: WHOLE });
+      await expect(nav).toBeInViewport({ ratio: WHOLE });
     }
   });
