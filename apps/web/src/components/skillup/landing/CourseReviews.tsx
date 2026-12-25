@@ -32,12 +32,13 @@ export function Stars({ value, className = "size-4" }: { value: number; classNam
 const people = (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "rating" : "ratings"}`;
 const FIRST = 4;
 
-/** What members who took the course say about it, and this member's own rating. */
+/** What members who took the course say about it, and this member's own rating. Nothing until there is a rating, or this member may give one. */
 export function CourseReviews({ course, reviews: r, reload }: { course: Course; reviews: Reviews; reload: () => Promise<void> }) {
   const [writing, setWriting] = useState(false);
   const [all, setAll] = useState(false);
   const [reporting, setReporting] = useState<StoredReview>();
   const shown = all ? r.reviews : r.reviews.slice(0, FIRST);
+  if (!r.count && !r.mine && !r.mayReview) return null;
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-[calc(5rem+var(--tabs,0px))]">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -57,7 +58,7 @@ export function CourseReviews({ course, reviews: r, reload }: { course: Course; 
           </Button>
         )}
       </div>
-      {!r.count && <p className="mt-2 text-[14px] text-ink-3">No ratings yet.{!r.mayReview && " You can rate the course once you finish a lesson."}</p>}
+      {!r.count && <p className="mt-2 text-[14px] text-ink-3">No ratings yet.</p>}
       {r.count > 0 && (
         <ul aria-label="Ratings by stars" className="mt-3 flex max-w-md flex-col gap-1">
           {r.spread.map((n, i) => (

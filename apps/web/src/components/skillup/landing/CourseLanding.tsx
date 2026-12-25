@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Atom, Award, BookOpen, Captions, Check, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Download, GraduationCap, Headphones, ListChecks, Lock, Minus, MonitorSmartphone, PencilLine, Play, PlayCircle, Plus, Share2, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Atom, Award, BookOpen, Captions, Check, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Download, GraduationCap, Headphones, Layers, ListChecks, Lock, Minus, MonitorSmartphone, PencilLine, Play, PlayCircle, Plus, Share2, type LucideIcon } from "lucide-react";
 import { clock, isWritten, lessonKey, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { interestLabel, levelLabel } from "@/domain/skills/courseCatalogue";
 import { courseLength, lengthOf, relatedCourses, requirementsOf, secondsOf, whoFor } from "@/domain/skills/coursePage";
@@ -31,6 +31,8 @@ export interface LandingProps {
   course: Course;
   courses: Course[];
   study: StudyView | null;
+  /** Why the quizzes and files aren't there, when they couldn't be read. */
+  studyError?: string;
   /** Where Start or Continue goes; none when nothing is open to them. */
   resume?: CourseLesson;
   started: boolean;
@@ -315,6 +317,7 @@ function Includes({ course, study, written }: { course: Course; study: StudyView
     ...(quizzes ? [[ListChecks, many(quizzes, "quiz", "quizzes")] as [LucideIcon, string]] : []),
     ...(study?.assignments.length ? [[PencilLine, many(study.assignments.length, "assignment", "assignments")] as [LucideIcon, string]] : []),
     ...(files ? [[Download, many(files, "downloadable resource", "downloadable resources")] as [LucideIcon, string]] : []),
+    ...(study?.terms.length && !course.locked ? [[Layers, many(study.terms.length, "flashcard", "flashcards")] as [LucideIcon, string]] : []),
     ...(hasHandsOn(course.slug) ? [[Atom, "Hands-on practice"] as [LucideIcon, string]] : []),
     ...(study?.assessmentQuestions && testOn("assessment", course.slug, study.rules) ? [[ClipboardList, exam ? "Final assessment and certification exam" : "Final assessment"] as [LucideIcon, string]] : []),
     ...(exam ? [[Award, "Certificate of completion"] as [LucideIcon, string]] : []),
@@ -338,7 +341,7 @@ function Includes({ course, study, written }: { course: Course; study: StudyView
 }
 
 /** Every module as a section that folds, the first open; pressing a lesson opens it. */
-function Content({ course, study, closed, onOpen }: LandingProps) {
+function Content({ course, study, studyError, closed, onOpen }: LandingProps) {
   const watched = useWatched();
   const modules = course.modules.map((m, i) => ({ ...m, i })).filter((m) => m.lessons.length);
   const [open, setOpen] = useState<number[]>(() => (modules[0] ? [modules[0].i] : []));
@@ -407,6 +410,7 @@ function Content({ course, study, closed, onOpen }: LandingProps) {
           );
         })}
         {study && <FinishStudy slim course={course} study={study} />}
+        {studyError && <p className="py-3 text-[13px] text-ink-3 lg:px-4">{studyError}</p>}
       </div>
     </section>
   );

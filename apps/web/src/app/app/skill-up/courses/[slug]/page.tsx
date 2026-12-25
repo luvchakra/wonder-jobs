@@ -212,7 +212,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
   if (!learning)
     return (
       <div ref={top} className={page}>
-        <CourseLanding course={course} courses={courses} study={study} resume={lessons.length ? current : undefined} started={!!last || progress.watched > 0} coupon={coupon} progress={<YourProgress course={course} />} note={note} closed={closed} onOpen={enter} onShare={course.limited ? undefined : () => share()} />
+        <CourseLanding course={course} courses={courses} study={study} studyError={typeof loaded === "string" ? loaded : undefined} resume={lessons.length ? current : undefined} started={!!last || progress.watched > 0} coupon={coupon} progress={<YourProgress course={course} />} note={note} closed={closed} onOpen={enter} onShare={course.limited ? undefined : () => share()} />
         {sheet}
       </div>
     );
