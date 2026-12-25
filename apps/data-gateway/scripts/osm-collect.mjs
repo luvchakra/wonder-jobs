@@ -43,17 +43,29 @@ export function metres(aLat, aLon, bLat, bLon) {
   return 12_742_000 * Math.asin(Math.sqrt(h));
 }
 
+/** Whether a feature carries every tag the clause asks for, wherever it is. */
+const hasTags = (feature, clause) => clause.filters.every(({ key, re }) => feature.tags?.[key] !== undefined && (!re || re.test(feature.tags[key])));
+
 /** Whether a feature is one the clause asks for: every tag filter matches, inside its circle. */
 export function matches(feature, clause) {
-  const tags = feature.tags ?? {};
   const at = feature.center ?? feature;
-  return clause.filters.every(({ key, re }) => tags[key] !== undefined && (!re || re.test(tags[key]))) && metres(at.lat, at.lon, clause.lat, clause.lon) <= clause.radius;
+  return hasTags(feature, clause) && metres(at.lat, at.lon, clause.lat, clause.lon) <= clause.radius;
 }
 
 /** The features one catalogue source asks for, over all its cities, each once. */
 export function featuresFor(def, features) {
   const clauses = [def.url, ...(def.extraUrls ?? [])].flatMap(clausesOf);
   return features.filter((f) => clauses.some((c) => matches(f, c)));
+}
+
+/**
+ * The source that also takes its kind's places outside every listed city (WORKS-27): practices are few and mapped all over
+ * India, and the whole country is in the extract already. A place inside any city stays with that city's own source.
+ */
+export const REST_OF_INDIA = "osm-therapists-more.json";
+export function restOfIndia(defs, features) {
+  const clauses = defs.flatMap((def) => [def.url, ...(def.extraUrls ?? [])].flatMap(clausesOf));
+  return features.filter((f) => clauses.some((c) => hasTags(f, c)) && !clauses.some((c) => matches(f, c)));
 }
 
 async function deliver(site, secret, url, items) {
@@ -70,10 +82,16 @@ async function main() {
   const features = readFileSync(process.env.FEATURES, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   if (features.length < MIN_FEATURES) throw new Error(`Only ${features.length} named features in the extract; nothing delivered (every source keeps what it had)`);
   const files = readdirSync(SOURCES).filter((f) => /^osm-(services|therapists)-.+\.json$/.test(f) && (!process.env.ONLY || f === process.env.ONLY));
+  const read = (file) => JSON.parse(readFileSync(join(SOURCES, file), "utf8"));
   let refused = 0;
   for (const file of files) {
-    const def = JSON.parse(readFileSync(join(SOURCES, file), "utf8"));
+    const def = read(file);
     const items = featuresFor(def, features);
+    if (file === REST_OF_INDIA) {
+      const rest = restOfIndia(readdirSync(SOURCES).filter((f) => /^osm-therapists-.+\.json$/.test(f)).map(read), features);
+      console.log(`${file}: ${items.length} places in its cities, ${rest.length} in the rest of India`);
+      items.push(...rest);
+    }
     if (dry) { console.log(`${file}: ${items.length} places (dry run, not delivered)`); continue; }
     if (!items.length) { console.log(`::warning::${file}: OpenStreetMap has no such place in its cities; nothing delivered (the source keeps what it had)`); continue; }
     if (items.length > MAX_ITEMS) console.log(`::warning::${file}: ${items.length} places, only the first ${MAX_ITEMS} delivered`);
