@@ -862,6 +862,66 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    slug: "building-ai-apps-with-python",
+    title: "Building AI Apps with Python",
+    area: "AI at work",
+    summary: "Call a language model from your own code: structured answers, streaming, failures, function calls and a support assistant.",
+    level: "intermediate",
+    interests: ["ai", "development"],
+    skills: ["LLM", "Large Language Models", "AI Engineering", "LLM Applications", "Generative AI", "API Integration"],
+    status: "live",
+    modules: [
+      {
+        title: "Call a model well",
+        lessons: [
+          { id: "1.1", title: "Your first call to a model", goal: "Send a message to a language model from Python, and read the text in the reply.", seconds: 99, file: "1-1-your-first-call-to-a-model" },
+          { id: "1.2", title: "Messages, roles and conversation", goal: "Use the three roles, send the history with each call, and trim it when it grows.", seconds: 105, file: "1-2-messages-roles-and-conversation" },
+          { id: "1.3", title: "Tokens, cost and settings", goal: "Read the token usage, work out the cost of a call, and choose the length and temperature.", seconds: 117, file: "1-3-tokens-cost-and-settings" },
+          { id: "1.4", title: "Get structured data back", goal: "Ask for JSON that follows a schema, check it in Python, and handle a reply that fails.", seconds: 107, file: "1-4-get-structured-data-back" },
+        ],
+      },
+      {
+        title: "Build something reliable",
+        lessons: [
+          { id: "2.1", title: "Stream answers and handle failures", goal: "Show an answer while it's written, and retry only the errors that can recover.", seconds: 118, file: "2-1-stream-answers-and-handle-failures" },
+          { id: "2.2", title: "Let the model call your functions", goal: "Describe a function to the model, check its request, run it, and send the result back.", seconds: 112, file: "2-2-let-the-model-call-your-functions" },
+          { id: "2.3", title: "Keep prompts and data apart", goal: "Store prompts in versioned files, mark customer text as data, and check the output.", seconds: 111, file: "2-3-keep-prompts-and-data-apart" },
+          { id: "2.4", title: "Put it together: a support reply assistant", goal: "Combine the parts into an assistant that drafts replies for a person to approve.", seconds: 106, file: "2-4-put-it-together-a-support-reply-assistant" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "rag-for-your-own-documents",
+    title: "RAG for Your Own Documents",
+    area: "AI at work",
+    summary: "Build search over your own documents and have a model answer from them, with sources, tests and access checks.",
+    level: "intermediate",
+    interests: ["ai", "development", "data"],
+    skills: ["RAG", "Retrieval-Augmented Generation", "Vector Databases", "Embeddings", "Semantic Search", "LLM", "AI Engineering"],
+    status: "live",
+    modules: [
+      {
+        title: "Find the right passage",
+        lessons: [
+          { id: "1.1", title: "Why a model needs your documents", goal: "Decide when to give a model your documents, and name the five steps of RAG.", seconds: 104, file: "1-1-why-a-model-needs-your-documents" },
+          { id: "1.2", title: "Prepare and split documents", goal: "Clean your documents, and split them into passages that make sense alone.", seconds: 107, file: "1-2-prepare-and-split-documents" },
+          { id: "1.3", title: "Embeddings and similarity", goal: "Turn text into vectors, measure similarity, and recognise where it fails.", seconds: 111, file: "1-3-embeddings-and-similarity" },
+          { id: "1.4", title: "Build a small search index", goal: "Build a search index with NumPy, keep it current, and know when to replace it.", seconds: 110, file: "1-4-build-a-small-search-index" },
+        ],
+      },
+      {
+        title: "Answer and improve",
+        lessons: [
+          { id: "2.1", title: "Answer only from the passages", goal: "Make a model answer from numbered sources, and check its citations in code.", seconds: 104, file: "2-1-answer-only-from-the-passages" },
+          { id: "2.2", title: "Keyword plus meaning", goal: "Combine keyword and meaning search, and know when to add reranking.", seconds: 107, file: "2-2-keyword-plus-meaning" },
+          { id: "2.3", title: "Measure retrieval and answers", goal: "Score the search and the answers separately, and find which step failed.", seconds: 105, file: "2-3-measure-retrieval-and-answers" },
+          { id: "2.4", title: "Keep it right in real use", goal: "Protect permissions, keep documents fresh, control cost, and recognise when to use SQL.", seconds: 104, file: "2-4-keep-it-right-in-real-use" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "ai-agents-with-python",
     title: "AI Agents with Python",
     area: "AI at work",
@@ -887,6 +947,66 @@ export const COURSES: readonly Course[] = [
           { id: "2.2", title: "Limits and approval", goal: "Control what an agent may do, with checks and approval in your own code.", seconds: 120, file: "2-2-limits-and-approval" },
           { id: "2.3", title: "Patterns: plan, route, split and check", goal: "Choose a pattern for a larger task, and work out what it costs.", seconds: 116, file: "2-3-patterns-plan-route-split-and-check" },
           { id: "2.4", title: "Test and trace an agent", goal: "Record every step, test the answer and the path, and measure the success rate.", seconds: 116, file: "2-4-test-and-trace-an-agent" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "testing-and-running-ai-apps",
+    title: "Testing and Running AI Apps",
+    area: "AI at work",
+    summary: "Measure an AI app before and after launch: test sets, scoring, release checks, monitoring, cost and incidents.",
+    level: "advanced",
+    interests: ["ai", "development"],
+    skills: ["LLM Evaluation", "LLMOps", "AI Engineering", "AI Testing", "Observability", "Model Evaluation", "LLM"],
+    status: "live",
+    modules: [
+      {
+        title: "Measure quality",
+        lessons: [
+          { id: "1.1", title: "Why AI apps need evaluation", goal: "Explain why an AI app needs repeated measurement, and choose what to measure.", seconds: 100, file: "1-1-why-ai-apps-need-evaluation" },
+          { id: "1.2", title: "Build a test set", goal: "Collect and label useful cases, and state what a small set can't show.", seconds: 103, file: "1-2-build-a-test-set" },
+          { id: "1.3", title: "Score results with code", goal: "Write exact checks for AI output, and calculate precision and recall.", seconds: 102, file: "1-3-score-results-with-code" },
+          { id: "1.4", title: "Score with a model as judge", goal: "Use a model to score meaning, and check its agreement with people.", seconds: 105, file: "1-4-score-with-a-model-as-judge" },
+        ],
+      },
+      {
+        title: "Run it well",
+        lessons: [
+          { id: "2.1", title: "Compare and release changes", goal: "Test a prompt or model change, find regressions, and release it in stages.", seconds: 100, file: "2-1-compare-and-release-changes" },
+          { id: "2.2", title: "Watch an app in production", goal: "Record useful traces, notice change early, and protect personal data in logs.", seconds: 105, file: "2-2-watch-an-app-in-production" },
+          { id: "2.3", title: "Control cost and speed", goal: "Calculate the cost of a task, reduce it, and measure speed with percentiles.", seconds: 107, file: "2-3-control-cost-and-speed" },
+          { id: "2.4", title: "Handle incidents and keep improving", goal: "Contain a failure, prepare for a retired model, and turn each failure into a test.", seconds: 100, file: "2-4-handle-incidents-and-keep-improving" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "open-models-and-fine-tuning",
+    title: "Open Models and Fine-Tuning",
+    area: "AI at work",
+    summary: "Run an open model yourself, serve it to others, and train it on your own examples with LoRA.",
+    level: "advanced",
+    interests: ["ai", "development"],
+    skills: ["Fine-Tuning", "LoRA", "Open Source AI", "LLM", "Transformers", "Hugging Face", "PyTorch", "AI Engineering"],
+    status: "live",
+    modules: [
+      {
+        title: "Run an open model",
+        lessons: [
+          { id: "1.1", title: "Open models and when to use one", goal: "Decide whether an open model suits a task, and check its licence before you use it.", seconds: 112, file: "1-1-open-models-and-when-to-use-one" },
+          { id: "1.2", title: "Memory and quantisation", goal: "Work out how much memory a model needs, and what you lose when you make it smaller.", seconds: 113, file: "1-2-memory-and-quantisation" },
+          { id: "1.3", title: "Run a model with Transformers", goal: "Load an open model in Python, format a chat correctly, and generate an answer.", seconds: 114, file: "1-3-run-a-model-with-transformers" },
+          { id: "1.4", title: "Serve a model to others", goal: "Put a model behind a chat API, plan for many users, and work out when it pays.", seconds: 120, file: "1-4-serve-a-model-to-others" },
+        ],
+      },
+      {
+        title: "Train it on your examples",
+        lessons: [
+          { id: "2.1", title: "Prompt, RAG or fine-tune?", goal: "Choose between a better prompt, retrieval and fine-tuning, and try the cheaper way first.", seconds: 113, file: "2-1-prompt-rag-or-fine-tune" },
+          { id: "2.2", title: "Prepare training examples", goal: "Turn real requests into clean, permitted examples, and split them without leakage.", seconds: 114, file: "2-2-prepare-training-examples" },
+          { id: "2.3", title: "Train with LoRA", goal: "Train a small adapter on your examples, and stop before the model learns them by heart.", seconds: 123, file: "2-3-train-with-lora" },
+          { id: "2.4", title: "Evaluate, merge and release", goal: "Compare the tuned model with the base, then release it so that you can undo it.", seconds: 116, file: "2-4-evaluate-merge-and-release" },
         ],
       },
     ],
