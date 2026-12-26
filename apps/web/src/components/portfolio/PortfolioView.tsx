@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import { ACCENTS, ON_ACCENT, templateById } from "@/domain/portfolio/templates";
 import { factsOf, figureOf } from "@/domain/portfolio/facts";
 import { sharedRows } from "@/domain/portfolio/rows";
+import type { Way, Ways } from "@/domain/portfolio/ways";
 import type { PortfolioContent, PortfolioItem, PortfolioSection, SectionId } from "@/domain/portfolio/portfolio";
 import { NET_STATUSES } from "@/domain/network/network";
 import { topicsIn } from "@/domain/network/topics";
@@ -198,6 +200,12 @@ const Chips = ({ items, links }: P) => (
   </ul>
 );
 
+const WayLink = ({ way, className }: { way: Way; className?: string }) => (
+  <Link href={way.href} prefetch={false} className={className}>
+    {way.label}
+  </Link>
+);
+
 const BODY: Partial<Record<SectionId, (p: P) => ReactNode>> = { offers: Offers, highlights: Wins, work: Work, courses: Cards, listings: Cards, experience: Journey, education: Rows, certifications: Rows, publications: Rows, communities: Rows, posts: Posts, skills: Chips, interests: Chips };
 /** What the page's own menu leads to, when it's there; the quieter sections are found by reading on. */
 const MENU: readonly SectionId[] = ["about", "offers", "work", "experience", "highlights", "publications", "courses", "skills", "listings", "education"];
@@ -213,7 +221,7 @@ const LONG_ABOUT = 420;
  * itself by its own width (container queries), so a preview in a phone-wide frame looks as it does on a phone. Its look
  * comes only from the template, never from the app's own theme.
  */
-export function PortfolioView({ content: c, photoSrc, imageBase, actions, links, ids, talk, dock, now }: { content: PortfolioContent; /** Where the photo is, when the page shows one. */ photoSrc?: string; /** The address the member's own pictures sit under. */ imageBase: string; /** Connect, on the live page. */ actions?: ReactNode; /** On the live page: where its courses and interests lead. */ links?: PortfolioLinks; /** Put before the sections' ids, so its menu works; without it (a small picture of the page) nothing is linked. */ ids?: string; /** Comments, under the page. */ talk?: ReactNode; /** Like, comment, share and download. */ dock?: ReactNode; now?: Date }) {
+export function PortfolioView({ content: c, photoSrc, imageBase, ways, links, ids, talk, dock, now }: { content: PortfolioContent; /** Where the photo is, when the page shows one. */ photoSrc?: string; /** The address the member's own pictures sit under. */ imageBase: string; /** The buttons this viewer gets, leading on into WonderWorks (domain/portfolio/ways.ts). */ ways?: Ways; /** On the live page: where its courses and interests lead. */ links?: PortfolioLinks; /** Put before the sections' ids, so its menu works; without it (a small picture of the page) nothing is linked. */ ids?: string; /** Comments, under the page. */ talk?: ReactNode; /** Like, comment, share and download. */ dock?: ReactNode; now?: Date }) {
   const t = templateById(c.template);
   const { mode, bg, panel, ink, muted, line } = t.palette;
   const font = FONT_STACK[c.font];
@@ -225,7 +233,8 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
   const facts = factsOf({ sections }, now ?? new Date());
   const idOf = (id: string) => (ids === undefined ? undefined : `${ids}${id}`);
   const go = (id: string) => (ids === undefined ? undefined : `#${ids}${id}`);
-  const reach = !!(contact || c.closing || actions);
+  const hero = ways?.hero.length ? ways.hero.map((w) => <WayLink key={w.href} way={w} />) : null;
+  const reach = !!(contact || c.closing || hero);
   const inMenu = sections.filter((s) => MENU.includes(s.id));
   const menu = [...MENU.filter((id) => inMenu.some((s) => s.id === id)).slice(0, MENU_MOST)];
   const entries: { id: string; title: string }[] = [...inMenu.filter((s) => menu.includes(s.id)).map((s) => ({ id: s.id, title: s.title })), ...(reach ? [{ id: "contact", title: "Contact" }] : [])];
@@ -261,9 +270,9 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
                 {!c.headline && c.location && <p className={css.headline}>{c.location}</p>}
                 {c.tagline && <p className={css.tagline}>{c.tagline}</p>}
                 <div className={css.actions}>
-                  {actions}
+                  {hero}
                   {work && <a href={go("work")}>See my work</a>}
-                  {!actions && contact && <a href={go("contact")}>Get in touch</a>}
+                  {!hero && contact && <a href={go("contact")}>Get in touch</a>}
                 </div>
               </div>
               <div className={css.portrait}>
@@ -302,6 +311,7 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
                     </div>
                   )}
                   {Body && s.items.length > 0 && <Body items={s.items} src={src} links={links} />}
+                  {ways?.at[s.id] && <WayLink way={ways.at[s.id]!} className={css.way} />}
                 </div>
               </section>
             );
@@ -311,7 +321,7 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
           <section id={idOf("contact")} className={css.contact}>
             <div className={css.contactIn}>
               <h2 className={css.closing}>{c.closing || "Get in touch"}</h2>
-              {actions && <div className={css.actions}>{actions}</div>}
+              {hero && <div className={css.actions}>{hero}</div>}
               {contact && (
                 <ul className={css.links}>
                   {contact.items.map((i) => (
@@ -325,6 +335,13 @@ export function PortfolioView({ content: c, photoSrc, imageBase, actions, links,
               )}
             </div>
           </section>
+        )}
+        {!!ways?.end.length && (
+          <nav className={css.ways} aria-label="More on WonderWorks">
+            {ways.end.map((w) => (
+              <WayLink key={w.href} way={w} className={css.way} />
+            ))}
+          </nav>
         )}
         {talk && (
           <section id={idOf("comments")} className={css.talk} aria-label="Comments">

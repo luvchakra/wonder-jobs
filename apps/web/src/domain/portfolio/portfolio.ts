@@ -334,6 +334,16 @@ export function buildPortfolio(d: PortfolioDraft, src: PortfolioSources): Portfo
   };
 }
 
+/** What the owner's preview needs to lead to the same places as the live page would. */
+export interface PreviewAround {
+  /** Courses with a public page. */
+  courses: string[];
+  /** Skill Up topics with a course: one without an account could open, and one this member could. */
+  topics: { anyone: string[]; member: string[] };
+  /** The owner's network profile: for someone who isn't connected, when it can be opened, and for a connection. */
+  networkId?: { others?: string; connections: string };
+}
+
 /** The page one viewer gets: only the sections open to them. */
 export function visibleTo(c: PortfolioContent, level: ViewerLevel): PortfolioContent {
   return { ...c, sections: c.sections.filter((s) => maySee(s.audience, level)) };

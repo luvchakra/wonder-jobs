@@ -1,7 +1,8 @@
-import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import { CLEANUP_TIMEOUT_MS, createTestAccount, removeTestAccount, signInThroughUI, skipOnboardingIfShown, supabaseConfigured, type TestAccount } from "./fixtures/auth";
 import { openApp } from "./fixtures/sample";
+import { CATEGORIES, TEMPLATES } from "../src/domain/portfolio/templates";
 
 /**
  * My portfolio (WJ-1120), from the owner's editor to a stranger's browser: the page is nobody's until Publish in the
@@ -56,6 +57,166 @@ test.describe("My portfolio", () => {
     await expect(page.getByText("Your network profile is updated")).toBeVisible({ timeout: 30_000 });
     return { ctx, page };
   }
+
+  /*
+   * Every template (owner, 2026-12-26: "create test cases for every template and test it thoroughly"): the editor's
+   * picture and the preview scroll to their ends, a sidebar on its own too; every link in the menu goes where it says;
+   * the buttons suit who is looking; and on a wide page and a phone nothing runs off, overlaps or leaves the page empty.
+   */
+  test.describe("every template", () => {
+    let owner: Promise<Page> | undefined;
+    const ready = (browser: Browser) =>
+      (owner ??= (async () => {
+        const { page } = await person(browser, "Asha");
+        let draft = { slug: "", audience: {} };
+        await expect.poll(async () => (draft = (await (await page.request.get("/api/portfolio")).json()).draft).slug, { timeout: 30_000 }).not.toBe("");
+        const long = "Two of us rebuilt it with the shop owners who use it, one screen at a time, and kept what they asked for. ";
+        const work = ["Checkout redesign", "Refund tracker", "Receipt printer kit"].map((title, n) => ({ id: `w${n}`, title, detail: long.repeat(n + 1), url: n ? "https://example.com/work" : "", image: "" }));
+        const saved = await page.request.put("/api/portfolio", { data: { draft: { ...draft, tagline: "I make paying for things feel like nothing happened at all.", work, achievements: [{ id: "a1", title: "Raised checkout success by 32% across 1,200 merchants", detail: "", url: "", image: "" }] } } });
+        expect(saved.status(), await saved.text()).toBe(200);
+        // Short enough that a sidebar doesn't fit and has to scroll.
+        await page.setViewportSize({ width: 1440, height: 640 });
+        return page;
+      })());
+
+    const atEnd = (l: Locator) => l.evaluate((e) => e.scrollTop + e.clientHeight >= e.scrollHeight - 2);
+    async function toEnd(page: Page, box: Locator) {
+      const b = (await box.boundingBox())!;
+      // Over the page's right side: a sidebar scrolls by itself.
+      await page.mouse.move(b.x + b.width * 0.75, b.y + b.height / 2);
+      await expect.poll(async () => (await page.mouse.wheel(0, 4000), atEnd(box)), { timeout: 15_000 }).toBe(true);
+    }
+    /** Presses everything in the page's own menu: each brings its section to the top, or as near as the page's end allows. */
+    async function menuWorks(box: Locator, open?: () => Promise<void>) {
+      const links = box.locator('nav[aria-label="On this page"] ul a');
+      const hrefs = [...new Set(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")!)))];
+      expect(hrefs.length).toBeGreaterThan(3);
+      for (const href of hrefs) {
+        await open?.();
+        await box.locator(`nav a[href="${href}"]`).filter({ visible: true }).click();
+        await expect
+          .poll(() => box.evaluate((e, id) => {
+            const top = e.querySelector(id)!.getBoundingClientRect().top - e.getBoundingClientRect().top;
+            return (top > -4 && top < 90) || (e.scrollTop + e.clientHeight >= e.scrollHeight - 2 && top > 0 && top < e.clientHeight);
+          }, href), { message: href })
+          .toBe(true);
+      }
+    }
+    /** What's wrong with how the page is laid out at this width: words off the page or on top of something, and space left empty. */
+    const faults = (box: Locator) =>
+      box.evaluate((e) => {
+        const art = e.querySelector("article")!;
+        const page = art.getBoundingClientRect();
+        const out: string[] = [];
+        if (e.scrollWidth > e.clientWidth) out.push("scrolls sideways");
+        type Box = { l: number; r: number; t: number; b: number; s: string; n: Node };
+        const words: Box[] = [];
+        const walk = document.createTreeWalker(art, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const el = n.parentElement!;
+          // What sticks passes over the page on purpose; a heading kept for screen readers alone is clipped away.
+          if (!n.textContent!.trim() || !el.checkVisibility() || el.closest('nav, [role="group"], textarea') || (el.tagName === "H2" && getComputedStyle(el).clipPath !== "none")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const r of range.getClientRects()) {
+            const trim = Math.max(0, (r.height - parseFloat(getComputedStyle(el).fontSize) * 0.72) / 2);
+            words.push({ l: r.left, r: r.right, t: r.top + trim, b: r.bottom - trim, s: n.textContent!.slice(0, 24), n });
+          }
+        }
+        const pictures = [...art.querySelectorAll("img, svg")].filter((i) => i.checkVisibility() && !i.closest("a, button")).map((i) => {
+          const [a, b] = [i.getBoundingClientRect(), i.parentElement!.getBoundingClientRect()];
+          return { l: Math.max(a.left, b.left), r: Math.min(a.right, b.right), t: Math.max(a.top, b.top), b: Math.min(a.bottom, b.bottom) };
+        });
+        const meet = (a: Omit<Box, "s" | "n">, b: Omit<Box, "s" | "n">) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2;
+        words.forEach((w, i) => {
+          if (w.r > page.right + 1 || w.l < page.left - 1) out.push(`off the page: ${w.s}`);
+          if (pictures.some((p) => meet(w, p))) out.push(`under a picture: ${w.s}`);
+          for (const o of words.slice(i + 1)) if (o.n !== w.n && meet(w, o)) out.push(`${w.s} over ${o.s}`);
+        });
+        // Every section starts at the page's left (or its share of the row), and together they reach across it.
+        const body = art.querySelector("section")!.parentElement!.getBoundingClientRect();
+        let right = 0;
+        for (const s of art.querySelectorAll<HTMLElement>("section[data-section]")) {
+          const at = s.getBoundingClientRect();
+          const inside = [...words.filter((w) => s.contains(w.n)), ...pictures.filter((p) => p.t >= at.top && p.b <= at.bottom && p.l >= at.left - 1 && p.r <= at.right + 1)];
+          if (Math.min(...inside.map((w) => w.l)) - at.left > Math.max(24, body.width * 0.12)) out.push(`${s.dataset.section} starts far to the right`);
+          right = Math.max(right, ...inside.map((w) => w.r));
+        }
+        if ((right - body.left) / body.width < 0.85) out.push(`the right ${Math.round(100 - ((right - body.left) / body.width) * 100)}% of the page is empty`);
+        return [...new Set(out)].slice(0, 6);
+      });
+
+    for (const t of TEMPLATES) {
+      test(`PORTFOLIO-T ${t.name}: scrolls, links, buttons and space`, async ({ browser }) => {
+        const page = await ready(browser);
+        await page.goto("/app/network/portfolio");
+        const pane = page.getByRole("region", { name: /Your page so far/ });
+        await expect(pane).toBeVisible({ timeout: 30_000 });
+        await page.getByRole("tab", { name: CATEGORIES.find((c) => c.id === t.category)!.label }).click();
+        const choice = page.getByRole("radio", { name: `${t.name}: ${t.hint}` });
+        await choice.click();
+        await expect(choice).toBeChecked();
+        await expect(pane.locator(`article[data-layout="${t.layout}"]`)).toBeVisible();
+
+        // The picture beside the settings is the page itself: it scrolls, and its menu works.
+        await pane.scrollIntoViewIfNeeded();
+        await toEnd(page, pane);
+        await menuWorks(pane);
+
+        await page.getByRole("button", { name: "Preview", exact: true }).filter({ visible: true }).click();
+        const preview = page.getByRole("dialog", { name: "Preview of your portfolio" });
+        const box = preview.getByRole("region", { name: "The page as they see it" });
+        await expect(box.locator("article")).toBeVisible();
+        expect(await faults(box), "at a computer's width").toEqual([]);
+        await toEnd(page, box);
+        await menuWorks(box);
+        if (t.layout === "sidebar") {
+          // Longer than the space: it scrolls by itself, down to its last link.
+          const rail = box.locator("article > div").first();
+          expect(await rail.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(20);
+          await rail.evaluate((e) => (e.scrollTop = 0));
+          await rail.hover();
+          await page.mouse.wheel(0, 3000);
+          await expect.poll(() => atEnd(rail)).toBe(true);
+          await expect(rail.getByRole("link", { name: "Contact" })).toBeInViewport({ ratio: 0.95 });
+        }
+
+        // Each visitor's buttons, and one that leads out opens beside the editor, not over it.
+        const end = box.getByRole("navigation", { name: "More on WonderWorks" });
+        for (const [as, hero, last] of [["public", "Connect on WonderWorks", "What is WonderWorks?"], ["network", "Connect on WonderWorks", "My own portfolio"], ["connection", "Send a message", "See what's new in your network"]] as const) {
+          await preview.getByLabel("As seen by").selectOption(as);
+          await expect(box.getByRole("link", { name: hero }).first()).toBeVisible();
+          await expect(end.getByRole("link", { name: last })).toBeVisible();
+          await expect(box.getByRole("link", { name: /^(Courses on|Browse Skill Up)/ })).toHaveCount(1);
+        }
+        const [tab] = await Promise.all([page.waitForEvent("popup"), end.getByRole("link", { name: "My own portfolio" }).click()]);
+        await tab.close();
+        await expect(preview).toBeVisible();
+
+        // The bar at the foot: a like and a comment are tried out here, and sent nowhere.
+        const sent: string[] = [];
+        const watch = (r: { url(): string }) => void (r.url().includes("/api/portfolio/talk") && sent.push(r.url()));
+        page.on("request", watch);
+        await box.getByRole("button", { name: /^Like/ }).click();
+        await expect(box.getByRole("button", { name: /^Unlike, 1/ })).toBeVisible();
+        await box.getByRole("link", { name: /^Comments/ }).click();
+        await box.getByLabel("Your comment").fill("Trying this out");
+        await box.getByRole("button", { name: "Post comment" }).click();
+        await expect(box.getByRole("list").getByText("Trying this out")).toBeVisible();
+        page.off("request", watch);
+        expect(sent).toEqual([]);
+
+        // The same on a phone, whose menu closes on what it led to.
+        await preview.getByText("Phone", { exact: true }).click();
+        await expect.poll(async () => (await box.locator("article").boundingBox())!.width).toBeLessThan(400);
+        expect(await faults(box), "at a phone's width").toEqual([]);
+        await toEnd(page, box);
+        const menu = box.locator('nav[aria-label="On this page"] details');
+        await menuWorks(box, async () => void (await menu.locator("summary").click()));
+        await expect(menu).not.toHaveAttribute("open");
+      });
+    }
+  });
 
   test("PORTFOLIO-001 nothing is public before Publish; then visitors and members see what they may, until it is unpublished", async ({ browser }) => {
     const [owner, member] = await Promise.all([person(browser, "Asha"), person(browser, "Ravi")]);
