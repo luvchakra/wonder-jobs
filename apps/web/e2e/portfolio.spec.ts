@@ -69,8 +69,10 @@ test.describe("My portfolio", () => {
     let draft = { slug: "", audience: {} };
     await expect.poll(async () => (draft = (await (await page.request.get("/api/portfolio")).json()).draft).slug, { timeout: 30_000 }).not.toBe("");
     const entry = { detail: "", url: "" };
+    // Enough work to make the page longer than the space beside the editor: a new account's Career Profile is nearly empty.
+    const more = Array.from({ length: 6 }, (_, i) => ({ ...entry, id: `w${i + 2}`, title: `Another project ${i + 2}`, detail: "What it was for, what I did, and what changed for the people who use it.", image: "" }));
     const saved = await page.request.put("/api/portfolio", {
-      data: { draft: { ...draft, work: [{ ...entry, id: "w1", title: WORK, image: (await added.json()).id }], achievements: [{ ...entry, id: "a1", title: PRIVATE_NOTE, image: "" }], audience: { ...draft.audience, highlights: "connections" } } },
+      data: { draft: { ...draft, work: [{ ...entry, id: "w1", title: WORK, image: (await added.json()).id }, ...more], achievements: [{ ...entry, id: "a1", title: PRIVATE_NOTE, image: "" }], audience: { ...draft.audience, highlights: "connections" } } },
     });
     expect(saved.status(), await saved.text()).toBe(200);
     const address = `/p/${draft.slug}`;
@@ -87,8 +89,9 @@ test.describe("My portfolio", () => {
     await expect(page.getByRole("button", { name: "Write it again" })).toBeVisible();
     expect((await open.goto(address))?.status()).toBe(404);
 
-    // The owner looks at it as a visitor would, and publishes from there.
+    // The owner looks at it as a visitor would, and publishes from there. What was just written is still there.
     await page.goto("/app/network/portfolio");
+    await expect(page.getByRole("button", { name: "Write it again" })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Not published. Only you can see this.")).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Preview", exact: true }).filter({ visible: true }).click();
     const preview = page.getByRole("dialog", { name: "Preview of your portfolio" });

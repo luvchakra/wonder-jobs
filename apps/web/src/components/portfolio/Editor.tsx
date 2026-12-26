@@ -90,14 +90,18 @@ export function PortfolioEditor() {
       });
     return saving.current;
   }, []);
+  // What is on screen, for a change made after waiting for the server.
+  const shown = useRef<PortfolioDraft | null>(null);
+  useEffect(() => {
+    shown.current = draft;
+  }, [draft]);
   const change = useCallback(
     (patch: Partial<PortfolioDraft>) => {
-      setDraft((d) => {
-        if (!d) return d;
-        const next = { ...d, ...patch };
-        latest.current = next;
-        return next;
-      });
+      if (!shown.current) return;
+      const next = { ...shown.current, ...patch };
+      shown.current = next;
+      latest.current = next;
+      setDraft(next);
       if ("slug" in patch) setTaken("");
       setUnsaved(true);
       if (timer.current) clearTimeout(timer.current);
@@ -107,6 +111,12 @@ export function PortfolioEditor() {
   );
   // Leaving the page keeps the last change.
   useEffect(() => () => void (latest.current && save().catch(() => undefined)), [save]);
+  // So does closing or reloading the tab, which can't wait for the save in turn.
+  useEffect(() => {
+    const leave = () => void (latest.current && portfolioApi.save(latest.current, true).catch(() => undefined));
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, []);
 
   const sources = data?.sources;
   // The same cleaning the server does, so both build (and hash) the same page.
@@ -175,6 +185,13 @@ export function PortfolioEditor() {
       const { patch, without } = await portfolioApi.write();
       const before = Object.fromEntries(Object.keys(patch).map((k) => [k, draft[k as keyof PortfolioDraft]])) as Partial<PortfolioDraft>;
       change(patch);
+      // Saved before it says it's ready: written words aren't lost to a reload.
+      try {
+        await save();
+      } catch (e) {
+        toast.error("Couldn't save your changes", (e as Error).message);
+        return;
+      }
       const note = without === "today" ? "You've had today's AI versions, so this one is put together from your own entries." : without ? "Put together from your own entries, without AI." : "Written by AI from your entries. Read it through before you publish.";
       toast.success(draft.story ? "Written again" : "Your page is ready", note, { label: "Undo", onClick: () => change(before) });
     } catch (e) {

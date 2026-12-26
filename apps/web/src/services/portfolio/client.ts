@@ -17,8 +17,8 @@ export interface MyPortfolio {
   status: PortfolioStatus | null;
 }
 
-async function call<T>(method: string, json?: unknown): Promise<T> {
-  const res = await fetch("/api/portfolio", { method, headers: { "content-type": "application/json" }, body: json === undefined ? undefined : JSON.stringify(json) });
+async function call<T>(method: string, json?: unknown, keepalive = false): Promise<T> {
+  const res = await fetch("/api/portfolio", { method, headers: { "content-type": "application/json" }, body: json === undefined ? undefined : JSON.stringify(json), keepalive });
   const data = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
   return data;
@@ -27,7 +27,8 @@ async function call<T>(method: string, json?: unknown): Promise<T> {
 /** The member's own portfolio, from the browser. */
 export const portfolioApi = {
   mine: () => call<MyPortfolio>("GET"),
-  save: (draft: PortfolioDraft) => call<{ slugProblem: string }>("PUT", { draft }),
+  /** `leaving`: the page is going away, and the request outlives it. */
+  save: (draft: PortfolioDraft, leaving = false) => call<{ slugProblem: string }>("PUT", { draft }, leaving),
   // Pressed in the preview, which shows exactly the page this hash names: the press is the confirmation.
   publish: (hash: string) => call<{ status: PortfolioStatus }>("POST", { action: "publish", hash, confirmed: true }),
   /** The page's first version, written from the choices saved so far; the caller shows it and saves it like any other change. */
