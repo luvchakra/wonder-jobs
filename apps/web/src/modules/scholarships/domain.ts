@@ -13,7 +13,7 @@
  *   opted in (`matchScholarship`, `cleanProfile`).
  */
 import type { WorkMode } from "@/wonderworks/find/place";
-import { addDays, isDate, money, shortDate, WORK_MODE_LABEL } from "@/wonderworks/listing/terms";
+import { addDays, isDate, money, shortDate, todayIst, WORK_MODE_LABEL } from "@/wonderworks/listing/terms";
 
 export { isDate, shortDate, WORK_MODE_LABEL };
 
@@ -163,10 +163,10 @@ export function officialLink(v: unknown): string | undefined {
 }
 
 /** A listing whose deadline has passed is closed to students; Find leaves it out. */
-export const stillOpen = (t: Pick<ScholarshipTerms, "deadline">, today = new Date().toISOString().slice(0, 10)) => !t.deadline || t.deadline >= today;
+export const stillOpen = (t: Pick<ScholarshipTerms, "deadline">, today = todayIst()) => !t.deadline || t.deadline >= today;
 
 /** Days from today to the deadline (0 = closes today); undefined when none is stated. */
-export function daysLeft(t: Pick<ScholarshipTerms, "deadline">, today = new Date().toISOString().slice(0, 10)): number | undefined {
+export function daysLeft(t: Pick<ScholarshipTerms, "deadline">, today = todayIst()): number | undefined {
   if (!t.deadline) return undefined;
   return Math.round((Date.parse(`${t.deadline}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 }
@@ -225,7 +225,7 @@ export function cleanQuestions(v: unknown): Question[] {
  * needs its award and provider type, a project its duration and stipend (0 for unpaid) and where it happens. A
  * listing whose text asks for a fee is refused.
  */
-export function cleanPosting(i: PostingInput, today = new Date().toISOString().slice(0, 10)): { value: CleanPosting } | { problem: string } {
+export function cleanPosting(i: PostingInput, today = todayIst()): { value: CleanPosting } | { problem: string } {
   const kind = i.kind === "scholarship" || i.kind === "project" ? i.kind : null;
   if (!kind) return { problem: "Say whether it's a scholarship or a project." };
   const title = text(i.title, 160);
@@ -354,7 +354,7 @@ export function stipendLabel(t: Pick<ScholarshipTerms, "stipend" | "currency">):
 export const valueLabel = (t: ScholarshipTerms) => (t.kind === "project" ? stipendLabel(t) : awardLabel(t));
 
 /** "Closes today", "Closes in 12 days", "Closes 3 Mar 2027", or "Deadline not stated". */
-export function deadlineLabel(t: Pick<ScholarshipTerms, "deadline">, today = new Date().toISOString().slice(0, 10)): string {
+export function deadlineLabel(t: Pick<ScholarshipTerms, "deadline">, today = todayIst()): string {
   const d = daysLeft(t, today);
   if (d === undefined) return "Deadline not stated";
   if (d < 0) return `Closed ${shortDate(t.deadline!)}`;
@@ -506,7 +506,7 @@ export interface Facets {
 export const facetCount = (f: Facets) => [f.kind, f.level, f.field, f.closesWithin, f.minAward, f.region, f.remoteOnly || undefined, f.paidOnly || undefined].filter((v) => v !== undefined && v !== "").length;
 
 /** The listings Refine keeps, and how many it left out (so an empty result can say why). */
-export function applyFacets<T extends Pick<ScholarshipListing, "terms" | "workMode" | "title" | "location">>(list: T[], f: Facets, today = new Date().toISOString().slice(0, 10)): { kept: T[]; hidden: number } {
+export function applyFacets<T extends Pick<ScholarshipListing, "terms" | "workMode" | "title" | "location">>(list: T[], f: Facets, today = todayIst()): { kept: T[]; hidden: number } {
   const until = f.closesWithin ? addDays(today, Number(f.closesWithin)) : undefined;
   const fieldWords = f.field ? words(f.field) : [];
   const regionWords = f.region ? words(f.region) : [];
@@ -611,7 +611,7 @@ export interface ScholarshipApplicationView {
 }
 
 /** Deadlines: what closes when, among the saved ones not yet applied to, soonest first, from today. */
-export function deadlines(saved: Pick<ScholarshipListing, "id" | "title" | "company" | "terms">[], appliedIds: Set<string>, today = new Date().toISOString().slice(0, 10)) {
+export function deadlines(saved: Pick<ScholarshipListing, "id" | "title" | "company" | "terms">[], appliedIds: Set<string>, today = todayIst()) {
   return saved
     .filter((s) => s.terms.deadline && s.terms.deadline >= today && !appliedIds.has(s.id))
     .map((s) => ({ id: s.id, date: s.terms.deadline!, label: deadlineLabel(s.terms, today), title: s.title, company: s.company, kind: s.terms.kind }))

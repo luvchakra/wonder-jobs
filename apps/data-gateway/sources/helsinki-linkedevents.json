@@ -15,6 +15,7 @@
   "requestDelayMs": 1000,
   "timezone": "Europe/Helsinki",
   "organizationOptional": true,
+  "skipUntitled": true,
   "dropPastAfter": "endDate",
   "mapping": {
     "id": "id",

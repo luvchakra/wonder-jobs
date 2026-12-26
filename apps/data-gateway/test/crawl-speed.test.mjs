@@ -27,6 +27,35 @@ test("pages new or changed since the watermark are read first, newest first; the
   assert.deepEqual(readOrder(t, null, 20, 3).order, [H + "d", H + "a", H + "b", H + "c"]);
 });
 
+test("more changed pages than a run reads take turns with the cursor, so the rest of the site is still read", async () => {
+  const names = ["a", "b", "c", "d", "e", "f"];
+  const t = names.map((x) => H + x);
+  const lm = new Map(t.map((u, i) => [u, 100 - i]));
+  assert.deepEqual(readOrder(t, lm, 20, 3, 2), { order: ["a", "d", "b", "e", "c", "f"].map((x) => H + x), fresh: 6, backlog: true });
+  // The case of 2026-11-07: every run read the newest pages again and neither the cursor nor the watermark ever moved.
+  const src = validateSource({ ...base, maxPagesPerRun: 2 });
+  const day = (n) => new Date(Date.UTC(2026, 10, 20 - n)).toISOString();
+  let at = { crawlWatermark: "2026-11-03T00:00:00.000Z", crawlCursor: 3 };
+  const read = new Set();
+  for (let run = 0; run < 4; run++) {
+    const s = site(names, { lastmod: Object.fromEntries(names.map((n, i) => [n, day(i)])) });
+    const r = await crawlRecords({ ...src, ...at }, s.deps);
+    for (const c of s.calls.filter((x) => x.includes("/jobs/"))) read.add(c);
+    if (!run) { assert.equal(r.crawl.cursor, 4); assert.equal(r.crawl.watermark, day(0)); }
+    at = { crawlWatermark: r.crawl.watermark, crawlCursor: r.crawl.cursor };
+  }
+  assert.equal(read.size, 6);
+});
+
+test("a run cut short by its time counts what it really read as its share", async () => {
+  const names = ["a", "b", "c", "d", "e", "f"];
+  const src = validateSource({ ...base, maxPagesPerRun: 40 });
+  const s = site(names, { lastmod: Object.fromEntries(names.map((n) => [n, "2026-11-20"])) });
+  const r = await crawlRecords({ ...src, crawlWatermark: "2026-11-03T00:00:00.000Z", crawlCursor: 3, lastCrawl: { read: 2 } }, s.deps);
+  assert.deepEqual(s.calls.filter((c) => c.includes("/jobs/")).slice(0, 2), [H + "d", H + "e"]);
+  assert.equal(r.crawl.read, 6);
+});
+
 test("the wait between pages follows the site's answer time, never under its floor, and doubles (or obeys Retry-After) on 429", () => {
   assert.equal(nextDelay(1000, 1000, { latencyMs: 200 }), 1000);
   assert.equal(nextDelay(1000, 1000, { latencyMs: 3000 }), 2000);

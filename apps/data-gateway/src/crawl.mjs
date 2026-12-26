@@ -55,12 +55,23 @@ export function parseSitemap(xml, keep = null, max = CRAWL_LIMITS.maxDiscovered)
 /**
  * The order to read a run's pages in (exported for tests). With sitemap dates and a watermark from earlier runs, pages
  * new or changed since the watermark come first, newest first; then the rest carry on from the cursor, round the list.
+ * More changed pages than a run reads (`capacity`) would take every run and leave the rest unread for good (from
+ * 2026-11-07, six sources re-read the same newest pages for weeks), so then the two take turns: one changed page, one
+ * page from the cursor. `backlog` says so.
  */
-export function readOrder(targets, lastmod, watermark, cursor) {
+export function readOrder(targets, lastmod, watermark, cursor, capacity = Infinity) {
   const start = Number.isInteger(cursor) && cursor >= 0 && cursor < targets.length ? cursor : 0;
   const rotated = targets.slice(start).concat(targets.slice(0, start));
   if (!lastmod?.size || !Number.isFinite(watermark)) return { order: rotated, fresh: 0 };
   const fresh = rotated.filter((u) => (lastmod.get(u) ?? -Infinity) > watermark).sort((a, b) => lastmod.get(b) - lastmod.get(a));
+  if (fresh.length > capacity) {
+    const turns = new Set();
+    for (let i = 0; i < rotated.length; i++) {
+      if (i < fresh.length) turns.add(fresh[i]);
+      turns.add(rotated[i]);
+    }
+    return { order: [...turns], fresh: fresh.length, backlog: true };
+  }
   const freshSet = new Set(fresh);
   return { order: fresh.concat(rotated.filter((u) => !freshSet.has(u))), fresh: fresh.length };
 }
@@ -229,7 +240,9 @@ export async function crawlRecords(source, deps = {}) {
     ? Math.min(LONG_CRAWL_LIMITS.maxPagesPerRun, (source.maxPagesPerRun ?? 20) * LONG_CRAWL_LIMITS.pageScale)
     : Math.min(CRAWL_LIMITS.maxPagesPerRun, source.maxPagesPerRun ?? 20));
   const watermark = Date.parse(source.crawlWatermark ?? "");
-  const { order, fresh } = readOrder(targets, newest || firstN ? null : lastmod, watermark, source.crawlCursor);
+  // What a run really reads: its page limit, or fewer when its time ran out last run.
+  const capacity = source.lastCrawl?.read > 0 ? Math.min(perRun, source.lastCrawl.read) : perRun;
+  const { order, fresh, backlog } = readOrder(targets, newest || firstN ? null : lastmod, watermark, source.crawlCursor, capacity);
   const items = [];
   let read = 0, failed = 0, backoffs = 0, stoppedEarly = false;
   while (read < perRun && read < order.length) {
@@ -256,13 +269,16 @@ export async function crawlRecords(source, deps = {}) {
       }
     }
   }
-  // The cursor moves past the round-robin pages read (fresh ones were extra); the watermark moves to the newest page
-  // date once every fresh page has been read, so the next run starts from what changed after it.
-  const roundRead = Math.max(0, read - fresh);
-  const base = Number.isInteger(source.crawlCursor) && source.crawlCursor < targets.length ? source.crawlCursor : 0;
-  const at = (base + roundRead) % targets.length;
+  // The cursor moves past the pages read without a gap from where it was; the watermark moves to the newest page date
+  // once every fresh page has been read, so the next run starts from what changed after it. With a backlog it moves at
+  // once: the changed pages not read yet come round with the cursor.
+  const base = Number.isInteger(source.crawlCursor) && source.crawlCursor >= 0 && source.crawlCursor < targets.length ? source.crawlCursor : 0;
+  const done = new Set(order.slice(0, read));
+  let past = 0;
+  while (past < targets.length && done.has(targets[(base + past) % targets.length])) past++;
+  const at = (base + past) % targets.length;
   const newestDate = lastmod.size ? Math.max(...targets.map((u) => lastmod.get(u) ?? -Infinity)) : -Infinity;
-  const nextWatermark = Number.isFinite(newestDate) && (read >= fresh || !Number.isFinite(watermark)) ? new Date(newestDate).toISOString() : (Number.isFinite(watermark) ? new Date(watermark).toISOString() : null);
+  const nextWatermark = Number.isFinite(newestDate) && (read >= fresh || (backlog && read > 0) || !Number.isFinite(watermark)) ? new Date(newestDate).toISOString() : (Number.isFinite(watermark) ? new Date(watermark).toISOString() : null);
 
   const observedAt = new Date(now()).toISOString();
   const n = normalizeAll(source, items, observedAt, now());

@@ -131,7 +131,7 @@ export function PageTitle({ title, subtitle, actions }: { title: string; subtitl
           </div>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 lg:order-1">{actions}</div>}
+      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 lg:order-1">{actions}</div>}
     </div>
   );
 }
