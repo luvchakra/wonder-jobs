@@ -31,7 +31,8 @@ function contentSecurityPolicy(): string {
     "img-src": ["'self'", "data:", "blob:", "https://vercel.live", "https://vercel.com", "https://cdn.razorpay.com"],
     "font-src": ["'self'", "data:", "https://vercel.live", "https://assets.vercel.com"],
     "connect-src": ["'self'", ...supabaseOrigins, "https://vercel.live", "wss://ws-us3.pusher.com", "https://api.razorpay.com", "https://lumberjack.razorpay.com", ...(dev ? ["ws:", "http://localhost:*"] : [])],
-    "frame-src": ["https://vercel.live", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+    // YouTube: a course's public page (/courses/<slug>) plays its videos from there, once someone presses play.
+    "frame-src": ["https://www.youtube-nocookie.com", "https://vercel.live", "https://api.razorpay.com", "https://checkout.razorpay.com"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     // The private bucket holding WonderWorks' own courses (Skill Up); captions are read by the server and played from a blob.

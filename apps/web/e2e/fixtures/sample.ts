@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { Page } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { PRIVACY_NOTICE_VERSION } from "../../src/content/privacy";
 import { defaultPolicy, POLICY_VERSION, type AutomationPolicy } from "../../src/domain/automation/policy";
 import { SEED_DNA } from "../../src/testing/sample/seed";
@@ -71,9 +71,19 @@ export async function openApp(page: Page, next = "/app", opts: SampleOptions = {
       await route.continue();
     });
   }
+  // Which account this is, named here rather than by the first answer from the server: the browser helper asks for its
+  // token as it starts, and whichever cookie came last won, so the notice could be accepted for one account and the
+  // page opened as another. Named again below, in case the helper's answer was still on its way.
+  const jar = page.context();
+  const { origin } = new URL(test.info().project.use.baseURL!);
+  const id = (await jar.cookies(origin)).find((c) => c.name === "wj_uid")?.value ?? `u_${randomBytes(16).toString("hex")}`;
+  const name = () => jar.addCookies([{ name: "wj_uid", value: id, url: origin, httpOnly: true, secure: true, sameSite: "Lax" }]);
+  await name();
   // The privacy notice is answered the way the in-app gate would, so it doesn't interrupt the journey.
-  await page.request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age: "adult" } });
+  const consent = await page.request.post("/api/privacy/consent", { data: { noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age: "adult" } });
+  if (!consent.ok()) throw new Error(`Accepting the privacy notice failed: ${consent.status()}`);
   await page.request.post("/api/billing/test-plan", { data: { plan: opts.plan ?? "max" } });
+  await name();
   await page.goto(next);
   if (new URL(page.url()).pathname === "/sign-in") {
     throw new Error("The web server has Supabase Auth configured, so signing in by cookie doesn't apply. Run it with NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY= SUPABASE_SERVICE_ROLE_KEY= (CI's local part has none; a local .env.local does).");

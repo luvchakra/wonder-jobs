@@ -25,7 +25,13 @@ describe("a release waits for its database changes", () => {
     }
   });
 
-  it("asks nothing outside a production build", async () => {
+  it("asks the test database before a version goes to the test site", async () => {
+    const r = await checkLiveMigrations({ env: { ...env, VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "test" }, files, fetcher: answers(["0001_a.sql"]) });
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain("run on the test database: 0002_b.sql");
+  });
+
+  it("asks nothing for any other build", async () => {
     const fetcher = answers([]);
     expect((await checkLiveMigrations({ env: { ...env, VERCEL_ENV: "preview" }, files, fetcher })).ok).toBe(true);
     expect(fetcher).not.toHaveBeenCalled();

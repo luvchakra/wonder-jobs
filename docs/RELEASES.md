@@ -1,0 +1,73 @@
+# Releases: from a merge to the live site
+
+Every merge to `main` goes live by itself as soon as Vercel has built it (owner, 2026-12-27). Each release is on the
+WonderApps portal, private, with its tickets, version number, results and history. The pipeline is shared by all the apps;
+the portal's side and its rules are in the `wonder-apps` repository, `docs/releases.md`.
+
+**The automatic tests are off until the owner switches them on** (owner, 2026-12-27: "automatic test requirement should be
+switched off right now. It should be a configuration ... for each application"). The switches are on the portal's CI/CD
+page, never here. The workflows ask the portal each time:
+
+| Switches | What happens |
+|---|---|
+| Tests off (now) | The version goes live once it is built. Then the short live check |
+| Tests on, not holding | The same, and the tests below run beside the live version. A failure is recorded and the owner is told |
+| Tests on, may stop a release | The tests and the final check must pass before it goes live |
+
+| Stage | What happens | Where |
+|---|---|---|
+| Checks | Lint, types, unit tests, build and the leaked-key scan on the pull request, whatever the switches say | `ci.yml` |
+| Tests | Every unit test; the whole browser suite, on builds of its own with databases that exist only for the run; the version on `test.works.wonderapps.biz`, which has its own test database, with `apps/web/smoke`. Test data only | `release.yml` when they hold a release, else `release-tests.yml` |
+| Final check | `apps/web/smoke` on the exact version that will go live, at its private address. Only when tests hold a release | `release.yml` |
+| Go live | The commit status "Release gate" turns green and Vercel switches the live address | `release.yml` |
+| Live check | `apps/web/smoke` against `works.wonderapps.biz`. It stops nothing | `release-tests.yml` |
+
+These hold a release whatever the switches say: a failed build, `Founder check:` in a pull request, a database change that
+can lose stored data. A browser test that passes on its second try counts as passed here; the nightly still reports it.
+
+If Vercel's signal hasn't come 12 minutes after a merge, `release-start.yml` starts the release itself. Nothing may wait
+only for a signal: give every wait a second way to go on, a time limit and an alert.
+
+## What a pull request says
+
+- `Fixes WORKS-<n>` closes that ticket once the change is live. `Refs WORKS-<n>` only comments on it.
+- `Founder check:` followed by steps, one per line, holds the change for the owner's answer before it goes live. Use it for
+  prices, legal text, public numbers, and anything only a person can judge.
+- Ticket numbers only, never ticket text: the repository and its logs are public.
+
+A change also waits when a migration can lose or break stored data (drop, truncate, delete, rename, change of type,
+`not null`). An approved change goes live at the next run of `release-approved.yml`, which GitHub can start hours late.
+One-click rollback and at-once approvals need a hosting key, which the owner hasn't approved for this app.
+
+## Database changes
+
+Add first, remove in a later release, so the version before keeps working. Before merging, run the migration on the live
+**and** the test database and add its name to `public._wonderjobs_migrations` in both. Each build asks its own database
+(`apps/web/scripts/check-live-migrations.mjs`) and stops when a name is missing.
+
+## The test site
+
+`release-test-site.yml` writes the `test` branch, which Vercel builds for the test site: a commit with exactly the version's files
+and `apps/web/.release`, which names the version. `.github` there stays as it was, because a workflow may not change
+workflows. Whatever was on the test site is replaced, so nobody else writes to that branch.
+
+It is updated as part of the tests, so **while they are off the test site stays on the version it had**. To put one there to
+look at: Actions → Release test site → Run workflow, with the commit.
+
+People still meet Vercel's sign-in there. The checks get past it with a token GitHub signs for that run
+(`apps/web/smoke/identity.mjs`), accepted by Vercel's Trusted Sources for
+`release.yml` and `release-tests.yml` on this repository's `main` only. Renaming either means changing the rule there. No key is stored.
+
+## Adding a check
+
+`apps/web/smoke` runs on the live site too, so it only reads: no sign-in, nothing sent, nothing saved. Anything more
+belongs in `apps/web/e2e`.
+
+## When it is stuck
+
+- **A new version isn't going live.** The "Release gate" status on the commit says why. Pending: tests are running, or it
+  waits for an answer. Missing: `release.yml` hasn't started (`release-start.yml` starts it after 12 minutes; or run it by
+  hand with the commit and the address Vercel gave the build), or a newer version is carrying this one.
+- **Several merges at once** are released one at a time; if more wait, only the newest runs and carries the others.
+- **Only docs changed:** Vercel builds nothing, so there is no release.
+- **The portal is down.** Vercel → wonder-jobs → Deployments → the version → Promote. This skips the gate: emergencies only.

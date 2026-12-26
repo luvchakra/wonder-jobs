@@ -1,0 +1,184 @@
+# What runs beside a version that has just gone live: the short check of the live site, and the automatic tests when
+# they are switched on but may not stop a release. The switches are on the portal's CI/CD page. It never holds anything
+# up; a failure is recorded on the change request and the owner is told. See docs/RELEASES.md.
+#
+# Vercel's Trusted Sources rule names this file: renaming it means changing the rule.
+name: Release tests
+
+on:
+  workflow_dispatch: # by release.yml, once the version is live
+    inputs:
+      sha:
+        description: "Commit on main that is live (full)"
+        required: true
+  repository_dispatch: # when the portal put it live: an approval or a rollback
+    types: [vercel.deployment.promoted]
+
+permissions:
+  contents: read
+
+# One queue per version: a newer release never cancels or delays the tests of the one before.
+concurrency:
+  group: release-tests-${{ inputs.sha || github.event.client_payload.git.sha || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_SHA: ${{ inputs.sha || github.event.client_payload.git.sha }}
+  LIVE_URL: https://works.wonderapps.biz
+  TEST_URL: https://test.works.wonderapps.biz
+
+jobs:
+  look:
+    name: What should run?
+    if: github.event_name == 'workflow_dispatch' || (github.event.client_payload.environment == 'production' && github.event.client_payload.git.sha)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # proves to the portal which repository this is
+    outputs:
+      sha: ${{ env.RELEASE_SHA }}
+      change: ${{ steps.beside.outputs.CHANGE_ID }}
+      tests: ${{ steps.beside.outputs.RUN_TESTS }}
+      live: ${{ steps.beside.outputs.RUN_LIVE }}
+    steps:
+      - uses: actions/checkout@v4 # main, because an older version's script may not know the question
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only versions of main
+        run: git merge-base --is-ancestor "$RELEASE_SHA" origin/main
+      - id: beside
+        run: node scripts/release.mjs beside
+
+  live:
+    name: Live check
+    needs: look
+    if: needs.look.outputs.live == 'true'
+    runs-on: ubuntu-24.04 # pinned for Playwright's browser packages
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CHANGE_ID: ${{ needs.look.outputs.change }}
+    steps:
+      # The checks come from the version that is live, so an older one gets its own.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.look.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Live check
+        id: live
+        continue-on-error: true
+        working-directory: apps/web
+        env:
+          SMOKE_URL: ${{ env.LIVE_URL }}
+          SMOKE_REPORT: test-results/live.json
+        run: npx playwright test -c playwright.smoke.config.ts
+      - uses: actions/checkout@v4 # main's script again, beside the results
+        if: always()
+        with:
+          path: main
+          persist-credentials: false
+      - name: Report the live check
+        if: always()
+        env:
+          OUTCOME: ${{ steps.live.outcome }}
+        run: node main/scripts/release.mjs stage live "$OUTCOME" --site "$LIVE_URL" --suite "Checks of the live site=apps/web/test-results/live.json"
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-report
+          path: apps/web/test-results/live.json
+          retention-days: 90
+          if-no-files-found: ignore
+
+  # ---- The automatic tests, only when they are switched on: the same three as in release.yml.
+  unit:
+    name: Unit tests
+    needs: look
+    if: needs.look.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.look.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=unit.xml
+        working-directory: apps/web
+      - if: always()
+        run: npm run test -w @wonder/browser-worker && npm run test -w @wonder/data-gateway
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-report
+          path: apps/web/unit.xml
+          retention-days: 90
+          if-no-files-found: ignore
+
+  browser:
+    name: Browser tests
+    needs: look
+    if: needs.look.outputs.tests == 'true'
+    permissions:
+      contents: read
+      issues: write # asked for by the nightly's alert, which this one doesn't use: the portal tells the owner
+    uses: ./.github/workflows/e2e-nightly.yml
+    with:
+      release: ${{ needs.look.outputs.sha }}
+
+  # There is one test site, so versions take turns. If several wait, only the newest is checked there.
+  test-site:
+    name: Test site
+    needs: look
+    if: needs.look.outputs.tests == 'true'
+    concurrency: test-site
+    permissions:
+      contents: write # the `test` branch
+      statuses: read
+      id-token: write
+    uses: ./.github/workflows/release-test-site.yml
+    with:
+      sha: ${{ needs.look.outputs.sha }}
+
+  report:
+    name: Report the tests
+    needs: [look, unit, browser, test-site]
+    if: always() && needs.look.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CHANGE_ID: ${{ needs.look.outputs.change }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: reports
+      - env:
+          # "cancelled" is a newer version taking this one's turn on the test site: not a failure of this one.
+          SITE: ${{ needs.test-site.result }}
+          OUTCOME: ${{ needs.unit.result == 'success' && needs.browser.result == 'success' && contains(fromJSON('["success", "cancelled"]'), needs.test-site.result) && 'success' || 'failure' }}
+        run: |
+          suites=(--suite "Unit tests=reports/unit-report/unit.xml" --suite "Browser tests=reports/playwright-report-local/e2e-results.json" --suite "Browser tests, signed in=reports/playwright-report-signed-in/e2e-results.json")
+          if [ "$SITE" != cancelled ]; then suites+=(--site "$TEST_URL" --suite "Checks of the test site=reports/test-site-report/test-site.json"); fi
+          node scripts/release.mjs late "$OUTCOME" "${suites[@]}"

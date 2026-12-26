@@ -185,8 +185,10 @@ Never show a candidate anything WonderWorks didn't actually find, compute or rec
   - Turn on auto-merge (squash), or squash-merge the moment CI is green on the latest commit.
   - Before merging, check: no conflict and no open blocking review. A red E2E nightly never holds a merge (owner, 2026-10-29); it is still fixed first, in its own PR.
   - Never wait for a go-ahead: always merge once CI is green.
-  - Then confirm the production deploy and send one `PushNotification` per finished task (or one when blocked on the owner).
-- **Run a migration on the live database before merging the PR that needs it,** and add its file name to `public._wonderjobs_migrations` there. The production build checks that list first (`scripts/check-live-migrations.mjs`, WJ-1572): a missing name stops the release and the old version stays live.
+  - **A merge goes live through the release pipeline** (owner, 2026-12-26): it goes live by itself once Vercel has built it. The automatic tests of a release are off until the owner switches them on, on WonderApps' CI/CD page (owner, 2026-12-27); a pull request's checks always run (`docs/RELEASES.md`). In the PR, `Fixes WORKS-12` closes that ticket once live, `Refs WORKS-12` only comments on it, and `Founder check:` with steps below it holds the change for the owner's answer. Ticket numbers only, never their text: this repository is public.
+  - Then confirm the production deploy (`/api/version` shows the commit) and send one `PushNotification` per finished task (or one when blocked on the owner).
+- **Run a migration on the live and the test database before merging the PR that needs it,** and add its file name to `public._wonderjobs_migrations` in both. Add first, remove in a later release, so the version before still works. The production build and the test site's build check that list first (`scripts/check-live-migrations.mjs`, WJ-1572): a missing name stops the release and the old version stays live.
+- **The `test` branch belongs to the release pipeline:** it overwrites the test site. Don't merge into it or build on it. While the automatic tests are off, put a version there with Actions → Release test site.
 - **Unit tests never touch real services:** `src/testing/isolate.ts` (vitest `setupFiles`) strips every credential from the test process, because tests run in a shell with production keys once wrote to production (2026-11-01). Keep it; a test that needs a variable stubs its own.
 - **Before pushing, run only:**
   - `npx tsc --noEmit -p apps/web`
@@ -237,7 +239,7 @@ The app must feel instant. Measure before and after on hot paths.
 Vercel's free plan allows 100 deployments a day, cancelled ones included. Running out blocks production.
 
 - **Only `main` deploys.** `apps/web/vercel.json` sets `"*/**": false`, so always use a `/` in branch names. Never link a second Vercel project.
-- **One merge = one production build.**
+- **One merge = one production build,** and one build of the test site when the automatic tests are on (`docs/RELEASES.md`).
   - Finish a change in one PR, with its change note and test updates.
   - No docs-only PRs while a code PR is open.
 - **Tests run on GitHub Actions, never on Vercel.** Never re-run a failed run without finding the cause.
