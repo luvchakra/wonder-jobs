@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
 import { Fold } from "@/components/common/Fold";
-import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_CHANGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import { signOutEverywhere } from "@/lib/auth/browser";
 import { getClientMode } from "@/lib/mode";
 import { onNoticeRequired } from "@/lib/privacyNotice";
@@ -48,6 +48,32 @@ function Suspended({ notice }: { notice: SuspendedNotice }) {
 
 const RELOADED_KEY = "wj.notice.reloaded";
 
+/** The notice changed since they agreed: what changed, without stopping them. OK records that they were told. */
+function Changed({ onDone }: { onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const ok = async () => {
+    setBusy(true);
+    const res = await fetch("/api/privacy/consent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ noticeVersion: PRIVACY_NOTICE_VERSION, seen: true }) }).catch(() => null);
+    setBusy(false);
+    // Not saved: the card stays, and says it again next time.
+    if (res?.ok) onDone();
+  };
+  return (
+    <section aria-label="Our privacy notice changed" className="fixed inset-x-4 bottom-[calc(var(--wj-mobile-nav-h)+4.5rem)] z-40 rounded-[16px] border border-line bg-surface p-4 shadow-lg md:inset-x-auto md:bottom-6 md:left-1/2 md:w-[28rem] md:-translate-x-1/2">
+      <p className="text-[14px] font-semibold text-ink">Our privacy notice changed</p>
+      <p className="mt-1 text-[13px] text-ink-2">{PRIVACY_NOTICE_CHANGE}</p>
+      <div className="mt-3 flex items-center gap-4">
+        <Button size="sm" loading={busy} onClick={ok}>
+          OK
+        </Button>
+        <Link href="/privacy" target="_blank" className="text-[13px] font-medium text-brand-700 underline">
+          Read the notice
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 /** A page from before the notice changed can't accept the new one: load the current page, once per version. */
 function reloadForVersion(version: string): boolean {
   try {
@@ -61,9 +87,9 @@ function reloadForVersion(version: string): boolean {
 }
 
 /**
- * Asks a signed-in member to accept the privacy notice in force (and confirm their age: 18 or older, or 16–17 with a
- * parent or guardian's agreement) whenever there is no record of them accepting this version: new accounts, Google
- * sign-ins and existing accounts after a material notice change alike. The server decides: until the acceptance is in
+ * Asks a member once, when they first sign in, to agree to the privacy notice and say their age (18 or older, or 16–17
+ * with a parent or guardian's agreement). When the notice changes later they aren't asked again (owner, 2026-12-26:
+ * "reduce the number of acceptance prompts"): a small card says what changed until they close it. The server decides: until the acceptance is in
  * `consent_records`, every member route refuses (`requireSession`), so there is no way past this but accepting.
  * Someone who won't can still download or delete their data, or sign out. A suspended account sees why instead
  * (`Suspended`), with the same ways out.
@@ -71,7 +97,7 @@ function reloadForVersion(version: string): boolean {
 export function PrivacyNoticeGate() {
   const [needed, setNeeded] = useState(false);
   const [age, setAge] = useState<"adult" | "guardian" | null>(null);
-  const [read, setRead] = useState(false);
+  const [changed, setChanged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [suspended, setSuspended] = useState<SuspendedNotice | null>(null);
@@ -82,11 +108,11 @@ export function PrivacyNoticeGate() {
     let alive = true;
     const check = () =>
       fetch("/api/privacy/consent", { cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<{ current: boolean; noticeVersion: string; suspended?: SuspendedNotice }>) : null))
+        .then((r) => (r.ok ? (r.json() as Promise<{ current: boolean; told?: boolean; noticeVersion: string; suspended?: SuspendedNotice }>) : null))
         .then((d) => {
           if (!alive || !d) return;
           if (d.suspended) return setSuspended(d.suspended);
-          if (d.current) return;
+          if (d.current) return setChanged(d.told === false && d.noticeVersion === PRIVACY_NOTICE_VERSION);
           if (d.noticeVersion !== PRIVACY_NOTICE_VERSION && reloadForVersion(d.noticeVersion)) return;
           setNeeded(true);
         })
@@ -119,36 +145,26 @@ export function PrivacyNoticeGate() {
   };
 
   if (suspended) return <Suspended notice={suspended} />;
-  if (!needed) return null;
+  if (!needed) return changed ? <Changed onDone={() => setChanged(false)} /> : null;
   return (
     <Modal
       open
       dismissible={false}
       onClose={() => {}}
       title="Before you continue"
-      description={`Our privacy notice (version ${PRIVACY_NOTICE_VERSION}) explains what WonderWorks stores, why, who processes it, how long it's kept, and your rights to access, correct, export and erase it.`}
+      description="Tell us your age and agree once. We won't keep asking."
       footer={
         <>
           <Button variant="ghost" onClick={signOut}>
             Sign out
           </Button>
-          <Button loading={busy} disabled={!age || !read} onClick={accept}>
-            {error ? "Try again" : "Accept and continue"}
+          <Button loading={busy} disabled={!age} onClick={accept}>
+            {error ? "Try again" : "Agree and continue"}
           </Button>
         </>
       }
     >
       <div className="space-y-3 text-[14px] text-ink-2">
-        <label className="flex items-start gap-2.5">
-          <input type="checkbox" className="mt-1 size-4 accent-brand-600" checked={read} onChange={(e) => setRead(e.target.checked)} />
-          <span>
-            I&apos;ve read the{" "}
-            <Link href="/privacy" target="_blank" className="font-medium text-brand-700 underline">
-              privacy notice
-            </Link>{" "}
-            and agree to WonderWorks processing my data as it describes.
-          </span>
-        </label>
         <fieldset className="space-y-2">
           <legend className="sr-only">Your age</legend>
           <label className="flex items-start gap-2.5">
@@ -162,6 +178,13 @@ export function PrivacyNoticeGate() {
             </span>
           </label>
         </fieldset>
+        <p>
+          By pressing Agree and continue, you agree to WonderWorks processing your data as the{" "}
+          <Link href="/privacy" target="_blank" className="font-medium text-brand-700 underline">
+            privacy notice
+          </Link>{" "}
+          describes: what we store, why, for how long, and your rights. Other members can find you on the Network and see your name, photo, headline, city and skills; you can change that or leave there.
+        </p>
         {error && (
           <p role="alert" className="text-[12.5px] text-danger-600">
             {error}

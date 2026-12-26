@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { PRIVACY_NOTICE_VERSION } from "@/content/privacy";
-import { parseConsentBody } from "./consentBody";
+import { isSeenBody, parseConsentBody } from "./consentBody";
 
 const v = PRIVACY_NOTICE_VERSION;
+
+describe("isSeenBody", () => {
+  it("is only the card's own answer, for the version in force, and never an acceptance", () => {
+    expect(isSeenBody({ noticeVersion: v, seen: true })).toBe(true);
+    expect(isSeenBody({ noticeVersion: "old", seen: true })).toBe(false);
+    expect(parseConsentBody({ noticeVersion: v, seen: true })).toBeNull();
+  });
+});
 
 describe("parseConsentBody", () => {
   it("reads the age band", () => {

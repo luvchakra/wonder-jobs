@@ -245,8 +245,7 @@ test.describe("APPLY", () => {
     await expect(page.locator("#wj-pack-summary")).toHaveText("Application ready");
     await page.getByRole("button", { name: "Review and continue" }).click();
     const handoff = page.getByRole("button", { name: "Continue to Employer" });
-    await expect(handoff).toBeDisabled();
-    await page.getByRole("checkbox", { name: /I've reviewed these materials/ }).check();
+    await expect(page.getByText("By continuing, you confirm they're accurate")).toBeVisible();
     await expect(handoff).toBeEnabled();
   });
 
@@ -254,7 +253,6 @@ test.describe("APPLY", () => {
     await context.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.fulfill({ status: 200, body: "employer page" }));
     await openApp(page, "/app/applications/app_razorpay/prepare");
     await page.getByRole("button", { name: "Review and continue" }).click();
-    await page.getByRole("checkbox", { name: /I've reviewed these materials/ }).check();
     const popup = context.waitForEvent("page");
     await page.getByRole("button", { name: "Continue to Employer" }).click();
     await (await popup).close();

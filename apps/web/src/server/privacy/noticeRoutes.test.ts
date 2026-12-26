@@ -9,7 +9,7 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => (ja
 const db = vi.hoisted(() => ({ client: null as unknown }));
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => db.client, touchTenant: async () => undefined, forgetTenant: () => undefined }));
 
-import { PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { PRIVACY_NOTICE_ACCEPTED_FROM, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import { requireSession } from "@/server/auth";
 import { requireCandidateOrService } from "@/server/jobslake/access";
 import { noticeAccepted, recordConsent, recordPrivacyRequest, resetPrivacyMemory } from "./records";
@@ -40,7 +40,17 @@ describe("the privacy notice, on the server", () => {
     expect(await res.json()).toMatchObject({ code: "privacy_notice" });
   });
 
-  it("refuses an older version, an acceptance taken back, and another member's acceptance", async () => {
+  it("asks once: an earlier acceptance still counts, and the change is told without stopping anyone", async () => {
+    expect((await post({ noticeVersion: PRIVACY_NOTICE_VERSION, seen: true })).status).toBe(409);
+    expect(await status()).toBe(428);
+    await agree(ME, { noticeVersion: PRIVACY_NOTICE_ACCEPTED_FROM });
+    expect(await status()).toBe(200);
+    expect(await (await readConsent()).json()).toMatchObject({ current: true, told: false });
+    expect((await post({ noticeVersion: PRIVACY_NOTICE_VERSION, seen: true })).status).toBe(200);
+    expect(await (await readConsent()).json()).toMatchObject({ current: true, told: true });
+  });
+
+  it("refuses a version that no longer counts, an acceptance taken back, and another member's acceptance", async () => {
     await agree(ME, { noticeVersion: "2020-01-01" });
     await agree(OTHER);
     expect(await status()).toBe(428);

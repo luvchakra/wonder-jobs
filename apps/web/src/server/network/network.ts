@@ -12,7 +12,7 @@
  */
 import { DEFAULT_TIERS, basicProfile, NET_STATUSES, cleanProfile, matchesSearch, mayOpen, pairKey, suggestionReason, suggestionScore, viewOf, type MemberView, type NetExperience, type NetworkProfile, type NetworkProfileInput, type Relation, type Standing } from "@/domain/network/network";
 import type { CareerDNA } from "@/domain/career/types";
-import { PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { NETWORK_NOTICE_VERSION } from "@/content/privacy";
 import type { Capability } from "@/domain/automation/policy";
 import { newId } from "@/lib/ids";
 import type { Session } from "../auth";
@@ -22,7 +22,7 @@ import { HiringError } from "../hiring";
 import { blockPerson, fileReport, hiddenFrom } from "../modules/safety";
 import { capabilityDecision } from "../modules/responses";
 import { tellLater } from "../notifications/later";
-import { consentHistory, isErased } from "../privacy/records";
+import { consentHistory, isErased, toldOf, type ConsentRecord } from "../privacy/records";
 import { stateStore } from "../state";
 import { touchTenant } from "../supabase";
 import { routeFailed } from "../platform/crash";
@@ -116,7 +116,8 @@ const dnaIn = (doc: unknown) => (doc as { state?: { dna?: CareerDNA } } | undefi
 /**
  * The member's row, made from their basics if they have none (owner, 2026-12-26: "added to the network by default with
  * the basic information you have"), or undefined for someone who left: they are never added again unless they rejoin.
- * Called only for a member who has accepted the privacy notice in force, which says so.
+ * Someone who agreed to a notice from before this, and hasn't yet been told, can use the network but strangers can't find
+ * or open them until they have been (`listMember`).
  */
 export async function ensureMember(s: Session, career?: unknown): Promise<ProfileRow | undefined> {
   const t = s.tenantId;
@@ -124,8 +125,7 @@ export async function ensureMember(s: Session, career?: unknown): Promise<Profil
   if (had) return had;
   const [left, erased, history, doc] = await Promise.all([hasLeft(t), isErased(t), consentHistory(t), career === undefined ? stateStore.get(t, "wj.career").then((d) => d?.state) : career]);
   if (left || erased) return undefined;
-  const minor = history.some((c) => c.purpose === "guardian_consent" && c.granted && c.noticeVersion === PRIVACY_NOTICE_VERSION);
-  const p = basicProfile(dnaIn(doc), s.name, minor);
+  const p = basicProfile(dnaIn(doc), s.name, isMinor(history) || !toldOf(history, NETWORK_NOTICE_VERSION));
   await touchTenant(t);
   const at = now();
   const row: ProfileRow = { tenant_id: t, public_id: newId("np"), name: p.name, headline: p.headline, location: p.location, about: p.about, skills: p.skills, experience: p.experience, education: p.education, tiers: p.tiers, find_by: p.findBy, requests_from: p.requestsFrom, statuses: p.statuses, share_updates: p.shareUpdates, has_photo: await hasPhoto(t), auto: true, created_at: at, updated_at: at };
@@ -139,6 +139,19 @@ export async function ensureMember(s: Session, career?: unknown): Promise<Profil
   }
   await recordServerAudit(t, { actionId: `network.profile:${row.public_id}`, actionType: "network.profile", event: "JOINED_BY_DEFAULT" });
   return row;
+}
+
+/** 16 or 17: a parent or guardian's agreement went with their latest acceptance of the notice. */
+function isMinor(history: ConsentRecord[]): boolean {
+  const agreed = history.find((c) => c.purpose === "privacy_notice" && c.granted)?.noticeVersion;
+  return history.some((c) => c.purpose === "guardian_consent" && c.granted && (!agreed || c.noticeVersion === agreed));
+}
+
+/** The member has just been told that everyone is on the network: a default profile becomes findable, except under 18. */
+export async function listMember(s: Session): Promise<void> {
+  const r = await ensureMember(s);
+  if (!r?.auto || r.find_by === "everyone" || isMinor(await consentHistory(s.tenantId))) return;
+  await profiles().update({ tenant_id: s.tenantId, auto: true }, { find_by: "everyone", requests_from: "everyone", updated_at: now() });
 }
 
 /** Their Career Profile was saved: a profile made by default follows it, until the member saves their own. Never throws. */

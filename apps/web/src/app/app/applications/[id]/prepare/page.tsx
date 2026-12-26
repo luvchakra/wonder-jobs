@@ -56,7 +56,6 @@ export default function PrepareApplicationPage({ params }: { params: Promise<{ i
   const [tab, setTab] = useState<Tab>("resume");
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<{ message: string; provider: string; type: ArtifactType } | null>(null);
-  const [approved, setApproved] = useState(false);
   // The résumé already in the system (the one Apply would attach first): offered, preselected, instead of "No resume yet".
   const savedResumes = useCareerStore((s) => s.savedResumes);
   const accountBase = useCareerStore((s) => s.baseResume);
@@ -137,7 +136,10 @@ export default function PrepareApplicationPage({ params }: { params: Promise<{ i
   const missingInfo = missingProfileFields(buildApplicationProfile(dna)).filter((m) => m !== "Email");
   const generating = (Object.keys(busy) as ArtifactType[]).find((t) => busy[t]);
   const providerName = aiConfig.activeProvider === "wonderjobs" ? "WonderWorks AI" : aiConfig.activeModel;
+  // Either button on Review is the candidate's approval of what it lists; the line above them says so.
+  const reviewed = () => track("application_reviewed", { applicationId: app.id });
   const finish = () => {
+    reviewed();
     track("external_handoff_started", { applicationId: app.id });
     setStatus(app.id, "ready_for_review", { type: "prepared", title: "Application prepared", detail: "Reviewed and approved by you" });
     setNextAction(app.id, "Submit on the employer's site, then mark as submitted");
@@ -277,16 +279,7 @@ export default function PrepareApplicationPage({ params }: { params: Promise<{ i
                     );
                   })}
                 </ul>
-                <label className="mt-4 flex items-start gap-3 rounded-[12px] bg-surface-2 p-3 text-[13px] text-ink-2">
-                  <input
-                    type="checkbox"
-                    checked={approved}
-                    onChange={(e) => {
-                      setApproved(e.target.checked);
-                      if (e.target.checked) track("application_reviewed", { applicationId: app.id });
-                    }} className="mt-0.5 size-4 accent-brand-500" />
-                  I&apos;ve reviewed these materials. They&apos;re accurate and I&apos;m happy to use them for this application.
-                </label>
+                <p className="mt-4 rounded-[12px] bg-surface-2 p-3 text-[13px] text-ink-2">Check these first. By continuing, you confirm they&apos;re accurate and you&apos;re happy to use them for this application.</p>
                 <p className="mt-3 text-[12px] text-ink-4">You submit on {job.company}&apos;s site, then mark it submitted — unless Submit for me is on, when Wonder&apos;s helper submits.</p>
               </div>
             )}
@@ -303,10 +296,10 @@ export default function PrepareApplicationPage({ params }: { params: Promise<{ i
               </Button>
             ) : (
               <>
-                <Button size="lg" variant="outline" href={`/app/jobs/${job.id}/apply`} disabled={!approved || !(hasResumeDraft || useOnFile)}>
+                <Button size="lg" variant="outline" href={`/app/jobs/${job.id}/apply`} onClick={reviewed} disabled={!(hasResumeDraft || useOnFile)}>
                   Apply with Wonder
                 </Button>
-                <Button size="lg" onClick={finish} disabled={!approved || !allReady} iconRight={<ExternalLink className="size-4" aria-hidden />}>
+                <Button size="lg" onClick={finish} disabled={!allReady} iconRight={<ExternalLink className="size-4" aria-hidden />}>
                   Continue to Employer
                 </Button>
               </>

@@ -44,6 +44,8 @@ describe("the rules (domain/network)", () => {
   });
 });
 
+const told = (id: string, noticeVersion: string = PRIVACY_NOTICE_VERSION) => recordConsent(id, { purpose: "privacy_notice", noticeVersion, granted: true });
+
 describe("network profiles", () => {
   it("someone who left can't browse, and leaving removes the profile", async () => {
     const ashaId = await join(asha, "Asha Rao");
@@ -61,6 +63,7 @@ describe("network profiles", () => {
 
   it("everyone is on it by default with their basics only, following the Career Profile until they save their own", async () => {
     await stateStore.put("u-kunal", "wj.career", career());
+    await told("u-kunal");
     const ashaId = await join(asha, "Asha Rao");
     expect((await N.people(kunal, "asha")).people.map((p) => p.id)).toEqual([ashaId]);
     const mine = (await N.myProfile(kunal))!;
@@ -87,14 +90,38 @@ describe("network profiles", () => {
 
   it("uses the account's name when there is no Career Profile, and shows nobody without a name", async () => {
     await join(asha, "Asha Rao");
+    await told("u-rahul");
+    await told("u-vik");
     await N.myProfile({ ...rahul, name: "Rahul Sen" });
     await N.myProfile(vik);
     expect((await N.people(asha, "")).people.map((p) => p.name)).toEqual(["Rahul Sen"]);
   });
 
+  it("someone who agreed before this was the rule can use the network, but strangers find them only once told", async () => {
+    await join(asha, "Asha Rao");
+    await told("u-rahul", "2026-12-25");
+    const me = { ...rahul, name: "Rahul Sen" };
+    const mine = (await N.myProfile(me))!;
+    expect(mine).toMatchObject({ auto: true, findBy: "connections" });
+    expect((await N.people(asha, "rahul")).people).toEqual([]);
+    await expect(N.viewMember(asha, mine.publicId)).rejects.toThrow(/isn't on the network/);
+    await recordConsent("u-rahul", { purpose: "privacy_notice_seen", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
+    await N.listMember(me);
+    expect((await N.people(asha, "rahul")).people.map((p) => p.id)).toEqual([mine.publicId]);
+    // Someone who left, or set their own choice, isn't touched by being told.
+    await join(rahul, "Rahul Sen", { findBy: "link" });
+    await N.listMember(me);
+    expect(await N.myProfile(rahul)).toMatchObject({ findBy: "link" });
+    await N.leaveNetwork(rahul);
+    await N.listMember(me);
+    expect(await N.myProfile(rahul)).toBeNull();
+  });
+
   it("someone under 18 isn't suggested, searchable or openable by strangers until they choose; a deleted account isn't added", async () => {
     await join(asha, "Asha Rao");
     await recordConsent("u-rahul", { purpose: "guardian_consent", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
+    await told("u-rahul");
+    await N.listMember({ ...rahul, name: "Rahul Sen" });
     const young = (await N.myProfile({ ...rahul, name: "Rahul Sen" }))!;
     expect(young).toMatchObject({ findBy: "connections", requestsFrom: "second" });
     expect((await N.people(asha, "rahul")).people).toEqual([]);
