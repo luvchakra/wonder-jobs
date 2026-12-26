@@ -5,7 +5,8 @@
  * public._wonderjobs_migrations. One missing fails the build, so the version already live stays live, and the log names
  * the file. Run the migration, record its name, then redeploy.
  *
- * Anywhere else (CI, previews, a laptop) it does nothing. If the database can't be asked, it says so and lets the build
+ * The test site's build (the `test` branch) asks the test database the same, so a release stops there first
+ * (docs/RELEASES.md). Anywhere else (CI, other previews, a laptop) it does nothing. If the database can't be asked, it says so and lets the build
  * go on: an unreadable database must not block a fix.
  */
 import fs from "node:fs";
@@ -19,7 +20,8 @@ export const missingMigrations = (files, recorded) => files.filter((f) => !recor
 
 /** What to do: `{ ok, message }`. `ok: false` stops the release. */
 export async function checkLiveMigrations({ env, files, fetcher = fetch }) {
-  if (env.VERCEL_ENV !== "production") return { ok: true, message: "not a production build, nothing to check" };
+  const database = env.VERCEL_ENV === "production" ? "live" : env.VERCEL_ENV === "preview" && env.VERCEL_GIT_COMMIT_REF === "test" ? "test" : null;
+  if (!database) return { ok: true, message: "not a build of the live or the test site, nothing to check" };
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { ok: true, message: "WARNING: no database settings in this build, so its migrations weren't checked" };
@@ -34,8 +36,8 @@ export async function checkLiveMigrations({ env, files, fetcher = fetch }) {
     return { ok: true, message: `WARNING: migrations weren't checked (${e instanceof Error ? e.message : "unknown"})` };
   }
   const missing = missingMigrations(files, recorded);
-  if (!missing.length) return { ok: true, message: `all ${files.length} migrations are on the live database` };
-  return { ok: false, message: `STOPPED: this release needs database changes that haven't been run on the live database: ${missing.join(", ")}. Run them, add their names to public._wonderjobs_migrations, then redeploy.` };
+  if (!missing.length) return { ok: true, message: `all ${files.length} migrations are on the ${database} database` };
+  return { ok: false, message: `STOPPED: this release needs database changes that haven't been run on the ${database} database: ${missing.join(", ")}. Run them, add their names to public._wonderjobs_migrations, then redeploy.` };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

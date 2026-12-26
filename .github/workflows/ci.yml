@@ -219,3 +219,43 @@ jobs:
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | .key] | join(", ")')
           if [ -n "$bad" ]; then echo "Did not pass: $bad"; exit 1; fi
+
+  # Stage 1 of the release pipeline (docs/RELEASES.md): the pull request's change request on the WonderApps portal shows
+  # these checks. Reporting never blocks a merge. Forks get no identity token, so they don't report.
+  report-start:
+    name: Report the start
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node scripts/release.mjs checks running
+        continue-on-error: true
+        env:
+          MIGRATIONS_DIR: apps/web/supabase/migrations
+
+  report:
+    name: Report the result
+    needs: [report-start, changes, lint, typecheck, test, build, audit]
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node scripts/release.mjs checks finished
+        continue-on-error: true
+        env:
+          MIGRATIONS_DIR: apps/web/supabase/migrations
+          NEEDS: ${{ toJSON(needs) }}

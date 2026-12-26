@@ -5,6 +5,8 @@ name: E2E nightly
 #   nightly   03:00 IST on main, against a fresh production build of that commit.
 #   manual    Actions → E2E nightly → Run workflow. Pick the branch; optionally list spec files
 #             (e.g. "e2e/auth.spec.ts e2e/jobs-apply.spec.ts") to run only those.
+#   release   release.yml calls it for every new version of main (docs/RELEASES.md): the local and signed-in parts only.
+#             There a test that passes on its second try lets the version through; the nightly still reports it.
 #
 # Three parts, in parallel (measured 2026-10-15: the whole suite is ~11 min of test time on 2 workers,
 # far under the ~30 min that would justify splitting it further by time):
@@ -33,12 +35,18 @@ on:
         description: "Also check the live site (creates and deletes test accounts in the LIVE database: ask the owner first)"
         type: boolean
         default: false
+  workflow_call:
+    inputs:
+      release:
+        description: "The commit being released"
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-nightly-${{ github.ref }}
+  group: e2e-nightly-${{ inputs.release || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -78,6 +86,8 @@ jobs:
             budget_ms: 1800000
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -187,13 +197,13 @@ jobs:
       - name: Verdict
         if: always() && steps.plan.outputs.run == 'true'
         working-directory: apps/web
-        run: node e2e/summary.mjs e2e-results.json --verdict
+        run: node e2e/summary.mjs e2e-results.json --verdict ${{ inputs.release && '--allow-flaky' || '' }}
 
   # axe-core over the public pages and the app's main screens (WJ-075), against a build with no Supabase and the
   # sample postings. A serious violation, or a page that couldn't be checked, fails the night.
   a11y:
     name: Accessibility
-    if: inputs.specs == ''
+    if: inputs.specs == '' && !inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -215,7 +225,7 @@ jobs:
   # already open, with the run link.
   alert:
     name: Alert on failure
-    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    if: always() && !inputs.release && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     needs: [e2e, a11y]
     runs-on: ubuntu-latest
     timeout-minutes: 5

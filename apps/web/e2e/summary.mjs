@@ -5,6 +5,7 @@
  *
  *   node e2e/summary.mjs e2e-results.json             Markdown summary on stdout (CI step summary)
  *   node e2e/summary.mjs e2e-results.json --verdict   exits 1 if anything failed, was flaky, or didn't run
+ *                                                      (with --allow-flaky: a pass on retry is let through, for a release)
  *
  * Buckets:
  *   passed   passed on the first attempt
@@ -15,8 +16,9 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 
-const [file = "e2e-results.json", flag] = process.argv.slice(2);
-const verdict = flag === "--verdict";
+const [file = "e2e-results.json", ...flags] = process.argv.slice(2);
+const verdict = flags.includes("--verdict");
+const allowFlaky = flags.includes("--allow-flaky");
 
 if (!existsSync(file)) {
   const msg = `No Playwright report at ${file}: the run ended before any test reported (build or server start failed?).`;
@@ -55,7 +57,7 @@ for (const suite of report.suites ?? []) walk(suite);
 const plain = (text) => text.replace(/\u001b\[[0-9;]*m/g, "");
 // "Timed out waiting …s for the test suite to run" is the run's time budget running out.
 const runErrors = (report.errors ?? []).map((e) => plain((e.message ?? String(e)).split("\n")[0]));
-const bad = buckets.failed.length + buckets.flaky.length + buckets["not run"].length + runErrors.length;
+const bad = buckets.failed.length + (allowFlaky ? 0 : buckets.flaky.length) + buckets["not run"].length + runErrors.length;
 
 if (verdict) {
   const counts = Object.entries(buckets).map(([k, v]) => `${v.length} ${k}`).join(", ");
