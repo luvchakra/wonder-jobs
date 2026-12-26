@@ -5,8 +5,8 @@ name: E2E nightly
 #   nightly   03:00 IST on main, against a fresh production build of that commit.
 #   manual    Actions → E2E nightly → Run workflow. Pick the branch; optionally list spec files
 #             (e.g. "e2e/auth.spec.ts e2e/jobs-apply.spec.ts") to run only those.
-#   release   release.yml calls it for every new version of main (docs/RELEASES.md): the local and signed-in parts only.
-#             There a test that passes on its second try lets the version through; the nightly still reports it.
+#   release   release.yml or release-tests.yml calls it for a new version of main when the owner has switched the automatic
+#             tests on (docs/RELEASES.md): the local and signed-in parts only. There a test that passes on its second try lets the version through; the nightly still reports it.
 #
 # Three parts, in parallel (measured 2026-10-15: the whole suite is ~11 min of test time on 2 workers,
 # far under the ~30 min that would justify splitting it further by time):
@@ -41,10 +41,6 @@ on:
         description: "The commit being released"
         type: string
         required: true
-      alert:
-        description: "Open an issue when it fails (the release itself doesn't wait for it)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -229,7 +225,7 @@ jobs:
   # already open, with the run link.
   alert:
     name: Alert on failure
-    if: always() && (!inputs.release || inputs.alert) && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    if: always() && !inputs.release && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     needs: [e2e, a11y]
     runs-on: ubuntu-latest
     timeout-minutes: 5
