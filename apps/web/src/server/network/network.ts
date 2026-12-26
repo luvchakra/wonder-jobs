@@ -114,6 +114,15 @@ export async function myProfile(s: Session): Promise<NetworkProfile | null> {
 const dnaIn = (doc: unknown) => (doc as { state?: { dna?: CareerDNA } } | undefined)?.state?.dna;
 
 /**
+ * Their basics, without a name that is only the start of their email: accounts made from an emailed link were once given
+ * that as a name, and an email never shows on the network. They show as "Member" until they add a name.
+ */
+function basicsOf(s: Session, doc: unknown, hidden: boolean): NetworkProfileInput {
+  const p = basicProfile(dnaIn(doc), s.name, hidden);
+  return p.name && p.name.toLowerCase() === s.email?.split("@")[0].toLowerCase() ? { ...p, name: "" } : p;
+}
+
+/**
  * The member's row, made from their basics if they have none (owner, 2026-12-26: "added to the network by default with
  * the basic information you have"), or undefined for someone who left: they are never added again unless they rejoin.
  * Someone who agreed to a notice from before this, and hasn't yet been told, can use the network but strangers can't find
@@ -125,7 +134,7 @@ export async function ensureMember(s: Session, career?: unknown): Promise<Profil
   if (had) return had;
   const [left, erased, history, doc] = await Promise.all([hasLeft(t), isErased(t), consentHistory(t), career === undefined ? stateStore.get(t, "wj.career").then((d) => d?.state) : career]);
   if (left || erased) return undefined;
-  const p = basicProfile(dnaIn(doc), s.name, isMinor(history) || !toldOf(history, NETWORK_NOTICE_VERSION));
+  const p = basicsOf(s, doc, isMinor(history) || !toldOf(history, NETWORK_NOTICE_VERSION));
   await touchTenant(t);
   const at = now();
   const row: ProfileRow = { tenant_id: t, public_id: newId("np"), name: p.name, headline: p.headline, location: p.location, about: p.about, skills: p.skills, experience: p.experience, education: p.education, tiers: p.tiers, find_by: p.findBy, requests_from: p.requestsFrom, statuses: p.statuses, share_updates: p.shareUpdates, has_photo: await hasPhoto(t), auto: true, created_at: at, updated_at: at };
@@ -159,7 +168,7 @@ export async function followCareer(s: Session, career: unknown): Promise<void> {
   try {
     const r = await ensureMember(s, career);
     if (!r?.auto) return;
-    const p = basicProfile(dnaIn(career), s.name, false);
+    const p = basicsOf(s, career, false);
     const next = { name: p.name, headline: p.headline, location: p.location, skills: p.skills };
     if (sameJson(next, { name: r.name, headline: r.headline, location: r.location, skills: r.skills ?? [] })) return;
     // Only while it is still the default one: a profile the member just saved, or left, is never written over.

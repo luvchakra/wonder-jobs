@@ -89,7 +89,7 @@ export function SignInEmailCard() {
       >
         {sentTo ? (
           <p role="status" className="text-[13.5px] text-ink-2">
-            We sent one link to <span className="font-medium text-ink">{email}</span> and one to <span className="font-medium text-ink">{sentTo}</span>. Open both within an hour, in this browser. Until then, nothing changes.
+            We sent one link to <span className="font-medium text-ink">{email}</span> and one to <span className="font-medium text-ink">{sentTo}</span>. Open both within an hour. Until then, nothing changes.
           </p>
         ) : (
           <form id="change-email" onSubmit={submit} className="space-y-3">
