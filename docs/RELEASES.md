@@ -47,6 +47,10 @@ Add first, remove in a later release, so the version before keeps working. Befor
 **and** the test database and add its name to `public._wonderjobs_migrations` in both. Each build asks its own database
 (`apps/web/scripts/check-live-migrations.mjs`) and stops when a name is missing.
 
+**A migration that can lose stored data needs the owner's yes first**, before it is merged and before it is run on the live
+database: dropping, truncating, deleting, renaming, or changing a type. There are no backups. A release's own hold comes
+too late for this, because the migration has already been run by then. Migrations that only add things need no answer.
+
 ## The test site
 
 `release-test-site.yml` writes the `test` branch, which Vercel builds for the test site: a commit with exactly the version's files
