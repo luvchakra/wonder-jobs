@@ -193,7 +193,7 @@ export default function PrivacyPage() {
         {
           id: "changes",
           title: "Changes to this notice",
-          body: <p>Each version has a number (above). When we change it materially, signed-in users are asked to review and accept the new version before continuing, and the acceptance is recorded.</p>,
+          body: <p>Each version has a number (above). You agree to it once, when you first sign in, and that is recorded. When we change it materially, we tell you in the app what changed. We ask you to agree again only when a change needs your consent.</p>,
         },
       ]}
     />

@@ -142,9 +142,9 @@ export function networkProfileFrom(dna: CareerDNA): Pick<NetworkProfileInput, "n
 /**
  * What a member starts with on the network, without being asked (owner, 2026-12-26): name, headline, place and skills
  * (and their photo, if they have one). About, experience and education wait for the member to add them. The place is
- * the city part of what they wrote, never a street. Someone under 18 isn't suggested or searchable until they choose.
+ * the city part of what they wrote, never a street. `hidden`: strangers can't find or open them (under 18 until they choose, or not yet told they are on the network).
  */
-export function basicProfile(dna: CareerDNA | undefined, accountName: string | undefined, minor: boolean): NetworkProfileInput {
+export function basicProfile(dna: CareerDNA | undefined, accountName: string | undefined, hidden: boolean): NetworkProfileInput {
   const p = dna ? networkProfileFrom(dna) : undefined;
   return {
     name: p?.name || clip(accountName, 80),
@@ -155,8 +155,8 @@ export function basicProfile(dna: CareerDNA | undefined, accountName: string | u
     experience: [],
     education: [],
     tiers: DEFAULT_TIERS,
-    findBy: minor ? "connections" : "everyone",
-    requestsFrom: minor ? "second" : "everyone",
+    findBy: hidden ? "connections" : "everyone",
+    requestsFrom: hidden ? "second" : "everyone",
     statuses: [],
     shareUpdates: true,
   };

@@ -3,8 +3,24 @@
  * (consent records, retention purge). One source, so what the notice says is what the code does.
  */
 
-/** Bump when the privacy notice changes materially; signed-in candidates are asked to review it again. */
+/**
+ * Bump when the privacy notice changes materially. Members agree once, when they first sign in (owner, 2026-12-26:
+ * "reduce the number of acceptance prompts"): a new version is told to them in a small card (`PRIVACY_NOTICE_CHANGE`)
+ * that doesn't stop them.
+ */
 export const PRIVACY_NOTICE_VERSION = "2026-12-26";
+
+/** What the version above changed, in one line, for members who agreed to an earlier one. Rewrite it with every bump. */
+export const PRIVACY_NOTICE_CHANGE = "Everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
+
+/**
+ * The oldest version whose acceptance still counts. Raise it, to the new version, only when a change needs everyone's
+ * agreement again (a new purpose the law asks consent for): that stops every member until they agree.
+ */
+export const PRIVACY_NOTICE_ACCEPTED_FROM = "2026-10-02";
+
+/** The first version saying every member is on the Network: nobody is findable there before they were told. */
+export const NETWORK_NOTICE_VERSION = "2026-12-26";
 
 /** The candidate types this exact phrase to delete their account; a stray click or a forged request can't. */
 export const ERASE_PHRASE = "DELETE MY ACCOUNT";
