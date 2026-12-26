@@ -72,7 +72,10 @@ test.describe("My portfolio", () => {
         await expect.poll(async () => (draft = (await (await page.request.get("/api/portfolio")).json()).draft).slug, { timeout: 30_000 }).not.toBe("");
         const long = "Two of us rebuilt it with the shop owners who use it, one screen at a time, and kept what they asked for. ";
         const work = ["Checkout redesign", "Refund tracker", "Receipt printer kit"].map((title, n) => ({ id: `w${n}`, title, detail: long.repeat(n + 1), url: n ? "https://example.com/work" : "", image: "" }));
-        const saved = await page.request.put("/api/portfolio", { data: { draft: { ...draft, tagline: "I make paying for things feel like nothing happened at all.", work, achievements: [{ id: "a1", title: "Raised checkout success by 32% across 1,200 merchants", detail: "", url: "", image: "" }] } } });
+        // A new account's Career Profile holds only a name and a headline, so the page's sections are written here.
+        const about = long.repeat(5).trim();
+        const offers = ["Design reviews", "Checkout audits"].map((title, n) => ({ id: `o${n}`, title, detail: long.trim(), url: "", image: "" }));
+        const saved = await page.request.put("/api/portfolio", { data: { draft: { ...draft, about, offers, tagline: "I make paying for things feel like nothing happened at all.", work, achievements: [{ id: "a1", title: "Raised checkout success by 32% across 1,200 merchants", detail: "", url: "", image: "" }] } } });
         expect(saved.status(), await saved.text()).toBe(200);
         // Short enough that a sidebar doesn't fit and has to scroll.
         await page.setViewportSize({ width: 1440, height: 640 });
