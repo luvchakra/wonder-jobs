@@ -1,9 +1,0 @@
-import { iconImage } from "@/server/brandMark";
-
-export const size = { width: 180, height: 180 };
-export const contentType = "image/png";
-
-/** iOS home-screen icon: the mark on white, as in the logo artwork. No transparency — iOS applies its own rounded-square mask. */
-export default function AppleIcon() {
-  return iconImage(180, 128);
-}
