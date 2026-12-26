@@ -3,13 +3,14 @@ import { MarketingNav } from "@/components/landing/MarketingNav";
 import { ParallaxHero } from "@/components/landing/ParallaxHero";
 import { AgentSection, FinalCTA, JourneySection, MarketingFooter, SourceLogoStrip } from "@/components/landing/Sections";
 import { ContactSection } from "@/components/landing/Showcase";
+import { CareerSection, LearnSection, PeopleSection } from "@/components/landing/Everything";
 import { KindsSection } from "@/components/landing/Kinds";
 import { PricingSection } from "@/components/landing/Pricing";
 import type { PaidPlanId, PlansConfig } from "@/domain/billing/plans";
 
 /**
  * The full landing page, kept as a backup (owner, 2026-11-07: "keep the current landing page as backup that i can
- * activate later"): what WonderWorks is, the eight kinds, how a search becomes an application, the price, the contact
+ * activate later"): what WonderWorks is, what you can do with it (learn, meet people, find work), the kinds, how a search becomes an application, the price, the contact
  * form. Shown at / when Admin → Settings → App menus → Landing page is set to Full (server/marketing/landing.ts). The
  * page (app/page.tsx, a server component) reads the plans and passes them in, so this file never imports server code.
  */
@@ -23,6 +24,9 @@ export function FullLanding({ plans, gift = null, freeUntil = null, featured = "
       <main id="main">
         <AccountDeletedNote />
         <ParallaxHero />
+        <LearnSection />
+        <PeopleSection />
+        <CareerSection />
         <SourceLogoStrip />
         <KindsSection />
         <AgentSection />

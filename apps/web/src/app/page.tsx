@@ -8,7 +8,7 @@ import { freeUntilDay, launchGiftLine } from "@/domain/billing/plans";
 
 const META: Metadata = {
   title: "WonderWorks — Your next opportunity is out there. Wonder finds it.",
-  description: "WonderWorks quietly looks for what you need — work, learning, people, help and things — so your time goes to what matters.",
+  description: "Free courses with certificates, real jobs, internships and scholarships, communities, events and co-founders, in one account.",
 };
 export const generateMetadata = () => brandMetadata(META);
 

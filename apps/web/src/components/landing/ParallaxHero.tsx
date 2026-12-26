@@ -79,7 +79,7 @@ export function ParallaxHero() {
             <span className="wj-gradient-text">Wonder finds it.</span>
           </h1>
           <p className="wj-hero-in mt-6 max-w-lg text-[17px] leading-relaxed text-ink-2" style={{ "--wj-i": 2 } as CSSProperties}>
-            Jobs, internships, teaching, a pro to hire, a counsellor, a co-founder, something to do, something to buy. Tell Wonder what you need — or upload your CV — and real listings are on screen in a minute, the source named on each. For jobs, Apply with Wonder fills the employer&apos;s form; you review and submit.
+            Free courses with certificates. Real jobs, internships and scholarships, with the source named on each. People to learn with, communities to join and someone to build with. One account for all of it, on your phone or your computer.
           </p>
           <div className="wj-hero-in mt-8 flex flex-wrap items-center gap-3" style={{ "--wj-i": 3 } as CSSProperties}>
             <Button href="/sign-up" size="xl" className="rounded-full" iconRight={<ArrowRight className="size-4" aria-hidden />}>
@@ -87,7 +87,7 @@ export function ParallaxHero() {
             </Button>
           </div>
           <ul className="wj-hero-in mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-ink-3" aria-label="Good to know" style={{ "--wj-i": 4 } as CSSProperties}>
-            {["Free, no card", "Starts from your CV", "Submits only if you switch it on"].map((t) => (
+            {["Free, no card", "Works on your phone", "You choose what others see"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="size-3.5 text-brand-500" aria-hidden /> {t}
               </li>
@@ -103,12 +103,6 @@ export function ParallaxHero() {
           <p className="wj-handwritten absolute left-0 top-0 rotate-[-8deg] text-[22px] text-ink" data-parallax={FACTORS.copy}>
             A better you is a few steps away.
           </p>
-          <ul className="absolute right-0 top-2 space-y-1 text-right text-[12px] text-ink-3" data-parallax={FACTORS.copy}>
-            <li>More opportunities</li>
-            <li>More clarity</li>
-            <li>More control</li>
-            <li className="font-semibold text-ink">A brighter you</li>
-          </ul>
           <p className="absolute -bottom-6 left-6 text-[11px] text-ink-4">Illustration · sample data</p>
           {/* Floating product UI — three layers at different depths so the scene reads in 3D on scroll. */}
           <div data-parallax={FACTORS.pill} className="absolute left-10 top-14 z-10 w-[330px] will-change-transform">
@@ -180,7 +174,7 @@ function ParallaxBinder() {
 export function FloatingDashboardCard({ className }: { className?: string }) {
   return (
     <div className={cn("wj-glass rounded-[22px] p-5 shadow-lg", className)} aria-label="Preview of the WonderWorks dashboard">
-      <p className="text-[12px] text-ink-2">Good morning, Alex 👋</p>
+      <p className="text-[12px] text-ink-2">Good morning 👋</p>
       <p className="mt-1 text-[22px] font-semibold leading-tight tracking-tight text-ink">
         Wonder found <span className="wj-gradient-text">7 things</span> worth your attention.
       </p>

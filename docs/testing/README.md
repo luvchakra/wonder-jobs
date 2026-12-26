@@ -11,6 +11,7 @@ flaky. The slow, browser-driven suite runs every night instead. Timings come fro
 | Pull request, docs/Markdown only | Nothing (`CI` reports passed) | ~15 s | Yes, `CI` |
 | Push to `main` (a merge) | The whole lint, every unit test, Typecheck, Build, audit; saves the caches PRs restore | ~1 min | No (already merged) |
 | Nightly, 03:00 IST, on `main` | The whole Playwright suite (desktop Chromium + Pixel 7) in two parallel parts (below) | ~10 min | No, but a red nightly blocks other merges (below) |
+| Release, every new version of `main` | Every unit test, the nightly's `local` and `signed-in` parts, and the read-only checks in `apps/web/smoke` on the test site, the new version and the live site (`docs/RELEASES.md`) | ~10 min | No, but it decides whether the version goes live; the browser tests only when the owner switched that on |
 | By hand | Actions → **E2E nightly** → Run workflow: any branch, optionally only some spec files | depends | No |
 
 There is **no E2E on pull requests**. There is no secret scanner in this repository; GitHub's push
