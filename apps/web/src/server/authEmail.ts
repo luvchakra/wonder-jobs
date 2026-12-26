@@ -73,8 +73,8 @@ export interface AuthEmail {
   text: string;
 }
 
-/** "26 Dec, 12:46 PM IST": Supabase Auth sends one address at most one a minute, so no two subjects are the same. */
-const sentAt = (at = new Date()) => `${at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?[ap]m$/i, (m) => ` ${m.trim().toUpperCase()}`)} IST`;
+/** "26 Dec, 12:46:05 PM IST": Supabase Auth sends one address at most one a minute, and seconds tell apart those of two addresses read in one inbox. */
+const sentAt = (at = new Date()) => `${at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true }).replace(/\s?[ap]m$/i, (m) => ` ${m.trim().toUpperCase()}`)} IST`;
 
 function write(origin: string, to: string, w: Words, link: string | null, code?: string): AuthEmail {
   const C = EMAIL_COLORS;

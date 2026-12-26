@@ -50,8 +50,8 @@ describe("authEmails", () => {
     try {
       for (const type of ["signup", "magiclink", "recovery", "invite", "email_change"]) {
         const subject = (at: string) => (vi.setSystemTime(new Date(at)), authEmails(asked(type, {}, { new_email: "new@example.com" }), SITE)![0].subject);
-        expect(subject("2026-12-26T07:16:59Z")).toMatch(/WonderWorks.* \(26 Dec, 12:46 PM IST\)$/);
-        expect(new Set(["2026-12-26T07:16:59Z", "2026-12-26T07:17:59Z", "2026-12-26T19:16:59Z", "2026-12-27T07:16:59Z"].map(subject)).size, type).toBe(4);
+        expect(subject("2026-12-26T07:16:59Z")).toMatch(/WonderWorks.* \(26 Dec, 12:46:59 PM IST\)$/);
+        expect(new Set(["2026-12-26T07:16:59Z", "2026-12-26T07:16:58Z", "2026-12-26T19:16:59Z", "2026-12-27T07:16:59Z"].map(subject)).size, type).toBe(4);
       }
     } finally {
       vi.useRealTimers();
