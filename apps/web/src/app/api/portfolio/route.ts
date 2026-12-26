@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { hiringRoute } from "@/server/hiringRoute";
+import { previewAround } from "@/server/portfolio/around";
 import { myPortfolio, publishPortfolio, saveDraft, unpublishPortfolio } from "@/server/portfolio/portfolio";
 import { writePortfolio } from "@/server/portfolio/story";
 
@@ -9,7 +10,10 @@ export const dynamic = "force-dynamic";
 
 /** The caller's own portfolio: their choices, what it can be made from, and where it stands. */
 export async function GET(req: Request) {
-  return hiringRoute(req, (s) => myPortfolio(s));
+  return hiringRoute(req, async (s) => {
+    const [mine, around] = await Promise.all([myPortfolio(s), previewAround(s)]);
+    return { ...mine, around };
+  });
 }
 
 /** Keep the caller's choices (the server caps and cleans them). Never changes the live page. */

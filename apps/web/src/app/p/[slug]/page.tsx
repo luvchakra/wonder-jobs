@@ -11,8 +11,8 @@ import { authConfigured } from "@/lib/auth/config";
 import { viewerOf } from "@/server/portfolio/file";
 import { viewPortfolio } from "@/server/portfolio/portfolio";
 import { nameOf, talkFor, talkOn } from "@/server/portfolio/talk";
-import { topicsOf } from "@/domain/skills/courseCatalogue";
-import { coursesOpenTo, coursesOpenToAll } from "@/server/skillup/catalogue";
+import { coursesAround } from "@/server/portfolio/around";
+import { waysFor } from "@/domain/portfolio/ways";
 import { WonderStarMark, WonderStarWord } from "@/wonderworks/brand/Logo";
 import { brandName } from "@/domain/platform/brand";
 import { loadBrand } from "@/server/platform/brand";
@@ -62,8 +62,9 @@ export default async function PublicPortfolioPage({ params }: Props) {
   const mine = level === LEVEL.self;
   // Its courses open their public pages; its interests open Skill Up's topics, for visitors who have an account.
   const talking = talkOn(content);
-  const [talk, as, open, browsable] = await Promise.all([talking ? talkFor(slug, viewer) : { likes: 0, liked: false, comments: [] }, talking && viewer ? nameOf(viewer) : "", coursesOpenToAll().catch(() => null), viewer ? coursesOpenTo(viewer).catch(() => null) : null]);
-  const links = { courses: (open ?? []).map((c) => c.slug), topics: topicsOf(browsable ?? []).map((t) => t.id) };
+  const [talk, as, courses] = await Promise.all([talking ? talkFor(slug, viewer) : { likes: 0, liked: false, comments: [] }, talking && viewer ? nameOf(viewer) : "", coursesAround(viewer)]);
+  const links = { courses: courses.courses, topics: viewer ? courses.topics : [] };
+  const ways = waysFor(content, { level, signedIn: !!viewer, networkId, messages: view.messages, topics: courses.topics });
   return (
     <main id="main" className="min-h-dvh" style={{ background: bg }}>
       {/* The rest of the last sheet, in Save as PDF, in the page's own colour. */}
@@ -77,11 +78,7 @@ export default async function PublicPortfolioPage({ params }: Props) {
         links={links}
         photoSrc={`/p/${slug}/photo`}
         imageBase={`/p/${slug}/media`}
-        actions={
-          <>
-            {mine ? <Link href="/app/network/portfolio">Edit my portfolio</Link> : networkId ? <Link href={`/app/network/${encodeURIComponent(networkId)}`}>{level === LEVEL.connection ? "View network profile" : "Connect on WonderWorks"}</Link> : null}
-          </>
-        }
+        ways={ways}
       />
       </LivePortfolio>
       <footer className="px-6 pb-28 pt-5 text-[14px] print:hidden" style={{ background: bg, color: muted, borderTop: `1px solid ${line}` }}>

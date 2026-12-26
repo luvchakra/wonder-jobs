@@ -22,7 +22,7 @@ import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { ShareButton, type ShareBuild } from "@/wonderworks/listing/ShareButton";
 import { ContentTab } from "./ContentTab";
 import { DesignTab } from "./DesignTab";
-import { FOR, PreviewDialog } from "./PreviewDialog";
+import { asOf, FOR, leadsFor, PreviewDialog } from "./PreviewDialog";
 import { Scaled } from "./Scaled";
 import { SharingTab } from "./SharingTab";
 
@@ -124,6 +124,8 @@ export function PortfolioEditor() {
   const clean = useMemo(() => (draft && sources ? cleanDraft(draft, defaultDraft(sources)) : null), [draft, sources]);
   const content = useMemo(() => (clean && sources ? buildPortfolio(clean, sources) : null), [clean, sources]);
   const hash = useMemo(() => (clean && content ? portfolioHash(content, clean) : ""), [clean, content]);
+
+  const leads = useMemo(() => (content && clean && data ? leadsFor(content, asOf(clean.openTo), data.around) : undefined), [content, clean, data]);
 
   if (data === undefined) return <PageLoading />;
   if (!data || !draft || !sources || !content || !clean) return <EmptyState page icon={<IdCard className="size-6" aria-hidden />} title="Your portfolio couldn't be opened" body={error || "Try again in a moment."} action={{ label: "Back to My network", href: "/app/network" }} />;
@@ -309,7 +311,7 @@ export function PortfolioEditor() {
         }
         right={
           <div className="hidden lg:sticky lg:top-5 lg:block">
-            <Scaled content={content} at={1100} scroll="Your page so far. Press Preview to read it as a visitor" className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...shared} />
+            <Scaled content={content} at={1100} scroll="Your page so far. Press Preview to see it as a visitor" className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...leads} {...shared} />
             <div className="mt-3">{buttons()}</div>
           </div>
         }
@@ -335,7 +337,7 @@ export function PortfolioEditor() {
       >
         <p className={problem ? "text-[14px] text-danger-600" : "text-[14px] text-ink-2"}>{problem || `It goes live for ${FOR[clean.openTo]} at /p/${clean.slug}.`}</p>
       </Modal>
-      {previewing && <PreviewDialog content={content} draft={clean} live={same} problem={problem} busy={busy} onPublish={publish} onClose={() => setPreviewing(false)} {...shared} />}
+      {previewing && <PreviewDialog around={data.around} content={content} draft={clean} live={same} problem={problem} busy={busy} onPublish={publish} onClose={() => setPreviewing(false)} {...shared} />}
     </div>
   );
 }

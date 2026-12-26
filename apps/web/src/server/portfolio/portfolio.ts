@@ -298,32 +298,33 @@ export const myPicture = (s: Session, id: string) => picture(s.tenantId, id);
 
 /* ---- what others see ------------------------------------------------------------------------------------------------ */
 
-async function levelOf(owner: string, viewer: Session | null): Promise<ViewerLevel> {
-  if (!viewer) return LEVEL.public;
-  if (viewer.tenantId === owner) return LEVEL.self;
+async function levelOf(owner: string, viewer: Session | null): Promise<{ level: ViewerLevel; /** Their connection to the owner. */ connectionId?: string }> {
+  if (!viewer) return { level: LEVEL.public };
+  if (viewer.tenantId === owner) return { level: LEVEL.self };
   const [me, a, b] = await Promise.all([profiles().one({ tenant_id: viewer.tenantId }), conns().one({ requester: viewer.tenantId, recipient: owner, status: "connected" }), conns().one({ requester: owner, recipient: viewer.tenantId, status: "connected" })]);
-  if (!me) return LEVEL.public;
-  return a || b ? LEVEL.connection : LEVEL.network;
+  if (!me) return { level: LEVEL.public };
+  const c = a ?? b;
+  return c ? { level: LEVEL.connection, connectionId: c.id } : { level: LEVEL.network };
 }
 
 export type PortfolioView =
-  | { state: "open"; id: string; slug: string; content: PortfolioContent; level: ViewerLevel; openTo: OpenTo; indexable: boolean; /** Their network profile, when they offer Connect and it can be opened. */ networkId?: string }
+  | { state: "open"; id: string; slug: string; content: PortfolioContent; level: ViewerLevel; openTo: OpenTo; indexable: boolean; /** Their network profile, when they offer Connect and it can be opened. */ networkId?: string; /** This viewer's conversation with them, on the same terms. */ messages?: string }
   /** It exists, for people this viewer isn't (yet): says so, and names no one. */
   | { state: "closed"; openTo: OpenTo }
   | { state: "none" };
 
 /** The one door to a published page: who is asking decides what comes back, or nothing. */
-export async function open(slug: string, viewer: Session | null): Promise<{ row: PortfolioRow; content: PortfolioContent; level: ViewerLevel } | { closed: OpenTo } | null> {
+export async function open(slug: string, viewer: Session | null): Promise<{ row: PortfolioRow; content: PortfolioContent; level: ViewerLevel; connectionId?: string } | { closed: OpenTo } | null> {
   const row = SLUG.test(slug) ? await portfolios().one({ slug }).catch(() => undefined) : undefined;
   if (!row?.published) return null;
-  const level = await levelOf(row.tenant_id, viewer);
+  const { level, connectionId } = await levelOf(row.tenant_id, viewer);
   if (level === LEVEL.self) return { row, content: row.published, level };
   // Whether it was taken down, its owner is suspended, or the two blocked each other, must be known before anything is shown: a failure throws.
   if ((await hiddenListingIds(PORTFOLIO)).has(row.id)) return null;
   if (await suspensionOf(row.tenant_id)) return null;
   if (viewer && (await blockedBetween(NETWORK, viewer.tenantId, row.tenant_id))) return null;
   if (!maySee(row.open_to, level)) return { closed: row.open_to };
-  return { row, content: visibleTo(row.published, level), level };
+  return { row, content: visibleTo(row.published, level), level, ...(connectionId ? { connectionId } : {}) };
 }
 
 export async function viewPortfolio(slug: string, viewer: Session | null): Promise<PortfolioView> {
@@ -332,7 +333,7 @@ export async function viewPortfolio(slug: string, viewer: Session | null): Promi
   if ("closed" in o) return { state: "closed", openTo: o.closed };
   const net = o.content.connect && o.level !== LEVEL.self ? await profiles().one({ tenant_id: o.row.tenant_id }).catch(() => undefined) : undefined;
   const networkId = net && mayOpen(net.find_by, o.level === LEVEL.connection ? "connected" : "none") ? net.public_id : undefined;
-  return { state: "open", id: o.row.id, slug, content: o.content, level: o.level, openTo: o.row.open_to, indexable: o.row.indexable, ...(networkId ? { networkId } : {}) };
+  return { state: "open", id: o.row.id, slug, content: o.content, level: o.level, openTo: o.row.open_to, indexable: o.row.indexable, ...(networkId ? { networkId, ...(o.connectionId ? { messages: `/app/network/messages/${encodeURIComponent(o.connectionId)}` } : {}) } : {}) };
 }
 
 type SeenFile = { mime: string; bytes: Buffer };

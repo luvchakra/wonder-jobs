@@ -16,6 +16,7 @@ import { actOnConnection, blockMember, requestConnection, saveMyProfile } from "
 import { publishPost } from "@/server/network/social";
 import { listingPreview } from "@/server/network/preview";
 import { addPicture, erasePortfolio, exportPortfolio, myPicture, myPortfolio, portfolioOf, portfoliosOf, portfolioPicture, PORTFOLIO, publishPortfolio, saveDraft, unpublishPortfolio, viewPortfolio } from "./portfolio";
+import { previewAround } from "./around";
 
 let n = 0;
 let asha: Session, ravi: Session, meera: Session;
@@ -112,6 +113,13 @@ describe("who sees it", () => {
     expect(await ids(ravi)).not.toContain("education");
     await actOnConnection(asha, c.connectionId!, "accept");
     expect(await ids(ravi)).toContain("education");
+    // Their conversation is offered to the connection alone.
+    expect(await viewPortfolio("asha-rao", ravi)).toHaveProperty("messages", `/app/network/messages/${c.connectionId}`);
+    for (const v of [null, meera, asha]) expect(await viewPortfolio("asha-rao", v)).not.toHaveProperty("messages");
+    // The owner's preview leads to the same network profile, and to none for strangers once they can't find it.
+    expect((await previewAround(asha)).networkId).toEqual({ others: pub.networkId, connections: pub.networkId });
+    await net(asha, "Asha Rao", "connections");
+    expect((await previewAround(asha)).networkId).toEqual({ connections: pub.networkId });
 
     await publish(asha, { openTo: "connections" });
     expect(await viewPortfolio("asha-rao", null)).toEqual({ state: "closed", openTo: "connections" });
