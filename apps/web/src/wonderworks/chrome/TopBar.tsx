@@ -25,6 +25,7 @@ import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { LeaveNetwork } from "./LeaveNetwork";
 import { CreateButton } from "./CreateButton";
+import { FeedbackLink, feedbackHref } from "./FeedbackLink";
 import { NotificationBell } from "./NotificationBell";
 import { MessagesLink, NetworkBar } from "@/components/network/NetworkBell";
 import { useMediaQuery } from "@/lib/motion";
@@ -150,7 +151,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
               { id: "helper", href: "/extension", label: "Install browser helper", icon: Puzzle },
               { id: "help", href: "/help", label: "Get Help", icon: LifeBuoy },
               // About WonderWorks itself (owner, 2026-12-23); it carries the page they were on.
-              { id: "feedback", href: pathname.startsWith("/app/feedback") ? "/app/feedback" : `/app/feedback?from=${encodeURIComponent(pathname)}`, label: "Send feedback", icon: MessageSquarePlus },
+              { id: "feedback", href: feedbackHref(pathname), label: "Send feedback", icon: MessageSquarePlus },
             ],
             // The order and hidden items a platform admin set for everyone (Admin → Settings → App menus).
             menuConfig,
@@ -208,8 +209,9 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   if (place === "side") {
     if (!wide) return null;
     return (
-      <div className="sticky bottom-0 z-10 -mx-4 mt-auto flex shrink-0 items-center gap-1 border-t border-line bg-surface px-4 py-2" ref={profileRef}>
-        <button type="button" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] p-1.5 text-left hover:bg-bg-soft">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-auto flex shrink-0 flex-col gap-1 border-t border-line bg-surface px-4 py-2 [@media(max-height:760px)]:flex-row-reverse [@media(max-height:760px)]:items-center" ref={profileRef}>
+        <FeedbackLink as="side" />
+        <button type="button" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)} className="flex w-full min-w-0 items-center gap-2.5 rounded-[12px] p-1.5 text-left hover:bg-bg-soft">
           <FlipAvatar name={displayName} />
           <span className="min-w-0">
             <span className="block truncate text-[13.5px] font-semibold leading-tight text-ink">{displayName}</span>

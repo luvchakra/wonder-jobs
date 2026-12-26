@@ -39,7 +39,7 @@ describe("menus in WonderWorks Admin", () => {
     // Every user's menus read the same, briefly cached; Account can't be hidden.
     const pub = await publicGET();
     expect(pub.headers.get("cache-control")).toContain("s-maxage=60");
-    expect(await pub.json()).toEqual({ account: { order: defaultMenu("account").order, hidden: ["analytics"] }, you: { order, hidden: ["recruiters"] }, find_kinds: { order: defaultMenu("find_kinds").order, hidden: [] } });
+    expect(await pub.json()).toEqual({ account: { order: defaultMenu("account").order, hidden: ["analytics"] }, you: { order, hidden: ["recruiters"] }, find_kinds: { order: defaultMenu("find_kinds").order, hidden: [] }, feedbackButton: true });
     const menus = (await (await GET()).json()).menus as { id: string; config: { updatedBy?: string } }[];
     expect(menus.map((m) => m.id)).toEqual(["account", "you", "find_kinds"]);
     expect(menus[1].config.updatedBy).toBe("admin@wonderapps.biz");
@@ -49,6 +49,6 @@ describe("menus in WonderWorks Admin", () => {
 
   it("refuse an unknown menu, and show everyone today's menus while nothing is saved", async () => {
     expect((await put({ menu: "constructor", hidden: [] })).status).toBe(400);
-    expect(await (await publicGET()).json()).toEqual({ account: { order: defaultMenu("account").order, hidden: [] }, you: { order: defaultMenu("you").order, hidden: [] }, find_kinds: { order: defaultMenu("find_kinds").order, hidden: [] } });
+    expect(await (await publicGET()).json()).toEqual({ account: { order: defaultMenu("account").order, hidden: [] }, you: { order: defaultMenu("you").order, hidden: [] }, find_kinds: { order: defaultMenu("find_kinds").order, hidden: [] }, feedbackButton: true });
   });
 });

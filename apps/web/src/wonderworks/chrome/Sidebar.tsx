@@ -12,6 +12,7 @@ import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB, SKILL_UP_HREF, isActivePath, type
 import { useModuleNav } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { TopBar } from "./TopBar";
+import { FeedbackLink } from "./FeedbackLink";
 import { NotificationBell } from "./NotificationBell";
 
 const never = () => () => {};
@@ -190,6 +191,7 @@ export function Sidebar() {
         ))}
       </nav>
       {!collapsed && <ModuleList />}
+      {collapsed && <FeedbackLink as="icon" />}
       {/* From 1024px the avatar and name sit at the sidebar's foot; there's no top bar. */}
       <TopBar place="side" />
     </aside>

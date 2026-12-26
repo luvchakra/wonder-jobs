@@ -17,6 +17,7 @@ const PostSheet = dynamic(() => import("@/components/network/PostSheet").then((m
 const NewMessageSheet = dynamic(() => import("@/components/network/NewMessageSheet").then((m) => m.NewMessageSheet), { ssr: false });
 import { useModuleNav, useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
+import { FeedbackLink } from "./FeedbackLink";
 import { useNetworkMode } from "./networkMode";
 import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
@@ -177,6 +178,7 @@ export function MobileNav() {
       {/* The second UI: the + lives in the top bar (CreateButton) and the account menu behind the avatar, so the round
           arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Under it, Ask
           Wonder, one tap from every page (owner, 2026-12-25). */}
+      {!barShown && !boxAtFoot(pathname) && !askHidden(pathname) && <FeedbackLink as="pill" />}
       {!barShown && !boxAtFoot(pathname) && floating && (
         <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-2.5 md:hidden">
           <ToTop />
@@ -349,7 +351,7 @@ function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string })
 /** Ask Wonder and a conversation keep the box you type in at the screen's foot: no round button may cover its Send. */
 const boxAtFoot = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`);
 
-/** A running search has its own bar where the Ask button would sit. */
+/** A running search has its own bar where the Ask and Feedback buttons would sit. */
 const askHidden = (pathname: string) => pathname.startsWith("/app/runs/");
 
 /** Back to the top of the page, shown once the page has scrolled past a screen's worth. */

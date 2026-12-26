@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FEEDBACK_KINDS, kindLabel, type FeedbackKind, type InboxMessage } from "@/domain/feedback/feedback";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
-import { Select } from "@/components/common/Input";
+import { Select, Switch } from "@/components/common/Input";
 import { toast } from "@/components/feedback/Toast";
 import { LoadError, Loading, PageTitle, Panel, adminFetch, num, useAdmin } from "@/components/jobslake/ui";
 import { relativeTime } from "@/lib/format";
@@ -15,9 +15,10 @@ type Kind = "all" | FeedbackKind | "contact";
  * which is kept in the same place. Each can be answered by email and marked handled; the member sees "Handled".
  */
 export default function FeedbackInboxPage() {
-  const { data, error, reload } = useAdmin<{ rows: InboxMessage[]; limit: number }>("feedback");
+  const { data, error, reload } = useAdmin<{ rows: InboxMessage[]; limit: number; button: boolean }>("feedback");
   const [state, setState] = useState<"open" | "handled">("open");
   const [kind, setKind] = useState<Kind>("all");
+  const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   if (error) return <LoadError error={error} onRetry={reload} />;
   if (!data) return <Loading />;
@@ -33,9 +34,25 @@ export default function FeedbackInboxPage() {
     reload();
   }
 
+  async function show(on: boolean) {
+    setSaving(true);
+    const res = await adminFetch("feedback", { method: "PUT", body: JSON.stringify({ button: on }) });
+    setSaving(false);
+    if (!res.ok) return toast.error("Couldn't change it", res.error.message);
+    toast.success(on ? "Button on" : "Button off", "Members see the change within a few minutes, when they next load the app.");
+    reload();
+  }
+
   return (
     <>
       <PageTitle title="Feedback" subtitle="What members sent from Send feedback, and messages from the contact form." />
+      <div className="mb-4 flex items-center gap-3 text-[13px]">
+        <Switch checked={data.button} onChange={(on) => void show(on)} label="Send feedback button" disabled={saving} />
+        <span>
+          <span className="font-medium text-ink">Send feedback button on every page</span>
+          <span className="block text-[12px] text-ink-3">Off: members still find Send feedback in the avatar menu.</span>
+        </span>
+      </div>
       <Panel
         title={`${state === "open" ? "Open" : "Handled"} (${num(rows.length)})`}
         action={

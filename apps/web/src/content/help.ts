@@ -498,7 +498,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: "When something goes wrong",
     summary: "What to check first for the most common problems, and how to reach us.",
     keywords: ["problem", "error", "not working", "doesn't work", "broken", "stuck", "help", "fail", "failed", "can't", "cannot", "no jobs", "no results", "nothing found", "didn't finish", "upload", "wrong", "contact", "support", "reach", "bug", "report", "feedback", "idea", "suggestion", "unavailable", "needs setup", "not installed", "blocked", "link"],
-    updated: "2026-12-25",
+    updated: "2026-12-26",
     body: [
       "Most problems have a message on the screen that says what to do. If yours doesn't, start here — and if it's still stuck, use the contact form (see the end of this section).",
       "- “Something went wrong” in place of a page: the problem is on our side. Press Try again, or Home. The page tells the team what broke and where by itself, without saying who you are. If it keeps happening, Send feedback with what you were doing helps us find it.",
@@ -514,7 +514,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       "- Sign-in or email link problems: see Account, security and privacy — a link opened in another browser can't finish there. “That email and password don't match” — try again or use a magic link; passwords need 8 characters or more; too many attempts need a minute's wait.",
       "- An AI provider key is rejected: Wonder tests a key once before keeping it and removes one that doesn't answer. Check you pasted the whole key and that your provider account has credit, or carry on with WonderWorks AI.",
       "- A payment you made isn't showing: the plan changes when the provider confirms it, usually within seconds. If it hasn't, nothing is charged twice; check Plan & billing again shortly.",
-      "Send feedback (avatar menu) tells the team about a feature, how something works, an idea, an issue or a comment. It goes with your name, email, browser version and the page you came from. What you sent stays listed under the form: Received, then Handled once the team has dealt with it.",
+      "Send feedback (the button at the foot of the sidebar, Feedback at the bottom left of a phone, or the avatar menu) tells the team about a feature, how something works, an idea, an issue or a comment. It goes with your name, email, browser version and the page you came from. What you sent stays listed under the form: Received, then Handled once the team has dealt with it.",
       "To reach the team, use Contact us at the end of the WonderWorks home page (the Still stuck? box below also links to it). Say which page you were on and what you expected; a screenshot helps. For a question or complaint about your data, use the contact shown under Your data.",
     ],
   },
