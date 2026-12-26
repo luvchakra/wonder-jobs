@@ -16,12 +16,12 @@ export function isOtherBrowserError(message: string): boolean {
 
 export function friendlyAuthError(message: string): string {
   const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "That email and password don't match. Try again or use a magic link.";
+  if (m.includes("invalid login credentials")) return "That email and password don't match. Try again or use a sign-in link.";
   if (m.includes("email not confirmed")) return "Confirm your email first — check your inbox for the link we sent.";
   if (m.includes("already registered")) return "There's already an account for this email. Sign in instead.";
   if (m.includes("password should be")) return "Use at least 8 characters for your password.";
   if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Give it a minute and try again.";
-  if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return "Google sign-in isn't switched on for this deployment yet. Use email and password, or a magic link.";
+  if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return "Google sign-in isn't switched on for this deployment yet. Use email and password, or a sign-in link.";
   // PKCE: the link was opened in another browser or app than the one that asked for it (often a mail app's own browser).
   if (m.includes("code verifier") || m.includes("pkce")) return OTHER_BROWSER;
   if (/expired|invalid/.test(m) && /(token|link|otp|code)/.test(m)) return "This link is no longer valid. Request a new one.";

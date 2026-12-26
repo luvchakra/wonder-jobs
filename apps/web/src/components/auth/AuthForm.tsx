@@ -59,6 +59,8 @@ export function AuthForm({ mode, jobTeaser, freeUntil }: { mode: "sign-in" | "si
           options: { data: { full_name: name.trim() }, emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
         });
         if (err) throw err;
+        // Supabase answers for an address that already has an account as if it were new, but lists no sign-in method and sends no email.
+        if (data.user && !data.session && data.user.identities?.length === 0) throw new Error("User already registered");
         track("account_created", { method: "password" });
         if (data.session?.user) return finish(data.session.user.id);
         setSent("confirm");
@@ -139,7 +141,7 @@ export function AuthForm({ mode, jobTeaser, freeUntil }: { mode: "sign-in" | "si
               </p>
               <p className="mt-1">
                 {sent === "confirm" ? "We sent a confirmation link to " : "We sent a sign-in link to "}
-                <span className="font-medium text-ink">{email.trim()}</span>. Open it on this device to continue.
+                <span className="font-medium text-ink">{email.trim()}</span>. Open it within an hour to continue.
               </p>
               <button type="button" onClick={() => setSent(null)} className="mt-3 text-[13px] font-semibold text-brand-600 hover:underline">
                 Use a different email

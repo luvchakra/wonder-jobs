@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FreeNotice } from "@/components/billing/FreeNotice";
+import { AccountDeletedNote } from "@/components/privacy/AccountDeletedNote";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 
 /**
@@ -28,6 +29,7 @@ export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string 
       </header>
 
       <main id="main" className="mx-auto w-full max-w-[640px] flex-1 px-6 pb-6 pt-8 sm:pt-12">
+        <AccountDeletedNote />
         <h1 className="text-[26px] font-semibold leading-[1.2] tracking-tight text-ink sm:text-[32px]">
           Your next opportunity is out there.
           <br />

@@ -1,3 +1,4 @@
+import { AccountDeletedNote } from "@/components/privacy/AccountDeletedNote";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { ParallaxHero } from "@/components/landing/ParallaxHero";
 import { AgentSection, FinalCTA, JourneySection, MarketingFooter, SourceLogoStrip } from "@/components/landing/Sections";
@@ -20,6 +21,7 @@ export function FullLanding({ plans, gift = null, freeUntil = null, featured = "
       </a>
       <MarketingNav full pricing={!freeUntil} />
       <main id="main">
+        <AccountDeletedNote />
         <ParallaxHero />
         <SourceLogoStrip />
         <KindsSection />
