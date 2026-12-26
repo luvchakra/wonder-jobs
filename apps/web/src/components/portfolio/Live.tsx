@@ -9,6 +9,7 @@ import { ShareSheet } from "@/wonderworks/listing/ShareButton";
 import { portfolioMessage } from "@/services/portfolio/client";
 import { toast } from "@/components/feedback/Toast";
 import { relativeTime } from "@/lib/format";
+import { closeMenu } from "./follow";
 import css from "./portfolio.module.css";
 
 interface Live {
@@ -20,14 +21,26 @@ interface Live {
   open: boolean;
   act: (body: Record<string, unknown>, failed: string) => Promise<boolean>;
   busy: string;
+  /** In the owner's preview: likes and comments are tried out on screen and sent nowhere. */
+  practice: boolean;
 }
 const Ctx = createContext<Live | null>(null);
 
 /** Holds what visitors said on a live page, for the bar at its foot and the comments under it. */
-export function LivePortfolio({ slug, talk: first, signedIn, open, children }: { slug: string; talk: Talk; signedIn: boolean; open: boolean; children: ReactNode }) {
+export function LivePortfolio({ slug, talk: first, signedIn, open, practice = false, children }: { practice?: boolean; slug: string; talk: Talk; signedIn: boolean; open: boolean; children: ReactNode }) {
   const [talk, setTalk] = useState(first);
   const [busy, setBusy] = useState("");
   const act = async (body: Record<string, unknown>, failed: string) => {
+    if (practice) {
+      setTalk((t) =>
+        body.action === "like"
+          ? { ...t, liked: !!body.on, likes: t.likes + (body.on ? 1 : -1) }
+          : body.action === "comment"
+            ? { ...t, comments: [...t.comments, { id: `try${t.comments.length}-${Date.now()}`, name: String(body.as), at: new Date().toISOString(), body: String(body.body).trim(), canDelete: true, mine: true }] }
+            : { ...t, comments: t.comments.filter((c) => c.id !== body.id) },
+      );
+      return true;
+    }
     setBusy(String(body.action));
     try {
       setTalk(await call<Talk>("/api/portfolio/talk", { body: { ...body, slug } }));
@@ -40,8 +53,8 @@ export function LivePortfolio({ slug, talk: first, signedIn, open, children }: {
     }
   };
   return (
-    <Ctx.Provider value={{ slug, talk, signedIn, open, act, busy }}>
-      <div className={css.live}>{children}</div>
+    <Ctx.Provider value={{ slug, talk, signedIn, open, act, busy, practice }}>
+      <div className={css.live} onClick={closeMenu}>{children}</div>
     </Ctx.Provider>
   );
 }
@@ -49,7 +62,7 @@ export function LivePortfolio({ slug, talk: first, signedIn, open, children }: {
 const signIn = (slug: string, to: string) => `/sign-in?next=${encodeURIComponent(`/p/${slug}${to}`)}`;
 
 /** Like, comment, share and download, always in reach. */
-export function Dock({ name, headline, content, photoSrc, imageBase, forAll }: { name: string; headline: string; content: PortfolioContent; photoSrc?: string; imageBase: string; /** Anyone may open the page: a printed copy then leads back to it. */ forAll: boolean }) {
+export function Dock({ name, headline, content, photoSrc, imageBase, forAll, unshared }: { name: string; headline: string; content: PortfolioContent; photoSrc?: string; imageBase: string; /** Anyone may open the page: a printed copy then leads back to it. */ forAll: boolean; /** Why it can't be shared yet, in the preview. */ unshared?: string }) {
   const live = useContext(Ctx)!;
   const { talk, act, busy, signedIn, slug, open } = live;
   const [menu, setMenu] = useState(false);
@@ -90,7 +103,7 @@ export function Dock({ name, headline, content, photoSrc, imageBase, forAll }: {
           <MessageCircle aria-hidden /> <span className={css.word}>Comment</span> {talk.comments.length > 0 && <span>{talk.comments.length}</span>}
         </a>
       )}
-      <button type="button" aria-label="Share" onClick={() => setSharing(true)}>
+      <button type="button" aria-label="Share" onClick={() => (unshared ? toast.info("Not shared yet", unshared) : setSharing(true))}>
         <Share2 aria-hidden /> <span className={css.word}>Share</span>
       </button>
       {sharing && (
@@ -123,22 +136,9 @@ export function Dock({ name, headline, content, photoSrc, imageBase, forAll }: {
   );
 }
 
-/** The same bar as a picture, in the preview: visitors get it, it does nothing there. */
-export function StillDock({ talk }: { talk: boolean }) {
-  return (
-    <div className={css.dock} data-still="" aria-hidden inert>
-      {[...(talk ? ([[Heart, "Like"], [MessageCircle, "Comment"]] as const) : []), [Share2, "Share"] as const, [Download, "Download"] as const].map(([Icon, word]) => (
-        <button key={word} type="button" tabIndex={-1}>
-          <Icon /> <span className={css.word}>{word}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** What visitors wrote, oldest first, and the box to write in. */
 export function Comments({ as, mine }: { /** The name a comment goes out under. */ as: string; /** The viewer's own page. */ mine: boolean }) {
-  const { talk, act, busy, signedIn, slug } = useContext(Ctx)!;
+  const { talk, act, busy, signedIn, slug, practice } = useContext(Ctx)!;
   const [text, setText] = useState("");
   const [sure, setSure] = useState("");
   return (
@@ -154,7 +154,7 @@ export function Comments({ as, mine }: { /** The name a comment goes out under. 
         >
           <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder={mine ? "Reply to people here" : "What stood out to you?"} aria-label="Your comment" />
           <div>
-            <p>{as ? `Posted as ${as}. Everyone who can open this page sees it.` : "Add your name to your Career Profile to comment."}</p>
+            <p>{practice ? "Try it out: likes and comments here are only for you, and go when you close the preview." : as ? `Posted as ${as}. Everyone who can open this page sees it.` : "Add your name to your Career Profile to comment."}</p>
             <button type="submit" className={css.solid} disabled={!text.trim() || !as || busy === "comment"}>
               Post comment
             </button>

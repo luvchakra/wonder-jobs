@@ -1,5 +1,5 @@
 "use client";
-import type { PortfolioDraft, PortfolioSources, OpenTo } from "@/domain/portfolio/portfolio";
+import type { PortfolioDraft, PortfolioSources, OpenTo, PreviewAround } from "@/domain/portfolio/portfolio";
 import type { StoryPatch } from "@/domain/portfolio/story";
 import { sections, xPost, type ShareMessage } from "@/wonderworks/listing/share";
 
@@ -15,6 +15,8 @@ export interface MyPortfolio {
   draft: PortfolioDraft;
   sources: PortfolioSources;
   status: PortfolioStatus | null;
+  /** Where the page leads, for the preview's links. */
+  around: PreviewAround;
 }
 
 async function call<T>(method: string, json?: unknown, keepalive = false): Promise<T> {
