@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { sendFirstPage } from "@/lib/memberSource";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
 import { Fold } from "@/components/common/Fold";
@@ -136,6 +137,7 @@ export function PrivacyNoticeGate() {
     try {
       const res = await fetch("/api/privacy/consent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ noticeVersion: PRIVACY_NOTICE_VERSION, accept: true, age }) });
       if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error);
+      sendFirstPage();
       // Everything the page asked for was refused until now, so it starts again.
       window.location.reload();
     } catch (e) {

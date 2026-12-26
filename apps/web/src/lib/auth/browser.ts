@@ -1,5 +1,6 @@
 "use client";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { firstPage } from "@/lib/memberSource";
 import { AUTH_COOKIE, COOKIE_MAX_AGE, USER_COOKIE, chunkNames, fromBase64Url, joinChunks, splitChunks, supabaseAuthEnv, toBase64Url } from "./config";
 
 function readCookie(name: string): string | undefined {
@@ -60,10 +61,21 @@ export function gatedPath(url: string, method: string | undefined): string | nul
   return `/api/sign-in?do=${what}${to ? `&redirect_to=${encodeURIComponent(to)}` : ""}`;
 }
 
+/** A request that can make an account also carries where the visit began: the emailed link may open in another tab or on a phone. */
+function withFirstPage(gated: string, body: BodyInit | null | undefined) {
+  if (typeof body !== "string" || !/[?]do=(signup|otp)\b/.test(gated)) return body;
+  try {
+    const from = firstPage();
+    return from ? JSON.stringify({ ...(JSON.parse(body) as object), came_from: from }) : body;
+  } catch {
+    return body;
+  }
+}
+
 const authFetch: typeof fetch = (input, init) => {
   const gated = typeof input === "string" ? gatedPath(input, init?.method) : null;
   if (!gated) return fetch(input, init);
-  return fetch(gated, { method: "POST", headers: { "content-type": "application/json" }, body: init?.body, signal: init?.signal, cache: "no-store" });
+  return fetch(gated, { method: "POST", headers: { "content-type": "application/json" }, body: withFirstPage(gated, init?.body), signal: init?.signal, cache: "no-store" });
 };
 
 let client: SupabaseClient | null | undefined;

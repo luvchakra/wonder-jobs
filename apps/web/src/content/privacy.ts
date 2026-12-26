@@ -8,10 +8,10 @@
  * "reduce the number of acceptance prompts"): a new version is told to them in a small card (`PRIVACY_NOTICE_CHANGE`)
  * that doesn't stop them.
  */
-export const PRIVACY_NOTICE_VERSION = "2026-12-26";
+export const PRIVACY_NOTICE_VERSION = "2026-12-27";
 
 /** What the version above changed, in one line, for members who agreed to an earlier one. Rewrite it with every bump. */
-export const PRIVACY_NOTICE_CHANGE = "Everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
+export const PRIVACY_NOTICE_CHANGE = "When someone creates an account, we now save what kind of place they came from, such as a search engine or one of our links; nothing is saved for accounts that already exist. Also this month: everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
 
 /**
  * The oldest version whose acceptance still counts. Raise it, to the new version, only when a change needs everyone's
@@ -47,6 +47,7 @@ export const SUSPENDED_EMAIL_DAYS = 365;
 export const RETENTION: RetentionRule[] = [
   { data: "Network profile", period: "Until you leave the network or delete your account", basis: "Legitimate interest — letting members find and connect with each other" },
   { data: "Account, Career Profile, jobs, applications, run history, settings", period: "Until you delete your account", basis: "Contract — providing the service you asked for" },
+  { data: "What kind of place you came from when you created your account, the name of our link if you used one, and the first page you opened. Our team sees totals, never who", period: "Until you delete your account", basis: "Legitimate interest — seeing which of our posts and pages help people find us" },
   { data: "Skill Up activity (lessons you open and finish, time spent, test results, courses you share and shared links you open). Our team sees totals, never who", period: "Until you delete your account; daily activity older than a year goes as you use Skill Up", basis: "Legitimate interest — improving the courses" },
   { data: "Résumé files you upload (PDF or Word, encrypted)", period: "Until you delete the file or your account", basis: "Contract — attaching your own résumé when you apply" },
   { data: "Encrypted AI provider keys", period: "Until you remove the key or delete your account", basis: "Contract" },

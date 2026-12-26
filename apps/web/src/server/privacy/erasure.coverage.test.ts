@@ -118,6 +118,8 @@ const ERASED_BY: Record<string, string> = {
   career_site_jobs: "hiring",
   job_application_reviews: "hiring",
   listings: "hiring",
+  // Hangs off the sign-in identity, not the tenant row.
+  member_sources: "cameFrom",
 };
 
 /** Kept after deletion on purpose, each with its stated reason. */

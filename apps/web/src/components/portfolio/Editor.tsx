@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Eye, IdCard, Sparkles } from "lucide-react";
+import { sharedLink } from "@/domain/growth/source";
 import { LEVEL, SECTIONS, visibleTo, buildPortfolio, cleanDraft, defaultDraft, portfolioHash, slugProblem as slugRule, type PortfolioDraft } from "@/domain/portfolio/portfolio";
 import { storyOutgrown } from "@/domain/portfolio/story";
 import { portfolioApi, portfolioMessage, portfolioPath, type MyPortfolio, type PortfolioStatus } from "@/services/portfolio/client";
@@ -142,7 +143,7 @@ export function PortfolioEditor() {
 
   const build = (origin: string): ShareBuild => {
     const page = portfolioPath(status!.slug!);
-    const url = `${origin}${page}`;
+    const url = sharedLink(`${origin}${page}`, "portfolio");
     // Only a page anyone may open goes into a post: its card would otherwise tell people about a page they can't open.
     return { url, message: portfolioMessage(content.name, content.headline, url), title: `${content.name}'s portfolio`, ...(status!.openTo === "public" ? { page } : {}) };
   };

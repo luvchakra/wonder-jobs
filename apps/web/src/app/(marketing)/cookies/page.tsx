@@ -33,7 +33,7 @@ export default function CookiesPage() {
             </ul>
           ),
         },
-        { id: "storage", title: "Browser storage", body: <p>The app also caches your own data in your browser&apos;s local storage so pages open instantly. It is namespaced per account and cleared on sign-out.</p> },
+        { id: "storage", title: "Browser storage", body: <p>The app also caches your own data in your browser&apos;s local storage so pages open instantly. It is namespaced per account and cleared on sign-out. Before you join, your browser tab also remembers what kind of place you came from and the first page you opened (see the privacy notice). That goes when you close the tab.</p> },
         { id: "youtube", title: "Videos from YouTube", body: <p>Some course pages can play a lesson from YouTube. Nothing is loaded from YouTube until you press play. After that YouTube, run by Google, receives your internet address and may store information in your browser under its own policy. We use its privacy-enhanced player.</p> },
         { id: "control", title: "Your choices", body: <p>Blocking these cookies means you can&apos;t stay signed in, but the public pages still work. You can clear them any time from your browser settings.</p> },
       ]}

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Download, FileText, Heart, MessageCircle, Printer, Share2 } from "lucide-react";
+import { sharedLink } from "@/domain/growth/source";
 import type { PortfolioContent } from "@/domain/portfolio/portfolio";
 import type { Talk } from "@/server/portfolio/talk";
 import { call } from "@/wonderworks/api";
@@ -111,7 +112,7 @@ export function Dock({ name, headline, content, photoSrc, imageBase, forAll, uns
           title={`Share ${name}'s portfolio`}
           description={forAll ? undefined : "Only people who may open this page can see it."}
           build={(origin) => {
-            const url = `${origin}/p/${slug}`;
+            const url = sharedLink(`${origin}/p/${slug}`, "portfolio");
             return { url, message: portfolioMessage(name, headline, url), title: `${name}'s portfolio`, ...(forAll ? { page: `/p/${slug}` } : {}) };
           }}
           onClose={() => setSharing(false)}
