@@ -50,6 +50,8 @@ jobs:
       sha: ${{ env.RELEASE_SHA }}
       change: ${{ steps.open.outputs.CHANGE_ID }}
       skip: ${{ steps.open.outputs.SKIP }}
+      # The owner's switch on the portal, "Browser tests can stop a release". Anything but "true" is off.
+      browser_tests: ${{ steps.open.outputs.BROWSER_TESTS }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,9 +70,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs stage candidate failure --note "Vercel couldn't build this version."
 
-  # ---- Stage 2: tests with test data only. Three parts, side by side:
-  #        the unit tests; the whole browser suite, on builds of this version with databases that exist only for the
-  #        run; and the version on the test site itself, which has its own test database.
+  # ---- Stage 2: tests with test data only, side by side: the unit tests, and the version on the test site itself, which
+  #        has its own test database. The whole browser suite, on builds of this version with databases that exist only
+  #        for the run, counts here only when the owner switched it on; otherwise it runs beside the release.
   unit:
     name: Unit tests
     needs: open
@@ -102,13 +104,26 @@ jobs:
   browser:
     name: Browser tests
     needs: open
-    if: needs.open.outputs.skip == 'false'
+    if: needs.open.outputs.skip == 'false' && needs.open.outputs.browser_tests == 'true'
     permissions:
       contents: read
-      issues: write # asked for by the nightly's alert, which a release never runs
+      issues: write # asked for by the alert, which this one doesn't use: the portal tells the owner
     uses: ./.github/workflows/e2e-nightly.yml
     with:
       release: ${{ needs.open.outputs.sha }}
+
+  # Nothing waits for this one. A failure opens an issue, or comments on the open one, as the nightly does.
+  browser-beside:
+    name: Browser tests, beside the release
+    needs: open
+    if: needs.open.outputs.skip == 'false' && needs.open.outputs.browser_tests != 'true'
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/e2e-nightly.yml
+    with:
+      release: ${{ needs.open.outputs.sha }}
+      alert: true
 
   # Vercel builds the `test` branch for the test site. Its new commit holds exactly the version's files, plus one that
   # names the version; `.github` stays as it was there, because a workflow may not change workflows.
@@ -211,13 +226,14 @@ jobs:
       - name: Report the test stage
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          OUTCOME: ${{ needs.unit.result == 'success' && needs.browser.result == 'success' && needs.test-site.result == 'success' && 'success' || 'failure' }}
+          OUTCOME: ${{ needs.unit.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.browser.result) && needs.test-site.result == 'success' && 'success' || 'failure' }}
+          BROWSER: ${{ needs.browser.result != 'skipped' }}
         run: |
-          node scripts/release.mjs stage test "$OUTCOME" --site "$TEST_URL" \
-            --suite "Unit tests=reports/unit-report/unit.xml" \
-            --suite "Browser tests=reports/playwright-report-local/e2e-results.json" \
-            --suite "Browser tests, signed in=reports/playwright-report-signed-in/e2e-results.json" \
-            --suite "Checks of the test site=reports/test-site-report/test-site.json"
+          suites=(--suite "Unit tests=reports/unit-report/unit.xml" --suite "Checks of the test site=reports/test-site-report/test-site.json")
+          if [ "$BROWSER" = true ]; then
+            suites+=(--suite "Browser tests=reports/playwright-report-local/e2e-results.json" --suite "Browser tests, signed in=reports/playwright-report-signed-in/e2e-results.json")
+          fi
+          node scripts/release.mjs stage test "$OUTCOME" --site "$TEST_URL" "${suites[@]}"
 
       # ---- Stage 3: the exact version that will go live, at its own address.
       - run: npm ci

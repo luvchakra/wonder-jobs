@@ -8,13 +8,19 @@ history. The pipeline is shared by all the apps; the portal's side and its rules
 | Stage | What happens | Where |
 |---|---|---|
 | Checks | Lint, types, unit tests, build and the leaked-key scan on the pull request | `ci.yml` |
-| Test site | Every unit test; the whole browser suite on builds of this version with databases that exist only for the run; the version is put on `test.works.wonderapps.biz`, which has its own test database, and `apps/web/smoke` runs there. Test data only | `release.yml` |
+| Test site | Every unit test; the version is put on `test.works.wonderapps.biz`, which has its own test database, and `apps/web/smoke` runs there. Test data only | `release.yml` |
 | Final check | Vercel has built the exact version that will go live but keeps it off the live address. `apps/web/smoke` runs against it | `release.yml` |
 | Go live | The commit status "Release gate" turns green and Vercel switches the live address | `release.yml` |
 | Live check | `apps/web/smoke` against `works.wonderapps.biz`. Then the tickets are closed | `release.yml` |
 
-A failure stops the change; before the fourth stage the live site is untouched. A test that passes on its second try
-lets a version through, and the nightly still reports it as flaky.
+A failure stops the change; before the fourth stage the live site is untouched.
+
+**The whole browser suite** runs for each version too, on builds of its own with databases that exist only for the run.
+By default it runs beside the release: nothing waits for it, and a failure opens the issue "E2E nightly failing" (owner,
+2026-12-27: "keep the test blocking release a configuration that i can change in platform admin, by default keep it off").
+When the portal's switch "Browser tests can stop a release" is on, it is part of the test stage instead. `release.yml`
+reads the switch as `BROWSER_TESTS`, which `scripts/release.mjs` writes once the portal offers it; until then it is off.
+A test that passes on its second try is let through, and the nightly still reports it as flaky.
 
 ## What a pull request says
 
