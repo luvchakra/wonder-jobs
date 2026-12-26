@@ -14,5 +14,7 @@ describe("robots.txt", () => {
     expect(all.allow).toBe("/");
     expect(all.disallow).toEqual(expect.arrayContaining(["/app", "/api", "/help", "/platform"]));
     expect(all.disallow).not.toContain("/j");
+    expect(all.disallow).not.toContain("/courses");
+    expect(robots().sitemap).toMatch(/^https?:\/\/.+\/sitemap\.xml$/);
   });
 });
