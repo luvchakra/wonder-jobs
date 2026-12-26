@@ -94,6 +94,8 @@ export interface MemberView {
   id: string;
   name: string;
   photo: boolean;
+  /** One of the first members (domain/network/founding). Set on their own page only, not in lists. */
+  founding?: boolean;
   headline?: string;
   location?: string;
   skills?: string[];

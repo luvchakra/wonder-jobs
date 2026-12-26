@@ -14,6 +14,7 @@ import { Card } from "@/components/common/Card";
 import { Select } from "@/components/common/Input";
 import { PageLoading } from "@/components/common/States";
 import { toast } from "@/components/feedback/Toast";
+import { FoundingBadge } from "@/components/network/FoundingBadge";
 import { StatusChips } from "@/components/network/parts";
 
 /**
@@ -31,13 +32,15 @@ export default function NetworkProfilePage() {
   const [statuses, setStatuses] = useState<NetStatus[]>([]);
   const [shareUpdates, setShareUpdates] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [founding, setFounding] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
     networkApi
       .me()
-      .then(({ profile: p }) => {
+      .then(({ profile: p, founding: f }) => {
         setSaved(p);
+        setFounding(!!f);
         if (!p) return;
         setTiers(p.tiers);
         setFindBy(p.findBy);
@@ -98,6 +101,7 @@ export default function NetworkProfilePage() {
             {base.location && <p className="text-[12px] text-ink-3">{base.location}</p>}
           </div>
         </div>
+        {founding && <FoundingBadge className="mt-2.5" />}
         <StatusChips statuses={statuses} className="mt-2.5" />
         <p className="mt-3 text-[12px] text-ink-3">
           {[`${base.skills.length} skills`, `${base.experience.length} roles`, `${base.education.length} schools`, base.about ? "an About" : ""].filter(Boolean).join(" · ")}, from your{" "}

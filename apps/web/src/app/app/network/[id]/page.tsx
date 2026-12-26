@@ -11,6 +11,7 @@ import { Button } from "@/components/common/Button";
 import { Fold } from "@/components/common/Fold";
 import { EmptyState, PageLoading } from "@/components/common/States";
 import { toast } from "@/components/feedback/Toast";
+import { FoundingBadge } from "@/components/network/FoundingBadge";
 import { ConnectSheet, MemberAvatar, Place, StatusChips, mutualLine } from "@/components/network/parts";
 
 /** A member's network profile, as this viewer may see it: only the parts their settings allow (the server decides). */
@@ -71,6 +72,7 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
           <p className="mt-2.5 text-[22px] font-bold leading-tight text-ink">
             {m.name} {degree && <span className="text-[13px] font-medium text-ink-3">· {degree}</span>}
           </p>
+          {m.founding && <FoundingBadge className="mt-1.5" />}
           {m.headline && <p data-as-written="" className="mt-0.5 break-words text-[14px] text-ink-2">{m.headline}</p>}
           <Place m={m} />
           {facts && <p className="mt-1 text-[12.5px] text-ink-3">{facts}</p>}

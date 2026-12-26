@@ -5,6 +5,7 @@ import { useAuthStore } from "@/store/auth";
 import { useCareerStore } from "@/store/career";
 import { stripHeadlineLabel, stripSelfReference } from "./headline";
 import { Avatar } from "@/components/common/Avatar";
+import { MyFoundingBadge } from "@/components/network/FoundingBadge";
 
 /** One row on You: an icon, what it is, its current value, and where it leads. */
 export interface YouRow {
@@ -55,6 +56,7 @@ export function YouOverview({ rows = [], module }: { /** The module's rows, unde
           <span className="min-w-0 flex-1 lg:w-full">
             <span className="block truncate text-[17px] font-semibold text-ink lg:text-[19px]">{name}</span>
             <span className="block truncate text-[13px] text-ink-3 lg:mt-0.5 lg:line-clamp-3 lg:whitespace-normal lg:text-[13.5px]">{headline || (wants ? `Looking for ${wants}` : "Add your headline")}</span>
+            <MyFoundingBadge className="mt-1.5 lg:mt-2" />
             <span className="mt-0.5 block text-[12px] font-medium text-brand-600 lg:mt-3 lg:inline-flex lg:items-center lg:gap-1 lg:text-[13px]">
               Career Profile<ChevronRight className="hidden size-3.5 lg:inline" aria-hidden />
             </span>
