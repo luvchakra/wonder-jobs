@@ -165,7 +165,7 @@ export function PlanCard({ returnState }: { returnState: string | null }) {
             {!freeUntil && <Badge tone={paid ? "brand" : "neutral"}>{planLabel}</Badge>}
           </div>
           {freeUntil ? (
-            <FreeNotice until={freeUntil} feedbackHref="/app/feedback?from=/app/profile" className="mt-1" />
+            <FreeNotice until={freeUntil} feedbackHref="/app/feedback?from=/app/profile" className="mt-0.5 text-[13px] text-ink-2" />
           ) : (
             <p className="mt-0.5 text-[13px] text-ink-2">
               {data.reason}

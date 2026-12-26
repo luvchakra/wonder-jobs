@@ -1,22 +1,19 @@
 import Link from "next/link";
-import { cn } from "@/lib/cn";
 
 /**
- * The one wording for the free period (owner, 2026-12-26: "Mention clearly that the application is free for use till 31st
- * March 2027, and after that … any payment plans will be published. So till then we are expecting people to use the
- * applications and enjoy and provide feedback"). `until` comes from the plans (domain/billing/plans.ts::freeUntilDay).
+ * The one wording for the free period (owner, 2026-12-26: free until 31 March 2027, payment plans published after that,
+ * feedback welcome). One small, plain line, never a banner and never in the middle of a page (owner, 2026-12-26: "keep
+ * this free message subtle not in middle of pages"): a page's footer, or Plan & billing. `until` comes from the plans
+ * (domain/billing/plans.ts::freeUntilDay).
  */
-export function FreeNotice({ until, feedbackHref, className, linkClassName = "font-semibold text-brand-600 hover:underline" }: { until: string; /** Members: the feedback page. Visitors: the contact form. */ feedbackHref: string; className?: string; linkClassName?: string }) {
+export function FreeNotice({ until, feedbackHref, className }: { until: string; /** Members: the feedback page. Visitors: the contact form. */ feedbackHref: string; className?: string }) {
   return (
-    <div className={cn("text-[14px] text-ink-2", className)}>
-      <p className="font-semibold text-ink">Free to use until {until}. No card needed.</p>
-      <p className="mt-0.5">
-        Any payment plans will be published after that. Until then, use it, enjoy it and{" "}
-        <Link href={feedbackHref} className={linkClassName}>
-          send us your feedback
-        </Link>
-        .
-      </p>
-    </div>
+    <p className={className}>
+      Free to use until {until}. Any payment plans will be published after that.{" "}
+      <Link href={feedbackHref} className="underline underline-offset-2 hover:text-ink">
+        Feedback welcome
+      </Link>
+      .
+    </p>
   );
 }

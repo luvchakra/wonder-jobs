@@ -50,8 +50,8 @@ export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string 
             Get started →
           </Link>
         </p>
-        {/* Until when it's free (owner, 2026-12-26), else the launch gift (owner, 2026-11-28), quietly under the link. */}
-        {freeUntil ? <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-3" /> : gift && <p className="mt-2 text-[14px] text-ink-3">{gift}</p>}
+        {/* The launch gift (owner, 2026-11-28), quietly under the link; while everything is free, the footer says so instead. */}
+        {!freeUntil && gift && <p className="mt-2 text-[14px] text-ink-3">{gift}</p>}
       </main>
 
       <footer className="mx-auto w-full max-w-[640px] px-6 pb-6 text-[13px] text-ink-4">
@@ -68,6 +68,7 @@ export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string 
             </Link>
           ))}
         </nav>
+        {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-2 text-[12px]" />}
         <p className="mt-2">© {new Date().getFullYear()} WonderWorks</p>
       </footer>
     </div>

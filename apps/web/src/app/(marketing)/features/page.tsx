@@ -45,9 +45,9 @@ export default async function FeaturesPage() {
         <ProviderSection />
         <PostingSection />
         <TrustSection />
-        <FinalCTA freeUntil={freeUntil} />
+        <FinalCTA />
       </main>
-      <MarketingFooter />
+      <MarketingFooter freeUntil={freeUntil} />
     </div>
   );
 }

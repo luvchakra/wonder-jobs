@@ -18,18 +18,19 @@ export function FullLanding({ plans, gift = null, freeUntil = null, featured = "
       <a href="#main" className="wj-sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>
-      <MarketingNav full />
+      <MarketingNav full pricing={!freeUntil} />
       <main id="main">
         <ParallaxHero />
         <SourceLogoStrip />
         <KindsSection />
         <AgentSection />
         <JourneySection />
-        <PricingSection freeUntil={freeUntil} plans={plans} gift={gift} featured={featured} />
-        <FinalCTA freeUntil={freeUntil} />
+        {/* No plan or price is published while everything is free for everyone (owner, 2026-12-26); the footer says so. */}
+        {!freeUntil && <PricingSection plans={plans} gift={gift} featured={featured} />}
+        <FinalCTA />
         <ContactSection />
       </main>
-      <MarketingFooter />
+      <MarketingFooter freeUntil={freeUntil} />
     </div>
   );
 }

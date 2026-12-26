@@ -131,7 +131,6 @@ export function AuthForm({ mode, jobTeaser, freeUntil }: { mode: "sign-in" | "si
         <div className={cn("mt-5 w-full rounded-[24px] bg-white p-5 text-ink shadow-xl md:w-[420px] md:p-8", jobTeaser ? "md:mt-28" : "md:mt-0")}>
           <h2 className="text-[20px] font-semibold tracking-tight md:text-[22px]">{title}</h2>
           <p className="mt-0.5 text-[13px] text-ink-3">{sub}</p>
-          {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-3 rounded-[12px] bg-brand-50 px-3 py-2 text-[13px]" />}
 
           {sent ? (
             <div role="status" className="mt-6 rounded-[16px] bg-brand-50 p-4 text-sm text-ink-2">
@@ -210,6 +209,7 @@ export function AuthForm({ mode, jobTeaser, freeUntil }: { mode: "sign-in" | "si
               contact us
             </Link>
           </p>
+          {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-4 border-t border-line pt-3 text-center text-[12px] text-ink-4" />}
         </div>
       </main>
     </div>
