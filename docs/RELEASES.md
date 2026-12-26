@@ -16,7 +16,8 @@ history. The pipeline is shared by all the apps; the portal's side and its rules
 A failure stops the change; before the fourth stage the live site is untouched.
 
 **The whole browser suite** runs for each version too, on builds of its own with databases that exist only for the run.
-By default it runs beside the release: nothing waits for it, and a failure opens the issue "E2E nightly failing" (owner,
+By default it runs beside the release (`release-browser.yml`, a workflow of its own, so the next release isn't kept
+waiting either): nothing waits for it, and a failure opens the issue "E2E nightly failing" (owner,
 2026-12-27: "keep the test blocking release a configuration that i can change in platform admin, by default keep it off").
 When the portal's switch "Browser tests can stop a release" is on, it is part of the test stage instead. `release.yml`
 reads the switch as `BROWSER_TESTS`, which `scripts/release.mjs` writes once the portal offers it; until then it is off.

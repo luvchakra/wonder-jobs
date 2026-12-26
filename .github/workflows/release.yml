@@ -72,7 +72,8 @@ jobs:
 
   # ---- Stage 2: tests with test data only, side by side: the unit tests, and the version on the test site itself, which
   #        has its own test database. The whole browser suite, on builds of this version with databases that exist only
-  #        for the run, counts here only when the owner switched it on; otherwise it runs beside the release.
+  #        for the run, counts here only when the owner switched it on; otherwise
+  #        release-browser.yml runs it beside the release.
   unit:
     name: Unit tests
     needs: open
@@ -111,19 +112,6 @@ jobs:
     uses: ./.github/workflows/e2e-nightly.yml
     with:
       release: ${{ needs.open.outputs.sha }}
-
-  # Nothing waits for this one. A failure opens an issue, or comments on the open one, as the nightly does.
-  browser-beside:
-    name: Browser tests, beside the release
-    needs: open
-    if: needs.open.outputs.skip == 'false' && needs.open.outputs.browser_tests != 'true'
-    permissions:
-      contents: read
-      issues: write
-    uses: ./.github/workflows/e2e-nightly.yml
-    with:
-      release: ${{ needs.open.outputs.sha }}
-      alert: true
 
   # Vercel builds the `test` branch for the test site. Its new commit holds exactly the version's files, plus one that
   # names the version; `.github` stays as it was there, because a workflow may not change workflows.
