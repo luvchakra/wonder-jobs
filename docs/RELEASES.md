@@ -31,8 +31,10 @@ only for a signal: give every wait a second way to go on, a time limit and an al
 ## What a pull request says
 
 - `Fixes WORKS-<n>` closes that ticket once the change is live. `Refs WORKS-<n>` only comments on it.
-- `Founder check:` followed by steps, one per line, holds the change for the owner's answer before it goes live. Use it for
-  prices, legal text, public numbers, and anything only a person can judge.
+- `Founder check:` followed by steps, one per line, holds the change for the owner's answer before it goes live. **Write it
+  only when the change could delete data or can't be undone** (owner, 2026-12-27: "remove all these dependencies on me,
+  unless it can destroy the website"). Prices, wording, legal text and looks go live without asking; say in the thread
+  what changed.
 - Ticket numbers only, never ticket text: the repository and its logs are public.
 
 A change also waits when a migration can lose or break stored data (drop, truncate, delete, rename, change of type,
