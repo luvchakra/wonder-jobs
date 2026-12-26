@@ -15,6 +15,7 @@ import { eraseCourseInvites, exportCourseInvites } from "../skillup/catalogue";
 import { erasePurchases, exportPurchases } from "../skillup/purchaseStore";
 import { eraseCourseRequests, exportCourseRequests } from "../skillup/courseRequests";
 import { erasePortfolio, exportPortfolio } from "../portfolio/portfolio";
+import { eraseMemberNumber, exportMemberNumber } from "../network/founding";
 import { eraseCommunities, exportCommunities } from "../network/communities";
 import { eraseSuspension, exportSuspension } from "../suspensions";
 
@@ -35,6 +36,8 @@ export const ACCOUNT_DATA: AccountData[] = [
   { key: "network", export: exportNetwork, erase: eraseNetwork },
   // Network communities and discussions: owned communities pass on, the person's posts go (WJ-835).
   { key: "communities", export: exportCommunities, erase: eraseCommunities },
+  // The order they joined in, for the Founding member badge (it also cascades from the tenant row; the export needs it).
+  { key: "memberNumber", export: exportMemberNumber, erase: eraseMemberNumber },
   // The portfolio page, its draft and its pictures (they also cascade from the tenant row; the export needs them).
   { key: "portfolio", export: exportPortfolio, erase: erasePortfolio },
   { key: "marketplace", export: exportMarketplace, erase: eraseMarketplace },
