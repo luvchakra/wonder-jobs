@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setCurrentBrand } from "@/lib/brand/current";
-import { authEmails, readAuthEmail, signedByAuth, type AuthEmailPayload } from "./authEmail";
+import { authEmails, readAuthEmail, signedByAuth, TEST_SITE, type AuthEmailPayload } from "./authEmail";
 
 const KEY = Buffer.from("a-test-only-key-of-some-length");
 const SECRET = `v1,whsec_${KEY.toString("base64")}`;
@@ -71,9 +71,12 @@ describe("authEmails", () => {
 
 describe("POST /api/auth-email", () => {
   const sendMail = vi.fn();
+  const takeTestSiteEmail = vi.fn();
   beforeEach(() => {
     vi.resetModules();
     sendMail.mockReset();
+    takeTestSiteEmail.mockReset().mockResolvedValue(true);
+    vi.doMock("@/server/notifications/allowance", () => ({ takeTestSiteEmail }));
     vi.doMock("@/server/notify", () => ({ sendMail }));
     vi.doMock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: () => undefined }));
     vi.doMock("@/server/platform/crash", () => ({ routeFailed: vi.fn() }));
@@ -82,6 +85,7 @@ describe("POST /api/auth-email", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.doUnmock("@/server/notify");
+    vi.doUnmock("@/server/notifications/allowance");
     vi.doUnmock("next/server");
     vi.doUnmock("@/server/platform/crash");
   });
@@ -98,5 +102,22 @@ describe("POST /api/auth-email", () => {
   it("tells Supabase Auth when it couldn't be sent, so the person is told too", async () => {
     sendMail.mockResolvedValue({ sent: false, reason: "send failed" });
     expect((await post(BODY)).status).toBe(500);
+  });
+  it("sends the test site's emails, marked and linking only to it, within their own allowance", async () => {
+    const other = Buffer.from("the-test-projects-own-secret");
+    const signed = () => sign(BODY, undefined, other);
+    sendMail.mockResolvedValue({ sent: true });
+    expect((await post(BODY, signed())).status).toBe(401);
+    vi.stubEnv("AUTH_EMAIL_HOOK_SECRET_TEST", `v1,whsec_${other.toString("base64")}`);
+    expect((await post(BODY, signed())).status).toBe(200);
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.subject).toBe("[Test site] Your WonderWorks sign-in link");
+    expect(mail.text).toContain(`${TEST_SITE}/auth/callback#token_hash=`);
+    expect(mail.text.match(/https:\/\/[^/\s]+/g).every((o: string) => o === TEST_SITE)).toBe(true);
+    takeTestSiteEmail.mockResolvedValue(false);
+    expect((await post(BODY, signed())).status).toBe(500);
+    // A member's email never waits on the test site's allowance.
+    expect((await post(BODY)).status).toBe(200);
+    expect(sendMail).toHaveBeenCalledTimes(2);
   });
 });
