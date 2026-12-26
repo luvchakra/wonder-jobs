@@ -6,20 +6,21 @@ flaky. The slow, browser-driven suite runs every night instead. Timings come fro
 
 | Where | What | How long | Gates the merge? |
 |---|---|---|---|
-| Pull request, code changed | Lint **on the changed files**, Typecheck, unit tests **related to the changed files** (`vitest related`), Build, Dependency audit: parallel jobs → `CI` | ~1 min | Yes, `CI` |
-| Pull request that changes `package.json`, the lockfile, `tsconfig`, test/lint/build config, CI files, files tests read from disk (`extension/`, `apps/web/supabase/`, `apps/web/public/`), anything outside the two apps, or deletes a file | The same jobs, but the **whole** lint and **every** unit test | ~1 min | Yes, `CI` |
-| Pull request, docs/Markdown only | Nothing (`CI` reports passed) | ~15 s | Yes, `CI` |
-| Push to `main` (a merge) | The whole lint, every unit test, Typecheck, Build, audit; saves the caches PRs restore | ~1 min | No (already merged) |
+| Pull request, code changed | Side by side: **Checks** (lint on the changed files, types, build, dependency audit, leaked keys; one machine), **Unit tests** (every one, in two halves) and **Stored data** → `CI` | ~1 min | Yes, `CI` |
+| Pull request that changes `package.json`, the lockfile, `tsconfig`, test/lint/build config or CI files, or deletes a file under `apps/web` | The same, with the **whole** lint | ~1 min | Yes, `CI` |
+| Pull request, docs/Markdown only | The leaked-key scan and Stored data | ~15 s | Yes, `CI` |
+| Push to `main` (a merge) | On one machine: the whole lint, types, build and audit, saving the caches PRs restore; then every unit test, because two PRs that each passed can clash once both are merged | ~2 min | No (already merged) |
 | Nightly, 03:00 IST, on `main` | The whole Playwright suite (desktop Chromium + Pixel 7) in two parallel parts (below) | ~10 min | No, but a red nightly blocks other merges (below) |
 | Release, every new version of `main` | The read-only checks in `apps/web/smoke` on the live site. When the owner switches the automatic tests on (WonderApps' CI/CD page): also every unit test, the nightly's `local` and `signed-in` parts, and the test site (`docs/RELEASES.md`) | ~2 min; ~25 min with the tests | No. The tests hold a release only when the owner switched that on |
 | By hand | Actions → **E2E nightly** → Run workflow: any branch, optionally only some spec files | depends | No |
 
-There is **no E2E on pull requests**. There is no secret scanner in this repository; GitHub's push
-protection is the only one.
+There is **no E2E on pull requests**.
 
 Why the build stays on pull requests: a merge deploys straight to production, and a broken build there
-costs a deployment slot and leaves `main` red. It runs in parallel and takes about as long as Typecheck,
-so it doesn't lengthen CI.
+costs a deployment slot and leaves `main` red. With the cache it takes under ten seconds.
+
+`CI` fails when any job failed, was cancelled or was skipped. To add a short check, add it to Checks, not a job of its own:
+all the owner's repositories share twenty machines.
 
 ## The nightly (`.github/workflows/e2e-nightly.yml`)
 

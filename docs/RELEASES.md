@@ -1,6 +1,7 @@
 # Releases: from a merge to the live site
 
-Every merge to `main` goes live by itself as soon as Vercel has built it (owner, 2026-12-27). Each release is on the
+Every merge to `main` goes live by itself as soon as Vercel has built it (owner, 2026-12-27). The release
+starts at the merge, beside that build, so the wait is the build alone. Each release is on the
 WonderApps portal, private, with its tickets, version number, results and history. The pipeline is shared by all the apps;
 the portal's side and its rules are in the `wonder-apps` repository, `docs/releases.md`.
 
@@ -26,8 +27,10 @@ These hold a release whatever the switches say: a failed build, and a database c
 else asks the owner (owner, 2026-12-27: "remove all these dependencies on me, unless it can destroy the website").
 A browser test that passes on its second try counts as passed here; the nightly still reports it.
 
-If Vercel's signal hasn't come 12 minutes after a merge, `release-start.yml` starts the release itself. Nothing may wait
-only for a signal: give every wait a second way to go on, a time limit and an alert.
+`release.yml` starts at the merge itself. When tests may stop a release it leaves again, because they need the built
+version's address, and `release-start.yml` starts it once Vercel says the version is ready. `release-start.yml` also starts
+any release that the merge didn't. Nothing may wait only for a signal: give every wait a second way to go on, a time limit
+and an alert.
 
 ## What a pull request says
 
@@ -55,6 +58,11 @@ hand either: nothing technical stops that. Then, in this order:
 
 Editing the file asks again. Migrations that only add things need no answer.
 
+**The check doesn't see an upsert** (`insert ... on conflict do update`) that overwrites rows already there. Look for one by
+hand in every migration. If there is one, name it in the pull request and treat it as a change that can lose stored data:
+auto-merge off, and neither merged nor run on the live database until the owner has said yes, on a card in this project,
+because the portal doesn't ask about it.
+
 ## The test site
 
 `release-test-site.yml` writes the `test` branch, which Vercel builds for the test site: a commit with exactly the version's files
@@ -76,8 +84,8 @@ belongs in `apps/web/e2e`.
 ## When it is stuck
 
 - **A new version isn't going live.** The "Release gate" status on the commit says why. Pending: tests are running, or it
-  waits for an answer. Missing: `release.yml` hasn't started (`release-start.yml` starts it after 12 minutes; or run it by
-  hand with the commit and the address Vercel gave the build), or a newer version is carrying this one.
+  waits for an answer. Missing: `release.yml` hasn't started (`release-start.yml` starts it once the version is built; or run it by
+  hand with the commit), or a newer version is carrying this one.
 - **Several merges at once** are released one at a time; if more wait, only the newest runs and carries the others.
 - **Only docs changed:** Vercel builds nothing, so there is no release.
 - **The portal is down.** Vercel → wonder-jobs → Deployments → the version → Promote. This skips the gate: emergencies only.
