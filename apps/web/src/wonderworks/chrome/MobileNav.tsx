@@ -177,10 +177,11 @@ export function MobileNav() {
           be smaller"); pressed, the actions rise from it one after another, each with its name. */}
       {/* The second UI: the + lives in the top bar (CreateButton) and the account menu behind the avatar, so the round
           arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Under it, Ask
-          Wonder, one tap from every page (owner, 2026-12-25). */}
+          Wonder, one tap from every page (owner, 2026-12-25). Both stay under the header (z-30), whose open account menu
+          reaches down to them on a short screen. */}
       {!barShown && !boxAtFoot(pathname) && !askHidden(pathname) && <FeedbackLink as="pill" />}
       {!barShown && !boxAtFoot(pathname) && floating && (
-        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-2.5 md:hidden">
+        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-20 flex flex-col items-end gap-2.5 md:hidden">
           <ToTop />
           {!askHidden(pathname) && (
             <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={branded(ASK_TAB.label)} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-[#fcd34d] bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-ink shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">

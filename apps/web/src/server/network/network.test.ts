@@ -78,6 +78,17 @@ describe("network profiles", () => {
     expect(await N.updates().find({ tenant_id: "u-kunal" })).toEqual([]);
   });
 
+  it("never shows the start of an email as a name: Member, until they add one", async () => {
+    await stateStore.put("u-kunal", "wj.career", career({ name: "u-Kunal" }));
+    await told("u-kunal");
+    const id = (await N.myProfile(kunal))!.publicId;
+    expect(await N.myProfile(kunal)).toMatchObject({ auto: true, name: "", headline: "IAM lead" });
+    await join(asha, "Asha Rao");
+    expect((await N.viewMember(asha, id)).name).toBe("Member");
+    await N.followCareer(kunal, career());
+    expect(await N.myProfile(kunal)).toMatchObject({ name: "Kunal Chakraborty" });
+  });
+
   it("never adds back someone who left, until they join again", async () => {
     await N.myProfile(kunal);
     await N.leaveNetwork(kunal);
