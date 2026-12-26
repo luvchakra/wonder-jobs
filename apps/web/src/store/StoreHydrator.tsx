@@ -51,7 +51,8 @@ async function bootstrapIdentity() {
   const career = useCareerStore.getState();
   if (!career.dna.name) {
     const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
-    const name = typeof meta.full_name === "string" && meta.full_name.trim() ? meta.full_name.trim() : (user.email?.split("@")[0] ?? "");
+    // Never the start of their email in its place: this name is shown to other members (Network), and an email isn't.
+    const name = typeof meta.full_name === "string" ? meta.full_name.trim() : "";
     if (name) career.updateDNA({ name });
   }
 }

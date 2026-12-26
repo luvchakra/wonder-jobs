@@ -13,7 +13,8 @@ export const feedbackHref = (pathname: string) => (onFeedback(pathname) ? FEEDBA
 
 /**
  * The Send feedback button, in sight on every page (owner, 2026-12-26) until an admin turns it off in Admin → Feedback:
- * at the sidebar's foot (`side`, beside the avatar in a short window so the sidebar still needs no scrolling; `icon` on a tablet), and a pill at a phone's bottom left (`pill`), clear of Ask.
+ * at the sidebar's foot (`side`, beside the avatar in a short window so the sidebar still needs no scrolling; `icon` on a tablet), and a pill at a phone's bottom left (`pill`), clear of Ask
+ * and under the header (z-30), whose open account menu reaches down to it.
  */
 export function FeedbackLink({ as }: { as: "side" | "icon" | "pill" }) {
   const pathname = usePathname();
@@ -34,7 +35,7 @@ export function FeedbackLink({ as }: { as: "side" | "icon" | "pill" }) {
         here ? tint.active : cn("text-ink", tint.rest),
         as === "side" && "h-9 justify-center gap-2 rounded-[12px] px-3 text-[13.5px] [@media(max-height:760px)]:w-10 [@media(max-height:760px)]:px-0",
         as === "icon" && "mb-4 mt-auto size-11 justify-center self-center rounded-[12px]",
-        as === "pill" && "fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] left-4 z-40 h-11 gap-1.5 rounded-full pl-3 pr-3.5 text-[14px] shadow-md active:scale-95 md:hidden",
+        as === "pill" && "fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] left-4 z-20 h-11 gap-1.5 rounded-full pl-3 pr-3.5 text-[14px] shadow-md active:scale-95 md:hidden",
       )}
     >
       <MessageSquarePlus className={cn(as === "side" ? "size-[18px]" : "size-5", tint.icon)} aria-hidden />
