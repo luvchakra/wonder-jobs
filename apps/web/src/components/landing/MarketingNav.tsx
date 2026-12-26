@@ -18,8 +18,8 @@ const FULL_LINKS: { href: string; label: string }[] = [
   { href: "/#pricing", label: "Pricing" },
 ];
 
-export function MarketingNav({ full = false }: { /** On the full landing page: its sections are linked too. */ full?: boolean } = {}) {
-  const links = full ? [FULL_LINKS[0], ...LINKS.slice(0, 1), FULL_LINKS[1], ...LINKS.slice(1)] : LINKS;
+export function MarketingNav({ full = false, pricing = true }: { /** Whether the full page shows its pricing section now. */ pricing?: boolean; /** On the full landing page: its sections are linked too. */ full?: boolean } = {}) {
+  const links = full ? [FULL_LINKS[0], ...LINKS.slice(0, 1), ...(pricing ? [FULL_LINKS[1]] : []), ...LINKS.slice(1)] : LINKS;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {

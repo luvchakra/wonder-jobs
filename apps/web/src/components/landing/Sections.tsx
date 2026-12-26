@@ -7,6 +7,7 @@ import { JOB_SOURCES } from "@/domain/jobs/sources";
 import { AI_PROVIDERS, type AIProviderId } from "@/domain/ai/types";
 import { ScrollReveal } from "@/components/common/ScrollReveal";
 import { Button } from "@/components/common/Button";
+import { FreeNotice } from "@/components/billing/FreeNotice";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { ProviderMark } from "@/components/ai/ProviderMark";
 import { HeroScene } from "./HeroScene";
@@ -459,7 +460,7 @@ export function ExtensionSection() {
 }
 
 /* ------------------------------------------------------------ final CTA */
-export function FinalCTA({ freeUntil = null }: { /** The last free day, while everything is free for everyone. */ freeUntil?: string | null }) {
+export function FinalCTA() {
   return (
     <section id="cta" className="relative overflow-hidden bg-[#04061a] py-24 text-center text-white md:py-32" aria-labelledby="cta-title">
       <div className="absolute inset-0" aria-hidden>
@@ -476,7 +477,7 @@ export function FinalCTA({ freeUntil = null }: { /** The last free day, while ev
         <Button href="/sign-up" size="xl" className="mt-8 rounded-full" iconRight={<ArrowRight className="size-4" aria-hidden />}>
           Get Started Free
         </Button>
-        <p className="mt-4 text-[12px] text-white/60">{freeUntil ? `Free to use until ${freeUntil} · No card needed` : "Free to start, no card needed"}</p>
+        <p className="mt-4 text-[12px] text-white/60">Free to start, no card needed</p>
         <p className="wj-handwritten mt-10 text-[20px] text-white/70">The future works for you.</p>
       </ScrollReveal>
     </section>
@@ -537,7 +538,7 @@ const LEGAL = [
   { label: "Security", href: "/security" },
 ];
 
-export function MarketingFooter() {
+export function MarketingFooter({ freeUntil = null }: { /** The last free day, while everything is free for everyone. */ freeUntil?: string | null } = {}) {
   return (
     <footer className="border-t border-line bg-white pt-14" aria-label="Footer">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 px-4 sm:px-6 md:grid-cols-6">
@@ -568,7 +569,10 @@ export function MarketingFooter() {
         ))}
       </div>
       <div className="mx-auto mt-12 flex max-w-7xl flex-col gap-3 border-t border-line px-4 py-6 text-[12px] text-ink-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>© {new Date().getFullYear()} WonderWorks. All rights reserved.</p>
+        <div className="space-y-1">
+          <p>© {new Date().getFullYear()} WonderWorks. All rights reserved.</p>
+          {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" />}
+        </div>
         <ul className="flex flex-wrap gap-x-5 gap-y-1" aria-label="Legal">
           {LEGAL.map((l) => (
             <li key={l.label}>

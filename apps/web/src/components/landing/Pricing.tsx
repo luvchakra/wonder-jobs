@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, Gift } from "lucide-react";
 import type { PaidPlanId, PlanId, PlansConfig } from "@/domain/billing/plans";
-import { FreeNotice } from "@/components/billing/FreeNotice";
 import { formatMoney } from "@/domain/billing/format";
 import { cn } from "@/lib/cn";
 
@@ -27,19 +26,7 @@ export function planPoints(l: PlansConfig["plans"][PlanId]): string[] {
 }
 
 /** Free, Pro and Max as configured in billing (Platform → Billing), so the page and checkout always agree. */
-export function PricingSection({ plans, gift = null, freeUntil = null, featured: top = "pro" }: { /** The last free day: until then no plan or price is published (owner, 2026-12-26). */ freeUntil?: string | null; plans: PlansConfig["plans"]; /** The launch gift's line, when it's on. */ gift?: string | null; /** The plan to feature: the gift's while it's on (owner, 2026-11-28: "keep default plan as maximum plan"). */ featured?: PaidPlanId }) {
-  if (freeUntil)
-    return (
-      <section id="pricing" className="scroll-mt-20 bg-white py-20 md:py-28" aria-labelledby="pricing-title">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="wj-eyebrow text-brand-700">Pricing</p>
-          <h2 id="pricing-title" className="mt-3 text-h2 font-semibold text-ink">
-            Everything is <span className="wj-gradient-text">free for now.</span>
-          </h2>
-          <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-4 max-w-xl text-[16px]" />
-        </div>
-      </section>
-    );
+export function PricingSection({ plans, gift = null, featured: top = "pro" }: { plans: PlansConfig["plans"]; /** The launch gift's line, when it's on. */ gift?: string | null; /** The plan to feature: the gift's while it's on (owner, 2026-11-28: "keep default plan as maximum plan"). */ featured?: PaidPlanId }) {
   return (
     <section id="pricing" className="scroll-mt-20 bg-white py-20 md:py-28" aria-labelledby="pricing-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
