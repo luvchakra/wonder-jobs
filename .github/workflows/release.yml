@@ -15,8 +15,8 @@ on:
         description: "Commit on main to release (full)"
         required: true
       url:
-        description: "Address of the version Vercel built for it"
-        required: true
+        description: "Address of the version Vercel built for it (needed only when tests can stop a release)"
+        required: false
 
 permissions:
   contents: read
@@ -194,7 +194,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs stage candidate "${{ steps.candidate.outcome }}" --site "$CANDIDATE_URL" --suite "Checks of the new version=apps/web/test-results/candidate.json"
 
-      # ---- Stage 4: it goes live by itself, or waits for the founder's answer (release-approved.yml goes on from there).
+      # ---- Stage 4: it goes live by itself, or waits for the owner's answer about stored data (release-approved.yml goes on from there).
       - name: May it go live?
         env:
           GITHUB_TOKEN: ${{ github.token }}

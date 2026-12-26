@@ -33,7 +33,8 @@ if [ "$env" = "preview" ]; then
 fi
 
 prev="${VERCEL_GIT_PREVIOUS_SHA:-}"
-head="${VERCEL_GIT_COMMIT_SHA:-}"
+# Vercel always names the commit; release-start.yml asks this rule too, without one.
+head="${VERCEL_GIT_COMMIT_SHA:-$(git rev-parse HEAD 2>/dev/null || true)}"
 if [ -z "$head" ]; then
   echo "No commit SHA — building."
   exit 1

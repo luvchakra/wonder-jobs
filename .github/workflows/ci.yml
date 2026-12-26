@@ -204,11 +204,30 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --audit-level=critical
 
+  # Red while the pull request has a database change that can lose stored data and the owner hasn't approved it in the
+  # portal (docs/RELEASES.md). Such a change isn't merged, or run on the live database by hand, until this is green.
+  stored-data:
+    name: Stored data
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write # proves to the portal which repository this is
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node scripts/release.mjs data
+        env:
+          MIGRATIONS_DIR: apps/web/supabase/migrations
+
   # The single required status check. A job skipped because the change didn't need it counts as passed.
   ci:
     name: CI
     if: always()
-    needs: [changes, lint, typecheck, test, build, audit]
+    needs: [changes, lint, typecheck, test, build, audit, stored-data]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
