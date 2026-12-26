@@ -46,7 +46,8 @@ and `apps/web/.release`, which names the version. `.github` there stays as it wa
 workflows. Whatever was on the test site is replaced, so nobody else writes to that branch.
 
 People still meet Vercel's sign-in there. The checks get past it with a token GitHub signs for that run
-(`apps/web/smoke/identity.mjs`), accepted by Vercel's Trusted Sources for this repository's `main` only. No key is stored.
+(`apps/web/smoke/identity.mjs`), accepted by Vercel's Trusted Sources for
+`release.yml` on this repository's `main` only. Renaming that file means changing the rule there. No key is stored.
 
 ## Adding a check
 
