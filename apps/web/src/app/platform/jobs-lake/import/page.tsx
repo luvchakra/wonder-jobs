@@ -510,12 +510,12 @@ function Emails({ d, reload }: { d: ImportView; reload: () => void }) {
   const who = e.to.length ? e.to.join(", ") : e.admins ? `the ${num(e.admins)} platform ${e.admins === 1 ? "admin" : "admins"}` : "the Company ratings notify address";
   const state = !e.imports && !e.hourly ? "Off" : `${[e.imports && "imports", e.hourly && "hourly collections"].filter(Boolean).join(" and ")} · to ${who}`;
   return (
-    <Fold title="Emails" hint={e.mailbox ? `When a run finishes, each module's new entries in Find: ${state}` : "The platform mailbox (SMTP) isn't set up, so no email is sent"}>
+    <Fold title="Emails" hint={e.mailbox ? `When a run brings new entries into Find: ${state}` : "The platform mailbox (SMTP) isn't set up, so no email is sent"}>
       <div className="flex flex-col gap-3 pb-4">
         {(
           [
-            ["imports", "When an import finishes", "Import now, a module's import, the scheduled set-up"],
-            ["hourly", "When an hourly collection brings anything in", "Not sent for an hour with nothing due"],
+            ["imports", "When an import brings new entries", "Import now, a module's import, the scheduled set-up"],
+            ["hourly", "When an hourly collection brings new entries", "Not sent for 0 new entries; failures are in Runs"],
           ] as const
         ).map(([k, label, hint]) => (
           <div key={k} className="flex items-center justify-between gap-3 text-[13px]">

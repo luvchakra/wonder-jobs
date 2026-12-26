@@ -1,7 +1,8 @@
 /**
  * The "import finished" email (owner, 2026-11-03: "every time the import job finishes, send an email to admin with
- * additional counts of entries available in Find of each module"). Sent once per finished import job (Import now,
- * Import this module, the scheduled import, and each hourly collection that collected or refreshed anything) to the platform admins (`JOBSLAKE_ADMIN_EMAILS`; the scheduler's notify
+ * additional counts of entries available in Find of each module"), only when it brought new entries into Find (owner,
+ * 2026-12-26: "dont send emails for 0 entries"); failures stay on Sources → Import → Runs. Sent once per finished import job (Import now,
+ * Import this module, the scheduled import, and each hourly collection) to the platform admins (`JOBSLAKE_ADMIN_EMAILS`; the scheduler's notify
  * address when none is set). Each module's line is what's in Find now and the change since the last run that counted
  * it, both from the runs' own records; nothing is estimated. Never throws: an email must not fail an import.
  */
@@ -33,12 +34,15 @@ export function moduleCounts(run: ImportRun, earlier: ImportRun[]): ModuleCount[
   return out.sort((a, b) => (b.added ?? 0) - (a.added ?? 0) || a.label.localeCompare(b.label));
 }
 
+/** New entries in Find across the modules: the number the email leads with. A first count has nothing to compare with. */
+export const newEntries = (counts: ModuleCount[]) => counts.reduce((n, c) => n + Math.max(0, c.added ?? 0), 0);
+
 const signed = (n: number | null) => (n == null ? "first count" : n > 0 ? `+${n.toLocaleString("en")}` : n < 0 ? `−${Math.abs(n).toLocaleString("en")}` : "no change");
 
 export function renderImportEmail(run: ImportRun, counts: ModuleCount[], origin: string) {
   const C = EMAIL_COLORS;
   const link = `${origin}/platform/jobs-lake/import`;
-  const added = counts.reduce((n, c) => n + Math.max(0, c.added ?? 0), 0);
+  const added = newEntries(counts);
   const what = run.kind === "hourly" ? (run.trigger === "cron" ? "The scheduled collection" : "The collection (Run now)") : run.kind === "module" ? `Import of ${MODULE_LABELS[run.module ?? ""] ?? run.module ?? "a module"}` : run.trigger === "scheduler" ? "The scheduled import" : "Import now";
   const head = counts.length ? `${added.toLocaleString("en")} new ${added === 1 ? "entry" : "entries"} in Find` : "Find wasn't refreshed";
   const rows = counts
@@ -62,18 +66,23 @@ export async function importEmailRecipients(env: NodeJS.ProcessEnv = process.env
   return fallback ? [fallback] : [];
 }
 
-/** An hourly collection that had nothing due and refreshed nothing isn't worth an email (the run log folds those too). */
-export const worthEmailing = (run: ImportRun) => run.kind !== "hourly" || run.items.length > 0 || Object.keys(run.stored ?? {}).length > 0;
+/** A chain's last call only holds what it refreshed itself; its earlier calls' counts are in the record under the same id. */
+const wholeRun = (run: ImportRun, earlier: ImportRun[]): ImportRun => {
+  const before = earlier.find((r) => r.id === run.id)?.stored;
+  return before ? { ...run, stored: { ...before, ...run.stored } } : run;
+};
 
 export async function sendImportEmail(run: ImportRun, earlier: ImportRun[], deps: { send?: Mailer; recipients?: string[]; settings?: SchedulerSettings["importEmail"] } = {}): Promise<{ sent: number; reason?: string }> {
   try {
-    if (!worthEmailing(run)) return { sent: 0, reason: "nothing collected" };
+    const whole = wholeRun(run, earlier);
+    const counts = moduleCounts(whole, earlier);
+    if (!newEntries(counts)) return { sent: 0, reason: "no new entries" };
     // Sources → Import → Emails: each kind of run can be switched off; a failed lookup keeps the default (on).
     const settings = deps.settings ?? (await loadScheduler().catch(() => SCHEDULER_DEFAULTS)).importEmail;
     if (!(run.kind === "hourly" ? settings.hourly : settings.imports)) return { sent: 0, reason: "turned off" };
     const to = deps.recipients ?? (await importEmailRecipients(process.env, settings.to));
     if (!to.length) return { sent: 0, reason: "no admin email set" };
-    const mail = renderImportEmail(run, moduleCounts(run, earlier), siteUrl().origin);
+    const mail = renderImportEmail(whole, counts, siteUrl().origin);
     const send = deps.send ?? sendMail;
     let sent = 0;
     let reason: string | undefined;
