@@ -82,6 +82,8 @@ export interface MyRequest extends RequestInput {
 export interface AdminRequest extends MyRequest {
   name: string;
   email: string;
+  /** From a Founding member: these come first (WORKS-96). */
+  founding: boolean;
   /** Members who asked for this topic, this one included. */
   askedBy: number;
   /** Titles of courses that cover something like it. */
