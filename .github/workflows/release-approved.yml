@@ -3,8 +3,6 @@
 name: Release approved
 
 on:
-  repository_dispatch:
-    types: [vercel.deployment.promoted] # the portal switched the live version: an approval or a rollback
   schedule:
     - cron: "*/10 * * * *" # a backstop only: GitHub can start scheduled runs hours late
   workflow_dispatch:
@@ -29,7 +27,9 @@ jobs:
       approved: ${{ steps.next.outputs.APPROVED }}
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 3
         with:
+          sparse-checkout: scripts
           persist-credentials: false
       - id: next
         env:
@@ -56,13 +56,16 @@ jobs:
       LIVE_URL: https://works.wonderapps.biz
     steps:
       - uses: actions/checkout@v4 # main, because an older version's script may not know the portal's questions
+        timeout-minutes: 3
         with:
+          sparse-checkout: scripts
           persist-credentials: false
       - name: Open the gate and wait for the live address to switch
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs await-live --open
-      - run: node scripts/release.mjs stage golive success
+      - if: env.GO != 'false' # Vercel dropped the build for a newer one
+        run: node scripts/release.mjs stage golive success
       - name: Start what runs beside it
         if: env.BESIDE == 'true'
         env:

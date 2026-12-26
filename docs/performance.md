@@ -3,13 +3,15 @@
 How long a change takes from push to live, where that time goes, and what runs when. Every number
 here comes from a real run (GitHub Actions job and step timings, Vercel build logs), not an estimate.
 
-## What runs when (since WJ-307)
+## What runs when (since WJ-1738)
 
-See `docs/testing/README.md`. In short: pull requests run Lint (changed files), Typecheck, unit tests
-related to the changed files, Build and Dependency audit in parallel, about a minute; a PR that changes
-dependencies, config or CI files runs the whole lint and every unit test. Pushes to `main` run
-everything except E2E. The Playwright suite runs only in `.github/workflows/e2e-nightly.yml`, nightly
-at 03:00 IST and by hand.
+See `docs/testing/README.md`. A pull request uses five machines instead of ten: Checks, two halves of the unit tests,
+Stored data and `CI`. Over 40 pull request runs before it (295 jobs), a job waited 7 s for a machine at the median, 39 s at
+the 90th percentile and 257 s at worst, and three jobs in a row each waited. A pull request now runs every unit test, not
+only the related ones: the whole suite took 62 s on one machine, and a half took 25 to 35 s here on four cores. The
+release starts at the merge, beside Vercel's build (`docs/RELEASES.md`).
+
+The sections below are history: WJ-307 and WJ-227, which this replaced in part.
 
 ### WJ-307 (2026-10-16): E2E off every pull request
 
@@ -22,7 +24,7 @@ After: no pull request runs E2E, so a CI-file PR drops from ~4–5 min to ~1 min
 unit tests related to what it changed (a change to `domain/automation/policy.ts`: 26 test files and 291
 tests instead of 133 files and 1,571) and lints only the changed files.
 
-The sections below describe WJ-227, which this replaced in part.
+The sections below describe WJ-227.
 
 ## Before (measured 2026-10-05, the last five merges, #67–#71)
 
