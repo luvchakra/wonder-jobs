@@ -57,7 +57,7 @@ interface Words {
 }
 
 const IGNORE = "If you didn't ask for this, you can ignore this email.";
-/** Every subject names the app: our apps share one mailbox, and Gmail puts emails from one sender with one subject in a single conversation. */
+/** Every subject names the app: our apps share one mailbox, and Gmail puts emails from one sender with one subject in a single conversation. `write` adds the time, or a second one there is folded away with its button. */
 const WORDS: Record<string, Words> = {
   signup: { subject: "Confirm your email for WonderWorks", head: "Confirm your email address", lines: ["Open the link below to confirm this address and finish signing up to WonderWorks."], button: "Confirm email address", after: IGNORE },
   magiclink: { subject: "Your WonderWorks sign-in link", head: "Your sign-in link", lines: ["Open the link below to sign in to WonderWorks. It works once, for an hour."], button: "Sign in", after: IGNORE },
@@ -73,6 +73,9 @@ export interface AuthEmail {
   text: string;
 }
 
+/** "26 Dec, 12:46 PM IST": Supabase Auth sends one address at most one a minute, so no two subjects are the same. */
+const sentAt = (at = new Date()) => `${at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?[ap]m$/i, (m) => ` ${m.trim().toUpperCase()}`)} IST`;
+
 function write(origin: string, to: string, w: Words, link: string | null, code?: string): AuthEmail {
   const C = EMAIL_COLORS;
   const p = (s: string) => `<p style="margin:0 0 14px">${escapeHtml(s)}</p>`;
@@ -82,7 +85,8 @@ ${code ? `<p style="margin:0 0 14px;font-size:24px;font-weight:700;letter-spacin
 ${w.after ? `<p style="margin:0;font-size:13px;color:${C.muted}">${escapeHtml(w.after)}</p>` : ""}`;
   const bodyText = [w.head, "", ...w.lines, ...(code ? ["", code] : []), ...(link && w.button ? ["", `${w.button}: ${link}`] : []), ...(w.after ? ["", w.after] : [])].join("\n");
   const mail = renderEmailLayout({ origin, bodyHtml, bodyText, reason: "You're getting this because this address was used to sign in or sign up to WonderWorks.", settingsLink: false });
-  return { to, subject: origin === TEST_SITE ? `[Test site] ${w.subject}` : w.subject, ...mail };
+  const subject = code ? w.subject : `${w.subject} (${sentAt()})`;
+  return { to, subject: origin === TEST_SITE ? `[Test site] ${subject}` : subject, ...mail };
 }
 
 /** The page that finishes an emailed link (components/auth/AuthCallback.tsx). */

@@ -45,6 +45,18 @@ describe("authEmails", () => {
   it("names the app in every subject, so Gmail doesn't put it in one conversation with our other apps' emails", () => {
     for (const type of ["signup", "magiclink", "recovery", "invite", "reauthentication", "email_change"]) expect(authEmails(asked(type, {}, { new_email: "new@example.com" }), SITE)![0].subject, type).toContain("WonderWorks");
   });
+  it("gives each one a subject of its own, so Gmail doesn't fold a second one away with its button", () => {
+    vi.useFakeTimers();
+    try {
+      for (const type of ["signup", "magiclink", "recovery", "invite", "email_change"]) {
+        const subject = (at: string) => (vi.setSystemTime(new Date(at)), authEmails(asked(type, {}, { new_email: "new@example.com" }), SITE)![0].subject);
+        expect(subject("2026-12-26T07:16:59Z")).toMatch(/WonderWorks.* \(26 Dec, 12:46 PM IST\)$/);
+        expect(new Set(["2026-12-26T07:16:59Z", "2026-12-26T07:17:59Z", "2026-12-26T19:16:59Z", "2026-12-27T07:16:59Z"].map(subject)).size, type).toBe(4);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("never sends a token to another site or page, whatever the request asked for", () => {
     for (const redirect_to of ["https://evil.example/auth/callback", "https://works.example/elsewhere", "javascript:alert(1)", "", "https://works.example"]) {
       const link = linkIn(authEmails(asked("recovery", { redirect_to }), SITE)![0].text);
@@ -111,7 +123,7 @@ describe("POST /api/auth-email", () => {
     vi.stubEnv("AUTH_EMAIL_HOOK_SECRET_TEST", `v1,whsec_${other.toString("base64")}`);
     expect((await post(BODY, signed())).status).toBe(200);
     const mail = sendMail.mock.calls[0][0];
-    expect(mail.subject).toBe("[Test site] Your WonderWorks sign-in link");
+    expect(mail.subject).toMatch(/^\[Test site\] Your WonderWorks sign-in link \(/);
     expect(mail.text).toContain(`${TEST_SITE}/auth/callback#token_hash=`);
     expect(mail.text.match(/https:\/\/[^/\s]+/g).every((o: string) => o === TEST_SITE)).toBe(true);
     takeTestSiteEmail.mockResolvedValue(false);
