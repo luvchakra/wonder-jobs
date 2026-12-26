@@ -22,7 +22,7 @@ export default function CourseRequestsPage() {
   const rows = data.rows.filter((r) => r.status === status);
   return (
     <>
-      <PageTitle title="Course requests" subtitle="Courses members asked for in Skill Up. They see the status you set." />
+      <PageTitle title="Course requests" subtitle="Courses members asked for in Skill Up. They see the status you set. Founding members' come first." />
       <Panel
         title={`${statusLabel(status)} (${num(rows.length)})`}
         action={
@@ -74,6 +74,7 @@ function Request({ r, courses, onDone }: { r: AdminRequest; courses: Data["cours
       <p className="break-words text-[12px] text-ink-3">
         {r.name}
         {r.email && ` · ${r.email}`} · {relativeTime(r.at)}
+        {r.founding && " · Founding member"}
         {r.askedBy > 1 && ` · asked for by ${num(r.askedBy)} members`}
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-2">

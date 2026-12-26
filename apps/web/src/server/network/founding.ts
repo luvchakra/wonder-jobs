@@ -63,6 +63,16 @@ async function badge(number: () => Promise<number | null | undefined>): Promise<
   }
 }
 export const isFounding = (tenantId: string) => badge(() => numberOf(tenantId));
+/** Which of these accounts are Founding members; none when it can't be read. */
+export async function foundingAmong(tenantIds: string[]): Promise<Set<string>> {
+  try {
+    const [rows, rule] = await Promise.all([numbers().findIn("tenant_id", [...new Set(tenantIds)]), foundingRule()]);
+    return new Set(rows.filter((r) => foundingAt(r.number, rule)).map((r) => r.tenant_id));
+  } catch (e) {
+    routeFailed("founding members read failed", e);
+    return new Set();
+  }
+}
 /** The caller's own, for a route behind `requireSession`: they have agreed to the notice. */
 export const myFounding = (s: Session) => badge(() => numberMember(s));
 
