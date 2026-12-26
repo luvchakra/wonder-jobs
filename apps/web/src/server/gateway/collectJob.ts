@@ -211,7 +211,7 @@ export async function runGatewayCollection(trigger: "cron" | "admin", origin: st
   };
   const earlier = await listImportRuns().catch(() => []);
   await recordImportRun(record);
-  // The admins hear about every collection that collected or refreshed anything, like an import (importEmail.ts); a chain
+  // The admins hear about a collection that brought new entries into Find, like an import (importEmail.ts); a chain
   // is one email, from its last call.
   if (!continues) {
     await notify(record, earlier);
