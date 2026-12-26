@@ -909,6 +909,7 @@ const REASON: Record<string, string> = {
   SOURCE_UNAVAILABLE: "The site refused us or didn't answer (403 or down). Try again later, or dismiss it.",
   UNSAFE_REDIRECT: "The site sends us to another address, which isn't followed. Dismiss it, or fix its address.",
   INVALID_SOURCE: "Too few of its records read well (90% needed). Open its Details to see why.",
+  SAVE_FAILED: "Its listings were read but couldn't be saved. The next run tries again.",
   SOURCE_TIMEOUT: "It took too long to answer. The next run tries again.",
   "Collection already running": "It was already being collected. The next run tries again.",
 };
@@ -916,13 +917,13 @@ const reasonFor = (code?: string) => (code ? (REASON[code] ?? code) : "It failed
 
 /** The gateway's last collections and tests, repeats grouped: one line per source and outcome, with what it means. */
 function RecentRuns({ d }: { d: ImportView }) {
-  const groups = new Map<string, { source: string; ok: boolean; code?: string; kind: string; count: number; at: string; valid?: number }>();
+  const groups = new Map<string, { source: string; ok: boolean; code?: string; kind: string; count: number; at: string; valid?: number; detail?: string }>();
   for (const r of d.recentRuns) {
     const kind = r.trigger === "test" ? "Test" : r.trigger === "ingest" ? "Delivered" : "Collect";
     const key = `${r.source}|${r.ok}|${r.code ?? ""}|${kind}`;
     const g = groups.get(key);
     if (g) g.count++;
-    else groups.set(key, { source: r.source, ok: r.ok, code: r.code, kind, count: 1, at: r.at, valid: r.valid });
+    else groups.set(key, { source: r.source, ok: r.ok, code: r.code, kind, count: 1, at: r.at, valid: r.valid, detail: r.detail });
   }
   const rows = [...groups.values()];
   const failing = rows.filter((r) => !r.ok).length;
@@ -938,7 +939,7 @@ function RecentRuns({ d }: { d: ImportView }) {
               </p>
               <p className="mt-0.5 text-[12px] leading-snug text-ink-3">
                 {r.kind} · {when(r.at)}
-                {r.ok ? ` · ${num(r.valid)} listings` : ` · ${reasonFor(r.code)}`}
+                {r.ok ? ` · ${num(r.valid)} listings` : ` · ${reasonFor(r.code)}${r.detail ? ` (${r.detail})` : ""}`}
               </p>
             </div>
             <span className="shrink-0 pt-px">

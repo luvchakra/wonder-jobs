@@ -2,6 +2,9 @@
 
 const INR = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
+/** Today where the reader is (their device's day), as a date box writes it: YYYY-MM-DD. */
+export const localToday = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
 export function formatNumber(n: number) {
   return INR.format(n);
 }

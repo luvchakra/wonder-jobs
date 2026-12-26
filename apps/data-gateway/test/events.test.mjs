@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fetchRecords } from "../src/collect.mjs";
-import { normalize, validateSource } from "../src/core.mjs";
+import { normalize, normalizeAll, reconcileSource, validateSource } from "../src/core.mjs";
 
 const base = { url: "https://data.example.org/2026/general.json", kind: "json_api", modules: ["events"], permission: "terms_permit", permissionEvidence: "MIT licence in the repository", termsReviewed: true, redistributionAllowed: true, itemsPath: "", organizationOptional: true, dropPastAfter: "endDate", extraUrls: ["https://data.example.org/2026/javascript.json"], mapping: { id: "url", title: "name", location: "city", applyUrl: "url", "attr.startDate": "startDate", "attr.endDate": "endDate", "attr.online": "online", "attr.country": "country" } };
 const conf = (name, end, extra = {}) => ({ name, url: `https://${name.toLowerCase()}.example.org/2026`, startDate: end, endDate: end, city: "Pune", country: "India", online: false, ...extra });
@@ -80,4 +80,19 @@ test("a remote-only events source marks its events online unless a record says o
   const noFlag = validateSource({ ...base, allRemote: true, extraUrls: undefined, mapping });
   assert.equal(normalize(noFlag, conf("Starters", "2026-12-02"), "events").attributes.online, true);
   assert.equal(normalize(validateSource({ ...base, extraUrls: undefined, mapping }), conf("X", "2026-12-02"), "events").attributes.online, undefined);
+});
+
+test("a feed that opts in leaves out records with no name in the language read, and is judged by the rest (Helsinki)", () => {
+  const def = { url: "https://api.hel.fi/linkedevents/v1/event/", kind: "json_api", modules: ["events"], permission: "terms_permit", permissionEvidence: "CC BY 4.0, terms pending", termsReviewed: true, redistributionAllowed: true, organizationOptional: true, itemsPath: "data", mapping: { id: "id", title: "name.en", applyUrl: "https://tapahtumat.hel.fi/en/events/{id}" } };
+  const items = [{ id: "helsinki:1", name: { en: "Concert" } }, { id: "helsinki:2", name: { fi: "Konsertti" } }, { name: { en: "No address" } }, { name: { fi: "Ei mitään" } }];
+  const at = "2026-12-26T00:00:00.000Z";
+  assert.equal(normalizeAll(validateSource(def), items, at).discovered, 4);
+  const src = validateSource({ ...def, skipUntitled: true });
+  const { valid, filtered, discovered } = normalizeAll(src, items, at);
+  assert.deepEqual({ valid, filtered, discovered }, { valid: 1, filtered: 1, discovered: 3 });
+  assert.throws(() => validateSource({ ...def, skipUntitled: "yes" }), /skipUntitled/);
+  // Already registered sources take the setting from their reviewed file.
+  const stored = validateSource(def);
+  assert.deepEqual(reconcileSource(stored, { ...def, skipUntitled: true }).includes("skipUntitled"), true);
+  assert.equal(stored.skipUntitled, true);
 });

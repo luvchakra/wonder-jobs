@@ -43,6 +43,17 @@ const REPORT_EVERY_MS = 10_000;
  */
 const logToConsole = (line: string) => console.warn(line);
 
+/**
+ * Postgres refuses a whole request over one character it can't keep: half an emoji (text cut in the middle of one, which
+ * JSON writes as a lone \ud83d) or a NUL (\u0000). KonfHub's events stopped saving for days over one such title
+ * (2026-12-24). The half becomes the replacement character and the NUL goes; everything else is sent as it was.
+ */
+export function storableJson(body: string): string {
+  if (!/\\u(?:d[89a-f]|0000)/i.test(body)) return body;
+  // Backslash pairs are taken whole, so an escaped backslash before "ud83d" (text that spells it out) is left alone.
+  return body.replace(/\\(?:u(d[89ab][0-9a-f]{2})\\u(d[c-f][0-9a-f]{2})|u(d[89a-f][0-9a-f]{2}|0000)|[\s\S])/gi, (m, high, _low, bad) => (high || !bad ? m : bad === "0000" ? "" : "\\ufffd"));
+}
+
 export function createDbGuard(limits: Partial<DbGuardLimits> = {}, base: typeof fetch = (...a) => fetch(...a), clock: () => number = Date.now, report: (line: string) => void = logToConsole) {
   const L = { ...DB_GUARD_DEFAULTS, ...limits };
   let active = 0;
@@ -108,7 +119,7 @@ export function createDbGuard(limits: Partial<DbGuardLimits> = {}, base: typeof 
       ac.abort(new Error("Database request timed out"));
     }, L.timeoutMs);
     try {
-      const res = await base(input, { ...init, signal: ac.signal });
+      const res = await base(input, { ...init, ...(typeof init?.body === "string" ? { body: storableJson(init.body) } : {}), signal: ac.signal });
       record(!OVERLOAD.has(res.status));
       return res;
     } catch (e) {

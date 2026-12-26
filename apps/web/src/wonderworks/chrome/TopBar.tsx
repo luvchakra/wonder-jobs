@@ -81,6 +81,8 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   const second = useSecondLayout();
   const pathname = usePathname();
   const nav2 = useModuleNav();
+  // Network's own page has its title only here below 1024px; every page under it but Portfolio has an <h1> of its own.
+  const NetworkTitle = pathname === NETWORK_HREF || pathname.startsWith("/app/network/portfolio") ? "h1" : "p";
   const onAsk = isActivePath(pathname, ASK_TAB);
   const place2 = onAsk ? ASK_TAB : nav2.find((item) => isActivePath(pathname, item));
   // Find is every module's first place; only there does its title carry the module menu's down arrow (owner, 2026-12-06).
@@ -235,11 +237,11 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
        <div className="flex h-11 items-center gap-0.5">
         <div className="min-w-0 flex-1">
           {onNetwork ? (
-            <h1 className="wj-top-title wj-top-title-long truncate text-ink">
+            <NetworkTitle className="wj-top-title wj-top-title-long truncate text-ink">
               <Link href={NETWORK_HREF} className="rounded-md hover:text-brand-700">
                 My network
               </Link>
-            </h1>
+            </NetworkTitle>
           ) : (
             // The page keeps its own <h1>; this names the place it belongs to.
             // A long name ("Applications", "Connections") is set smaller, so it fits beside the icons on a phone.
@@ -286,11 +288,11 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
           2026-11-21: "move my network to top navbar"). */}
       <div className="order-[-1] flex min-w-0 flex-1 justify-center md:justify-start lg:hidden">
         {onNetwork ? (
-          <h1 className="min-w-0 truncate text-[18px] font-bold text-ink">
+          <NetworkTitle className="min-w-0 truncate text-[18px] font-bold text-ink">
             <Link href={NETWORK_HREF} className="rounded-md hover:text-brand-700">
               My network
             </Link>
-          </h1>
+          </NetworkTitle>
         ) : onAsk ? (
           // Every module's page too: the bar names it, not the module opened last. The page has its own <h1>.
           <p className="min-w-0 truncate text-[18px] font-bold text-ink">{ASK_TAB.label}</p>

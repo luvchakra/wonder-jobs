@@ -7,7 +7,7 @@
  */
 import type { CareerDNA } from "@/domain/career/types";
 import type { WorkMode } from "@/wonderworks/find/place";
-import { isDate, monthlyFromYearly as monthly, money, shortDate, WORK_MODE_LABEL } from "@/wonderworks/listing/terms";
+import { isDate, monthlyFromYearly as monthly, money, shortDate, todayIst, WORK_MODE_LABEL } from "@/wonderworks/listing/terms";
 
 export { isDate, shortDate, WORK_MODE_LABEL };
 
@@ -97,7 +97,7 @@ export type CleanPosting = Pick<InternshipPosting, "title" | "description" | "lo
  * date, apply-by date, part or full time, and remote/hybrid/on-site — so a student never meets a WonderWorks internship
  * that leaves them out. A stipend of 0 is an unpaid internship and says so.
  */
-export function cleanPosting(i: PostingInput, today = new Date().toISOString().slice(0, 10)): { value: CleanPosting } | { problem: string } {
+export function cleanPosting(i: PostingInput, today = todayIst()): { value: CleanPosting } | { problem: string } {
   const title = text(i.title, 160);
   if (title.length < 3) return { problem: "Give the internship a title." };
   const description = text(i.description, 8000);
@@ -301,7 +301,7 @@ export function applyFacets<T extends Pick<InternshipListing, "terms" | "workMod
 }
 
 /** A listing whose apply-by date has passed is closed to students; Find leaves it out. */
-export const stillOpen = (t: Pick<InternshipTerms, "applyBy">, today = new Date().toISOString().slice(0, 10)) => !t.applyBy || t.applyBy >= today;
+export const stillOpen = (t: Pick<InternshipTerms, "applyBy">, today = todayIst()) => !t.applyBy || t.applyBy >= today;
 
 /* ------------------------------------------------------------------ applications */
 
@@ -370,7 +370,7 @@ export interface MyInternshipApplicationDetail extends MyInternshipApplication {
 }
 
 /** Deadlines: apply-by dates of saved internships not yet applied to, and start dates of accepted ones, soonest first, from today. */
-export function deadlines(saved: Pick<InternshipListing, "id" | "title" | "company" | "terms">[], mine: MyInternshipApplication[], today = new Date().toISOString().slice(0, 10)) {
+export function deadlines(saved: Pick<InternshipListing, "id" | "title" | "company" | "terms">[], mine: MyInternshipApplication[], today = todayIst()) {
   const applied = new Set(mine.map((a) => `ws_${a.postingId}`));
   const out: { id: string; date: string; label: string; title: string; company: string }[] = [];
   for (const s of saved) if (s.terms.applyBy && s.terms.applyBy >= today && !applied.has(s.id)) out.push({ id: `apply:${s.id}`, date: s.terms.applyBy, label: "Apply by", title: s.title, company: s.company });
