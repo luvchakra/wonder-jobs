@@ -44,7 +44,7 @@ export const MarketCard = memo(function MarketCard({ item: l, onOpen }: { item: 
         </>
       }
       title={
-        <Link href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
+        <Link data-as-written="" href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
           {l.title}
         </Link>
       }

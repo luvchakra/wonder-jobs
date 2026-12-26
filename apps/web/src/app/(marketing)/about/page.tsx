@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingPage } from "@/components/landing/MarketingPage";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: "About WonderWorks", description: "Why WonderWorks exists, what it will and won't do for you, and who builds it." };
+const META: Metadata = { title: "About WonderWorks", description: "Why WonderWorks exists, what it will and won't do for you, and who builds it." };
+export const generateMetadata = () => brandMetadata(META);
 
 /** About, written for all of WonderWorks, not only job search (owner, 2026-11-07: "make it generic"). */
 export default function AboutPage() {

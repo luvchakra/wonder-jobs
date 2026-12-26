@@ -2535,4 +2535,111 @@ create trigger wonderjobs_sign_in_email_changed after update of email on auth.us
 notify pgrst, 'reload schema';
 `,
   },
+  {
+    name: "0069_ai_limit_status.sql",
+    sql: `-- What the WonderApps dashboard shows about WonderWorks AI's monthly limit (owner, 2026-12-25: "send an alert to admin
+-- and wonderapps dashboard"): one row, always, for the current month in India. Totals only: nobody's data, no question.
+-- The numbers are kept by src/server/ai/budget.ts; a feature with a limit of its own (portfolio writing) isn't in them.
+-- Skipped where the dashboard's schema and read-only role don't exist (test databases).
+do $migration$
+begin
+  if exists (select 1 from pg_namespace where nspname = 'wonderapps_dashboard') and exists (select 1 from pg_roles where rolname = 'wonderapps_dashboard') then
+    execute $view$
+      create or replace view wonderapps_dashboard.ai_limit_status as
+      with now_is as (select to_char(now() at time zone 'Asia/Kolkata', 'YYYY-MM') as month),
+      budget as (
+        select n.month, s.state as d, s.state -> 'months' -> n.month as m,
+          coalesce(s.state #>> '{stopped,shared,at}', s.state ->> 'stoppedAt')::timestamptz as stopped
+        from now_is n left join wonderjobs.app_state s on s.tenant_id = '__platform__' and s.store = 'wj.askai'
+      )
+      select month,
+        round(coalesce((m ->> 'shared')::numeric, (m ->> 'micros')::numeric, 0) / 1000000, 4) as spent_usd,
+        coalesce((d ->> 'limitUsd')::numeric, 5) as limit_usd,
+        case when d ->> 'v' = '2' then coalesce((d ->> 'enabled')::boolean, true) else true end as ai_enabled,
+        case when to_char(stopped at time zone 'Asia/Kolkata', 'YYYY-MM') = month then stopped end as limit_reached_at
+      from budget
+    $view$;
+    execute 'revoke all on wonderapps_dashboard.ai_limit_status from public, anon, authenticated';
+    execute 'grant select on wonderapps_dashboard.ai_limit_status to wonderapps_dashboard';
+  end if;
+end
+$migration$;
+`,
+  },
+  {
+    name: "0070_portfolio_talk.sql",
+    sql: `-- Portfolio pages people can answer (owner, 2026-12-25: "able to share it, should be able to like it, should be able to
+-- comment on it"), and a count of how often a member had theirs written today.
+--   portfolio_likes    — one per member per page.
+--   portfolio_comments — a member's comment, with the name they posted it as.
+-- Both go with the page, and with the account of whoever wrote them.
+create table if not exists wonderjobs.portfolio_likes (
+  portfolio_id text not null references wonderjobs.portfolios(id) on delete cascade,
+  tenant_id text not null references wonderjobs.tenants(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (portfolio_id, tenant_id)
+);
+create table if not exists wonderjobs.portfolio_comments (
+  id text primary key,
+  portfolio_id text not null references wonderjobs.portfolios(id) on delete cascade,
+  tenant_id text not null references wonderjobs.tenants(id) on delete cascade,
+  name text not null,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists portfolio_likes_tenant_idx on wonderjobs.portfolio_likes (tenant_id);
+create index if not exists portfolio_comments_page_idx on wonderjobs.portfolio_comments (portfolio_id, created_at desc);
+create index if not exists portfolio_comments_tenant_idx on wonderjobs.portfolio_comments (tenant_id, created_at desc);
+alter table wonderjobs.portfolio_likes enable row level security;
+alter table wonderjobs.portfolio_comments enable row level security;
+revoke all on wonderjobs.portfolio_likes from anon, authenticated;
+revoke all on wonderjobs.portfolio_comments from anon, authenticated;
+grant all on wonderjobs.portfolio_likes to service_role;
+grant all on wonderjobs.portfolio_comments to service_role;
+alter table wonderjobs.portfolios add column if not exists written_on date;
+alter table wonderjobs.portfolios add column if not exists written_count integer not null default 0;
+notify pgrst, 'reload schema';
+`,
+  },
+  {
+    name: "0071_course_requests.sql",
+    sql: `-- Courses members ask for in Skill Up (owner, 2026-12-26: "give an option for user to request for a content"). One row
+-- per request: what they want to learn, and where the team has got with it. Server-only like every table: RLS on,
+-- nothing granted to anon/authenticated, every member read filtered by tenant in application code; the whole list is
+-- read only behind the platform admin check. The rows go with the account.
+create table if not exists wonderjobs.course_requests (
+  id uuid primary key,
+  tenant_id text not null references wonderjobs.tenants(id) on delete cascade,
+  name text not null,
+  email text not null,
+  topic text not null,
+  covers text not null,
+  field text,
+  level text,
+  goal text,
+  format text,
+  status text not null default 'new' check (status in ('new', 'planned', 'added', 'declined')),
+  -- The course that answers it, once added.
+  course text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists course_requests_tenant_idx on wonderjobs.course_requests (tenant_id, created_at desc);
+create index if not exists course_requests_created_idx on wonderjobs.course_requests (created_at desc);
+alter table wonderjobs.course_requests enable row level security;
+revoke all on wonderjobs.course_requests from anon, authenticated;
+grant all on wonderjobs.course_requests to service_role;
+notify pgrst, 'reload schema';
+`,
+  },
+  {
+    name: "0072_network_by_default.sql",
+    sql: `-- Everyone is on the Network by default (owner, 2026-12-26: "The user should be added to the network by default with
+-- the basic information you have"). \`auto\` marks a profile WonderWorks made from the member's basics (name, photo,
+-- headline, place, skills): it follows their Career Profile until they save it themselves. Profiles members made are
+-- not touched. Who left the network is kept in their own \`wj.network\` document, so nobody who left is added again.
+alter table wonderjobs.network_profiles add column if not exists auto boolean not null default false;
+notify pgrst, 'reload schema';
+`,
+  },
 ];

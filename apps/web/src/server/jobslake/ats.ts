@@ -172,6 +172,17 @@ export async function fetchAtsBoard(b: AtsBoard, c: SearchCriteria, depth: Depth
   return finish(ATS_LEGACY_SOURCE, await boardRaw(b, c, depth), c);
 }
 
+/** How long one board of many may take: well inside a source's own limit (12 s), so one slow career site costs only its own jobs. */
+const BOARD_MS: Record<Depth, number> = { shallow: 6_000, normal: 8_000, deep: 10_000 };
+
+function inTime<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`No response within ${ms / 1000}s`)), ms);
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
 /**
  * Many boards of one platform (a built-in source). Board failures are isolated and reported; the
  * source only fails when every board failed. Another module's own source passes its id (Teaching's school boards),
@@ -181,7 +192,7 @@ export async function fetchAtsBoards(boards: AtsBoard[], c: SearchCriteria, dept
   const failures: { slug: string; message: string }[] = [];
   const raws = await Promise.all(
     boards.map((b) =>
-      boardRaw(b, c, depth).catch((e) => {
+      inTime(boardRaw(b, c, depth), BOARD_MS[depth]).catch((e) => {
         failures.push({ slug: b.slug, message: e instanceof Error ? e.message : "unavailable" });
         return [] as RawPosting[];
       }),

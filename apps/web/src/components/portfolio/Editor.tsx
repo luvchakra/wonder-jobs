@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Eye, IdCard } from "lucide-react";
-import { buildPortfolio, cleanDraft, defaultDraft, portfolioHash, slugProblem as slugRule, type PortfolioDraft } from "@/domain/portfolio/portfolio";
+import { ExternalLink, Eye, IdCard, Sparkles } from "lucide-react";
+import { LEVEL, SECTIONS, visibleTo, buildPortfolio, cleanDraft, defaultDraft, portfolioHash, slugProblem as slugRule, type PortfolioDraft } from "@/domain/portfolio/portfolio";
+import { storyOutgrown } from "@/domain/portfolio/story";
 import { portfolioApi, portfolioMessage, portfolioPath, type MyPortfolio, type PortfolioStatus } from "@/services/portfolio/client";
 import { useCareerStore } from "@/store/career";
 import { useUIStore } from "@/store/ui";
@@ -13,13 +14,15 @@ import { ResumeImport } from "@/components/career/ResumeImport";
 import { Button } from "@/components/common/Button";
 import { Card } from "@/components/common/Card";
 import { EmptyState, PageLoading } from "@/components/common/States";
+import { Modal } from "@/components/common/Modal";
+import { SplitPane } from "@/components/common/SplitPane";
 import { Tabs } from "@/components/common/Tabs";
 import { toast } from "@/components/feedback/Toast";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { ShareButton, type ShareBuild } from "@/wonderworks/listing/ShareButton";
 import { ContentTab } from "./ContentTab";
 import { DesignTab } from "./DesignTab";
-import { PreviewDialog } from "./PreviewDialog";
+import { asOf, FOR, leadsFor, PreviewDialog } from "./PreviewDialog";
 import { Scaled } from "./Scaled";
 import { SharingTab } from "./SharingTab";
 
@@ -33,7 +36,7 @@ const SAVE_AFTER = 900;
 
 /**
  * My portfolio (owner, 2026-12-23): pick a template, choose what's on the page and who sees each part, preview it as a
- * visitor, and publish from there. Choices are kept as they're made; the live page changes only on Publish.
+ * visitor, and publish. Choices are kept as they're made; the live page changes only on Publish.
  */
 export function PortfolioEditor() {
   const [data, setData] = useState<MyPortfolio | null | undefined>(undefined);
@@ -42,6 +45,7 @@ export function PortfolioEditor() {
   const [status, setStatus] = useState<PortfolioStatus | null>(null);
   const [tab, setTab] = useState<Tab>("design");
   const [previewing, setPreviewing] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [taken, setTaken] = useState("");
   const [unsaved, setUnsaved] = useState(false);
@@ -86,14 +90,18 @@ export function PortfolioEditor() {
       });
     return saving.current;
   }, []);
+  // What is on screen, for a change made after waiting for the server.
+  const shown = useRef<PortfolioDraft | null>(null);
+  useEffect(() => {
+    shown.current = draft;
+  }, [draft]);
   const change = useCallback(
     (patch: Partial<PortfolioDraft>) => {
-      setDraft((d) => {
-        if (!d) return d;
-        const next = { ...d, ...patch };
-        latest.current = next;
-        return next;
-      });
+      if (!shown.current) return;
+      const next = { ...shown.current, ...patch };
+      shown.current = next;
+      latest.current = next;
+      setDraft(next);
       if ("slug" in patch) setTaken("");
       setUnsaved(true);
       if (timer.current) clearTimeout(timer.current);
@@ -103,12 +111,21 @@ export function PortfolioEditor() {
   );
   // Leaving the page keeps the last change.
   useEffect(() => () => void (latest.current && save().catch(() => undefined)), [save]);
+  // So does closing or reloading the tab, which can't wait for the save in turn.
+  useEffect(() => {
+    const leave = () => void (latest.current && portfolioApi.save(latest.current, true).catch(() => undefined));
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, []);
 
   const sources = data?.sources;
   // The same cleaning the server does, so both build (and hash) the same page.
+  const [writing, setWriting] = useState(false);
   const clean = useMemo(() => (draft && sources ? cleanDraft(draft, defaultDraft(sources)) : null), [draft, sources]);
   const content = useMemo(() => (clean && sources ? buildPortfolio(clean, sources) : null), [clean, sources]);
   const hash = useMemo(() => (clean && content ? portfolioHash(content, clean) : ""), [clean, content]);
+
+  const leads = useMemo(() => (content && clean && data ? leadsFor(content, asOf(clean.openTo), data.around) : undefined), [content, clean, data]);
 
   if (data === undefined) return <PageLoading />;
   if (!data || !draft || !sources || !content || !clean) return <EmptyState page icon={<IdCard className="size-6" aria-hidden />} title="Your portfolio couldn't be opened" body={error || "Try again in a moment."} action={{ label: "Back to My network", href: "/app/network" }} />;
@@ -117,7 +134,8 @@ export function PortfolioEditor() {
   const photoSrc = sources.hasPhoto && mode.mode === "user" ? avatarUrl(mode.userId, photoVersion) : sources.hasPhoto ? "/api/avatar" : undefined;
   const live = !!status?.slug;
   const same = live && status.hash === hash;
-  const empty = !sources.items.experience?.length && !sources.items.education?.length && !sources.items.work?.length;
+  // Nothing to write from: no history in the Career Profile, and nothing added under Content either.
+  const empty = !sources.items.experience?.length && !sources.items.education?.length && !sources.items.work?.length && !draft.work.length && !draft.achievements.length;
   const badSlug = slugRule(clean.slug) || taken;
   const problem = !content.name ? "Add your name to your Career Profile first." : !content.sections.length ? "There's nothing on the page yet. Add something under Content." : badSlug ? `Address: ${badSlug}` : "";
   const shared = { photoSrc, imageBase: portfolioApi.pictures };
@@ -138,6 +156,7 @@ export function PortfolioEditor() {
       const r = await portfolioApi.publish(hash);
       setStatus(r.status);
       setPreviewing(false);
+      setAsking(false);
       toast.success("Your portfolio is live", "Share it from the top of this page.");
     } catch (e) {
       toast.error("Not published", (e as Error).message);
@@ -159,6 +178,54 @@ export function PortfolioEditor() {
       setBusy(false);
     }
   };
+  // The words are a draft like any other change: they show in the picture beside, nothing is published, and Undo brings the old ones back.
+  const write = async () => {
+    setWriting(true);
+    try {
+      latest.current ??= draft;
+      await save();
+      const { patch, without } = await portfolioApi.write();
+      const before = Object.fromEntries(Object.keys(patch).map((k) => [k, draft[k as keyof PortfolioDraft]])) as Partial<PortfolioDraft>;
+      change(patch);
+      // Saved before it says it's ready: written words aren't lost to a reload.
+      try {
+        await save();
+      } catch (e) {
+        toast.error("Couldn't save your changes", (e as Error).message);
+        return;
+      }
+      const note = without === "today" ? "You've had today's AI versions, so this one is put together from your own entries." : without ? "Put together from your own entries, without AI." : "Written by AI from your entries. Read it through before you publish.";
+      toast.success(draft.story ? "Written again" : "Your page is ready", note, { label: "Undo", onClick: () => change(before) });
+    } catch (e) {
+      toast.error("Couldn't write your page", (e as Error).message);
+    } finally {
+      setWriting(false);
+    }
+  };
+  const download = async (as: "pdf" | "docx") => {
+    try {
+      const { downloadPortfolio } = await import("@/services/portfolio/download");
+      const level = clean.openTo === "public" ? LEVEL.public : clean.openTo === "network" ? LEVEL.network : LEVEL.connection;
+      const { lettersLeftOut } = await downloadPortfolio(as, { content: visibleTo(content, level), ...shared, ...(live && status.openTo === "public" ? { url: `${window.location.origin}${portfolioPath(status.slug!)}` } : {}) });
+      if (lettersLeftOut) toast.info("Some letters aren't in the PDF", "The PDF's lettering doesn't have them. The Word file has everything.");
+    } catch {
+      toast.error("Couldn't make the file", "Check your connection and try again.");
+    }
+  };
+  const outgrown = storyOutgrown(clean);
+  // Two buttons, side by side: look at it as a visitor, or publish it (owner, 2026-12-25).
+  const buttons = (size?: "lg") => (
+    <div className="flex gap-3">
+      <Button size={size} variant="outline" className="flex-1" icon={<Eye className="size-4" aria-hidden />} onClick={() => setPreviewing(true)}>
+        Preview
+      </Button>
+      {!same && (
+        <Button size={size} className="flex-1" onClick={() => setAsking(true)}>
+          {live ? "Publish changes" : "Publish"}
+        </Button>
+      )}
+    </div>
+  );
   const importer = (label: string) => (
     <ResumeImport
       current={dna}
@@ -200,38 +267,77 @@ export function PortfolioEditor() {
         </Card>
       )}
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <Card>
-          <Tabs value={tab} onChange={setTab} items={TABS} label="Portfolio" variant="underline" className="mb-5" />
-          {tab === "design" && <DesignTab draft={clean} sources={sources} change={change} {...shared} />}
-          {tab === "content" && (
-            <>
-              <ContentTab draft={draft} sources={sources} change={change} />
-              {!empty && <div className="mt-4 border-t border-line pt-4">{importer("Update from a newer résumé")}</div>}
-              <p className="mt-3 text-[12.5px] text-ink-3">
-                To change what an entry says, edit your{" "}
-                <Link href="/app/career-dna" className="font-medium text-brand-600 hover:underline">
-                  Career Profile
-                </Link>
-                . Your phone number and address never show.
-              </p>
-            </>
-          )}
-          {tab === "sharing" && <SharingTab draft={draft} sources={sources} status={status} slugProblem={badSlug} change={change} onUnpublish={unpublish} busy={busy} />}
-        </Card>
-        <div className="hidden lg:sticky lg:top-5 lg:block">
-          <Scaled content={content} at={1100} className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...shared} />
-          <Button full className="mt-3" icon={<Eye className="size-4" aria-hidden />} onClick={() => setPreviewing(true)}>
-            {same ? "Preview" : "Preview and publish"}
+      {!empty && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-line bg-surface p-4">
+          <div className="min-w-0 flex-1 basis-60 lg:flex-none lg:basis-auto">
+            <p className="text-[15px] font-semibold text-ink">{draft.story ? (draft.story.by === "ai" ? "Words by AI, from your entries" : "Put together from your entries") : "Let WonderWorks write your page"}</p>
+            <p className="text-[13px] text-ink-2">
+              {outgrown.length
+                ? `Written from ${outgrown.map((id) => SECTIONS.find((s) => s.id === id)?.label ?? id).join(", ")}, which not everyone can see now. Write it again.`
+                : draft.story
+                  ? "Edit any of it under Content."
+                  : "AI turns your work, posts and courses into a one-page site. Nothing is published until you say so."}
+            </p>
+          </div>
+          <Button variant={draft.story && !outgrown.length ? "outline" : "primary"} loading={writing} icon={<Sparkles className="size-4" aria-hidden />} onClick={() => void write()}>
+            {draft.story ? "Write it again" : "Create my portfolio"}
           </Button>
         </div>
-      </div>
+      )}
+
+      {/* The sides are as wide as the person drags them (owner, 2026-12-26). */}
+      <SplitPane
+        name="wj-portfolio-split"
+        label="Resize the settings and the page"
+        left={
+          <Card>
+            <Tabs value={tab} onChange={setTab} items={TABS} label="Portfolio" variant="underline" className="mb-5" />
+            {tab === "design" && <DesignTab draft={clean} sources={sources} change={change} {...shared} />}
+            {tab === "content" && (
+              <>
+                <ContentTab draft={draft} sources={sources} change={change} />
+                {!empty && <div className="mt-4 border-t border-line pt-4">{importer("Update from a newer résumé")}</div>}
+                <p className="mt-3 text-[12.5px] text-ink-3">
+                  To change what an entry says, edit your{" "}
+                  <Link href="/app/career-dna" className="font-medium text-brand-600 hover:underline">
+                    Career Profile
+                  </Link>
+                  . Your phone number and address never show.
+                </p>
+              </>
+            )}
+            {tab === "sharing" && <SharingTab draft={draft} sources={sources} status={status} slugProblem={badSlug} change={change} onUnpublish={unpublish} busy={busy} onDownload={download} />}
+          </Card>
+        }
+        right={
+          <div className="hidden lg:sticky lg:top-5 lg:block">
+            <Scaled content={content} at={1100} scroll="Your page so far. Press Preview to see it as a visitor" className="h-[calc(100dvh-140px)] rounded-[16px] border border-line" {...leads} {...shared} />
+            <div className="mt-3">{buttons()}</div>
+          </div>
+        }
+      />
       <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 pr-16 md:static md:mt-4 md:pr-0 lg:hidden">
-        <Button full size="lg" icon={<Eye className="size-4" aria-hidden />} onClick={() => setPreviewing(true)}>
-          {same ? "Preview" : "Preview and publish"}
-        </Button>
+        {buttons("lg")}
       </div>
-      {previewing && <PreviewDialog content={content} draft={clean} live={same} problem={problem} busy={busy} onPublish={publish} onClose={() => setPreviewing(false)} {...shared} />}
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        size="sm"
+        title={live ? "Publish your changes?" : "Publish your portfolio?"}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setAsking(false)}>
+              Not yet
+            </Button>
+            <Button onClick={publish} loading={busy} disabled={!!problem}>
+              Publish
+            </Button>
+          </>
+        }
+      >
+        <p className={problem ? "text-[14px] text-danger-600" : "text-[14px] text-ink-2"}>{problem || `It goes live for ${FOR[clean.openTo]} at /p/${clean.slug}.`}</p>
+      </Modal>
+      {previewing && <PreviewDialog around={data.around} content={content} draft={clean} live={same} problem={problem} busy={busy} onPublish={publish} onClose={() => setPreviewing(false)} {...shared} />}
     </div>
   );
 }

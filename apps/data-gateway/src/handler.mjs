@@ -108,7 +108,7 @@ export function createGateway({ store, env = {}, storage = "local_durable_file",
       if (!still) throw new ApiError(409, "SOURCE_PAUSED", "Source was paused during collection");
       // Only this source's listings change. A feed replaces what it had; a crawl or paged feed reads part of a source per
       // run, so it adds to (and refreshes) what earlier runs found. Expired ones go.
-      const kept = await listings.replace(sourceId, report.results, !!report.merge);
+      const kept = await listings.replace(sourceId, report.results, !!report.merge).catch((e) => { throw new ApiError(500, "SAVE_FAILED", e?.message || "The listings couldn't be saved"); });
       await store.change((s) => {
         const src = s.sources.find((x) => x.id === sourceId);
         if (!src) return;
@@ -124,7 +124,7 @@ export function createGateway({ store, env = {}, storage = "local_durable_file",
       if (e.code !== "SOURCE_PAUSED" && e.code !== "NOT_FOUND") await store.change((s) => {
         const src = s.sources.find((x) => x.id === sourceId);
         if (src && !testOnly) { src.lastError = e.code || "SOURCE_UNAVAILABLE"; src.nextRunAt = new Date(Date.now() + Math.max(15, src.minIntervalMinutes) * 60000).toISOString(); }
-        logRun(s, { at: new Date().toISOString(), sourceId, trigger: testOnly ? "test" : "collect", ok: false, code: e.code || "SOURCE_UNAVAILABLE", ms: Date.now() - startedAt });
+        logRun(s, { at: new Date().toISOString(), sourceId, trigger: testOnly ? "test" : "collect", ok: false, code: e.code || "SOURCE_UNAVAILABLE", ...(e.message ? { detail: String(e.message).slice(0, 200) } : {}), ms: Date.now() - startedAt });
       }).catch(() => undefined);
       throw e;
     } finally { activeCrawls.delete(sourceId); }

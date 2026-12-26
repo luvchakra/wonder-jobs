@@ -38,7 +38,7 @@ const LAKE = "/platform/jobs-lake";
 /**
  * The WonderWorks admin rail (owner, 2026-11-02: "rename, reorganize, merge based on new design. make it generic
  * WonderWorks design, instead of jobs specific terms. keep the menus to minimum while not losing any function").
- * Overview also holds Feedback (what members and visitors wrote to us). Three sections. Data: where listings come from (Sources), what they are (Listings), and who offers them
+ * Overview also holds Feedback (what members and visitors wrote to us) and AI usage (what WonderWorks AI costs by feature, its monthly limit and switches; owner, 2026-12-25). Three sections. Data: where listings come from (Sources), what they are (Listings), and who offers them
  * (Organisations: companies, schools, practices, organisers, shops). Learning: Skill Up's courses and
  * their tests (owner, 2026-12-23: "add section for managing courses") and how they're used (Analytics). Platform: keeping it running (Operations),
  * money (Billing) and settings. Pages that belong to another page are reached from it (SUB_PAGES), not the rail:
@@ -53,6 +53,7 @@ export const ADMIN_MENUS: AdminMenu[] = [
     links: [
       { href: LAKE, label: "Overview" },
       { href: `${LAKE}/feedback`, label: "Feedback" },
+      { href: `${LAKE}/ask-wonder`, label: "AI usage" },
     ],
   },
   {
@@ -88,6 +89,7 @@ export const ADMIN_MENUS: AdminMenu[] = [
       { href: `${LAKE}/companies`, label: "Directory" },
       { href: "/platform/companies", label: "Verification" },
       { href: `${LAKE}/ratings`, label: "Ratings" },
+      { href: "/platform/careers", label: "Our careers page" },
     ],
   },
   {
@@ -97,6 +99,7 @@ export const ADMIN_MENUS: AdminMenu[] = [
     icon: GraduationCap,
     links: [
       { href: `${LAKE}/courses`, label: "All courses" },
+      { href: `${LAKE}/course-requests`, label: "Requests" },
       { href: `${LAKE}/course-sales`, label: "Sales & coupons" },
       { href: `${LAKE}/skill-up`, label: "Tests & exams" },
       { href: `${LAKE}/learning-analytics`, label: "Analytics" },
@@ -132,10 +135,10 @@ export const ADMIN_MENUS: AdminMenu[] = [
     label: "Settings",
     icon: Settings,
     links: [
+      { href: `${LAKE}/branding`, label: "Branding" },
       { href: `${LAKE}/platform-keys`, label: "Platform keys" },
       { href: `${LAKE}/menus`, label: "App menus" },
       { href: `${LAKE}/notifications`, label: "Notifications" },
-      { href: "/platform/careers", label: "Our careers page" },
       { href: `${LAKE}/settings`, label: "Feature switches" },
     ],
   },
@@ -366,7 +369,7 @@ export function AdminShell({
             </div>
           )}
         </header>
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 md:px-6 lg:px-8 lg:py-7">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 lg:mx-0 px-4 py-5 md:px-6 lg:px-8 lg:py-7">
           {children}
         </main>
       </div>

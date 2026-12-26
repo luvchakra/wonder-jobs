@@ -62,8 +62,8 @@ export function PersonCard({ m, onConnect }: { m: Suggested; onConnect: (m: Sugg
       <Link href={memberHref(m.id)} className="flex w-full flex-col items-center">
         <span className="wj-gradient-bg block h-10 w-full" aria-hidden />
         <MemberAvatar m={m} size={60} className="-mt-[30px] ring-[3px] ring-surface" />
-        <span className="mt-1.5 max-w-full truncate px-2 text-[14px] font-semibold text-ink">{m.name}</span>
-        <span className="line-clamp-2 min-h-[2.4em] px-2.5 text-[11.5px] leading-[1.2] text-ink-2">{m.headline}</span>
+        <span data-as-written="" className="mt-1.5 max-w-full truncate px-2 text-[14px] font-semibold text-ink">{m.name}</span>
+        <span data-as-written="" className="line-clamp-2 min-h-[2.4em] px-2.5 text-[11.5px] leading-[1.2] text-ink-2">{m.headline}</span>
       </Link>
       {m.reason && <span className="mt-1 px-2 text-[11px] font-medium text-brand-600">{m.reason}</span>}
       <span className="mt-2 w-full px-2.5">
@@ -100,7 +100,7 @@ export function PersonRow({ m, sub, children }: { m: MemberView; sub?: string; c
         <Link href={memberHref(m.id)} className="block truncate text-[14px] font-semibold text-ink hover:underline">
           {m.name}
         </Link>
-        {m.headline && <p className="truncate text-[12px] text-ink-2">{m.headline}</p>}
+        {m.headline && <p data-as-written="" className="truncate text-[12px] text-ink-2">{m.headline}</p>}
         {sub && <p className="mt-0.5 line-clamp-2 break-words text-[11.5px] text-ink-3">{sub}</p>}
         {children && <div className="mt-2 flex flex-wrap items-center gap-2">{children}</div>}
       </div>

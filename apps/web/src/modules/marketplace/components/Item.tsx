@@ -91,7 +91,7 @@ export function MarketplaceItem({ id }: { id: string }) {
             <ul className="flex flex-col gap-2" aria-label="Messages">
               {messages.map((m) => (
                 <li key={m.id} className={cn("max-w-[85%] rounded-[12px] px-3 py-2 text-[14px]", m.mine ? "self-end bg-brand-50 text-ink" : "self-start bg-surface-2 text-ink")}>
-                  <p className="whitespace-pre-line">{m.body}</p>
+                  <p data-as-written="" className="whitespace-pre-line">{m.body}</p>
                   {m.risky && (
                     <p className="mt-1 flex items-start gap-1 text-[12px] font-medium text-warning-700">
                       <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden /> This message asks for money or sounds like a known scam. Don&apos;t pay before you&apos;ve met and seen the item.

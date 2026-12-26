@@ -70,9 +70,11 @@ const clean = (t: string) =>
 // Measured without asides in brackets: "(Internal transfer from …)" doesn't make a role line prose.
 // A company abbreviation ("Pvt. Ltd.", "Co.", "Inc.") ends a name, not a sentence.
 const COMPANY_END = /\b(?:ltd|inc|co|corp|llc|llp|pvt|plc|gmbh|ag|bv|nv|sa|pte)\.$/i;
+/** An achievement whose bullet was drawn as a shape, so the text has no mark: it opens with what was done, never a role or an employer. */
+const ACHIEVEMENT = /^(?:Launched|Led|Built|Managed|Created|Developed|Designed|Delivered|Owned|Ran|Drove|Grew|Reduced|Increased|Improved|Introduced|Implemented|Cut|Shipped|Rebuilt|Negotiated|Mentored|Coordinated|Migrated|Automated|Achieved|Oversaw|Spearheaded|Established|Organi[sz]ed) \S+ \S+/;
 const looksLikeHeader = (line: string) => {
   const core = line.replace(/\s*\([^)]*\)/g, "").trim();
-  return !BULLET.test(line) && (!/[.;]$/.test(core) || COMPANY_END.test(core)) && core.split(" ").length <= 12 && core.length <= 110;
+  return !BULLET.test(line) && !ACHIEVEMENT.test(core) && (!/[.;]$/.test(core) || COMPANY_END.test(core)) && core.split(" ").length <= 12 && core.length <= 110;
 };
 
 /**
@@ -245,7 +247,7 @@ function bulletsOf(body: string[]): string[] {
       out.push(line);
       startNext = false;
     } else if (out.length && (marked || /^[a-z(]/.test(line))) out[out.length - 1] = `${out[out.length - 1]} ${line}`;
-    else if (line.length > 40 || /\.$/.test(line)) out.push(line);
+    else if (line.length > 40 || /\.$/.test(line) || ACHIEVEMENT.test(line)) out.push(line);
   }
   return out
     .map((b) => clean(b).replace(/[\s;,]+$/, "").slice(0, 400))

@@ -30,6 +30,7 @@ import { automaticDiscount, clearLiveBillingCaches, PAID_PLANS, PROMO_API_VERSIO
 import { razorpayCall, razorpaySubscriptionsEnabled } from "./razorpay";
 import { ProviderError, stripeCall } from "./stripe";
 import { sha256Hex } from "../crypto";
+import { branded } from "@/lib/brand/current";
 
 /** Audit rows for billing administration live in the platform audit trail under this namespace. */
 export const BILLING_AUDIT = "billing";
@@ -200,7 +201,7 @@ async function createStripePrice(cfg: StripeConfig, plans: PlansConfig, plan: Pa
   const current = plans.priceRefs[plan].stripe;
   let product: string;
   if (current) product = (await readStripePrice(cfg, current, true)).productId;
-  else product = await once(`${key}:stripe-product`, async () => (await stripeCall<{ id: string }>(cfg, "POST", "/products", { name: `WonderWorks ${plans.plans[plan].label}`, metadata: { wonderjobs_plan: plan } }, `${key}:product`)).id);
+  else product = await once(`${key}:stripe-product`, async () => (await stripeCall<{ id: string }>(cfg, "POST", "/products", { name: `${branded("WonderWorks")} ${plans.plans[plan].label}`, metadata: { wonderjobs_plan: plan } }, `${key}:product`)).id);
   const p = await stripeCall<{ id: string }>(
     cfg,
     "POST",

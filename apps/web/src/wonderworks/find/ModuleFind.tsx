@@ -1,6 +1,8 @@
 "use client";
 import { OWN_KEY, postedOnWonderWorks } from "./own";
-import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { askHref, looksLikeQuestion } from "@/domain/wonder/question";
+import { memo, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useStore } from "zustand";
 import { RefreshCw, Search } from "lucide-react";
 import { EmptyState, ErrorState } from "@/components/common/States";
@@ -179,7 +181,14 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
     inFlight.current = null;
     setBusy(null);
   };
-  const go = async (text = draft) => {
+  const router = useRouter();
+  const go = async (text = draft, anyway = false) => {
+    // A question gets its answer, on Ask Wonder, not a search for its words (owner, 2026-12-25). Where words are never sent
+    // to a model (Therapists), everything typed is a search.
+    if (!anyway && aiReads !== "nothing" && looksLikeQuestion(text)) {
+      router.push(askHref(text, { from: module }));
+      return;
+    }
     // Every way a search starts (Enter, the arrow, a recent search, Search again) brings the keyboard down first.
     closeKeyboard();
     setBoxFocused(false);
@@ -206,6 +215,21 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
       }
     }
   };
+
+  // Opened to search for something (Ask Wonder's "Search Internships for…"): searched once, then dropped from the address.
+  const arrive = useEffectEvent((words: string) => {
+    setTyped(words);
+    void go(words, true);
+  });
+  useEffect(() => {
+    const words = new URLSearchParams(window.location.search).get("search")?.trim();
+    if (!words) return;
+    const t = setTimeout(() => {
+      window.history.replaceState(null, "", window.location.pathname);
+      arrive(words);
+    });
+    return () => clearTimeout(t);
+  }, []);
 
   // "WonderWorks only" (owner, 2026-11-03): only what was posted here, in every module where Find mixes in outside sources.
   const { kept, hidden } = useMemo(() => {

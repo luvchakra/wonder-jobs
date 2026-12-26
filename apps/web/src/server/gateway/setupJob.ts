@@ -237,7 +237,7 @@ export async function continueSetupJob(deps: ContinueDeps = {}): Promise<{ ran: 
   job.leaseUntil = undefined;
   await save(job);
   if (job.finishedAt) {
-    // The admins are emailed once, with each module's count in Find and the change since the last run (importEmail.ts).
+    // The admins are emailed once if Find gained entries, with each module's count in Find and the change since the last run (importEmail.ts).
     const earlier = await listImportRuns().catch(() => []);
     const record = runFromJob(job);
     await recordImportRun(record);

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { MarketingPage } from "@/components/landing/MarketingPage";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: "Cookies", description: "The cookies WonderWorks sets and what each one is for." };
+const META: Metadata = { title: "Cookies", description: "The cookies WonderWorks sets and what each one is for." };
+export const generateMetadata = () => brandMetadata(META);
 
 export default function CookiesPage() {
   return (

@@ -5,10 +5,24 @@
  * employer's site — where that cookie can't go.
  *
  * Silent by design: no prompt, nothing rendered. If nobody is signed in the
- * request 401s and the extension simply stays disconnected.
+ * request 401s and the extension simply stays disconnected. Nothing is asked
+ * for until the person has agreed, on the helper's own page, to what it uses.
  */
-(async () => {
+const helperAgreed = async () => !!(await chrome.runtime.sendMessage({ type: "agreement" }).catch(() => null))?.ok;
+
+/** The name and colour WonderWorks is using now, for the helper's own panels (content/brand.js). Public, about nobody. */
+async function keepBrand() {
+  const res = await fetch(`${location.origin}/api/brand`);
+  if (!res.ok) return;
+  const { name, assistant, color } = await res.json();
+  const word = (v) => (typeof v === "string" ? v.replace(/[<>]/g, "").slice(0, 30) : undefined);
+  await chrome.storage.local.set({ "wj.brand": { name: word(name), assistant: word(assistant), color: /^#[0-9a-f]{6}$/i.test(color ?? "") ? color : undefined } });
+}
+
+async function connectHelper() {
   try {
+    if (!(await helperAgreed())) return;
+    void keepBrand().catch(() => undefined);
     const res = await fetch(`${location.origin}/api/extension/token`, { credentials: "include", cache: "no-store" });
     if (!res.ok) return;
     const body = await res.json();
@@ -19,7 +33,8 @@
   } catch {
     // The page is open but the API isn't reachable — nothing to do; the popup will say "not connected".
   }
-})();
+}
+void connectHelper();
 
 /**
  * The web app asks "is the extension installed?" by dispatching this event;
@@ -38,6 +53,10 @@ window.addEventListener("wonderjobs:jobsapply-pair", async (event) => {
   const sessionId = event?.detail?.sessionId;
   const reply = (ok, reason) => window.dispatchEvent(new CustomEvent("wonderjobs:jobsapply-paired", { detail: { sessionId, ok, reason } }));
   if (typeof sessionId !== "string" || !/^jas_[\w-]{6,40}$/.test(sessionId)) return reply(false, "Not a session id.");
+  if (!(await helperAgreed())) {
+    void chrome.runtime.sendMessage({ type: "showWelcome" }).catch(() => undefined);
+    return reply(false, "not_agreed");
+  }
   try {
     const res = await fetch(`${location.origin}/api/jobs-apply/sessions/${encodeURIComponent(sessionId)}/token`, { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: "{}", cache: "no-store" });
     const body = await res.json().catch(() => null);
@@ -49,11 +68,18 @@ window.addEventListener("wonderjobs:jobsapply-pair", async (event) => {
   }
 });
 
+/** The page opened this application's tab: the worker notes which one, so a job board's own Apply link can be followed. Only the session id passes. */
+window.addEventListener("wonderjobs:jobsapply-opened", (event) => {
+  const sessionId = event?.detail?.sessionId;
+  if (typeof sessionId === "string" && /^jas_[\w-]{6,40}$/.test(sessionId)) void chrome.runtime.sendMessage({ type: "jobsApplyOpened", payload: { sessionId } }).catch(() => undefined);
+});
+
 /**
  * The side panel saved a job (another tab, the helper's Save). The page takes it from its own account's
  * server copy; only the two ids pass through here.
  */
 chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type === "agreed") return void connectHelper();
   if (message?.type !== "jobSaved" || typeof message.jobId !== "string" || typeof message.applicationId !== "string") return;
   window.dispatchEvent(new CustomEvent("wonderjobs:job-saved", { detail: { jobId: message.jobId, applicationId: message.applicationId } }));
 });

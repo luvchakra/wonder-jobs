@@ -70,6 +70,17 @@ export interface StudyPack {
   files: StudyFile[];
 }
 
+/** The key terms as cards to print. The course's own flashcards show the same ones, made from the same list. */
+export const PRINTED_CARDS = "flashcards.pdf";
+/** The course has its flashcards on the page, so the printed ones aren't offered (owner, 2026-12-25: "only digital in nature, no need to give it as a downloadable resource"). */
+export const hidesPrintedCards = (pack: Pick<StudyPack, "terms" | "files">) => pack.terms.length > 0 && pack.files.some((f) => f.name === PRINTED_CARDS);
+/** The files a member may download. Printed flashcards stay in storage; "all of them in one" is that much smaller. */
+export function downloadsOf(pack: Pick<StudyPack, "terms" | "files">): StudyFile[] {
+  if (!hidesPrintedCards(pack)) return pack.files;
+  const cards = pack.files.find((f) => f.name === PRINTED_CARDS)!;
+  return pack.files.filter((f) => f !== cards).map((f) => (f.name.endsWith(".zip") ? { ...f, bytes: Math.max(0, f.bytes - cards.bytes) } : f));
+}
+
 /** "quiz-1" (a module's), "assessment" or "exam". */
 export type TestId = `quiz-${number}` | "assessment" | "exam";
 export const isTestId = (s: unknown): s is TestId => typeof s === "string" && /^(quiz-\d|assessment|exam)$/.test(s);

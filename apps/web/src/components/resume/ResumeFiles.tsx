@@ -1,6 +1,7 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { Download, FileUp, Pencil, Star, Trash2, UserRoundPen } from "lucide-react";
+import { Download, FileUp, Pencil, ScanText, Star, Trash2, UserRoundPen } from "lucide-react";
 import { cleanResumeFilename, formatBytes, isPdf, type UploadedResume } from "@/domain/resume/files";
 import { useResumeFilesStore } from "@/store/resumeFiles";
 import { useCareerStore } from "@/store/career";
@@ -11,6 +12,8 @@ import { Field, Input } from "@/components/common/Input";
 import { toast } from "@/components/feedback/Toast";
 import { downloadBlob } from "@/lib/download";
 import { formatDate } from "@/lib/format";
+
+const AtsReportDialog = dynamic(() => import("./AtsReportDialog").then((m) => m.AtsReportDialog), { ssr: false });
 
 /**
  * "Your résumé files": the candidate's own PDF / Word résumés. Uploading checks the file by its bytes on
@@ -25,6 +28,7 @@ export function ResumeFiles() {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<UploadedResume | null>(null);
+  const [checking, setChecking] = useState<UploadedResume | null>(null);
   const [renaming, setRenaming] = useState<{ file: UploadedResume; name: string } | null>(null);
 
   useEffect(() => {
@@ -96,12 +100,12 @@ export function ResumeFiles() {
 
   return (
     <section aria-labelledby="resume-files">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 lg:items-center lg:justify-start lg:gap-x-4 lg:gap-y-1">
+        <div className="min-w-0 lg:contents">
           <h2 id="resume-files" className="text-[17px] font-semibold text-ink">
             Your résumé files
           </h2>
-          <p className="text-[13px] text-ink-3">The résumé you already use, as a PDF or Word file (up to 3 MB). It&apos;s stored encrypted and attached to applications exactly as you uploaded it.</p>
+          <p className="text-[13px] text-ink-3 lg:order-1 lg:w-full">The résumé you already use, as a PDF or Word file (up to 3 MB). It&apos;s stored encrypted and attached to applications exactly as you uploaded it.</p>
         </div>
         <input ref={input} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" aria-label="Choose a résumé file" onChange={(e) => onPick(e.target.files?.[0])} />
         <Button size="sm" icon={<FileUp className="size-4" aria-hidden />} loading={busy === "upload"} disabled={files.length >= 5} onClick={() => input.current?.click()}>
@@ -149,6 +153,9 @@ export function ResumeFiles() {
                     Set as base
                   </Button>
                 )}
+                <Button size="sm" variant="outline" icon={<ScanText className="size-3.5" aria-hidden />} aria-label={`ATS report for ${f.filename}`} onClick={() => setChecking(f)}>
+                  ATS report
+                </Button>
                 <Button size="sm" variant="outline" icon={<UserRoundPen className="size-3.5" aria-hidden />} href={`/app/career-dna?fill=${encodeURIComponent(f.id)}`} aria-label={`Fill Career Profile from ${f.filename}`}>
                   Fill Career Profile
                 </Button>
@@ -163,6 +170,7 @@ export function ResumeFiles() {
           ))}
         </ul>
       )}
+      {checking && <AtsReportDialog file={checking} onClose={() => setChecking(null)} />}
       <Modal
         open={!!renaming}
         onClose={() => setRenaming(null)}

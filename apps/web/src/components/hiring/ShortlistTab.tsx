@@ -77,7 +77,7 @@ export function ShortlistTab({ orgId, verified, canEdit, canDecide, refresh }: {
                   className="mt-2 w-full rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-brand-500"
                 />
               ) : (
-                e.note && <p className="mt-2 rounded-[10px] bg-surface-2 px-3 py-2 text-[13px] text-ink-2">{e.note}</p>
+                e.note && <p data-as-written="" className="mt-2 rounded-[10px] bg-surface-2 px-3 py-2 text-[13px] text-ink-2">{e.note}</p>
               )}
               <div className="mt-2 flex flex-wrap gap-x-4 text-[13px] font-medium">
                 {canEdit && e.status === "shortlisted" && (

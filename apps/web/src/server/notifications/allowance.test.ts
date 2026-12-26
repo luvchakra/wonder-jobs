@@ -4,7 +4,7 @@ vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant:
 
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
-import { DAILY_NOTICE_EMAILS, takeNoticeEmail } from "./allowance";
+import { DAILY_NOTICE_EMAILS, DAILY_TEST_SITE_EMAILS, takeNoticeEmail, takeTestSiteEmail } from "./allowance";
 
 const TODAY = new Date("2026-12-24T10:00:00Z");
 const KEY = "wj.noticecount" as const;
@@ -33,6 +33,17 @@ describe("the day's notification emails", () => {
   it("counts emails sent at the same moment one by one", async () => {
     await Promise.all([1, 2, 3].map(() => takeNoticeEmail("messages", TODAY)));
     expect(await count()).toBe(3);
+  });
+
+  it("the test site's sign-in emails have a small count of their own, and don't go when it can't be kept", async () => {
+    await used(DAILY_NOTICE_EMAILS.reminders);
+    for (let i = 0; i < DAILY_TEST_SITE_EMAILS - 1; i++) expect(await takeTestSiteEmail(1, TODAY)).toBe(true);
+    expect(await takeTestSiteEmail(2, TODAY)).toBe(false);
+    expect(await takeTestSiteEmail(1, TODAY)).toBe(true);
+    expect(await takeTestSiteEmail(1, TODAY)).toBe(false);
+    expect(await count()).toBe(DAILY_NOTICE_EMAILS.reminders);
+    vi.spyOn(stateStore, "get").mockRejectedValue(new Error("down"));
+    expect(await takeTestSiteEmail(1, new Date("2026-12-25T10:00:00Z"))).toBe(false);
   });
 
   it("still sends when the count can't be kept", async () => {

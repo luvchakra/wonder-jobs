@@ -2,7 +2,7 @@
  * Reports about people, posts and messages, for Admin → Moderation (2026-12-24: the app says "Our team reviews reports",
  * and nothing showed them). Reports about listings are server/moderation.ts.
  *
- * - The queue reads `module_reports` (Network, communities, course reviews, Buy & Sell) and `cofounder_reports`, only behind
+ * - The queue reads `module_reports` (Network, communities, course reviews, comments on portfolios, Buy & Sell) and `cofounder_reports`, only behind
  *   `requireAdmin` (the route checks). It shows what was reported, who wrote it and the reasons given; never who reported.
  * - Of private messages it shows only the reported one. A reported conversation is named, and its messages aren't read.
  * - An admin marks a report reviewed, or hides a post, comment, discussion or reply (and shows it again). A decision is
@@ -22,6 +22,7 @@ import { platformReview, replies, threads } from "@/server/network/communities";
 import * as cofounders from "@/server/cofounders/store";
 import * as market from "@/server/marketplace/store";
 import { MARKETPLACE } from "@/modules/marketplace/domain";
+import { PORTFOLIO, remarks } from "@/server/portfolio/portfolio";
 import { SKILL_UP, reviewsById } from "@/server/skillup/reviews";
 import { crashAlertsOn } from "@/server/platform/crash";
 import { authConfigured } from "@/lib/auth/config";
@@ -98,7 +99,7 @@ async function byId<T extends Record<string, unknown>>(t: ReturnType<typeof tabl
 /** What each reported subject is, in every module that takes reports. A subject that isn't there any more is absent. */
 async function subjects(raw: Raw[]): Promise<Map<string, Found>> {
   const ids = (module: string, kind: string, prefix = "") => raw.filter((r) => r.module === module && r.kind === kind && r.id.startsWith(prefix)).map((r) => r.id);
-  const [rated, people, posts, said, talks, answers, cPeople, cTeams, cMsgs, mMsgs, mThreads] = await Promise.all([
+  const [rated, people, posts, said, talks, answers, cPeople, cTeams, cMsgs, mMsgs, mThreads, onPages] = await Promise.all([
     reviewsById(ids(SKILL_UP, "message")),
     byId(profiles(), "public_id", ids(NETWORK, "person")),
     byId(updates(), "id", ids(NETWORK, "message", "nu_")),
@@ -110,6 +111,7 @@ async function subjects(raw: Raw[]): Promise<Map<string, Found>> {
     byId(cofounders.msgs(), "id", ids(COFOUNDERS, "message")),
     byId(market.messages(), "id", ids(MARKETPLACE, "message")),
     byId(market.threads(), "id", ids(MARKETPLACE, "thread")),
+    byId(remarks(), "id", ids(PORTFOLIO, "message")),
   ]);
   const inThreads = await byId(market.threads(), "id", [...mMsgs.values()].map((m) => m.thread_id));
   const inTalks = await byId(threads(), "id", [...answers.values()].map((r) => r.thread_id));
@@ -121,6 +123,7 @@ async function subjects(raw: Raw[]): Promise<Map<string, Found>> {
   for (const [id, p] of people) put(NETWORK, "person", id, { kind: "person", tenant: p.tenant_id, name: p.name, text: p.headline, href: `/app/network/${id}` });
   for (const [id, u] of posts) put(NETWORK, "message", id, { kind: "post", tenant: u.tenant_id, text: u.text, canHide: true });
   for (const [id, c] of said) put(NETWORK, "message", id, { kind: "comment", tenant: c.tenant_id, text: c.body, canHide: true });
+  for (const [id, c] of onPages) put(PORTFOLIO, "message", id, { kind: "comment", tenant: c.tenant_id, name: c.name, text: c.body, canHide: true });
   const talkHref = (community: string, thread: string) => `/app/network/communities/${community}/${thread}`;
   for (const [id, t] of talks) put(NETWORK, "message", id, { kind: "discussion", tenant: t.tenant_id, text: [t.title, t.body].filter(Boolean).join("\n"), href: talkHref(t.community_id, id), canHide: true, hidden: (t.state ?? "live") !== "live" });
   for (const [id, r] of answers) {
@@ -298,8 +301,8 @@ export async function alertTeam(r: Filed, now = Date.now()): Promise<boolean> {
   const to = team.length ? team : parseEmailList(env.JOBSLAKE_ADMIN_EMAILS);
   const origin = siteUrl().origin;
   const link = `${origin}/platform/jobs-lake/moderation`;
-  const what = r.kind === "listing" ? "listing" : r.module === NETWORK && r.kind === "message" ? "post or comment" : r.module === SKILL_UP ? "course review" : RAW_KIND[r.kind];
-  const where = r.module === NETWORK ? "Network" : r.module === SKILL_UP ? "Skill Up" : (moduleById(r.module)?.label ?? "WonderWorks");
+  const what = r.kind === "listing" ? "listing" : r.module === NETWORK && r.kind === "message" ? "post or comment" : r.module === SKILL_UP ? "course review" : r.module === PORTFOLIO ? "comment" : RAW_KIND[r.kind];
+  const where = r.module === NETWORK ? "Network" : r.module === SKILL_UP ? "Skill Up" : r.module === PORTFOLIO ? "a portfolio" : (moduleById(r.module)?.label ?? "WonderWorks");
   const line = `Someone reported a ${what} in ${where}.`;
   const mail = renderEmailLayout({
     origin,

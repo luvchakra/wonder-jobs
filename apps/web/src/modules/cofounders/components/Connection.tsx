@@ -79,11 +79,11 @@ export function CofoundersConnection({ id }: { id: string }) {
       <ItemMain>
         <ItemSection title={cp.kind === "team" ? "The team" : "About them"}>
           <ItemHead company={cp.title} lines={[lineOf(c), !mutual && "You see only what they show everyone. More appears when you both agree."]}>
-            {cp.team && <p className="mt-1 text-[13px] text-ink-2">{cp.team.company}</p>}
+            {cp.team && <p data-as-written="" className="mt-1 text-[13px] text-ink-2">{cp.team.company}</p>}
           </ItemHead>
           {cp.profile && (
             <div className="mt-3">
-              {cp.profile.name && <p className="text-[15px] font-semibold text-ink">{cp.profile.name}</p>}
+              {cp.profile.name && <p data-as-written="" className="text-[15px] font-semibold text-ink">{cp.profile.name}</p>}
               <NetworkLink id={cp.networkId} className="mb-2" />
               <Facts v={cp.profile} />
             </div>
@@ -94,7 +94,7 @@ export function CofoundersConnection({ id }: { id: string }) {
               {cp.founders.map((f, i) => (
                 <div key={i} className="rounded-[12px] border border-line p-3">
                   <p className="text-[14px] font-semibold text-ink">{f.name ?? f.headline}</p>
-                  {f.name && <p className="text-[12px] text-ink-3">{f.headline}</p>}
+                  {f.name && <p data-as-written="" className="text-[12px] text-ink-3">{f.headline}</p>}
                   <NetworkLink id={f.networkId} />
                   <div className="mt-2">
                     <Facts v={f} />
@@ -166,7 +166,7 @@ function Thread({ messages, canMessage, onSend }: { messages: ConnMessage[]; can
           {messages.map((m) => (
             <li key={m.id} className={cn("max-w-[85%] rounded-[12px] px-3 py-2 text-[14px]", m.mine ? "self-end bg-brand-50 text-ink" : "self-start bg-surface-2 text-ink")}>
               {!m.mine && m.from && <p className="text-[11.5px] font-medium text-ink-3">{m.from}</p>}
-              <p className="whitespace-pre-line">{m.body}</p>
+              <p data-as-written="" className="whitespace-pre-line">{m.body}</p>
               <p className="mt-0.5 text-[11px] text-ink-4">{relativeTime(m.at)}</p>
             </li>
           ))}

@@ -60,7 +60,7 @@ export default function ImportPage() {
   };
 
   return (
-    <>
+    <div className="max-w-4xl">
       <PageTitle
         title="Import"
         subtitle="How listings get from sources into Find, for every module. Import now sets up waiting sources, collects, and refreshes Find; the same job runs on its own every few hours. Each module can be imported on its own or paused; each source has Details for what it did lately and the ways to fix or pause it."
@@ -103,7 +103,7 @@ export default function ImportPage() {
           <Archived d={data} reload={reload} />
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -510,12 +510,12 @@ function Emails({ d, reload }: { d: ImportView; reload: () => void }) {
   const who = e.to.length ? e.to.join(", ") : e.admins ? `the ${num(e.admins)} platform ${e.admins === 1 ? "admin" : "admins"}` : "the Company ratings notify address";
   const state = !e.imports && !e.hourly ? "Off" : `${[e.imports && "imports", e.hourly && "hourly collections"].filter(Boolean).join(" and ")} · to ${who}`;
   return (
-    <Fold title="Emails" hint={e.mailbox ? `When a run finishes, each module's new entries in Find: ${state}` : "The platform mailbox (SMTP) isn't set up, so no email is sent"}>
+    <Fold title="Emails" hint={e.mailbox ? `When a run brings new entries into Find: ${state}` : "The platform mailbox (SMTP) isn't set up, so no email is sent"}>
       <div className="flex flex-col gap-3 pb-4">
         {(
           [
-            ["imports", "When an import finishes", "Import now, a module's import, the scheduled set-up"],
-            ["hourly", "When an hourly collection brings anything in", "Not sent for an hour with nothing due"],
+            ["imports", "When an import brings new entries", "Import now, a module's import, the scheduled set-up"],
+            ["hourly", "When an hourly collection brings new entries", "Not sent for 0 new entries; failures are in Runs"],
           ] as const
         ).map(([k, label, hint]) => (
           <div key={k} className="flex items-center justify-between gap-3 text-[13px]">
@@ -909,6 +909,7 @@ const REASON: Record<string, string> = {
   SOURCE_UNAVAILABLE: "The site refused us or didn't answer (403 or down). Try again later, or dismiss it.",
   UNSAFE_REDIRECT: "The site sends us to another address, which isn't followed. Dismiss it, or fix its address.",
   INVALID_SOURCE: "Too few of its records read well (90% needed). Open its Details to see why.",
+  SAVE_FAILED: "Its listings were read but couldn't be saved. The next run tries again.",
   SOURCE_TIMEOUT: "It took too long to answer. The next run tries again.",
   "Collection already running": "It was already being collected. The next run tries again.",
 };
@@ -916,13 +917,13 @@ const reasonFor = (code?: string) => (code ? (REASON[code] ?? code) : "It failed
 
 /** The gateway's last collections and tests, repeats grouped: one line per source and outcome, with what it means. */
 function RecentRuns({ d }: { d: ImportView }) {
-  const groups = new Map<string, { source: string; ok: boolean; code?: string; kind: string; count: number; at: string; valid?: number }>();
+  const groups = new Map<string, { source: string; ok: boolean; code?: string; kind: string; count: number; at: string; valid?: number; detail?: string }>();
   for (const r of d.recentRuns) {
     const kind = r.trigger === "test" ? "Test" : r.trigger === "ingest" ? "Delivered" : "Collect";
     const key = `${r.source}|${r.ok}|${r.code ?? ""}|${kind}`;
     const g = groups.get(key);
     if (g) g.count++;
-    else groups.set(key, { source: r.source, ok: r.ok, code: r.code, kind, count: 1, at: r.at, valid: r.valid });
+    else groups.set(key, { source: r.source, ok: r.ok, code: r.code, kind, count: 1, at: r.at, valid: r.valid, detail: r.detail });
   }
   const rows = [...groups.values()];
   const failing = rows.filter((r) => !r.ok).length;
@@ -938,7 +939,7 @@ function RecentRuns({ d }: { d: ImportView }) {
               </p>
               <p className="mt-0.5 text-[12px] leading-snug text-ink-3">
                 {r.kind} · {when(r.at)}
-                {r.ok ? ` · ${num(r.valid)} listings` : ` · ${reasonFor(r.code)}`}
+                {r.ok ? ` · ${num(r.valid)} listings` : ` · ${reasonFor(r.code)}${r.detail ? ` (${r.detail})` : ""}`}
               </p>
             </div>
             <span className="shrink-0 pt-px">

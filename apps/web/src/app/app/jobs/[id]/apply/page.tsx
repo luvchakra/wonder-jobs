@@ -1,7 +1,6 @@
 "use client";
 import { useMediaQuery } from "@/lib/motion";
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { Bookmark, Download, PauseCircle, RefreshCw, XCircle } from "lucide-react";
 import { resolveCapability } from "@/domain/automation/policy";
 import { adapterFor } from "@/domain/jobs-apply/adapters";
@@ -34,6 +33,7 @@ import {
   JobsApplyApiError,
   packFileBytes,
   pairHelper,
+  tellHelperOpened,
   rehydratePack,
   type ApiError,
   type SessionView,
@@ -51,6 +51,7 @@ import { Segmented } from "@/components/common/Input";
 import { toast } from "@/components/feedback/Toast";
 import { ApplyStepper } from "@/components/jobs-apply/ApplyStepper";
 import { ApplicationReview } from "@/components/jobs-apply/ApplicationReview";
+import { HelperSetup } from "@/components/jobs-apply/HelperSetup";
 import { GuidedApplication } from "@/components/jobs-apply/GuidedApplication";
 import {
   InterventionQueue,
@@ -136,6 +137,10 @@ export default function ApplyWithWonderPage({
   const [recovered, setRecovered] = useState(false);
   const [startOver, setStartOver] = useState(false);
   const [helperConnected, setHelperConnected] = useState<boolean | null>(null);
+  const [helperOff, setHelperOff] = useState(false);
+  // Whether this page opened the employer's page with the helper there to follow it, and whether the candidate started setting the helper up here.
+  const [opened, setOpened] = useState(false);
+  const [settingUp, setSettingUp] = useState(false);
   const [method, setMethod] = useState<Method>("helper");
   const [methodTouched, setMethodTouched] = useState(false);
   // Set once in Automation: the default method, and whether the helper fills as soon as a form opens.
@@ -181,6 +186,8 @@ export default function ApplyWithWonderPage({
     ? "guided"
     : methodTouched
       ? method
+      : settingUp && helperInstalled === true && fillPolicy !== "skip"
+        ? "helper"
       : defaultMethod === "helper" && (helperInstalled === false || fillPolicy === "skip")
         ? "guided"
         : defaultMethod;
@@ -259,6 +266,17 @@ export default function ApplyWithWonderPage({
     return () => clearInterval(t);
   }, [sessionId, live, helperMode, helperInstalled]);
 
+  // Guided only because no helper was there: once one is found (or was just set up from here), it does the filling.
+  // The candidate's own choice of Guide me stays.
+  const helperTakesOver =
+    live && view.session.status !== "SUBMITTED" && desktop && helperInstalled === true && fillPolicy !== "skip" &&
+    view.session.mode === "guided" && !view.session.stopped &&
+    (settingUp || (defaultMethod === "helper" && !view.session.guidedChosen));
+  useEffect(() => {
+    if (!sessionId || !helperTakesOver) return;
+    jobsApplyApi.setMode(sessionId, "fill").then(setView).catch(() => undefined);
+  }, [sessionId, helperTakesOver]);
+
   const openEmployer = useCallback(() => {
     if (!view) return;
     // Return to the tab the candidate is filling rather than reloading it (which would lose their input).
@@ -266,18 +284,22 @@ export default function ApplyWithWonderPage({
     if (existing && !existing.closed) {
       existing.focus();
     } else {
+      // Named, so pressing it again returns to the same tab.
       const w = window.open(
         view.session.destination.url,
         `wj-apply-${view.session.id}`,
       );
       if (w) windowRef.current = w;
     }
+    tellHelperOpened(view.session.id);
+    setOpened(helperInstalled === true);
     track("jobsapply_destination_opened", { sessionId: view.session.id });
-  }, [view]);
+  }, [view, helperInstalled]);
 
   const pair = useCallback(async (id: string) => {
     const p = await pairHelper(id);
     setHelperConnected(p.ok);
+    setHelperOff(p.reason === "not_agreed");
     if (p.ok) track("jobsapply_helper_paired", { sessionId: id });
     return p.ok;
   }, []);
@@ -287,12 +309,21 @@ export default function ApplyWithWonderPage({
     if (!sessionId || !live || !helperMode || helperInstalled !== true) return;
     let alive = true;
     void pairHelper(sessionId).then((p) => {
-      if (alive) setHelperConnected(p.ok);
+      if (!alive) return;
+      setHelperConnected(p.ok);
+      setHelperOff(p.reason === "not_agreed");
     });
     return () => {
       alive = false;
     };
   }, [sessionId, live, helperMode, helperInstalled]);
+  // The candidate just turned the helper on: connect it to this application without another press.
+  useEffect(() => {
+    if (!sessionId || !live || !helperMode || !helperOff) return;
+    const onConnected = () => void pair(sessionId);
+    window.addEventListener("wonderjobs:extension-connected", onConnected);
+    return () => window.removeEventListener("wonderjobs:extension-connected", onConnected);
+  }, [sessionId, live, helperMode, helperOff, pair]);
   const connect = useCallback((id: string) => pair(id), [pair]);
 
   if (!job) {
@@ -398,6 +429,8 @@ export default function ApplyWithWonderPage({
         },
         pack,
         mode,
+        // No helper here isn't a choice of Guide me: if it is set up later, it takes over.
+        guidedChosen: mode === "guided" && desktop && (methodTouched || defaultMethod !== "helper"),
         startOver,
         acknowledgeDuplicate,
       });
@@ -429,11 +462,13 @@ export default function ApplyWithWonderPage({
       // Waiting on the candidate: a reminder they can act on from anywhere.
       useCareerStore.getState().notify({ category: "application_status", title: `Applying to ${job.company}`, body: `Opened on ${v.session.destination.domain}. When you've submitted, tell Wonder.`, href: `/app/jobs/${job.id}/apply`, action: "Mark submitted" });
       if (mode !== "guided") {
-        await pair(v.session.id);
+        const paired = await pair(v.session.id);
         if (pre) {
           pre.opener = null;
           pre.location.href = v.session.destination.url;
           windowRef.current = pre;
+          tellHelperOpened(v.session.id);
+          setOpened(paired);
         }
       }
       if (chosenMethod === "pack") await exportPack(v);
@@ -574,7 +609,9 @@ export default function ApplyWithWonderPage({
   const s = view?.session;
   const inSession =
     !!s && s.status !== "CANCELLED" && !(startOver && !TERMINAL.has(s.status));
-  const guided = !!s && (s.mode === "guided" || s.failure === "FORM_NOT_FOUND");
+  // No helper on this computer: how to get it, and until then the values to copy, whatever the session's mode.
+  const needsHelper = desktop && helperInstalled === false && fillPolicy !== "skip";
+  const guided = !!s && (s.mode === "guided" || s.failure === "FORM_NOT_FOUND" || (needsHelper && !s.form));
   const rawStep = s && inSession ? stepOf(s.status) : "method";
   const step = guided && rawStep === "sign_in" ? "fill" : rawStep;
 
@@ -618,7 +655,7 @@ export default function ApplyWithWonderPage({
   ) : null;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-3xl">
       <PageHeader
         back={{ href: `/app/jobs/${job.id}`, label: "Job" }}
         eyebrow="Apply with Wonder"
@@ -742,13 +779,23 @@ export default function ApplyWithWonderPage({
               )
             }
           />
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5">
+              {needsHelper && (
+                <Card aria-labelledby="wj-helper-setup">
+                  <h2 id="wj-helper-setup" className="text-[18px] font-semibold text-ink">
+                    Let Wonder fill this form for you
+                  </h2>
+                  <p className="mb-4 mt-1 text-[13px] text-ink-3">Set up the browser helper once. It fills the employer&apos;s form; you review it. Or copy your details below.</p>
+                  <HelperSetup onSetUp={() => setSettingUp(true)} />
+                </Card>
+              )}
               {!guided && (
                 <SessionProgress
                   session={s}
                   progress={view.progress}
                   helperConnected={helperInstalled === false ? false : helperConnected}
+                  helperOff={helperOff}
+                  opened={opened}
                   fillDecision={
                     view.decisions
                       ? effectiveFill(view.decisions.fill, s.mode)
@@ -793,20 +840,8 @@ export default function ApplyWithWonderPage({
                 onConfirm={confirm}
                 busy={busy}
               />
-              <WhatWonderDid audit={s.audit} />
-            </div>
-            <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
               {!guided && (
                 <FilledSummary session={s} progress={view.progress} />
-              )}
-              {helperInstalled === false && !guided && (
-                <p className="text-[12px] text-ink-2">
-                  The browser helper isn&apos;t installed.{" "}
-                  <Link href="/extension" className="font-medium text-brand-600 hover:underline">
-                    Install it
-                  </Link>
-                  , or choose Guide me under Options. Just installed or updated it? Reload this page.
-                </p>
               )}
               {/* Everything that isn't the next step: how much Wonder does, stop, the pack, cancel. */}
               <Fold title="Options" hint={`${s.mode === "guided" ? "Guide me" : "Fill for me"} · stop, download or cancel`}>
@@ -848,7 +883,9 @@ export default function ApplyWithWonderPage({
                       ]}
                     />
                     <p className="mt-2 text-[12px] text-ink-3">
-                      {(s.submitOverride ?? (view.decisions?.submit === "run" ? "on" : "off")) === "on"
+                      {s.listingFollowed?.by === "helper"
+                        ? "This form was reached through a job board, so you check it is the right job and press Submit yourself."
+                        : (s.submitOverride ?? (view.decisions?.submit === "run" ? "on" : "off")) === "on"
                         ? "The helper presses the employer's Submit once every required field holds your own answer."
                         : "You press the employer's Submit yourself."}
                     </p>
@@ -895,7 +932,7 @@ export default function ApplyWithWonderPage({
                   </Button>
                 </div>
               </Fold>
-            </aside>
+              <WhatWonderDid audit={s.audit} />
           </div>
         </>
       ) : (
@@ -952,6 +989,7 @@ export default function ApplyWithWonderPage({
                 ? "Choose “Continue anyway” above to apply again."
                 : undefined
             }
+            onSetUpHelper={() => setSettingUp(true)}
             onStart={() => start(false)}
           />
           )}

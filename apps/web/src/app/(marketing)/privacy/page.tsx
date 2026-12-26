@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingPage } from "@/components/landing/MarketingPage";
 import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_VERSION, RETENTION, SUB_PROCESSORS, grievanceContact } from "@/content/privacy";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: "Privacy notice", description: "What WonderWorks stores, why, who processes it, how long it's kept, and your rights under the GDPR and India's DPDP Act." };
+const META: Metadata = { title: "Privacy notice", description: "What WonderWorks stores, why, who processes it, how long it's kept, and your rights under the GDPR and India's DPDP Act." };
+export const generateMetadata = () => brandMetadata(META);
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
@@ -41,7 +43,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy notice"
       intro="What WonderWorks collects, why, who else processes it, how long it is kept, and how to exercise your rights under the EU/UK GDPR and India's Digital Personal Data Protection Act, 2023. It describes how the product actually works today."
-      updated={`23 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
+      updated={`26 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
       sections={[
         {
           id: "who",
@@ -59,6 +61,7 @@ export default function PrivacyPage() {
             <ul>
               <li>Account: your email, name and a hashed password (or your Google identity), held by our authentication provider.</li>
               <li>Career Profile: goals, skills, locations, pay expectations, work history, education and the contact details you choose to put on your résumé.</li>
+              <li>Your Network profile. Every member is on the Network from the start, and other signed-in members can find you and see your name, photo, headline, city and skills. Your work history, education and About are added only when you save your network profile, and your email and phone are never shown. If you&apos;re under {ADULT_AGE}, you aren&apos;t suggested or searchable until you choose to be. Under Network, My profile you can hide parts, choose who can find you, or leave.</li>
               <li>Résumé files, if you upload your own: the PDF or Word file itself, encrypted (AES-256-GCM) before storage and bound to your account, with its name, size and upload date. It&apos;s attached to an application only when you choose it, and deleted when you delete it or your account. A résumé you import only to fill in your Career Profile is read once and not kept.</li>
               <li>Activity: saved and dismissed jobs, drafted applications, submission records, follow-ups, interviews, search history and settings. In Skill Up: the lessons you open and finish, the time you spend on them, your test results, the links you share and those you open. Whoever sent you a link sees only how many people opened it, never who.</li>
               <li>Provider keys: if you bring your own AI key it is encrypted (AES-256-GCM) before storage and decrypted only on the server, for the request that uses it.</li>
@@ -67,6 +70,25 @@ export default function PrivacyPage() {
               <li>If our team suspends your account: when, why, and the name you went by.</li>
               <li>Contact messages: name, email, topic and message when you write to us.</li>
             </ul>
+          ),
+        },
+        {
+          id: "browser-helper",
+          title: "The browser helper",
+          body: (
+            <>
+              <p>WonderWorks helper is an optional browser extension that fills application and other forms with your own details and shows how well a job fits you. It does nothing until you agree, on its own page, to what it uses:</p>
+              <ul>
+                <li>Your details from WonderWorks (name, contact details, work history, education, résumé, saved answers), which it puts into the form in front of you. Answers about ethnicity, disability, work permission, declarations or ID numbers are used only if you turned that group on.</li>
+                <li>The address of the page with the form, and the form&apos;s questions and choices, sent to WonderWorks to work out what to fill. With &ldquo;Allow on every site&rdquo; on, it looks for such forms on your own device and sends nothing about any other page.</li>
+                <li>What you type into a question it left for you: saved for next time in an application you started in WonderWorks; on any other form, only if you press Save.</li>
+                <li>The text of a job page while the helper is open beside it, sent to WonderWorks to be scored, and kept only if you press Save.</li>
+                <li>In an application you started in WonderWorks: that the form was sent, and the employer&apos;s confirmation text and number.</li>
+                <li>On your device: a sign-in token that lasts 30 minutes, and your agreement.</li>
+              </ul>
+              <p>It never reads passwords, one-time codes or card details. What you put in a form goes to the site that form belongs to. Otherwise this data is shared only with the services listed under &ldquo;Who else processes it&rdquo;. Disconnect in the helper, or removing it from your browser, stops all of this.</p>
+              <p>The use of information received from the helper adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements: it is used only to provide and improve what the helper does, never sold, never used for advertising or to decide on credit, and never read by our team unless you ask us to, for security, or where the law requires it.</p>
+            </>
           ),
         },
         {
@@ -81,6 +103,7 @@ export default function PrivacyPage() {
                 <li>Taking payments and keeping financial records — contract, and legal obligation for tax and accounting records (GDPR Art. 6(1)(c)).</li>
                 <li>Security, fraud prevention and the audit trail of what Wonder did on your behalf — legitimate interests (GDPR Art. 6(1)(f)).</li>
                 <li>Keeping out people our team suspended for misuse, including after they delete the account — legitimate interests (GDPR Art. 6(1)(f)). You can object by writing to us.</li>
+                <li>Showing your basic Network profile to other members, so people can find and connect with each other — legitimate interests (GDPR Art. 6(1)(f)). You can leave the Network at any time.</li>
                 <li>Seeing which Skill Up courses work and which need improving — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who did what.</li>
                 <li>Notifications on a device — only after you turn them on, and you can turn them off at any time.</li>
               </ul>
@@ -170,7 +193,7 @@ export default function PrivacyPage() {
         {
           id: "changes",
           title: "Changes to this notice",
-          body: <p>Each version has a number (above). When we change it materially, signed-in users are asked to review and accept the new version before continuing, and the acceptance is recorded.</p>,
+          body: <p>Each version has a number (above). You agree to it once, when you first sign in, and that is recorded. When we change it materially, we tell you in the app what changed. We ask you to agree again only when a change needs your consent.</p>,
         },
       ]}
     />

@@ -87,8 +87,8 @@ export function StageCard({ href, onOpen, logo, company, title, line, step, tags
       <div className="flex items-start gap-2.5">
         <CompanyLogo name={logo.name} domain={logo.domain} logo size={32} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold text-ink">{company}</span>
-          <span className="line-clamp-2 text-[12px] text-ink-2">{title}</span>
+          <span data-as-written="" className="block truncate text-[13px] font-semibold text-ink">{company}</span>
+          <span data-as-written="" className="line-clamp-2 text-[12px] text-ink-2">{title}</span>
           {line && <span className="block truncate text-[11.5px] text-ink-3">{line}</span>}
         </span>
       </div>

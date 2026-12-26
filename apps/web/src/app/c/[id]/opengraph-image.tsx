@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
-import { brandMarkDataUri } from "@/server/brandMark";
+import { previewBrand } from "@/server/brandMark";
 import { communityCard, communityPhoto } from "@/server/network/communities";
 import { communityInitial, communityTone } from "@/domain/network/communities";
 
 export const runtime = "nodejs";
-export const alt = "A community on WonderWorks";
+export const alt = "An open community";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -32,16 +32,17 @@ export default async function SharedCommunityImage({ params }: { params: Promise
   const [from, to] = TONES[c ? communityTone(c.id) : 0];
   // Its own photo when it has one (owner, 2026-11-23), else its letter on its colour.
   const photo = c?.photoAt ? await communityPhoto(c.id, true).catch(() => null) : null;
+  const brand = await previewBrand();
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "linear-gradient(140deg, #1E1B4B 0%, #312E81 55%, #5B21B6 100%)", color: "#ffffff" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: brand.background, color: "#ffffff" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             {/* next/og renders to a static image, not the DOM — a plain img is the only option here. */}
-            <img src={brandMarkDataUri()} alt="" width={64} height={64} />
+            <img src={brand.mark} alt="" width={64} height={64} />
             <span style={{ fontSize: 38, fontWeight: 700, letterSpacing: -1 }}>WonderWorks</span>
           </div>
-          <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "rgba(167,139,250,0.18)", color: "#c4b5fd", fontSize: 26, fontWeight: 600 }}>Community</span>
+          <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "rgba(167,139,250,0.18)", color: brand.pale, fontSize: 26, fontWeight: 600 }}>Community</span>
         </div>
         {c ? (
           <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
@@ -53,7 +54,7 @@ export default async function SharedCommunityImage({ params }: { params: Promise
             <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
               <span style={{ fontSize: c.name.length > 32 ? 56 : 68, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>{clip(c.name, 60)}</span>
               <div style={{ display: "flex", gap: 14, marginTop: 26 }}>
-                <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "#7C3AED", fontSize: 28, fontWeight: 700 }}>
+                <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: brand.highlight, fontSize: 28, fontWeight: 700 }}>
                   {c.members} member{c.members === 1 ? "" : "s"}
                 </span>
                 <span style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "rgba(255,255,255,0.1)", fontSize: 28 }}>
@@ -66,7 +67,7 @@ export default async function SharedCommunityImage({ params }: { params: Promise
           <span style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, letterSpacing: -2 }}>A community on WonderWorks</span>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, color: "rgba(255,255,255,0.6)" }}>
-          <span style={{ display: "flex", width: 12, height: 12, borderRadius: 6, background: "#a78bfa" }} />
+          <span style={{ display: "flex", width: 12, height: 12, borderRadius: 6, background: brand.soft }} />
           Join the conversation on WonderWorks
         </div>
       </div>

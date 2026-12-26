@@ -36,18 +36,18 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
   const signUp = `/sign-up?next=${encodeURIComponent(`/onboarding?next=${encodeURIComponent(ask?.next ?? inApp)}`)}`;
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mb-4 flex items-start justify-between gap-3 md:mb-6 md:items-end">
-        <h1 className="min-w-0 flex-1 text-[22px] font-semibold leading-tight tracking-tight text-ink md:text-[30px]">{job.title}</h1>
+      <div className="mb-4 flex items-start justify-between gap-3 md:mb-6 md:items-end lg:items-center lg:justify-start">
+        <h1 data-as-written="" className="min-w-0 flex-1 lg:flex-none lg:shrink text-[22px] font-semibold leading-tight tracking-tight text-ink md:text-[30px]">{job.title}</h1>
         <Button variant="outline" size="sm" icon={<Bookmark className="size-4" aria-hidden />} onClick={needAccount("save this job")}>
           Save
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-5">
-        <Card className="min-w-0 lg:col-start-1">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-5">
+        <Card className="min-w-0 lg:col-start-2">
           <div className="flex items-start gap-3">
             <CompanyLogo name={job.company} domain={job.companyDomain} logo size={40} />
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold text-ink">{job.company}</p>
+              <p data-as-written="" className="text-[15px] font-semibold text-ink">{job.company}</p>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-3">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="size-3.5" aria-hidden /> {job.location}
@@ -74,7 +74,7 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
           )}
         </Card>
 
-        <aside className="lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+        <aside className="lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
           <Card className="flex flex-col gap-2">
             <Button size="lg" full onClick={needAccount("apply with Wonder")}>
               Apply with Wonder
@@ -90,7 +90,7 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
           </Card>
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-3 lg:col-start-1">
+        <div className="flex min-w-0 flex-col gap-3 lg:col-start-2">
           <Fold title="Why it fits" hint="Compared with your Career Profile">
             <p className="text-[14px] text-ink-2">Wonder compares every role with your own Career Profile and says why it fits, or doesn&apos;t.</p>
             <Button variant="secondary" size="sm" className="mt-3" icon={<Lock className="size-4" aria-hidden />} onClick={needAccount("see how this job fits you")}>
@@ -140,7 +140,7 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
             <div className="flex items-center gap-3">
               <CompanyLogo name={job.company} domain={job.companyDomain} logo size={44} />
               <div>
-                <h2 className="text-[15px] font-semibold text-ink">{job.company}</h2>
+                <h2 data-as-written="" className="text-[15px] font-semibold text-ink">{job.company}</h2>
                 {job.industry && <p className="text-[13px] text-ink-3">{job.industry}</p>}
               </div>
             </div>

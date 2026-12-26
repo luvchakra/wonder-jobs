@@ -108,7 +108,7 @@ export function ScheduledSearchList() {
 
   return (
     <section id="scheduled" aria-labelledby="scheduled-title" className="scroll-mt-24">
-      <div className="mb-3 flex items-end justify-between gap-3">
+      <div className="mb-3 flex items-end justify-between lg:justify-start gap-3">
         <div className="min-w-0">
           <h2 id="scheduled-title" className="text-[17px] font-semibold text-ink">
             Scheduled searches

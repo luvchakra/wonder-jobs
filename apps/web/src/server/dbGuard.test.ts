@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDbGuard } from "./dbGuard";
+import { createDbGuard, storableJson } from "./dbGuard";
 
 const ok = () => new Response("[]", { status: 200 });
 const deferred = () => {
@@ -106,5 +106,21 @@ describe("database guard", () => {
     release();
     await second;
     expect(lines).toEqual([expect.stringMatching(/^\[dbGuard\] waited 2500 ms for a slot: active=1 waiting=0 /)]);
+  });
+});
+
+describe("characters Postgres can't keep", () => {
+  const sent = (v: unknown) => JSON.parse(storableJson(JSON.stringify(v)));
+  it("half an emoji becomes the replacement character and a NUL goes, so one title can't stop a whole save", () => {
+    expect(sent({ t: "Diwali run 🎉".slice(0, -1), n: "a\u0000b" })).toEqual({ t: "Diwali run \ufffd", n: "ab" });
+    expect(sent(["\udf89 party", "\ud83c\ud83c\udf89"])).toEqual(["\ufffd party", "\ufffd🎉"]);
+  });
+  it("whole emoji, escaped pairs and text that spells an escape out are sent as they were", () => {
+    for (const body of [JSON.stringify({ t: "🎉 नमस्ते", s: "C:\\ud83d \\u0000" }), '{"t":"\\ud83c\\udf89"}']) expect(storableJson(body)).toBe(body);
+  });
+  it("every request's body goes through it", async () => {
+    const base = vi.fn(async () => ok());
+    await createDbGuard({}, base as unknown as typeof fetch).fetch("https://db.example/rest", { method: "POST", body: JSON.stringify({ t: "\ud83c" }) });
+    expect((base.mock.calls as unknown as [string, RequestInit][])[0][1].body).toBe('{"t":"\\ufffd"}');
   });
 });

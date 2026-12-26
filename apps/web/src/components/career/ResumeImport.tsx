@@ -391,7 +391,7 @@ export function ResumeImport({ current, history, onApply, tone = "light", label 
                 ) : ai.state === "done" ? (
                   <p className="text-[13px] text-ink-2">
                     {!ai.byModel
-                      ? "No AI model is connected, so only Wonder's own reading is shown. Connect one in AI provider settings to have it read your résumé too."
+                      ? "WonderWorks AI isn't available right now, so only Wonder's own reading is shown. Connect your own key in AI provider settings to have it read your résumé too."
                       : ai.added
                         ? `${providerName} found ${ai.added} more ${ai.added === 1 ? "entry" : "entries"}, marked "Found by AI" and unticked — tick the ones that are right.`
                         : `${providerName} didn't find anything Wonder's own reading missed.`}

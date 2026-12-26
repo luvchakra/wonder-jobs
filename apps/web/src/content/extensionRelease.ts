@@ -4,10 +4,13 @@
  * to `changes` when the helper changes.
  */
 export const EXTENSION_RELEASE = {
-  version: "0.4.0",
-  date: "2026-11-29",
+  version: "0.5.2",
+  date: "2026-12-25",
   /** What changed in recent versions, newest first — the page shows these. */
   changes: [
+    { version: "0.5.2", note: "Its panels use the name and colour set in Admin → Settings → Branding. Nothing it fills or presses changed." },
+    { version: "0.5.1", note: "When an application starts on a job board, press Apply there and the helper goes on filling on the employer's form it leads to. You press Submit on those yourself." },
+    { version: "0.5.0", note: "Asks before it starts: a page says what the helper uses and why, and it does nothing until you agree. Disconnect now keeps it off until you agree again. Its links open WonderWorks' current address." },
     { version: "0.4.0", note: "Fills a form by itself when it finds one (change Fill forms in Automation to be asked first, or to turn it off). Allow every site in its side panel and it also fills other forms that ask for your details, on any site. It still submits nothing unless you turned on Submit applications." },
     { version: "0.3.9", note: "Works with WonderWorks' new address, works.wonderapps.biz (and the old one). Nothing it fills or presses changed." },
     { version: "0.3.8", note: "Now called WonderWorks helper; its button reads Fill with WonderWorks. Nothing it fills or presses changed." },

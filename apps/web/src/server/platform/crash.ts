@@ -79,26 +79,14 @@ export async function recentCrashes(): Promise<CrashGroup[]> {
 }
 
 export async function mailCrash(g: CrashGroup): Promise<boolean> {
-  const [{ sendMail, parseEmailList }, { platformEnv }, { renderEmailLayout, escapeHtml, EMAIL_COLORS }, { siteUrl }] = await Promise.all([import("@/server/notify"), import("@/server/jobslake/platformKeys"), import("@/server/email/layout"), import("@/lib/siteUrl")]);
-  const env = await platformEnv();
-  const team = parseEmailList(env.CONTACT_NOTIFY_EMAILS);
-  const to = team.length ? team : parseEmailList(env.JOBSLAKE_ADMIN_EMAILS);
-  const origin = siteUrl().origin;
-  const health = `${origin}/platform/jobs-lake/health`;
+  const { mailTeam } = await import("./teamMail");
   const when = `${new Date(g.last).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST`;
   const head = g.first === g.last ? "Something broke" : "Still breaking";
-  const facts: [string, string][] = [["Where", g.where], ["What", g.message], ["Side", g.side === "server" ? "Our server" : `A member's browser${g.device ? ` (${g.device})` : ""}`], ["Seen", `At least ${g.count} ${g.count === 1 ? "time" : "times"}, last at ${when}`]];
-  const C = EMAIL_COLORS;
-  const mail = renderEmailLayout({
-    origin,
-    bodyHtml: `<div style="font-size:18px;font-weight:700;margin:0 0 12px">${head} on WonderWorks</div>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px">${facts.map(([k, v]) => `<tr><td width="60" style="padding:3px 12px 3px 0;color:${C.muted};font-size:13px;vertical-align:top">${k}</td><td style="padding:3px 0;font-size:14px;word-break:break-word">${escapeHtml(v)}</td></tr>`).join("")}</table>
-<div style="font-size:14px"><a href="${escapeHtml(health)}" style="color:${C.brand600}">See recent crashes</a></div>`,
-    bodyText: `${head} on WonderWorks\n\n${facts.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nSee recent crashes: ${health}`,
-    reason: "You're getting this because this address is set to receive WonderWorks admin reports. The same crash is emailed at most once a day.",
-    settingsLink: false,
+  return mailTeam({
+    subject: `${head}: ${g.where}`,
+    head: `${head} on WonderWorks`,
+    facts: [["Where", g.where], ["What", g.message], ["Side", g.side === "server" ? "Our server" : `A member's browser${g.device ? ` (${g.device})` : ""}`], ["Seen", `At least ${g.count} ${g.count === 1 ? "time" : "times"}, last at ${when}`]],
+    link: { path: "/platform/jobs-lake/health", label: "See recent crashes" },
+    reason: "The same crash is emailed at most once a day.",
   });
-  let sent = false;
-  for (const one of to) if ((await sendMail({ to: one, subject: `[WonderWorks] ${head}: ${g.where}`.slice(0, 150), ...mail }, env)).sent) sent = true;
-  return sent;
 }

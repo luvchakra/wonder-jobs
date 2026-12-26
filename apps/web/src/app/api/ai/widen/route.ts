@@ -28,6 +28,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ query: null }, { status: 400 });
   const { query, profile } = parsed.data;
   const reply = await assist({
+    feature: "job_match",
     task: "widen_search",
     instructions:
       'A job search found no postings. Propose one shorter or more commonly posted job title for the same role the candidate wants, so a search finds postings. Use only words that appear in the search or the candidate\'s profile; no new words, no location, no seniority unless the search had one. Shape: {"query":"<title>"}.',

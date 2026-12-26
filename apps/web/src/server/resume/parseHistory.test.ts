@@ -194,6 +194,11 @@ describe("role headers and bullets as PDFs and Word files lay them out", () => {
     expect(outline.unreadRoles).toEqual([]);
   });
 
+  it("an achievement without a bullet mark isn't the next role's employer", () => {
+    const text = ["Experience", "Senior Product Manager, PayCircle", "Jan 2021 – Present", "Led payments for four million users.", "Launched UPI autopay in six weeks", "Product Manager, Orbit Labs", "Jun 2017 – Dec 2020", "Grew activation by 20%"].join("\n");
+    expect(analyseHistory(text).draft.experience.map((r) => `${r.title} @ ${r.employer}`)).toEqual(["Senior Product Manager @ PayCircle", "Product Manager @ Orbit Labs"]);
+  });
+
   it("outlines the headings found, a summary without a heading, and capitals that aren't a known heading", () => {
     const { outline } = analyseHistory(["ASHA VERMA", "Engineer with twenty years building identity programmes for banks and insurers across Asia, Europe and North America, now leading.", "Experience", "Engineer, Acme Corp — 2019 - Present", "HOBBY CORNER", "Technical Skills", "Go, Java"].join("\n"));
     expect(outline.headings).toEqual([{ kind: "experience", text: "Experience" }, { kind: "skills", text: "Technical Skills" }]);

@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import type { Course } from "@/domain/skills/courses";
-import { answered, certificateName, cleanRules, draw, examStanding, GRACE_SECONDS, markPaper, minutesFor, passMark, shuffled, testOn, type Certificate, type TestEntry, type Response, type ReviewedQuestion, type StudyPack, type StudyQuestion, type StudyView, type TestId, type TestMark, type TestPaper, type TestRules, type TestStanding } from "@/domain/skills/study";
+import { answered, certificateName, cleanRules, downloadsOf, draw, examStanding, GRACE_SECONDS, markPaper, minutesFor, passMark, shuffled, testOn, type Certificate, type TestEntry, type Response, type ReviewedQuestion, type StudyPack, type StudyQuestion, type StudyView, type TestId, type TestMark, type TestPaper, type TestRules, type TestStanding } from "@/domain/skills/study";
 import { PLATFORM_TENANT } from "../billing/plansConfig";
 import { derivedKey } from "../secrets";
 import { stateStore } from "../state";
@@ -196,7 +196,7 @@ export async function studyView(tenantId: string, course: Pick<Course, "slug" | 
     assessmentQuestions: pack.assessment.length,
     terms: pack.terms,
     sheet: pack.sheet,
-    files: pack.files,
+    files: downloadsOf(pack),
     assignments: rules.assignments
       ? pack.assignments.map(({ model, ...a }) => {
           const saved = doc.assignments[`${slug}/${a.module}`];

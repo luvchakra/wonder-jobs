@@ -67,8 +67,8 @@ export function JobTeaser({ job }: { job: PublicJobTeaser }) {
       <div className="mt-2 flex items-start gap-3">
         <CompanyLogo name={job.company} size={48} />
         <div className="min-w-0 flex-1">
-          <h2 className="text-[17px] font-semibold leading-snug text-ink">{job.title}</h2>
-          <p className="text-[13px] text-ink-3">{job.company}</p>
+          <h2 data-as-written="" className="text-[17px] font-semibold leading-snug text-ink">{job.title}</h2>
+          <p data-as-written="" className="text-[13px] text-ink-3">{job.company}</p>
         </div>
         <JobQualityBadge quality={job.quality} className="hidden sm:inline-flex" />
       </div>
@@ -166,7 +166,7 @@ export function JobTeaser({ job }: { job: PublicJobTeaser }) {
             <div className="flex items-center gap-3">
               <CompanyLogo name={job.company} size={40} />
               <div>
-                <h3 className="text-[14px] font-semibold text-ink">{job.company}</h3>
+                <h3 data-as-written="" className="text-[14px] font-semibold text-ink">{job.company}</h3>
                 <p className="text-[12.5px] text-ink-3">
                   {job.industry}
                   {job.location && ` · ${job.location}`}

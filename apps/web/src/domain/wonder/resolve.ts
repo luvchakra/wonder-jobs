@@ -12,6 +12,7 @@ import { describeDecision } from "@/domain/jobs/decision";
 import { explainJobVisibility, FILTER_REASON_LABEL } from "@/domain/jobs/filterExplain";
 import { computeMissingSkills, findJobBySubject } from "./insights";
 import { parseWonderIntent } from "./intent";
+import { jobsModeOf, jobsSearchHref } from "./question";
 
 export interface WonderAction {
   id: string;
@@ -43,7 +44,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 
 /** Strong matches the candidate hasn't rejected or started a pack for, best first. */
-function openStrongMatches(ctx: WonderContext): CanonicalJob[] {
+export function openStrongMatches(ctx: WonderContext): CanonicalJob[] {
   const withPack = new Set(Object.values(ctx.applications).map((a) => a.jobId));
   return ctx.jobsOrder
     .map((id) => ctx.jobs[id])
@@ -90,7 +91,8 @@ export function resolveWonderQuery(raw: string, ctx: WonderContext, intent = par
         id: "wonder-find",
         label: q ? `Find opportunities: “${q}”` : "Search again",
         hint: q ? "Searches every source for your words; your jobs show what it read." : "Searches again for your Career Profile's role.",
-        href: q ? `/app/jobs?search=${encodeURIComponent(q)}` : "/app/jobs?refresh=1",
+        // The kind of jobs their words name, never the one opened last.
+        href: q ? jobsSearchHref(q, jobsModeOf(raw)) : "/app/jobs?refresh=1&mode=full_time",
       };
     }
     case "explain_job": {
@@ -149,7 +151,7 @@ export function resolveWonderQuery(raw: string, ctx: WonderContext, intent = par
     case "explain_why_not_shown": {
       const job = findJobBySubject(ctx.jobsOrder, ctx.jobs, intent.subject);
       const result = explainJobVisibility(job, ctx.matches, ctx.rejected, ctx.saved, ctx.filters, ctx.now);
-      if (!result.inCatalog) return { id: "wonder-why", label: `"${intent.subject || raw}" isn't in your current search results`, hint: "It may not have been discovered yet, or it's from an earlier run. Try a new search.", href: `/app/jobs?q=${encodeURIComponent(intent.subject)}` };
+      if (!result.inCatalog) return { id: "wonder-why", label: `"${intent.subject || raw}" isn't in your current search results`, hint: "It may not have been discovered yet, or it's from an earlier run. Try a new search.", href: jobsSearchHref(intent.subject || raw, jobsModeOf(raw)) };
       if (result.visible) return { id: "wonder-why", label: `${job!.title} · ${job!.company} is already visible`, hint: "It isn't hidden by any of your active filters.", href: `/app/jobs/${job!.id}` };
       // The job page shows the same reason with "Show it anyway" / "Change preference".
       return { id: "wonder-why", label: `Hidden because it's ${FILTER_REASON_LABEL[result.reason!]}`, hint: `${job!.title} · ${job!.company} — open it to show it anyway or change the preference`, href: `/app/jobs/${job!.id}` };

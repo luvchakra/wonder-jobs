@@ -17,6 +17,7 @@ import { hashKey } from "@/lib/ids";
 import { markdownToPlainText } from "@/lib/richtext";
 import { writeZip } from "@/lib/zip";
 import type { UploadedResume } from "@/domain/resume/files";
+import { branded } from "@/lib/brand/current";
 
 export type PublicSession = Omit<JobsApplySession, "tokenNonce">;
 export interface SessionView {
@@ -58,7 +59,7 @@ async function call<T>(path: string, init?: { method?: string; body?: unknown })
 export const jobsApplyApi = {
   list: () => call<{ sessions: (PublicSession & { progress: ApplyProgress })[] }>("/api/jobs-apply/sessions"),
   get: (id: string) => call<SessionView>(`/api/jobs-apply/sessions/${encodeURIComponent(id)}`),
-  create: (body: { job: Pick<CanonicalJob, "id" | "title" | "company" | "applyUrl" | "companyDomain" | "onEmployerSite" | "lake">; pack: ApplicationPackSnapshot; mode: ApplyMode; startOver?: boolean; acknowledgeDuplicate?: boolean; submit?: "on" | "off" }) => call<SessionView>("/api/jobs-apply/sessions", { method: "POST", body }),
+  create: (body: { job: Pick<CanonicalJob, "id" | "title" | "company" | "applyUrl" | "companyDomain" | "onEmployerSite" | "lake">; pack: ApplicationPackSnapshot; mode: ApplyMode; guidedChosen?: boolean; startOver?: boolean; acknowledgeDuplicate?: boolean; submit?: "on" | "off" }) => call<SessionView>("/api/jobs-apply/sessions", { method: "POST", body }),
   act: (id: string, action: "start" | "stop" | "resume" | "cancel" | "tracked" | "token", body: Record<string, unknown> = {}) => call<SessionView>(`/api/jobs-apply/sessions/${encodeURIComponent(id)}/${action}`, { method: "POST", body }),
   /** "Submit for me" for this application (WJ-249). It submits nothing itself; the helper does, under it. */
   setSubmit: (id: string, submit: "on" | "off" | "default") => call<SessionView>(`/api/jobs-apply/sessions/${encodeURIComponent(id)}/submit`, { method: "POST", body: { submit } }),
@@ -160,6 +161,11 @@ export function pairHelper(sessionId: string, timeoutMs = 4000): Promise<{ ok: b
   });
 }
 
+/** Tells the helper this page just opened the employer's (or job board's) tab, so it can follow a board's own Apply link from there. */
+export function tellHelperOpened(sessionId: string) {
+  window.dispatchEvent(new CustomEvent("wonderjobs:jobsapply-opened", { detail: { sessionId } }));
+}
+
 /** Opens (or re-focuses) the employer's page in one named tab per session, so "Open the employer's page" returns to it. */
 export function openDestination(sessionId: string, url: string) {
   window.open(url, `wj-apply-${sessionId}`, "noopener=no");
@@ -206,11 +212,11 @@ export function exportPackZip(pack: ApplicationPackSnapshot, applyUrl: string): 
     ...profileLines,
     ``,
     `Checklist`,
-    `[ ] Sign in on the employer's site if asked (WonderWorks never needs your portal password)`,
+    branded("[ ] Sign in on the employer's site if asked (WonderWorks never needs your portal password)"),
     `[ ] Attach your résumé${pack.coverLetter ? " and cover letter" : ""}`,
     `[ ] Answer work authorization, sponsorship, salary and any legal or demographic questions yourself`,
     `[ ] Review everything, then submit on the employer's site`,
-    `[ ] Mark the application as submitted in WonderWorks`,
+    branded("[ ] Mark the application as submitted in WonderWorks"),
     ``,
     `Pack version ${pack.version}, prepared ${new Date(pack.capturedAt).toLocaleString()}.`,
   ].join("\n");

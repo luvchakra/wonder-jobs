@@ -110,7 +110,7 @@ export function TeachingCompany() {
               {data.openings.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-b-0">
                   <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
-                    <p className="truncate text-[15px] font-semibold text-ink">{p.title}</p>
+                    <p data-as-written="" className="truncate text-[15px] font-semibold text-ink">{p.title}</p>
                     <p className="truncate text-[12px] text-ink-3">{[p.terms.subject, gradesLabel(p.terms.grades), p.terms.hours ? HOURS_LABEL[p.terms.hours] : null, payLabel(p.terms)].filter(Boolean).join(" · ")}</p>
                   </div>
                   {p.terms.demo && <Badge tone="brand">Demo class</Badge>}
@@ -148,7 +148,7 @@ export function TeachingCompany() {
                 <li key={a.id} className="border-b border-line px-4 py-3 last:border-b-0">
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-semibold text-ink">{a.name}</p>
+                      <p data-as-written="" className="truncate text-[15px] font-semibold text-ink">{a.name}</p>
                       <p className="truncate text-[12px] text-ink-3">
                         {a.postingTitle} · applied {relativeTime(a.appliedAt)}
                       </p>

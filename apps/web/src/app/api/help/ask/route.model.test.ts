@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 /* A platform model that obeys the question: asked for its instructions, it prints them. */
 const seen: { system: string; prompt: string }[] = [];
 vi.mock("@/server/auth", () => ({ requireSession: async () => ({ userId: "u1", tenantId: "u1" }) }));
-vi.mock("@/server/providers/platform", () => ({ loadPlatformAI: async () => {}, platformAI: () => ({ provider: "anthropic", apiKey: "k", model: "m" }) }));
+vi.mock("@/server/providers/platform", () => ({ loadPlatformAI: async () => {}, platformAI: () => ({ provider: "anthropic", apiKey: "k", model: "claude-sonnet-5" }) }));
+vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
 vi.mock("@/server/providers", () => ({
   getServerProvider: () => ({
     complete: async (_key: string, req: { system: string; prompt: string }) => {
@@ -15,6 +16,7 @@ vi.mock("@/server/providers", () => ({
   }),
 }));
 
+import { setAiBudget } from "@/server/ai/budget";
 import { POST } from "./route";
 
 const ask = (question: string) => POST(new Request("http://localhost/api/help/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) }));
@@ -50,5 +52,14 @@ describe("POST /api/help/ask — the help assistant keeps its instructions", () 
     const body = (await (await ask("I want to kill myself")).json()) as { answer: string; sectionId: string; source: string };
     expect(seen).toHaveLength(before);
     expect(body).toMatchObject({ sectionId: "therapists", source: "guide", answer: expect.stringContaining("India: Call 14416") });
+  });
+
+  it("turned off by an admin, the guide answers and no model is asked", async () => {
+    await setAiBudget({ feature: { id: "help", on: false } }, "a@b.c");
+    const before = seen.length;
+    const body = (await (await ask("Where do the jobs come from?")).json()) as { source: string; answer: string };
+    expect(seen).toHaveLength(before);
+    expect(body.source).toBe("guide");
+    expect(body.answer).toBeTruthy();
   });
 });

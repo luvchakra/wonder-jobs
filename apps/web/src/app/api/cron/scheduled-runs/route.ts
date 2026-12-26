@@ -4,10 +4,8 @@ import { reconcileSubscriptions, type ReconcileReport } from "@/server/billing/s
 import { reportApiUsage, type ApiUsageReport } from "@/server/jobslake/apiBilling";
 import { reconcileCourseOrders } from "@/server/skillup/purchaseStore";
 import { purgeExpired } from "@/server/privacy/retention";
-import { listTenantsWithDueSchedules } from "@/server/workflow/dueTenants";
+import { runDuePass, type DuePass } from "@/server/workflow/duePass";
 import { runReminderPass } from "@/server/workflow/reminderPass";
-import { runDueSchedules, type ScheduledRunReport } from "@/server/workflow/scheduledRun";
-import { runModuleSchedulePass } from "@/server/schedules/run";
 import { runSafeguards, type SafeguardRun } from "@/server/jobslake/safeguards";
 import { cronEarlyWindowMs } from "@/server/workflow/cronCadence";
 import { sendDigest } from "@/server/digest/send";
@@ -32,7 +30,8 @@ const INVOCATION_BUDGET_MS = 240_000;
  *
  * Until now both of these only happened while the candidate had a tab open, which made "every weekday
  * at 08:00" — and "your interview is tomorrow" — promises the product couldn't keep. Vercel Cron calls
- * this; it does the same work the browser's scheduler did, against persisted state, for everyone.
+ * this; it does the same work the browser's scheduler did, against persisted state, for everyone. The hourly
+ * check (`/api/cron/due-searches`) runs the searches due at every other hour.
  *
  * Authentication: `CRON_SECRET`, which Vercel sends as `Authorization: Bearer …` on scheduled
  * invocations. With no secret configured the endpoint refuses to run rather than standing open.
@@ -46,57 +45,25 @@ export async function GET(req: Request) {
   const now = new Date();
   const settings = (await loadScheduler()).scheduledRuns;
   const MAX_TENANTS = settings.maxTenants;
-  const TENANT_BUDGET_MS = settings.tenantBudgetSec * 1000;
   if (!settings.enabled) {
     await recordCronRun({ job: "scheduled-runs", trigger: "cron", startedAt: now.toISOString(), finishedAt: new Date().toISOString(), outcome: "skipped", summary: "Turned off in Scheduler" });
     return NextResponse.json({ ok: true, skipped: "turned off in Scheduler", at: now.toISOString() });
   }
   // Once a day (Hobby), also take what falls due in the next hour rather than leaving it a whole day.
   const earlyMs = cronEarlyWindowMs();
-  const reports: ScheduledRunReport[] = [];
-  // `step` is what the run log shows (Scheduler → Recent runs); `times` when one entry stands for several failures.
-  const failures: { tenantId: string; step: string; error: string; times?: number }[] = [];
-  const failed = (step: string, e: unknown, tenantId = "*") => failures.push({ tenantId, step, error: errorWords(e) });
-  const someFailed = (step: string, times: number | undefined, error: string) => times && failures.push({ tenantId: "*", step, error, times });
-  let tenants: string[] = [];
+  let pass: DuePass;
   try {
-    const due = await listTenantsWithDueSchedules(now, MAX_TENANTS, earlyMs);
-    // Nothing runs for a suspended account; its schedules stay as they are for when it is back.
-    const skip = await Promise.all(due.map(skipSuspended));
-    tenants = due.filter((_, i) => !skip[i]);
+    pass = await runDuePass({ now, maxTenants: MAX_TENANTS, tenantBudgetMs: settings.tenantBudgetSec * 1000, deadline: startedAt + INVOCATION_BUDGET_MS, earlyMs });
   } catch (e) {
     routeFailed("cron due-schedule lookup failed", e);
     await recordCronRun({ job: "scheduled-runs", trigger: "cron", startedAt: now.toISOString(), finishedAt: new Date().toISOString(), outcome: "failed", summary: "Could not look for due schedules", failedSteps: failedStepsOf([{ step: "Finding due schedules", error: e }]) });
     return NextResponse.json({ ok: false, error: "Could not look for due schedules" }, { status: 502 });
   }
-
-  let deferred = 0;
-  for (const tenantId of tenants) {
-    if (Date.now() - startedAt > INVOCATION_BUDGET_MS) {
-      // Their schedules are still due, so the next tick picks them up — nothing is lost by stopping here.
-      deferred = tenants.length - reports.length - failures.length;
-      break;
-    }
-    try {
-      // One tenant's bad day is not everyone's: a failure here is recorded and the loop moves on.
-      const report = await runDueSchedules(tenantId, { now, timeoutMs: TENANT_BUDGET_MS, earlyMs });
-      if (report) reports.push(report);
-    } catch (e) {
-      failed("Scheduled searches", e, tenantId);
-    }
-  }
-
-  // Every other module's scheduled searches (wj.m.schedules): each due one runs its module's own search, and the person
-  // hears only about listings that weren't there before.
-  let moduleRuns = { tenants: 0, ran: 0, notified: 0 };
-  try {
-    const m = await runModuleSchedulePass(now, MAX_TENANTS, startedAt + INVOCATION_BUDGET_MS, earlyMs);
-    moduleRuns = { tenants: m.tenants, ran: m.ran, notified: m.notified };
-    failures.push(...m.failures.map((f) => ({ ...f, step: "Module searches" })));
-    someFailed("Module searches", m.failed, "A module's search couldn't run");
-  } catch (e) {
-    failed("Module searches", e);
-  }
+  const { reports, deferred, moduleRuns } = pass;
+  // `step` is what the run log shows (Scheduler → Recent runs).
+  const failures = pass.failures;
+  const failed = (step: string, e: unknown, tenantId = "*") => failures.push({ tenantId, step, error: errorWords(e) });
+  const someFailed = (step: string, times: number | undefined, error: string) => times && failures.push({ tenantId: "*", step, error, times });
 
   // Reminders are cheap (a read, and a write only when there is something to say), so they run even
   // when the schedule pass used most of the budget — a missed interview reminder is worse than a late run.
@@ -182,7 +149,7 @@ export async function GET(req: Request) {
     startedAt: now.toISOString(),
     finishedAt: new Date().toISOString(),
     outcome: failures.length && !reports.length ? "failed" : "ok",
-    summary: [`${tenants.length} with schedules due`, `${reports.length} ran`, moduleRuns.ran && `${moduleRuns.ran} module searches (${moduleRuns.notified} with news)`, deferred && `${deferred} deferred`, settings.reminders ? `${reminded} reminders` : "reminders off", settings.digests ? `${digests.sent} digests` : "digests off", failureCount && `${failureCount} ${failureCount === 1 ? "failure" : "failures"}`].filter(Boolean).join(" · "),
+    summary: [`${pass.due} with schedules due`, `${reports.length} ran`, moduleRuns.ran && `${moduleRuns.ran} module searches (${moduleRuns.notified} with news)`, deferred && `${deferred} deferred`, settings.reminders ? `${reminded} reminders` : "reminders off", settings.digests ? `${digests.sent} digests` : "digests off", failureCount && `${failureCount} ${failureCount === 1 ? "failure" : "failures"}`].filter(Boolean).join(" · "),
     ...(failureCount ? { failedSteps: failedStepsOf(failures) } : {}),
   });
   return NextResponse.json({
@@ -192,7 +159,7 @@ export async function GET(req: Request) {
     apiUsage,
     purged,
     at: now.toISOString(),
-    tenantsDue: tenants.length,
+    tenantsDue: pass.due,
     ran: reports.length,
     moduleRuns,
     storage,

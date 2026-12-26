@@ -92,13 +92,13 @@ export default function CommunitiesPage() {
                       <span className="flex items-center gap-3">
                         <CommunityAvatar c={c} size={40} />
                         <span className="min-w-0">
-                          <span className="block truncate text-[14.5px] font-semibold text-ink">{c.name}</span>
+                          <span data-as-written="" className="block truncate text-[14.5px] font-semibold text-ink">{c.name}</span>
                           <span className="block text-[12px] text-ink-3">
                             {c.members} member{c.members === 1 ? "" : "s"} · {c.discussions} discussion{c.discussions === 1 ? "" : "s"}
                           </span>
                         </span>
                       </span>
-                      {c.about && <span className="line-clamp-2 text-[13px] text-ink-2">{c.about}</span>}
+                      {c.about && <span data-as-written="" className="line-clamp-2 text-[13px] text-ink-2">{c.about}</span>}
                       <span className="flex flex-wrap items-center gap-2">
                         <PrivacyChip c={c} />
                         <ModuleChip module={c.module} />
@@ -135,7 +135,7 @@ function Row({ c }: { c: Community }) {
         <CommunityAvatar c={c} size={40} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-[14.5px] font-semibold text-ink">{c.name}</span>
+            <span data-as-written="" className="truncate text-[14.5px] font-semibold text-ink">{c.name}</span>
             <ModuleChip module={c.module} className="shrink-0" />
           </span>
           <span className="block truncate text-[12px] text-ink-3">

@@ -1,14 +1,15 @@
 import { createHash } from "node:crypto";
 import type { z } from "zod";
-import { getServerProvider } from "@/server/providers";
+import type { AiFeature, AiRefusal } from "@/domain/ai/budget";
 import { loadPlatformAI, platformAI } from "@/server/providers/platform";
+import { platformComplete } from "./platformCall";
 
 /**
  * Internal AI assists — the model proposes, application code decides (CLAUDE.md, AI governance).
  *
  * Used behind features that already work with rules (form questions, search, ranking, quality, Ask
  * Wonder): the model's reply must parse as the caller's schema, the caller checks every value against
- * what it allows, and on any failure — no platform key, a timeout, a malformed or out-of-bounds reply —
+ * what it allows, and on any failure — no platform key, the monthly limit reached, a timeout, a malformed or out-of-bounds reply —
  * the caller keeps its rule-based result. Nothing here can authorize an action or reach a policy gate.
  * Untrusted text (postings, form labels, résumés) goes in as data inside the prompt, never as the system
  * instruction.
@@ -22,6 +23,8 @@ const CACHE_MS = 60 * 60_000;
 const CACHE_MAX = 500;
 
 export interface AssistRequest<T> {
+  /** Whose spending it is (Admin → AI usage). */
+  feature: AiFeature;
   /** Short name for logs and cache keys, e.g. "form_questions". */
   task: string;
   /** What to decide and the JSON shape to return. Never includes untrusted text. */
@@ -31,6 +34,8 @@ export interface AssistRequest<T> {
   schema: z.ZodType<T>;
   maxTokens?: number;
   timeoutMs?: number;
+  /** Told why when no model was asked: AI is off, at its limit, or has no key. */
+  onRefused?: (why: AiRefusal) => void;
 }
 
 /** Test seam: replace the model call. */
@@ -45,13 +50,12 @@ export function assistAvailable(): boolean {
   return !!completeImpl || !!platformAI();
 }
 
-async function callModel(system: string, prompt: string, maxTokens: number): Promise<string> {
+async function callModel(req: { feature: AiFeature; onRefused?: (why: AiRefusal) => void }, system: string, prompt: string, maxTokens: number): Promise<string> {
   if (completeImpl) return completeImpl(system, prompt, maxTokens);
-  await loadPlatformAI();
-  const platform = platformAI();
-  const adapter = platform && getServerProvider(platform.provider);
-  if (!platform || !adapter) throw new Error("no platform model");
-  return (await adapter.complete(platform.apiKey, { model: platform.model, system, prompt, maxTokens })).text;
+  const reply = await platformComplete(req.feature, { system, prompt, maxTokens });
+  if (reply.ok) return reply.result.text;
+  req.onRefused?.(reply.why);
+  throw new Error(`no model asked (${reply.why})`);
 }
 
 /** The first JSON object in a reply (models sometimes wrap it in fences despite being asked not to). */
@@ -69,7 +73,10 @@ export function firstJsonObject(text: string): unknown {
 /** The model's answer as the caller's schema, or null — and the caller falls back to its rules. */
 export async function assist<T>(req: AssistRequest<T>): Promise<T | null> {
   if (!completeImpl) await loadPlatformAI();
-  if (!assistAvailable()) return null;
+  if (!assistAvailable()) {
+    req.onRefused?.("no_key");
+    return null;
+  }
   const system = `${SYSTEM_GUARD}\n\n${req.instructions}`;
   const prompt = `<data>\n${req.data.replace(/<\/?data>/gi, "")}\n</data>`;
   const key = createHash("sha256").update(`${req.task}\n${system}\n${prompt}`).digest("hex");
@@ -77,7 +84,7 @@ export async function assist<T>(req: AssistRequest<T>): Promise<T | null> {
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;
   try {
     const text = await Promise.race([
-      callModel(system, prompt, req.maxTokens ?? 1024),
+      callModel(req, system, prompt, req.maxTokens ?? 1024),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), req.timeoutMs ?? 8000)),
     ]);
     const parsed = req.schema.safeParse(firstJsonObject(text));

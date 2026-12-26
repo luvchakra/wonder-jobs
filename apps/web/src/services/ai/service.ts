@@ -14,6 +14,7 @@ import type { PromptId } from "@/domain/ai/prompts";
 import { parseTranslation, textsToTranslate, translationPrompt, type JobTexts } from "@/domain/translate/translate";
 import { aiHistoryPrompt, rulesAsAIJson, type HistoryDraft } from "@/domain/career/historyImport";
 import { newId } from "@/lib/ids";
+import { branded } from "@/lib/brand/current";
 
 export interface CompletionRequest {
   task: AITask;
@@ -114,12 +115,14 @@ export class WonderJobsAIProvider implements AIProvider {
     if (enabled !== false && typeof fetch !== "undefined") {
       try {
         const res = await fetch("/api/ai/complete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: "wonderjobs", task: req.task, promptId: req.promptId, prompt: composePrompt(req), maxTokens: req.maxTokens }) });
-        const data = (await res.json().catch(() => ({}))) as Partial<CompletionResult> & { error?: string; kind?: ProviderError["kind"] };
+        const data = (await res.json().catch(() => ({}))) as Partial<CompletionResult> & { error?: string; kind?: ProviderError["kind"]; paused?: boolean };
         if (res.ok && typeof data.text === "string") {
           WonderJobsAIProvider.remote = true;
           return { text: data.text, model: data.model ?? "wonderjobs", inputTokens: data.inputTokens ?? 0, outputTokens: data.outputTokens ?? 0 };
         }
-        if (res.status === 409 || res.status === 401) WonderJobsAIProvider.remote = false; // not configured / not signed in → templates
+        if (data.paused) {
+          // Off or at its monthly limit for now: a template this time, and asked again next time.
+        } else if (res.status === 409 || res.status === 401) WonderJobsAIProvider.remote = false; // not configured / not signed in → templates
         else throw new ProviderError("wonderjobs", data.kind ?? "unknown", data.error ?? `WonderWorks AI request failed (${res.status})`);
       } catch (e) {
         if (e instanceof ProviderError) throw e;
@@ -235,7 +238,7 @@ export class TemplateAIService implements AIService {
       skillLine,
       ``,
       `## Experience`,
-      `[Add your recent roles here — company, title, dates and 2–3 measurable outcomes. Wonder doesn't have your employment history yet; import a resume that includes dates, or fill this in directly.]`,
+      branded("[Add your recent roles here — company, title, dates and 2–3 measurable outcomes. Wonder doesn't have your employment history yet; import a resume that includes dates, or fill this in directly.]"),
     ].join("\n");
     return this.run("resume_generation", "resume", contextFor(dna, job), text, runId);
   }
@@ -313,7 +316,7 @@ export class TemplateAIService implements AIService {
           .join(" ")
       : latest
         ? `At ${latest.employer}, as ${latest.title}, ${bullet ? `I ${bullet.charAt(0).toLowerCase()}${bullet.slice(1).replace(/\.$/, "")}` : "[describe the situation and what you did]"}.${metric ? ` The result: ${metric}.` : " [Add the measurable result.]"}`
-        : `[Describe the situation, what you did and the result — Wonder doesn't have your work history yet.]`;
+        : branded("[Describe the situation, what you did and the result — Wonder doesn't have your work history yet.]");
     return this.run(
       "screening_answers",
       "form_answer",

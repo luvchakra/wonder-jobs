@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WonderWorks helper",
-  "version": "0.4.0",
+  "version": "0.5.2",
   "description": "Scores and saves jobs you view, and fills applications and other forms with your own details. Submits only if you allow it.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -28,10 +28,7 @@
   ],
   "host_permissions": [
     "https://works.wonderapps.biz/*",
-    "https://jobs.wonderapps.biz/*",
     "http://localhost:3000/*",
-    "https://boards.greenhouse.io/*",
-    "https://job-boards.greenhouse.io/*",
     "https://*.greenhouse.io/*",
     "https://jobs.lever.co/*",
     "https://jobs.ashbyhq.com/*",
@@ -44,7 +41,6 @@
     {
       "matches": [
         "https://works.wonderapps.biz/*",
-        "https://jobs.wonderapps.biz/*",
         "http://localhost:3000/*"
       ],
       "js": [
@@ -54,14 +50,13 @@
     },
     {
       "matches": [
-        "https://boards.greenhouse.io/*",
-        "https://job-boards.greenhouse.io/*",
         "https://*.greenhouse.io/*",
         "https://jobs.lever.co/*",
         "https://jobs.ashbyhq.com/*",
         "https://*.myworkdayjobs.com/*"
       ],
       "js": [
+        "content/brand.js",
         "content/autofill.js"
       ],
       "run_at": "document_idle",

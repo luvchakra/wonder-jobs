@@ -30,9 +30,13 @@ function state(m: FieldMapping): { label: string; tone: "success" | "brand" | "w
   return { label: "Left for you", tone: "neutral", icon: <MinusCircle className="size-4 text-ink-4" aria-hidden /> };
 }
 
+const HELPER_LOST = "Open the employer's page; if you use the WonderWorks helper, reconnect it. Otherwise switch to guided mode, where every value is ready to copy.";
+
 /** "What Wonder did / what it couldn't / what needs you" for the live form (§31, §39, §164). */
-export function SessionProgress({ session, progress, helperConnected, fillDecision, onPair, onOpen, onGuided, onStop }: { session: PublicSession; progress: ApplyProgress; helperConnected: boolean | null; fillDecision?: string; onPair: () => void; onOpen: () => void; onGuided?: () => void; onStop?: () => void }) {
+export function SessionProgress({ session, progress, helperConnected, helperOff, opened, fillDecision, onPair, onOpen, onGuided, onStop }: { session: PublicSession; progress: ApplyProgress; helperConnected: boolean | null; /** Installed, but the person hasn't agreed to what it uses yet. */ helperOff?: boolean; /** This page opened the employer's page (or the job board) in another tab. */ opened?: boolean; fillDecision?: string; onPair: () => void; onOpen: () => void; onGuided?: () => void; onStop?: () => void }) {
   const form = session.form;
+  const board = session.destination.type === "aggregator" ? session.destination.domain.replace(/^www\./, "") : null;
+  const fills = fillDecision === "run" ? "fills it by itself" : "offers to fill it";
   // Waiting for the form isn't forever: after FORM_WAIT_MS with nothing from the page, say so and offer next steps.
   const [now, setNow] = useState(() => Date.now());
   const [keptWaitingAt, setKeptWaitingAt] = useState<number>();
@@ -98,8 +102,8 @@ export function SessionProgress({ session, progress, helperConnected, fillDecisi
         <div className="mt-4 rounded-[14px] bg-surface-2 p-4 text-[13px] text-ink-2">
           {helperConnected === false ? (
             <>
-              <p className="font-medium text-ink">The browser helper isn&apos;t connected to this application.</p>
-              <p className="mt-1">Open the employer&apos;s page; if you use the WonderWorks helper, reconnect it. Otherwise switch to guided mode — every value is ready to copy.</p>
+              <p className="font-medium text-ink">{helperOff ? "The browser helper is off." : "The browser helper isn't connected to this application."}</p>
+              <p className="mt-1">{helperOff ? "Click its icon in your browser's toolbar and choose Review and turn on; this page then connects by itself. Or switch to guided mode, where every value is ready to copy." : HELPER_LOST}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={onPair}>
                   Reconnect helper
@@ -110,9 +114,20 @@ export function SessionProgress({ session, progress, helperConnected, fillDecisi
               </div>
             </>
           ) : (
-            <p className="flex items-center gap-2">
-              <Loader2 className="size-4 animate-spin text-brand-600" aria-hidden /> The employer&apos;s page is open in another tab. When it shows the application form, the helper reads it and this page updates.
-            </p>
+            <>
+              <p className="flex items-start gap-2">
+                {opened && <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-brand-600" aria-hidden />}
+                <span>
+                  {board ? `This job is listed on ${board}. ${opened ? "Press" : "Open it and press"} Apply there; when the employer's form opens, the helper ${fills}.` : `${opened ? "The employer's page is open in another tab. When" : "Open the employer's page. When"} it shows the application form, the helper ${fills}.`} This page updates as it goes.
+                </span>
+              </p>
+              {!opened && (
+                <Button size="sm" className="mt-3" onClick={onOpen}>
+                  Open page
+                </Button>
+              )}
+              {board && <p className="mt-2 text-[12px] text-ink-3">If the form is on a site the helper can&apos;t use yet, click the helper&apos;s icon there and choose Fill.</p>}
+            </>
           )}
         </div>
       )}

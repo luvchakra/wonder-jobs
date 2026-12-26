@@ -33,7 +33,7 @@ export function ListingPage({ back, title, share, actions, notice, report, child
         }
       />
       {notice}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-5">{children}</div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-5">{children}</div>
       {report && <ReportListing module={report.module} id={report.id} title={title} />}
     </div>
   );
@@ -41,13 +41,13 @@ export function ListingPage({ back, title, share, actions, notice, report, child
 
 /** The listing's main card. */
 export function ListingMain({ children }: { children: React.ReactNode }) {
-  return <Card className="min-w-0 lg:col-start-1">{children}</Card>;
+  return <Card className="min-w-0 lg:col-start-2">{children}</Card>;
 }
 
-/** The listing's actions, beside the main card on a wide screen (and kept in view), under it on a phone. */
+/** The listing's actions: left of the main card on a wide screen (never a column at the far right; kept in view), under it on a phone. */
 export function ListingAside({ children }: { children: React.ReactNode }) {
   return (
-    <aside className="lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+    <aside className="lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
       <Card className="flex flex-col gap-2">{children}</Card>
     </aside>
   );
@@ -85,7 +85,7 @@ export const readableText = (text: string) =>
 export function ClampedText({ text, long = isLongText(text), expanded, onToggle, lang, dir, className }: { text: string; /** Whether it folds; from the text shown when not given. */ long?: boolean; expanded: boolean; onToggle: () => void; lang?: string; dir?: string; className?: string }) {
   return (
     <>
-      <p lang={lang} dir={dir} className={cn("mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink-2 [overflow-wrap:anywhere]", !expanded && "line-clamp-6", className)}>
+      <p data-as-written="" lang={lang} dir={dir} className={cn("mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink-2 [overflow-wrap:anywhere]", !expanded && "line-clamp-6", className)}>
         {readableText(text)}
       </p>
       {long && (

@@ -52,26 +52,25 @@ function useFullScreen(box: React.RefObject<HTMLElement | null>) {
   return { full: !!full, toggle };
 }
 
-/** Practical work for the course, on every one (owner, 2026-12-24: "for every course create a section called hands on", "keep it empty by default"). */
+/** Practical work for the course, on those that have some (owner, 2026-12-25: "If a section is empty, no need to show that section"). A course gets it by its line in ACTIVITIES. */
 export function CourseHandsOn({ course }: { course: Course }) {
   const Activity = ACTIVITIES[course.slug];
   const box = useRef<HTMLElement>(null);
   const { full, toggle } = useFullScreen(box);
+  if (!Activity) return null;
   return (
     <section ref={box} id="hands-on" aria-labelledby="hands-on-title" data-full={full || undefined} className={cn("group/full min-w-0 bg-surface", full ? "fixed inset-0 z-[120] overflow-y-auto px-4 pb-6 md:px-8" : "scroll-mt-[calc(5rem+var(--tabs,0px))] rounded-[18px] border border-line p-4 md:p-5")}>
       <div className={cn("flex min-h-10 items-center justify-between gap-3", full && "sticky top-0 z-10 -mx-4 bg-surface px-4 py-2 md:-mx-8 md:px-8")}>
         <h2 id="hands-on-title" className="text-[17px] font-semibold text-ink">
           Hands on
         </h2>
-        {Activity && !course.locked && (
+        {!course.locked && (
           <Button variant="ghost" size="sm" onClick={() => void toggle()} icon={full ? <Minimize className="size-4" aria-hidden /> : <Maximize className="size-4" aria-hidden />}>
             {full ? "Exit full screen" : "Full screen"}
           </Button>
         )}
       </div>
-      {!Activity ? (
-        <p className="mt-2 text-[14px] text-ink-3">Nothing here yet.</p>
-      ) : course.locked ? (
+      {course.locked ? (
         <p className="mt-2 flex items-center gap-2 text-[14px] text-ink-3">
           <Lock className="size-4 shrink-0" aria-hidden />
           Opens when you buy the course.

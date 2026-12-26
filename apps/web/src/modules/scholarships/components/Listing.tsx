@@ -63,7 +63,7 @@ export const ScholarshipCard = memo(function ScholarshipCard({ item: l, onOpen }
         </>
       }
       title={
-        <Link href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
+        <Link data-as-written="" href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
           {l.title}
         </Link>
       }
@@ -250,6 +250,7 @@ function ApplySheet({ listing: l, sheet, onClose, onSend }: { listing: Scholarsh
   const draft = useDraft(l);
   const files = useResumeFilesStore((x) => x.files);
   const p = s.profile;
+  const agreedBefore = useScholarshipsStore((st) => selectProfile(st)?.level === "school" && !!selectProfile(st)?.guardianConsent);
   const aiNote = (key: string) => drafted.has(key) && <p className="text-[11.5px] text-ink-4">AI-generated draft — check and edit it before sending.</p>;
   const missing = missingProfile(p);
   const questions = l.questions ?? [];
@@ -294,9 +295,10 @@ function ApplySheet({ listing: l, sheet, onClose, onSend }: { listing: Scholarsh
             <Input id="sa-region" value={p.region} onChange={(e) => setP({ region: e.target.value })} />
           </Field>
         </div>
-        {p.level === "school" && (
+        {/* Asked once: a yes saved with their details isn't asked again on each application. */}
+        {p.level === "school" && !agreedBefore && (
           <label className="flex items-start gap-2 text-[13px] text-ink-2">
-            <input type="checkbox" className="mt-0.5" checked={!!p.guardianConsent} onChange={(e) => setP({ guardianConsent: e.target.checked || undefined })} />A parent or guardian knows about this application and agrees.
+            <input type="checkbox" className="mt-0.5" checked={!!p.guardianConsent} onChange={(e) => setP({ guardianConsent: e.target.checked || undefined })} />A parent or guardian knows I use Scholarships & Projects and agrees.
           </label>
         )}
         {questions.map((q) => (

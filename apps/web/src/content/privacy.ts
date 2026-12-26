@@ -3,8 +3,24 @@
  * (consent records, retention purge). One source, so what the notice says is what the code does.
  */
 
-/** Bump when the privacy notice changes materially; signed-in candidates are asked to review it again. */
-export const PRIVACY_NOTICE_VERSION = "2026-12-25";
+/**
+ * Bump when the privacy notice changes materially. Members agree once, when they first sign in (owner, 2026-12-26:
+ * "reduce the number of acceptance prompts"): a new version is told to them in a small card (`PRIVACY_NOTICE_CHANGE`)
+ * that doesn't stop them.
+ */
+export const PRIVACY_NOTICE_VERSION = "2026-12-26";
+
+/** What the version above changed, in one line, for members who agreed to an earlier one. Rewrite it with every bump. */
+export const PRIVACY_NOTICE_CHANGE = "Everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
+
+/**
+ * The oldest version whose acceptance still counts. Raise it, to the new version, only when a change needs everyone's
+ * agreement again (a new purpose the law asks consent for): that stops every member until they agree.
+ */
+export const PRIVACY_NOTICE_ACCEPTED_FROM = "2026-10-02";
+
+/** The first version saying every member is on the Network: nobody is findable there before they were told. */
+export const NETWORK_NOTICE_VERSION = "2026-12-26";
 
 /** The candidate types this exact phrase to delete their account; a stray click or a forged request can't. */
 export const ERASE_PHRASE = "DELETE MY ACCOUNT";
@@ -29,6 +45,7 @@ export interface RetentionRule {
 export const SUSPENDED_EMAIL_DAYS = 365;
 
 export const RETENTION: RetentionRule[] = [
+  { data: "Network profile", period: "Until you leave the network or delete your account", basis: "Legitimate interest — letting members find and connect with each other" },
   { data: "Account, Career Profile, jobs, applications, run history, settings", period: "Until you delete your account", basis: "Contract — providing the service you asked for" },
   { data: "Skill Up activity (lessons you open and finish, time spent, test results, courses you share and shared links you open). Our team sees totals, never who", period: "Until you delete your account; daily activity older than a year goes as you use Skill Up", basis: "Legitimate interest — improving the courses" },
   { data: "Résumé files you upload (PDF or Word, encrypted)", period: "Until you delete the file or your account", basis: "Contract — attaching your own résumé when you apply" },
@@ -52,7 +69,7 @@ export function grievanceContact(env: Record<string, string | undefined> = { nam
 export const SUB_PROCESSORS: { name: string; purpose: string; data: string }[] = [
   { name: "Database and sign-in provider", purpose: "Authentication and database", data: "Account, everything you store in the app, including résumé files you upload (encrypted before they reach it)" },
   { name: "Hosting provider", purpose: "Hosting (Mumbai region)", data: "Requests in transit, short-lived server logs" },
-  { name: "AI provider", purpose: "AI drafting — only the provider you chose, or the one behind WonderWorks AI", data: "The Career Profile details and job posting a draft needs, only when you run that feature; the text of a résumé, only when you ask it to read one" },
+  { name: "AI provider", purpose: "AI drafting — only the provider you chose, or the one behind WonderWorks AI", data: "The Career Profile details and job posting a draft needs, only when you run that feature; the questions on a form the browser helper is filling that our own rules don't recognise, never your answers; the text of a résumé, only when you ask it to read one; a question you ask in Ask Wonder" },
   { name: "Payment provider (India)", purpose: "Payments in India (when you subscribe)", data: "Payment details you enter on the provider's page; your account id as a reference" },
   { name: "Payment provider (international)", purpose: "International payments (when you subscribe)", data: "Payment details you enter on the provider's page; your email and account id as a reference" },
   { name: "Email provider", purpose: "Our email (wonderapps.biz): forwarding contact-form messages and feedback to our team", data: "Name, email and message you send us" },

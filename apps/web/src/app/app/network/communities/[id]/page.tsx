@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { branded } from "@/lib/brand/current";
 import { Suspense, use, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowBigUp, Bot, Camera, Loader2, Lock, MessageCircle, MoreHorizontal, Pin, Plus, ShieldCheck, UserPlus, UsersRound } from "lucide-react";
@@ -124,7 +125,7 @@ function CommunityPage({ id }: { id: string }) {
               }
             }}
           />
-          <div className="ml-auto flex items-center gap-1.5 pb-1">
+          <div className="ml-auto lg:ml-0 flex items-center gap-1.5 pb-1">
             {!c.me ? (
               <Button size="sm" onClick={() => act(() => communityApi.join(id), c.joinPolicy === "approval" ? "Request sent" : `You joined ${c.name}`)}>
                 {c.joinPolicy === "approval" ? "Ask to join" : "Join"}
@@ -146,14 +147,14 @@ function CommunityPage({ id }: { id: string }) {
               className="size-9 text-ink-3"
               build={(origin) => {
                 const url = `${origin}${c.visibility === "public" ? `/c/${c.id}` : `/app/network/communities/${c.id}`}`;
-                const line = `Join ${c.name}, a community on WonderWorks${c.members > 1 ? ` with ${c.members} members` : ""}.`;
+                const line = `Join ${c.name}, ${branded("a community on WonderWorks")}${c.members > 1 ? ` with ${c.members} members` : ""}.`;
                 const about = c.about ? excerpt(c.about, 200) : "";
                 const text = [line, about].filter(Boolean).join("\n\n");
                 return {
                   url,
                   page: `/app/network/communities/${c.id}`,
                   title: c.name,
-                  message: { subject: `${c.name} on WonderWorks`, body: `${text}\n\n${url}`, whatsapp: `${text}\n\n${url}`, text, x: line, caption: `${text}\n\n${url}\n\n#WonderWorks #community` },
+                  message: { subject: `${c.name} ${branded("on WonderWorks")}`, body: `${text}\n\n${url}`, whatsapp: `${text}\n\n${url}`, text, x: line, caption: `${text}\n\n${url}\n\n${branded("#WonderWorks #community")}` },
                 };
               }}
             />
@@ -163,13 +164,13 @@ function CommunityPage({ id }: { id: string }) {
           </div>
         </div>
         <div className="px-4 pb-3 pt-2">
-          <h1 className="text-[19px] font-semibold leading-tight text-ink lg:hidden">{c.name}</h1>
+          <h1 data-as-written="" className="text-[19px] font-semibold leading-tight text-ink lg:hidden">{c.name}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink-3">
             <PrivacyChip c={c} />
             <span>· {c.members} member{c.members === 1 ? "" : "s"}</span>
             <ModuleChip module={c.module} />
           </p>
-          {c.about && <p className="mt-1.5 line-clamp-3 text-[13.5px] text-ink-2">{c.about}</p>}
+          {c.about && <p data-as-written="" className="mt-1.5 line-clamp-3 text-[13.5px] text-ink-2">{c.about}</p>}
         </div>
         <CommunityTopicLinks c={c} />
         <nav aria-label="Community" className={cn("grid border-t border-line", tabs.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
@@ -229,7 +230,7 @@ function CommunityPage({ id }: { id: string }) {
                 </button>
               ))}
               {role && (
-                <Button size="sm" className="ml-auto" onClick={() => setWriting(true)} icon={<Plus className="size-4" aria-hidden />}>
+                <Button size="sm" className="ml-auto lg:ml-0" onClick={() => setWriting(true)} icon={<Plus className="size-4" aria-hidden />}>
                   New discussion
                 </Button>
               )}
@@ -248,7 +249,7 @@ function CommunityPage({ id }: { id: string }) {
                           {d.locked && <Lock className="mt-1 size-3.5 shrink-0 text-ink-3" aria-label="Locked" />}
                           {d.state === "held" && <span className="mt-0.5 shrink-0 rounded-full bg-warning-100 px-1.5 text-[10.5px] font-semibold text-warning-600">Awaiting review</span>}
                           {d.state === "removed" && <span className="mt-0.5 shrink-0 rounded-full bg-danger-100 px-1.5 text-[10.5px] font-semibold text-danger-600">Removed</span>}
-                          <span className={cn("line-clamp-2 text-[14.5px] leading-snug text-ink", d.unread ? "font-semibold" : "font-medium")}>{d.title}</span>
+                          <span data-as-written="" className={cn("line-clamp-2 text-[14.5px] leading-snug text-ink", d.unread ? "font-semibold" : "font-medium")}>{d.title}</span>
                           {!!d.unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-600" aria-label="New" />}
                         </span>
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12px] text-ink-3">
@@ -368,7 +369,7 @@ function Members({ c, role }: { c: Community; role: CommunityRole | undefined })
       <Link href={memberHref(m.member.id)} className="flex min-w-0 flex-1 items-center gap-3">
         <MemberAvatar m={m.member} size={36} />
         <span className="min-w-0">
-          <span className="block truncate text-[14px] font-semibold text-ink">{m.member.name}</span>
+          <span data-as-written="" className="block truncate text-[14px] font-semibold text-ink">{m.member.name}</span>
           <span className="block truncate text-[12px] text-ink-3">{m.perms ? permWords(m.perms) : m.modInvite ? `Invited to moderate · ${permWords(m.modInvite)}` : m.bannedUntil ? `Banned until ${new Date(m.bannedUntil).toLocaleDateString()}` : m.status === "banned" ? "Banned for good" : (m.member.headline ?? "")}</span>
         </span>
       </Link>

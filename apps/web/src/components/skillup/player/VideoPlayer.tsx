@@ -6,6 +6,7 @@ import { cueAt, keyAction, parseCues, speedLabel, stepSpeed, type PlayerAction, 
 import { cn } from "@/lib/cn";
 import { SeekBar } from "./SeekBar";
 import { SettingsMenu, Switch, type Sleep } from "./SettingsMenu";
+import { branded } from "@/lib/brand/current";
 
 /** What Safari on iPhone and iPad offers in place of the standard calls. */
 type AppleVideo = HTMLVideoElement & { webkitDisplayingFullscreen?: boolean; webkitCurrentPlaybackTargetIsWireless?: boolean; webkitEnterFullscreen?: () => void; webkitShowPlaybackTargetPicker?: () => void };
@@ -453,7 +454,7 @@ export function VideoPlayer({
   useEffect(() => {
     const s = navigator.mediaSession;
     if (!s || typeof MediaMetadata === "undefined") return;
-    s.metadata = new MediaMetadata({ title, artist: "WonderWorks Skill Up", artwork: picture ? [{ src: picture, sizes: "640x360", type: "image/webp" }] : [] });
+    s.metadata = new MediaMetadata({ title, artist: branded("WonderWorks Skill Up"), artwork: picture ? [{ src: picture, sizes: "640x360", type: "image/webp" }] : [] });
     const set = (name: MediaSessionAction, f: MediaSessionActionHandler | null) => {
       try {
         s.setActionHandler(name, f);

@@ -11,6 +11,7 @@ export const CAPABILITIES = [
   "analyze_jobs",
   "rank_opportunities",
   "ai_match",
+  "ask_answer",
   "generate_resume",
   "generate_cover_letter",
   "interview_practice",
@@ -35,7 +36,7 @@ export const CAPABILITIES = [
  * `CAPABILITIES`, which Jobs' Automation screens list, so the jobs portal shows exactly what it did; each module offers
  * its own setting on its own You tab. `resolveCapability` and `defaultPolicy` cover them like any other.
  */
-export const MODULE_CAPABILITIES = ["internships.apply", "teaching.apply", "teaching.book_demo", "services.request_quote", "services.book", "therapists.book", "cofounders.connect", "cofounders.join", "cofounders.invite", "cofounders.message", "cofounders.share_contact", "events.rsvp", "events.cancel", "events.promote", "marketplace.publish", "marketplace.message", "marketplace.offer", "marketplace.accept", "marketplace.share_contact", "scholarships.apply", "scholarships.draft", "network.connect", "network.message", "network.post", "network.share_contact", "network.portfolio"] as const;
+export const MODULE_CAPABILITIES = ["internships.apply", "teaching.apply", "teaching.book_demo", "services.request_quote", "services.book", "therapists.book", "cofounders.connect", "cofounders.join", "cofounders.invite", "cofounders.message", "cofounders.share_contact", "events.rsvp", "events.cancel", "events.promote", "marketplace.publish", "marketplace.message", "marketplace.offer", "marketplace.accept", "marketplace.share_contact", "scholarships.apply", "scholarships.draft", "network.connect", "network.message", "network.post", "network.share_contact", "network.portfolio", "network.portfolio_draft"] as const;
 
 export type Capability = (typeof CAPABILITIES)[number] | (typeof MODULE_CAPABILITIES)[number];
 export type PolicyMode = "automatic" | "ask" | "off";
@@ -58,6 +59,9 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   // Owner, 2026-11-25: "can you use ai to do the matching". A read only — it reorders results, never acts; Off keeps the rules' ranking.
   ai_match: { key: "ai_match", label: "Check search results with AI", description: "After you search for words or as a role, an AI reads the leading results and says how relevant each is, with a one-line reason; ones it finds unrelated sink. It also picks the courses and community shown with your results. Off keeps Wonder's own ranking and picks.", risk: "low", external: false, default: "automatic" },
   // "Ask me" by default: each draft is a paid AI call, made when the candidate wants one (owner decision, 2026-10-09).
+  // Ask Wonder's answer to a question the member asked (owner, 2026-12-25). Only the question, and for a follow-up the ones before it, goes to the model; the answer is
+  // text to read, labelled as AI's, and changes nothing.
+  ask_answer: { key: "ask_answer", label: "Answer questions in Ask Wonder", description: "When you ask a question, in Ask Wonder or in a search box, an AI writes a short answer from your words alone (and, for a follow-up, the questions and answers just before it), never your profile. Ask me waits for you to press Get an answer; Off leaves only searches and answers from your own data.", risk: "low", external: false, default: "automatic" },
   generate_resume: { key: "generate_resume", label: "Generate resume", description: "Tailor a resume version for a specific role.", risk: "medium", external: false, default: "ask" },
   generate_cover_letter: { key: "generate_cover_letter", label: "Generate cover letter", description: "Draft a cover letter you can edit before use.", risk: "medium", external: false, default: "ask" },
   // Interview practice (owner, 2026-10-23): an AI call made only when the candidate presses Start on a job's
@@ -123,10 +127,12 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   // WonderWorks Network (owner, 2026-11-20). The Connect sheet and the message box show exactly what goes before Send.
   "network.connect": { key: "network.connect", label: "Send connection requests", description: "When you press Send request on someone's network profile, they see your network profile and your note, and can accept or ignore. Ask me shows it first; Off turns connecting off.", risk: "low", external: true, default: "automatic" },
   "network.message": { key: "network.message", label: "Send messages to connections", description: "A message you write and send to a connection goes to them at once. Ask me shows it first; Off turns messaging off.", risk: "low", external: true, default: "automatic" },
-  "network.post": { key: "network.post", label: "Post to your network", description: "A post, comment or reshare you write and send, and a reaction you press, shows in the feed of your connections, or of everyone on the network if you choose that. A course review you post shows to members who open the course. Ask me shows it first; Off turns posting, commenting, reviewing, resharing and reacting off.", risk: "low", external: true, default: "automatic" },
+  "network.post": { key: "network.post", label: "Post to your network", description: "A post, comment or reshare you write and send, and a reaction you press, shows in the feed of your connections, or of everyone on the network if you choose that. A course review you post shows to members who open the course, and a like or comment on a portfolio to everyone who can open that page. Ask me shows it first; Off turns posting, commenting, reviewing, resharing and reacting off.", risk: "low", external: true, default: "automatic" },
   "network.share_contact": { key: "network.share_contact", label: "Share your phone or email with a connection", description: "When you press Share in a conversation, the connection sees what you chose masked until they share theirs; then you both see each other's in full. Ask me shows it first; Off never shares it.", risk: "medium", external: true, default: "ask" },
   // A portfolio is published only from its preview, by the member's own press; the server refuses a page that differs from the one previewed.
-  "network.portfolio": { key: "network.portfolio", label: "Publish your portfolio page", description: "When you press Publish in your portfolio's preview, the page goes live at its link for the people you chose. Ask me shows the page first; Off keeps it unpublished.", risk: "medium", external: true, default: "ask" },
+  "network.portfolio": { key: "network.portfolio", label: "Publish your portfolio page", description: "When you press Publish on your portfolio, the page goes live at its link for the people you chose. Ask me says who and where before it does; Off keeps it unpublished.", risk: "medium", external: true, default: "ask" },
+  // Drafting only: nothing it writes is public until the member publishes the page above. "Ask me" is the button's own press.
+  "network.portfolio_draft": { key: "network.portfolio_draft", label: "Write your portfolio with AI", description: "When you press Create my portfolio or Write it again, an AI writes the page's words from what the page may show: not your name, email, phone or links. You change them and preview the page before publishing. Off builds it from your own sentences, without AI.", risk: "low", external: false, default: "automatic" },
   "cofounders.connect": { key: "cofounders.connect", label: "Show interest in a co-founder", description: "When you press Connect on someone's profile, tell them you're interested. They see only the fields you chose to show. Ask me shows it first; Off turns it off.", risk: "low", external: true, default: "ask" },
   "cofounders.join": { key: "cofounders.join", label: "Ask to join a team", description: "When you press Ask to join on a team, send your request to its founders. Ask me shows it first; Off turns it off.", risk: "low", external: true, default: "ask" },
   "cofounders.invite": { key: "cofounders.invite", label: "Invite someone to your team", description: "When you press Invite on someone's profile, ask them to join your team. Ask me shows it first; Off turns it off.", risk: "low", external: true, default: "ask" },

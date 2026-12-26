@@ -3,11 +3,13 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { MarketingPage } from "@/components/landing/MarketingPage";
 import { EXTENSION_RELEASE, EXTENSION_STORE_URL } from "@/content/extensionRelease";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = {
+const META: Metadata = {
   title: "Browser extension",
   description: "Fill an employer's application form with the details, résumé and answers you approved in WonderWorks.",
 };
+export const generateMetadata = () => brandMetadata(META);
 
 const BUTTON = "inline-flex items-center gap-2 rounded-[12px] bg-brand-500 px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-600";
 
@@ -77,14 +79,14 @@ export default function ExtensionPage() {
             <>
               <p>
                 <a href={EXTENSION_STORE_URL} className={BUTTON}>
-                  Add to Chrome
+                  Add the extension to Chrome
                 </a>
               </p>
-              <p>Works in Chrome, Edge, Brave and other Chromium browsers. Then open WonderWorks and sign in — the helper connects itself.</p>
+              <p>Works in Chrome, Edge, Brave and other Chromium browsers. It opens a page that says what it uses: agree there to turn it on, then sign in to WonderWorks and it connects by itself.</p>
             </>
           ) : (
             <>
-              <p>It installs directly while its Chrome Web Store listing is in review — about thirty seconds:</p>
+              <p>Until it is in the Chrome Web Store, install it directly. It takes about thirty seconds:</p>
               {/* The shared page frame styles every `li` as a disc; `[&>li]` outranks it so these stay numbered. */}
               <ol className="ml-5 [&>li]:list-decimal">
                 <li>Download the extension and unzip it somewhere you&apos;ll keep.</li>
@@ -94,7 +96,8 @@ export default function ExtensionPage() {
                 <li>
                   Click <strong>Load unpacked</strong> and pick the folder you unzipped.
                 </li>
-                <li>Open WonderWorks and sign in — the helper connects itself.</li>
+                <li>On the page the helper opens, read what it uses and choose <strong>Agree and turn on</strong>.</li>
+                <li>Open WonderWorks and sign in. The helper connects by itself.</li>
               </ol>
               <p className="mt-2">
                 <a href="/wonderjobs-extension.zip" download className={BUTTON}>
@@ -130,13 +133,14 @@ export default function ExtensionPage() {
           title: "What it can see",
           body: (
             <ul>
+              <li>It does nothing until you agree, on its own page, to what it uses. Disconnect in its panel turns it off again.</li>
               <li>It reads your prepared materials from WonderWorks with a short-lived token that is refreshed while you have WonderWorks open. There is no password or key to paste anywhere.</li>
               <li>The token never reaches the employer&apos;s page — only the helper&apos;s own background worker holds it.</li>
               <li>It reads a form&apos;s labels and choices to know what to fill. It never reads password, one-time-code or payment fields.</li>
-              <li>It sends the address of the application page you&apos;re on to WonderWorks, to find what you prepared for it, and the labels of the form it is about to fill. Nothing else about your browsing leaves your machine.</li>
-              <li>With every site allowed, it looks at a page&apos;s form fields on your machine to decide whether the form asks for your details. Only then are that form&apos;s labels sent, never what you typed.</li>
+              <li>It sends the address of the application page you&apos;re on to WonderWorks, to find what you prepared for it, and the labels of the form it is about to fill. While its panel is open beside a job, it sends that job&apos;s text to score it. Nothing else about your browsing leaves your machine.</li>
+              <li>With every site allowed, it looks at a page&apos;s form fields on your machine to decide whether the form asks for your details. Only then are that form&apos;s labels sent. What you type there is sent only if you press Save.</li>
               <li>
-                It submits a form only when you turned on Submit applications. Read more in <Link href="/security">Security</Link>.
+                It submits a form only when you turned on Submit applications. Read more in the <Link href="/privacy#browser-helper">privacy notice</Link> and <Link href="/security">Security</Link>.
               </li>
             </ul>
           ),

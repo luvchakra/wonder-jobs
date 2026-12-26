@@ -25,9 +25,8 @@ for (const start of ["/start", "/onboarding", "/app/jobs"]) {
     await expect(page.getByRole("dialog", { name: "Delete your account?" })).toBeVisible();
     await page.getByRole("button", { name: "Keep my account" }).click();
 
-    await notice.getByRole("checkbox").check();
     await notice.getByRole("radio", { name: "I'm 18 or older." }).check();
-    await notice.getByRole("button", { name: "Accept and continue" }).click();
+    await notice.getByRole("button", { name: "Agree and continue" }).click();
     await expect(notice).toBeHidden();
     await expect.poll(async () => (await page.request.get("/api/state")).status()).toBe(200);
     await page.reload();

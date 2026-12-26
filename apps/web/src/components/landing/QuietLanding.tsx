@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FreeNotice } from "@/components/billing/FreeNotice";
+import { AccountDeletedNote } from "@/components/privacy/AccountDeletedNote";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 
 /**
@@ -16,7 +18,7 @@ const WAYS = [
   "Spend less time searching. Wonder reads the sources, names each one, and leaves the choices to you.",
 ];
 
-export function QuietLanding({ gift = null }: { gift?: string | null }) {
+export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string | null; /** The last free day, while everything is free for everyone. */ freeUntil?: string | null }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white text-ink">
       <header className="mx-auto flex w-full max-w-[640px] items-center justify-between px-6 pt-6">
@@ -27,6 +29,7 @@ export function QuietLanding({ gift = null }: { gift?: string | null }) {
       </header>
 
       <main id="main" className="mx-auto w-full max-w-[640px] flex-1 px-6 pb-6 pt-8 sm:pt-12">
+        <AccountDeletedNote />
         <h1 className="text-[26px] font-semibold leading-[1.2] tracking-tight text-ink sm:text-[32px]">
           Your next opportunity is out there.
           <br />
@@ -49,8 +52,8 @@ export function QuietLanding({ gift = null }: { gift?: string | null }) {
             Get started →
           </Link>
         </p>
-        {/* The launch gift (owner, 2026-11-28), one quiet line under the link. */}
-        {gift && <p className="mt-2 text-[14px] text-ink-3">{gift}</p>}
+        {/* The launch gift (owner, 2026-11-28), quietly under the link; while everything is free, the footer says so instead. */}
+        {!freeUntil && gift && <p className="mt-2 text-[14px] text-ink-3">{gift}</p>}
       </main>
 
       <footer className="mx-auto w-full max-w-[640px] px-6 pb-6 text-[13px] text-ink-4">
@@ -67,6 +70,7 @@ export function QuietLanding({ gift = null }: { gift?: string | null }) {
             </Link>
           ))}
         </nav>
+        {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-2 text-[12px]" />}
         <p className="mt-2">© {new Date().getFullYear()} WonderWorks</p>
       </footer>
     </div>

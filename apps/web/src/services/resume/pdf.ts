@@ -8,6 +8,7 @@ import { PDFDocument, PDFString, rgb, type PDFFont, type PDFPage } from "pdf-lib
 import fontkit from "@pdf-lib/fontkit";
 import { widthOf, type FontKey } from "@/domain/resume/fonts";
 import { fontsUsed, type DrawItem, type ResumeLayout } from "@/domain/resume/layout";
+import { branded } from "@/lib/brand/current";
 
 export type FontLoader = (key: FontKey) => Promise<Uint8Array>;
 
@@ -55,8 +56,8 @@ export async function renderResumePdf(layout: ResumeLayout, opts: { loadFont: Fo
   pdf.registerFontkit(fontkit);
   pdf.setTitle(opts.title);
   pdf.setAuthor(opts.author);
-  pdf.setCreator("WonderWorks");
-  pdf.setProducer("WonderWorks résumé renderer");
+  pdf.setCreator(branded("WonderWorks"));
+  pdf.setProducer(branded("WonderWorks résumé renderer"));
   pdf.setLanguage("en");
   const fonts = new Map<FontKey, PDFFont>();
   for (const key of fontsUsed(layout)) fonts.set(key, await pdf.embedFont(await opts.loadFont(key), { subset: true }));

@@ -81,8 +81,8 @@ function NetworkBell({ compact }: { compact?: boolean }) {
                   <Link href={memberHref(m.id)} onClick={() => setOpen(false)} className="flex items-center gap-3">
                     <MemberAvatar m={m} size={40} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-semibold text-ink">{m.name}</span>
-                      {m.headline && <span className="block truncate text-[12px] text-ink-3">{m.headline}</span>}
+                      <span data-as-written="" className="block truncate text-[14px] font-semibold text-ink">{m.name}</span>
+                      {m.headline && <span data-as-written="" className="block truncate text-[12px] text-ink-3">{m.headline}</span>}
                       {m.mutual > 0 && <span className="block truncate text-[11.5px] text-ink-3">{mutualLine(m)}</span>}
                     </span>
                   </Link>

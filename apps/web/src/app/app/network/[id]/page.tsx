@@ -40,8 +40,8 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
 
   if (m === undefined) return <PageLoading />;
   if (m === null) {
-    const join = /Turn on your network profile/.test(error);
-    return <EmptyState page icon={<Users className="size-6" aria-hidden />} title={join ? "Join the network to see people" : "Profile not available"} body={error} action={join ? { label: "Set up my network profile", href: "/app/network/profile" } : { label: "Back to My network", href: "/app/network" }} />;
+    const join = /You left the network/.test(error);
+    return <EmptyState page icon={<Users className="size-6" aria-hidden />} title={join ? "You've left the network" : "Profile not available"} body={error} action={join ? { label: "Join again", href: "/app/network/profile" } : { label: "Back to My network", href: "/app/network" }} />;
   }
 
   const act = async (action: "accept" | "ignore" | "withdraw" | "remove", done: string) => {
@@ -71,7 +71,7 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
           <p className="mt-2.5 text-[22px] font-bold leading-tight text-ink">
             {m.name} {degree && <span className="text-[13px] font-medium text-ink-3">· {degree}</span>}
           </p>
-          {m.headline && <p className="mt-0.5 break-words text-[14px] text-ink-2">{m.headline}</p>}
+          {m.headline && <p data-as-written="" className="mt-0.5 break-words text-[14px] text-ink-2">{m.headline}</p>}
           <Place m={m} />
           {facts && <p className="mt-1 text-[12.5px] text-ink-3">{facts}</p>}
           <StatusChips statuses={m.statuses} className="mt-2.5" />
@@ -128,7 +128,7 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
       {m.about && (
         <section className="mt-3 rounded-[16px] border border-line bg-surface p-4">
           <h2 className="mb-1.5 text-[16px] font-semibold text-ink">About</h2>
-          <p className="whitespace-pre-line break-words text-[13px] leading-relaxed text-ink-2 [overflow-wrap:anywhere]">{m.about}</p>
+          <p data-as-written="" className="whitespace-pre-line break-words text-[13px] leading-relaxed text-ink-2 [overflow-wrap:anywhere]">{m.about}</p>
         </section>
       )}
       {m.experience && (
@@ -141,7 +141,7 @@ export default function MemberPage({ params }: { params: Promise<{ id: string }>
                   {(e.org || e.title).slice(0, 2).toUpperCase()}
                 </span>
                 <span className="min-w-0">
-                  <span className="block break-words text-[14px] font-semibold text-ink">{e.title}</span>
+                  <span data-as-written="" className="block break-words text-[14px] font-semibold text-ink">{e.title}</span>
                   <span className="block break-words text-[12.5px] text-ink-2">{e.org}</span>
                   <span className="block text-[12px] text-ink-3">{[[e.start, e.current ? "now" : e.end].filter(Boolean).join(" – "), e.location].filter(Boolean).join(" · ")}</span>
                 </span>

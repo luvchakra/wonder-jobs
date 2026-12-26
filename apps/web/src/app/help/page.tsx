@@ -8,13 +8,15 @@ import { HelpBackLink } from "@/components/help/HelpBackLink";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { MarketingFooter } from "@/components/landing/Sections";
 import { helpAccess } from "@/server/helpAccess";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = {
+const META: Metadata = {
   title: "Help & user guide",
   description: "How WonderWorks finds, scores and prepares opportunities, what it never does without you, what to do when something goes wrong, and answers to common questions.",
   // Signed-in only (WJ-309): never indexed.
   ...PRIVATE_PAGE,
 };
+export const generateMetadata = () => brandMetadata(META);
 
 // Rendered per request for a signed-in reader, never prerendered or cached publicly.
 export const dynamic = "force-dynamic";

@@ -13,17 +13,20 @@ import { hashKey } from "@/lib/ids";
 import { NET_STATUSES, type NetStatus } from "@/domain/network/network";
 import { ACCENT_IDS, TEMPLATES, suggestedTemplate, templateById, type AccentId, type FontId } from "./templates";
 
-export type SectionId = "about" | "highlights" | "work" | "experience" | "skills" | "courses" | "certifications" | "education" | "publications" | "interests" | "communities" | "links";
+export type SectionId = "about" | "offers" | "highlights" | "work" | "experience" | "skills" | "courses" | "listings" | "certifications" | "education" | "publications" | "posts" | "interests" | "communities" | "links";
 export const SECTIONS: { id: SectionId; label: string; /** Where its entries come from, or how to add one. */ from: string }[] = [
   { id: "about", label: "About", from: "Your Career Profile's summary, unless you write one here" },
+  { id: "offers", label: "What I do", from: "Written with the first version of your page; change or add your own" },
   { id: "highlights", label: "Achievements", from: "Results with numbers and honours in your Career Profile, and any you add" },
   { id: "work", label: "Projects and work", from: "Projects in your Career Profile, and work you add with a picture" },
   { id: "experience", label: "Experience", from: "Your Career Profile" },
   { id: "skills", label: "Skills", from: "Your Career Profile" },
   { id: "courses", label: "Completed courses", from: "Skill Up courses you finished, with your certificates" },
+  { id: "listings", label: "Work with me", from: "What you offer on WonderWorks now: services, classes and events" },
   { id: "certifications", label: "Certifications", from: "Your Career Profile" },
   { id: "education", label: "Education", from: "Your Career Profile" },
   { id: "publications", label: "Publications", from: "Your Career Profile" },
+  { id: "posts", label: "Recent posts", from: "Posts you addressed to everyone on the network" },
   { id: "interests", label: "Interests", from: "What you do across WonderWorks, and any you add" },
   { id: "communities", label: "Communities", from: "Public communities you're in" },
   { id: "links", label: "Links and contact", from: "Your Career Profile's links, and any you add" },
@@ -44,8 +47,8 @@ export type ViewerLevel = 0 | 1 | 2 | 3;
 export const LEVEL = { public: 0, network: 1, connection: 2, self: 3 } as const satisfies Record<string, ViewerLevel>;
 const NEEDS: Record<Audience, number> = { public: 0, network: 1, connections: 2, hidden: 9 };
 export const maySee = (a: Audience, level: ViewerLevel) => NEEDS[a] <= level;
-/** Communities say where a member spends time, so they start with the network, not the web. */
-export const DEFAULT_AUDIENCE: Record<SectionId, Audience> = { about: "public", highlights: "public", work: "public", experience: "public", skills: "public", courses: "public", certifications: "public", education: "public", publications: "public", interests: "public", communities: "network", links: "public" };
+/** Communities say where a member spends time, and posts were written for the network, so both start there, not on the web. */
+export const DEFAULT_AUDIENCE: Record<SectionId, Audience> = { about: "public", offers: "public", highlights: "public", work: "public", experience: "public", skills: "public", courses: "public", listings: "public", certifications: "public", education: "public", publications: "public", posts: "network", interests: "public", communities: "network", links: "public" };
 
 export interface CustomEntry {
   id: string;
@@ -55,7 +58,23 @@ export interface CustomEntry {
   /** A picture the member added (work only). */
   image: string;
 }
+/** How the page's words were first written, by one press of the member's. The words themselves are the draft's own fields. */
+export interface StoryNote {
+  by: "ai" | "rules";
+  at: string;
+  /** The sections it was written from: all of them were open to everyone who may open the page. */
+  from: SectionId[];
+}
 export interface PortfolioDraft {
+  /** Null until the member first asks for the page to be written. */
+  story: StoryNote | null;
+  /** The page's opening line, and the last thing it says; "" shows none. */
+  tagline: string;
+  closing: string;
+  /** A project's or job's story in a sentence or two, by entry key; it replaces that entry's own description. */
+  notes: Record<string, string>;
+  /** Visitors with an account may like the page and comment on it. */
+  talk: boolean;
   template: string;
   /** "" follows the template. */
   accent: AccentId | "";
@@ -78,6 +97,7 @@ export interface PortfolioDraft {
   /** Entries turned off, and suggested ones (off to begin with) turned on, by key. */
   off: string[];
   on: string[];
+  offers: CustomEntry[];
   achievements: CustomEntry[];
   work: CustomEntry[];
   links: CustomEntry[];
@@ -129,14 +149,19 @@ export interface PortfolioContent {
   font: FontId;
   name: string;
   headline: string;
+  tagline?: string;
+  closing?: string;
   location: string;
   photo: boolean;
   connect: boolean;
+  /** Absent on a page published before likes and comments: they're on. */
+  talk?: boolean;
   statuses: NetStatus[];
   sections: PortfolioSection[];
 }
 
 export const MAX_CUSTOM = 12;
+export const MAX_NOTE = 400;
 export const MAX_IMAGES = 24;
 export const IMAGE_ID = /^pm_[A-Za-z0-9_-]{6,40}$/;
 export const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
@@ -173,13 +198,14 @@ const FONTS: readonly (FontId | "")[] = ["", "sans", "grotesk", "serif", "displa
 
 /** The template's own order: what it leads with, then everything else as usual. */
 export const orderOf = (template: string): SectionId[] => {
-  const lead = templateById(template).lead;
+  // What they do belongs right after who they are, wherever a template puts that.
+  const lead = templateById(template).lead.flatMap((s): SectionId[] => (s === "about" ? [s, "offers"] : [s]));
   return [...lead, ...SECTION_IDS.filter((s) => !lead.includes(s))];
 };
 
 export function defaultDraft(src: Pick<PortfolioSources, "name" | "headline" | "items">): PortfolioDraft {
   const template = suggestedTemplate({ headline: src.headline, experience: src.items.experience?.length ?? 0, education: src.items.education?.length ?? 0 });
-  return { template, accent: "", font: "", slug: slugify(src.name), openTo: "public", indexable: false, headline: "", about: "", photo: true, location: true, connect: true, statuses: [], order: orderOf(template), audience: { ...DEFAULT_AUDIENCE }, titles: {}, off: [], on: [], achievements: [], work: [], links: [], interests: [] };
+  return { story: null, tagline: "", closing: "", notes: {}, talk: true, template, accent: "", font: "", slug: slugify(src.name), openTo: "public", indexable: false, headline: "", about: "", photo: true, location: true, connect: true, statuses: [], order: orderOf(template), audience: { ...DEFAULT_AUDIENCE }, titles: {}, off: [], on: [], offers: [], achievements: [], work: [], links: [], interests: [] };
 }
 
 function entries(v: unknown, prefix: string): CustomEntry[] {
@@ -204,8 +230,15 @@ export function cleanDraft(raw: unknown, base: PortfolioDraft): PortfolioDraft {
   const template = TEMPLATES.some((t) => t.id === r.template) ? (r.template as string) : base.template;
   const order = [...new Set(list(r.order).filter((x): x is SectionId => SECTION_IDS.includes(x as SectionId)))];
   const titles = (r.titles ?? {}) as Record<string, unknown>;
+  const st = r.story && typeof r.story === "object" ? (r.story as Partial<StoryNote>) : null;
+  const notes = r.notes && typeof r.notes === "object" ? Object.entries(r.notes as Record<string, unknown>) : [];
   const openTo = r.openTo === undefined ? base.openTo : oneOf(r.openTo, ["public", "network", "connections"] as const, "connections");
   return {
+    story: st ? { by: st.by === "ai" ? "ai" : "rules", at: clip(st.at, 40), from: SECTION_IDS.filter((id) => list(st.from).includes(id)) } : null,
+    tagline: clip(r.tagline, 200),
+    closing: clip(r.closing, 200),
+    notes: Object.fromEntries(notes.slice(0, 60).map(([k, v]) => [k.slice(0, 120), clip(v, MAX_NOTE)] as const).filter(([, v]) => v)),
+    talk: r.talk !== false,
     template,
     accent: oneOf(r.accent, ["", ...ACCENT_IDS] as const, ""),
     font: oneOf(r.font, FONTS, ""),
@@ -223,6 +256,7 @@ export function cleanDraft(raw: unknown, base: PortfolioDraft): PortfolioDraft {
     titles: Object.fromEntries(SECTION_IDS.map((id) => [id, clip(titles[id], 40)] as const).filter(([, t]) => t)),
     off: words(r.off, 120, 400),
     on: words(r.on, 120, 200),
+    offers: entries(r.offers, "o"),
     achievements: entries(r.achievements, "a"),
     work: entries(r.work, "w"),
     links: entries(r.links, "l"),
@@ -236,6 +270,7 @@ export const isOn = (d: Pick<PortfolioDraft, "off" | "on">, i: Pick<SourceItem, 
 /** The member's own additions, in the shape every other entry has. */
 export function customItems(d: PortfolioDraft, id: SectionId): PortfolioItem[] {
   const own = (e: CustomEntry): PortfolioItem => ({ key: `own:${e.id}`, title: e.title, ...(e.detail ? { text: e.detail } : {}), ...(safeUrl(e.url) ? { url: safeUrl(e.url) } : {}), ...(e.image ? { image: e.image } : {}) });
+  if (id === "offers") return d.offers.filter((e) => e.title).map(own);
   if (id === "highlights") return d.achievements.filter((e) => e.title).map(own);
   if (id === "work") return d.work.filter((e) => e.title).map(own);
   if (id === "links") return d.links.filter((e) => safeUrl(e.url)).map((e) => own({ ...e, title: e.title || new URL(safeUrl(e.url)).hostname.replace(/^www\./, ""), detail: "", image: "" }));
@@ -277,6 +312,7 @@ export function buildPortfolio(d: PortfolioDraft, src: PortfolioSources): Portfo
       return text ? [{ id, title, audience, text, items: [] }] : [];
     }
     let items = picked(id);
+    if (id === "experience" || id === "work") items = items.map((i) => (d.notes[i.key] ? shown({ ...i, text: d.notes[i.key] }) : i));
     if (id === "experience" && wins.size) items = items.map((i) => (i.points ? shown({ ...i, points: i.points.filter((p) => !wins.has(p)) }) : i));
     return items.length ? [{ id, title, audience, items }] : [];
   });
@@ -287,12 +323,25 @@ export function buildPortfolio(d: PortfolioDraft, src: PortfolioSources): Portfo
     font: d.font || t.font,
     name: src.name,
     headline: d.headline || src.headline,
+    ...(d.tagline ? { tagline: d.tagline } : {}),
+    ...(d.closing ? { closing: d.closing } : {}),
     location: d.location ? src.location : "",
     photo: d.photo && src.hasPhoto,
     connect: d.connect,
+    talk: d.talk,
     statuses: [...d.statuses],
     sections,
   };
+}
+
+/** What the owner's preview needs to lead to the same places as the live page would. */
+export interface PreviewAround {
+  /** Courses with a public page. */
+  courses: string[];
+  /** Skill Up topics with a course: one without an account could open, and one this member could. */
+  topics: { anyone: string[]; member: string[] };
+  /** The owner's network profile: for someone who isn't connected, when it can be opened, and for a connection. */
+  networkId?: { others?: string; connections: string };
 }
 
 /** The page one viewer gets: only the sections open to them. */

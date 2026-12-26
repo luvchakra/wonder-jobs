@@ -40,7 +40,7 @@ export default async function HostedCareersPage({ params }: Props) {
             <li key={j.id} className="border-b border-line last:border-b-0">
               <Link href={`/careers/${site.slug}/${encodeURIComponent(j.id)}`} className="group flex items-center gap-4 px-5 py-4 hover:bg-surface-2">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-semibold text-ink">{j.title}</span>
+                  <span data-as-written="" className="block text-[16px] font-semibold text-ink">{j.title}</span>
                   <span className="mt-0.5 block text-[13px] text-ink-3">{[j.location, WORK_MODE_LABEL[j.workMode], j.jobType ? JOB_TYPE_LABEL[j.jobType] : undefined, formatSalaryRange(j.salaryMin, j.salaryMax, j.currency)].filter(Boolean).join(" · ")}</span>
                 </span>
                 <span className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-600">

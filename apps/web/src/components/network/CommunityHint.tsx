@@ -42,7 +42,7 @@ export function CommunityHint({ c, className }: { c: RelatedCommunity; className
     <Link href={`/app/network/communities/${c.id}`} className={className}>
       <CommunityAvatar c={c} size={38} className="ml-1" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-semibold leading-5 text-ink">{c.name}</span>
+        <span data-as-written="" className="block truncate text-[14px] font-semibold leading-5 text-ink">{c.name}</span>
         <span className="block truncate text-[12px] leading-4 text-ink-3">
           Community · {c.members} member{c.members === 1 ? "" : "s"}
           {c.joined ? " · Joined" : ""}

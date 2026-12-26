@@ -46,7 +46,7 @@ function DealCard({ t }: { t: ThreadView }) {
       share={shareOfDeal(t)}
       aside={<Thumb listingId={t.listingId} photo={i.photo} size={44} />}
       title={
-        <Link href={itemHref(t.id)} className={CARD_TARGET}>
+        <Link data-as-written="" href={itemHref(t.id)} className={CARD_TARGET}>
           {t.title}
         </Link>
       }

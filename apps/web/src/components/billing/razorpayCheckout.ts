@@ -1,5 +1,7 @@
 "use client";
 
+import { branded } from "@/lib/brand/current";
+
 /**
  * Razorpay's own checkout window, opened over the page for a subscription (UPI AutoPay, cards, net banking). The card
  * or bank details are entered in Razorpay's frame, never in WonderWorks. If the script can't load (offline, blocked),
@@ -64,7 +66,7 @@ export async function openRazorpayCheckout(input: { keyId: string; planLabel: st
       const rzp = new Razorpay({
         key: input.keyId,
         ...("orderId" in input ? { order_id: input.orderId, amount: input.amount, currency: input.currency } : { subscription_id: input.subscriptionId }),
-        name: "WonderWorks",
+        name: branded("WonderWorks"),
         description: input.description ?? ("orderId" in input ? `${input.planLabel} · one month` : `${input.planLabel} · monthly`),
         prefill: input.email ? { email: input.email } : undefined,
         theme: { color: "#6D3FE0" },

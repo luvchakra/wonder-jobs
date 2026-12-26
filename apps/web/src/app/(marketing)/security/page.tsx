@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingPage } from "@/components/landing/MarketingPage";
+import { brandMetadata } from "@/server/platform/brandMetadata";
 
-export const metadata: Metadata = { title: "Security", description: "How WonderWorks protects accounts, data, payments and provider keys, and how to report a vulnerability." };
+const META: Metadata = { title: "Security", description: "How WonderWorks protects accounts, data, payments and provider keys, and how to report a vulnerability." };
+export const generateMetadata = () => brandMetadata(META);
 
 export default function SecurityPage() {
   return (

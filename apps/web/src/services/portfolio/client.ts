@@ -1,5 +1,6 @@
 "use client";
-import type { PortfolioDraft, PortfolioSources, OpenTo } from "@/domain/portfolio/portfolio";
+import type { PortfolioDraft, PortfolioSources, OpenTo, PreviewAround } from "@/domain/portfolio/portfolio";
+import type { StoryPatch } from "@/domain/portfolio/story";
 import { sections, xPost, type ShareMessage } from "@/wonderworks/listing/share";
 
 export interface PortfolioStatus {
@@ -14,10 +15,12 @@ export interface MyPortfolio {
   draft: PortfolioDraft;
   sources: PortfolioSources;
   status: PortfolioStatus | null;
+  /** Where the page leads, for the preview's links. */
+  around: PreviewAround;
 }
 
-async function call<T>(method: string, json?: unknown): Promise<T> {
-  const res = await fetch("/api/portfolio", { method, headers: { "content-type": "application/json" }, body: json === undefined ? undefined : JSON.stringify(json) });
+async function call<T>(method: string, json?: unknown, keepalive = false): Promise<T> {
+  const res = await fetch("/api/portfolio", { method, headers: { "content-type": "application/json" }, body: json === undefined ? undefined : JSON.stringify(json), keepalive });
   const data = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
   return data;
@@ -26,9 +29,12 @@ async function call<T>(method: string, json?: unknown): Promise<T> {
 /** The member's own portfolio, from the browser. */
 export const portfolioApi = {
   mine: () => call<MyPortfolio>("GET"),
-  save: (draft: PortfolioDraft) => call<{ slugProblem: string }>("PUT", { draft }),
+  /** `leaving`: the page is going away, and the request outlives it. */
+  save: (draft: PortfolioDraft, leaving = false) => call<{ slugProblem: string }>("PUT", { draft }, leaving),
   // Pressed in the preview, which shows exactly the page this hash names: the press is the confirmation.
   publish: (hash: string) => call<{ status: PortfolioStatus }>("POST", { action: "publish", hash, confirmed: true }),
+  /** The page's first version, written from the choices saved so far; the caller shows it and saves it like any other change. */
+  write: () => call<{ patch: StoryPatch; without?: "off" | "unavailable" | "today" }>("POST", { action: "write" }),
   unpublish: () => call("POST", { action: "unpublish" }),
   pictures: "/api/portfolio/media",
   addPicture: async (file: File): Promise<string> => {

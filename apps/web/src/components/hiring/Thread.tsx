@@ -69,7 +69,7 @@ export function Thread({ id, as = "candidate", onChange }: { id: string; as?: "o
       <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto">
         {messages.map((m) => (
           <li key={m.id} className={cn("max-w-[85%] rounded-[14px] px-3 py-2 text-[14px]", mine(m) ? "self-end bg-brand-600 text-white" : "self-start bg-surface-2 text-ink")}>
-            <p className="whitespace-pre-wrap">{m.body}</p>
+            <p data-as-written="" className="whitespace-pre-wrap">{m.body}</p>
             <p className={cn("mt-0.5 text-[10px]", mine(m) ? "text-white/70" : "text-ink-4")}>{relativeTime(m.createdAt)}</p>
           </li>
         ))}

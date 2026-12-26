@@ -61,8 +61,8 @@ function CompareInner() {
                   <Link href={`/app/jobs/${j.id}`} className="flex items-center gap-2 hover:underline">
                     <CompanyLogo name={j.company} domain={j.companyDomain} logo size={32} />
                     <span className="min-w-0">
-                      <span className="block truncate text-[14px] font-semibold text-ink">{j.title}</span>
-                      <span className="block truncate text-[12px] font-normal text-ink-3">{j.company}</span>
+                      <span data-as-written="" className="block truncate text-[14px] font-semibold text-ink">{j.title}</span>
+                      <span data-as-written="" className="block truncate text-[12px] font-normal text-ink-3">{j.company}</span>
                     </span>
                   </Link>
                 </th>

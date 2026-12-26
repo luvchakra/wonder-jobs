@@ -32,7 +32,7 @@ export function CompanyFold({ job, open }: { job: { company: string; companyDoma
       <div className="flex items-center gap-3">
         <CompanyLogo name={job.company} domain={job.companyDomain} website={job.website} logo size={44} />
         <div className="min-w-0">
-          <h2 className="truncate text-[15px] font-semibold text-ink">{job.company}</h2>
+          <h2 data-as-written="" className="truncate text-[15px] font-semibold text-ink">{job.company}</h2>
           {job.companyDomain && <p className="text-[13px] text-ink-3">{job.companyDomain}</p>}
         </div>
       </div>

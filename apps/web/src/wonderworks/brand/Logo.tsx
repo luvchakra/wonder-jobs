@@ -1,12 +1,22 @@
 import { useId } from "react";
+import { BUILT_IN, brandFile } from "@/domain/platform/brand";
+import { currentBrand } from "@/lib/brand/current";
 import { cn } from "@/lib/cn";
 
 /**
  * The WonderWorks mark: a "W" of two rounded wings (blue to lavender, violet to pink) meeting at a point, under a
  * four-point star. Inline so it needs no request; the paths and gradients are `public/brand/wonderstar-mark.svg`'s
- * (`scripts/brand-svg.py`) — change them there and copy them here.
+ * (`scripts/brand-svg.py`) — change them there and copy them here. An icon uploaded in Admin → Settings → Branding
+ * takes its place.
  */
 export function WonderStarMark({ className }: { className?: string }) {
+  const { icon } = currentBrand();
+  // eslint-disable-next-line @next/next/no-img-element -- sized by its class, like the drawing it stands in for
+  if (icon) return <img src={brandFile("icon", icon.v)} alt="" width={icon.w} height={icon.h} className={cn("object-contain", className)} />;
+  return <BuiltInMark className={className} />;
+}
+
+function BuiltInMark({ className }: { className?: string }) {
   // Each mark's own gradient ids (2026-11-02): with shared ids, a page drawing the mark twice (the admin rail, hidden on a
   // phone, and its phone header) painted the visible one from the hidden one's gradients, which Chrome renders as nothing.
   const p = useId().replace(/:/g, "");
@@ -49,8 +59,10 @@ export function WonderStarMark({ className }: { className?: string }) {
   );
 }
 
-/** "Wonder" in Deep Navy (white on dark) and "Works" in the violet→blue gradient. */
+/** "Wonder" in Deep Navy (white on dark) and "Works" in the violet→blue gradient; another name is in one colour. */
 export function WonderStarWord({ dark, className }: { dark?: boolean; className?: string }) {
+  const { name } = currentBrand();
+  if (name) return <span className={cn("font-semibold tracking-tight", dark ? "text-white" : "text-deep-navy", className)}>{name}</span>;
   return (
     <span className={cn("font-semibold tracking-tight", className)}>
       <span className={dark ? "text-white" : "text-deep-navy"}>Wonder</span>
@@ -59,33 +71,26 @@ export function WonderStarWord({ dark, className }: { dark?: boolean; className?
   );
 }
 
-/** The primary horizontal logo. */
-export function WonderStarLogo({ className }: { className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2", className)} aria-label="WonderWorks" role="img">
-      <WonderStarMark className="h-[1.3em] w-auto" />
-      <WonderStarWord />
-    </span>
-  );
-}
-
-export const TAGLINE = ["Discover opportunities.", "Unlock possibilities."] as const;
+/** The tagline, one sentence to a line. */
+const taglineLines = () => (currentBrand().tagline ?? BUILT_IN.tagline).match(/[^.!?]+[.!?]*/g)?.map((l) => l.trim()).filter(Boolean) ?? [];
 
 /** The splash: the stacked logo and tagline on the deep indigo→violet gradient with soft waves. */
 export function WonderStarSplash({ className, children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-[24px] bg-linear-to-b from-[#1e1b4b] via-indigo to-star-purple px-6 pb-8 pt-10 text-center text-white", className)}>
+    <div className={cn("relative overflow-hidden rounded-[24px] bg-linear-to-b from-[var(--wj-night-1,#1e1b4b)] via-indigo to-star-purple px-6 pb-8 pt-10 text-center text-white", className)}>
       <svg aria-hidden viewBox="0 0 400 120" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full opacity-40">
-        <path fill="#a855f7" d="M0 70C80 40 160 110 250 80S360 40 400 55V120H0z" />
-        <path fill="#c084fc" fillOpacity=".5" d="M0 95C90 70 170 120 260 98S350 75 400 85V120H0z" />
+        <path fill="var(--wj-wave-1,#a855f7)" d="M0 70C80 40 160 110 250 80S360 40 400 55V120H0z" />
+        <path fill="var(--wj-wave-2,#c084fc)" fillOpacity=".5" d="M0 95C90 70 170 120 260 98S350 75 400 85V120H0z" />
       </svg>
       <div className="relative">
         <WonderStarMark className="mx-auto h-14 w-auto" />
         <WonderStarWord dark className="mt-2 block text-3xl" />
         <p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-white/85">
-          {TAGLINE[0]}
-          <br />
-          {TAGLINE[1]}
+          {taglineLines().map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
         </p>
         {children}
       </div>

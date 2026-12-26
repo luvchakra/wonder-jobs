@@ -7,7 +7,7 @@ import { useJobsStore } from "@/store/jobs";
 import { APPLICATION_STATUS_META, type ApplicationStatus, type ArtifactType } from "@/domain/applications/types";
 import { STATUS_CHOICES, statusChoiceOf } from "@/domain/applications/cardStatus";
 import { WORK_MODE_LABEL } from "@/domain/jobs/types";
-import { formatDate, formatSalaryRange } from "@/lib/format";
+import { formatDate, formatSalaryRange, localToday } from "@/lib/format";
 import { buildDocxBytes, DOCX_MIME } from "@/lib/docx";
 import { downloadBytes } from "@/lib/download";
 import { track } from "@/lib/analytics";
@@ -288,7 +288,7 @@ export default function ApplicationDetailPage({ params, searchParams }: { params
               <p className="mb-3 text-[13px] text-ink-3">No follow-ups scheduled.</p>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Input type="date" value={fuDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setFuDate(e.target.value)} aria-label="Follow-up date" />
+              <Input type="date" value={fuDate} min={localToday()} onChange={(e) => setFuDate(e.target.value)} aria-label="Follow-up date" />
               <Select value={fuKind} onChange={(e) => setFuKind(e.target.value as typeof fuKind)} aria-label="Follow-up type">
                 <option value="follow_up">Follow up</option>
                 <option value="interview">Interview</option>

@@ -13,6 +13,7 @@ import { JobTeaser, type PublicJobTeaser } from "./JobTeaser";
 import { getSupabaseBrowser, rememberUser } from "@/lib/auth/browser";
 import { friendlyAuthError } from "@/lib/auth/friendly";
 import { track } from "@/lib/analytics";
+import { FreeNotice } from "@/components/billing/FreeNotice";
 import { cn } from "@/lib/cn";
 import { safeNextPath } from "@/lib/safeRedirect";
 
@@ -26,7 +27,7 @@ const FEATURES = [
 const safeNext = (raw: string | null, fallback: string) => safeNextPath(raw, fallback);
 
 /** Sign-in / sign-up (spec §5.1 "Get Started" / "Already have an account? Sign in"). Email + password, or a magic link. */
-export function AuthForm({ mode, jobTeaser }: { mode: "sign-in" | "sign-up"; jobTeaser?: PublicJobTeaser | null }) {
+export function AuthForm({ mode, jobTeaser, freeUntil }: { mode: "sign-in" | "sign-up"; jobTeaser?: PublicJobTeaser | null; /** Sign-up: the last free day, while everything is free for everyone. */ freeUntil?: string | null }) {
   const params = useSearchParams();
   // A new account first picks the module it's here for (/start); Jobs then asks for the CV (AppShell), other modules don't.
   const next = safeNext(params.get("next"), mode === "sign-up" ? "/start" : "/app");
@@ -58,6 +59,8 @@ export function AuthForm({ mode, jobTeaser }: { mode: "sign-in" | "sign-up"; job
           options: { data: { full_name: name.trim() }, emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
         });
         if (err) throw err;
+        // Supabase answers for an address that already has an account as if it were new, but lists no sign-in method and sends no email.
+        if (data.user && !data.session && data.user.identities?.length === 0) throw new Error("User already registered");
         track("account_created", { method: "password" });
         if (data.session?.user) return finish(data.session.user.id);
         setSent("confirm");
@@ -138,7 +141,7 @@ export function AuthForm({ mode, jobTeaser }: { mode: "sign-in" | "sign-up"; job
               </p>
               <p className="mt-1">
                 {sent === "confirm" ? "We sent a confirmation link to " : "We sent a sign-in link to "}
-                <span className="font-medium text-ink">{email.trim()}</span>. Open it on this device to continue.
+                <span className="font-medium text-ink">{email.trim()}</span>. Open it within an hour to continue.
               </p>
               <button type="button" onClick={() => setSent(null)} className="mt-3 text-[13px] font-semibold text-brand-600 hover:underline">
                 Use a different email
@@ -208,6 +211,7 @@ export function AuthForm({ mode, jobTeaser }: { mode: "sign-in" | "sign-up"; job
               contact us
             </Link>
           </p>
+          {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-4 border-t border-line pt-3 text-center text-[12px] text-ink-4" />}
         </div>
       </main>
     </div>

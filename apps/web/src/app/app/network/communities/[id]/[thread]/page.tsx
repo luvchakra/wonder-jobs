@@ -171,7 +171,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
         <BackButton fallback={`/app/network/communities/${id}`} label="Back" />
         <Link href={`/app/network/communities/${id}`} className="inline-flex min-w-0 items-center gap-2 rounded-full py-1 pr-3 text-[13px] font-medium text-ink-2 hover:text-ink">
           <CommunityAvatar c={community} size={24} />
-          <span className="truncate">{community.name}</span>
+          <span data-as-written="" className="truncate">{community.name}</span>
           <ChevronRight className="size-3.5 shrink-0 text-ink-4" aria-hidden />
         </Link>
       </div>
@@ -189,7 +189,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
         {editing === d.id ? (
           <Editor start={d.body} title={d.title} onCancel={() => setEditing(null)} onSave={(b, t) => save(d.id, b, t)} max={LIMITS.body} />
         ) : (
-          d.body && <p className="mt-3 whitespace-pre-line break-words text-[14.5px] leading-relaxed text-ink [overflow-wrap:anywhere]">{d.body}</p>
+          d.body && <p data-as-written="" className="mt-3 whitespace-pre-line break-words text-[14.5px] leading-relaxed text-ink [overflow-wrap:anywhere]">{d.body}</p>
         )}
         {/* The listing it's about, from any module, as rich as in the feed. */}
         {d.about && <ListingCard page={d.about.page} fallback={d.about.title} moduleLabel={attachedLabel(d.about.module)} />}
@@ -294,7 +294,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
                       <p className="text-[13px] italic text-ink-3">{r.hidden ? "Hidden: you or they blocked the other." : r.deleted ? "This reply was deleted." : r.state === "held" ? "Waiting for a moderator's review." : "Removed by the moderators."}</p>
                     ) : (
                       <>
-                        <p className="whitespace-pre-line break-words text-[14px] leading-relaxed text-ink [overflow-wrap:anywhere]">{r.body}</p>
+                        <p data-as-written="" className="whitespace-pre-line break-words text-[14px] leading-relaxed text-ink [overflow-wrap:anywhere]">{r.body}</p>
                         <StateNote state={r.state} why={r.why} />
                       </>
                     )}

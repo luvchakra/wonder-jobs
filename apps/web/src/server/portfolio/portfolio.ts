@@ -7,8 +7,8 @@
  *   - the page opens only to the people it's for (anyone, network members, connections), and each section only to its own;
  *   - people who blocked each other don't get each other's page while signed in;
  *   - a page moderation took down opens for nobody but its owner.
- * Publishing goes through `resolveCapability` ("network.portfolio"), needs the member's own press on the preview, and is
- * refused when the page to be published isn't the one they previewed. Account ids never leave the server.
+ * Publishing goes through `resolveCapability` ("network.portfolio"), needs the member's own confirmed press, and is
+ * refused when the page to be published isn't the one on their screen. Account ids never leave the server.
  */
 import { buildPortfolio, careerSources, cleanDraft, defaultDraft, IMAGE_ID, interestSources, LEVEL, MAX_IMAGES, maySee, MODULE_INTERESTS, portfolioHash, SLUG, slugProblem, visibleTo, type ModuleUse, type OpenTo, type PortfolioContent, type PortfolioDraft, type PortfolioSources, type SourceItem, type ViewerLevel } from "@/domain/portfolio/portfolio";
 import { EMPTY_DNA, type CareerDNA } from "@/domain/career/types";
@@ -24,7 +24,9 @@ import { hiddenListingIds } from "../moderation";
 import { cleanPhoto } from "../modules/photo";
 import { blockedBetween, hiddenFrom } from "../modules/safety";
 import { cmembers, communities } from "../network/communities";
-import { audit, conns, gate, NETWORK, now, profiles } from "../network/network";
+import { listings } from "../modules/responses";
+import { audit, conns, gate, NETWORK, now, profiles, updates } from "../network/network";
+import { EVERYONE } from "../network/social";
 import { decryptFile, encryptFile } from "../resume/files";
 import { coursesOpenToAll } from "../skillup/catalogue";
 import { certificatesOf } from "../skillup/study";
@@ -47,15 +49,22 @@ export type PortfolioRow = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  /** How often the member had it written today (migration 0070). */
+  written_on?: string | null;
+  written_count?: number;
 };
 type MediaRow = { id: string; tenant_id: string; mime: string; ciphertext: string; created_at: string };
+export type LikeRow = { portfolio_id: string; tenant_id: string; created_at: string };
+export type RemarkRow = { id: string; portfolio_id: string; tenant_id: string; name: string; body: string; created_at: string };
+export const likes = () => table<LikeRow>("portfolio_likes");
+export const remarks = () => table<RemarkRow>("portfolio_comments");
 export const portfolios = () => table<PortfolioRow>("portfolios");
 export const pictures = () => table<MediaRow>("portfolio_media");
 const mediaKey = (tenant: string) => `portfolio-media:${tenant}`;
 
 const noTables = (e: unknown) => /portfolio.*(schema cache|does not exist)|(schema cache|does not exist).*portfolio/i.test(e instanceof Error ? e.message : "");
 /** Before migration 0065 the tables aren't there: say so, rather than "Something went wrong". */
-async function ready<T>(work: () => Promise<T>): Promise<T> {
+export async function ready<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
   } catch (e) {
@@ -85,6 +94,31 @@ async function publicCommunities(tenant: string): Promise<SourceItem[]> {
   return rows.sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ key: `com:${c.id}`, title: c.name, ...(c.about ? { text: c.about.slice(0, 160) } : {}), url: `/c/${encodeURIComponent(c.id)}`, auto: true }));
 }
 
+/** What the member offers on WonderWorks and anyone can open already: their own open listings. Never Therapists or Buy & Sell. */
+const OFFERED: Record<string, string> = { services: "Service", teaching: "Teaching", events: "Event" };
+async function openOffers(tenant: string): Promise<SourceItem[]> {
+  const rows = await listings().find({ created_by: tenant, status: "open" }, { order: "updated_at", desc: true, limit: 50 });
+  return rows
+    .filter((l) => Object.hasOwn(OFFERED, l.module))
+    .slice(0, 12)
+    .map((l) => ({ key: `ls:${l.id}`, title: l.title, sub: [OFFERED[l.module], l.location].filter(Boolean).join(", "), ...(l.description ? { text: opening(l.description) } : {}), url: `/s/${l.module}/ws_${l.id}`, linkLabel: "See details", auto: true }));
+}
+
+/** The start of a longer text, ending at a word. */
+const opening = (s: string, n = 240) => {
+  const t = s.replace(/\s+/g, " ").trim();
+  return t.length <= n ? t : `${t.slice(0, n).replace(/\s+\S*$/, "")}…`;
+};
+
+/** Their latest posts addressed to everyone on the network; one for connections only is never offered. */
+async function openPosts(tenant: string): Promise<SourceItem[]> {
+  const rows = await updates().find({ tenant_id: tenant, kind: EVERYONE }, { order: "created_at", desc: true, limit: 30 });
+  return rows
+    .filter((u) => u.text.trim().length >= 40 && !u.reshare_of)
+    .slice(0, 12)
+    .map((u, i) => ({ key: `post:${u.id}`, title: opening(u.text, 280), when: day(u.created_at), auto: i < 3 }));
+}
+
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /** Courses finished on Skill Up (only those open to every member, so a page never names a closed one), and certificates. */
@@ -99,16 +133,23 @@ async function finishedCourses(tenant: string, watched: readonly string[]): Prom
   const items: SourceItem[] = done.map((c) => ({ key: `course:${c.slug}`, title: c.title, sub: "WonderWorks Skill Up", text: `${lessonsOf(c).length} lessons, ${courseMinutes(c)} minutes`, tags: c.skills.slice(0, 5), ...(!c.plainCover && !c.charged && thumbnailOf(c.slug) ? { image: thumbnailOf(c.slug)! } : {}), ...proof(c.slug), auto: true }));
   // A certificate stands even if its course has since closed.
   for (const c of certs) if (!done.some((d) => d.slug === c.slug)) items.push({ key: `course:${c.slug}`, title: c.course, sub: "WonderWorks Skill Up", ...proof(c.slug), auto: true });
+  // Started and not finished: offered, and off until the member wants it said.
+  for (const c of open ?? []) {
+    const p = courseProgress(c, watched);
+    if (p.next && watched.some((k) => k.startsWith(`${c.slug}/`))) items.push({ key: `course:${c.slug}`, title: c.title, sub: "Learning now on WonderWorks Skill Up", tags: c.skills.slice(0, 5), auto: false, why: "You're part way through" });
+  }
   return { items, learning: [...new Set(done.flatMap((c) => c.interests.slice(0, 1)).map(interestLabel))] };
 }
 
 export async function sourcesFor(tenant: string): Promise<PortfolioSources> {
-  const [career, modules, coms, avatar, net] = await Promise.all([
+  const [career, modules, coms, avatar, net, offers, posts] = await Promise.all([
     readClientState<CareerDoc>(tenant, "wj.career"),
     moduleUse(tenant),
     publicCommunities(tenant).catch(() => []),
     stateStore.get(tenant, "wj.avatar").catch(() => undefined),
     profiles().one({ tenant_id: tenant }).catch(() => undefined),
+    openOffers(tenant).catch(() => []),
+    openPosts(tenant).catch(() => []),
   ]);
   const dna: CareerDNA = { ...EMPTY_DNA, ...(career?.dna ?? {}) };
   const { industries, items, ...head } = careerSources(dna);
@@ -118,7 +159,7 @@ export async function sourcesFor(tenant: string): Promise<PortfolioSources> {
     ...head,
     hasPhoto: !!(avatar?.state as { data?: string } | undefined)?.data,
     onNetwork: !!net,
-    items: { ...items, courses: courses.items, communities: coms, interests: interestSources({ industries, research: dna.history?.researchInterests ?? [], learning, modules }) },
+    items: { ...items, courses: courses.items, listings: offers, posts, communities: coms, interests: interestSources({ industries, research: dna.history?.researchInterests ?? [], learning, modules }) },
   };
 }
 
@@ -148,7 +189,7 @@ export async function myPortfolio(s: Session): Promise<MyPortfolio> {
 }
 
 /** Their choices, cleaned. With no address yet (a draft can be saved before the Career Profile has a name), the name gives one. */
-async function draftOf(tenant: string, row: PortfolioRow | undefined, sources: PortfolioSources): Promise<PortfolioDraft> {
+export async function draftOf(tenant: string, row: PortfolioRow | undefined, sources: PortfolioSources): Promise<PortfolioDraft> {
   const base = defaultDraft(sources);
   const draft = cleanDraft(row?.draft, base);
   return row?.draft && draft.slug ? draft : { ...draft, slug: await freeSlug(tenant, base.slug) };
@@ -195,7 +236,7 @@ export async function publishPortfolio(s: Session, hash: string, confirmed?: boo
     if (!content.sections.length) throw new HiringError("There's nothing on the page yet. Add something, or show a section.", 400);
     const problem = slugProblem(draft.slug);
     if (problem) throw new HiringError(problem, 400);
-    if (portfolioHash(content, draft) !== hash) throw new HiringError("Something changed since this preview. Look at it again, then publish.", 409);
+    if (portfolioHash(content, draft) !== hash) throw new HiringError("Something changed since this page was drawn. Look at it again, then publish.", 409);
     await gate(s.tenantId, "network.portfolio", confirmed, "Publishing your portfolio");
     // Pressed twice, or nothing new: the page is already this one.
     if (row.published && row.published_hash === hash && row.slug === draft.slug) return (await statusOf(row))!;
@@ -246,7 +287,7 @@ export async function addPicture(s: Session, bytes: Buffer, claimed?: string): P
   });
 }
 
-const none = () => new HiringError("Not found", 404);
+export const none = () => new HiringError("Not found", 404);
 async function picture(tenant: string, id: string): Promise<{ mime: string; bytes: Buffer }> {
   const m = IMAGE_ID.test(id) ? await pictures().one({ id, tenant_id: tenant }) : undefined;
   if (!m) throw none();
@@ -257,31 +298,33 @@ export const myPicture = (s: Session, id: string) => picture(s.tenantId, id);
 
 /* ---- what others see ------------------------------------------------------------------------------------------------ */
 
-async function levelOf(owner: string, viewer: Session | null): Promise<ViewerLevel> {
-  if (!viewer) return LEVEL.public;
-  if (viewer.tenantId === owner) return LEVEL.self;
+async function levelOf(owner: string, viewer: Session | null): Promise<{ level: ViewerLevel; /** Their connection to the owner. */ connectionId?: string }> {
+  if (!viewer) return { level: LEVEL.public };
+  if (viewer.tenantId === owner) return { level: LEVEL.self };
   const [me, a, b] = await Promise.all([profiles().one({ tenant_id: viewer.tenantId }), conns().one({ requester: viewer.tenantId, recipient: owner, status: "connected" }), conns().one({ requester: owner, recipient: viewer.tenantId, status: "connected" })]);
-  if (!me) return LEVEL.public;
-  return a || b ? LEVEL.connection : LEVEL.network;
+  if (!me) return { level: LEVEL.public };
+  const c = a ?? b;
+  return c ? { level: LEVEL.connection, connectionId: c.id } : { level: LEVEL.network };
 }
 
 export type PortfolioView =
-  | { state: "open"; id: string; slug: string; content: PortfolioContent; level: ViewerLevel; openTo: OpenTo; indexable: boolean; /** Their network profile, when they offer Connect and it can be opened. */ networkId?: string }
+  | { state: "open"; id: string; slug: string; content: PortfolioContent; level: ViewerLevel; openTo: OpenTo; indexable: boolean; /** Their network profile, when they offer Connect and it can be opened. */ networkId?: string; /** This viewer's conversation with them, on the same terms. */ messages?: string }
   /** It exists, for people this viewer isn't (yet): says so, and names no one. */
   | { state: "closed"; openTo: OpenTo }
   | { state: "none" };
 
-async function open(slug: string, viewer: Session | null): Promise<{ row: PortfolioRow; content: PortfolioContent; level: ViewerLevel } | { closed: OpenTo } | null> {
+/** The one door to a published page: who is asking decides what comes back, or nothing. */
+export async function open(slug: string, viewer: Session | null): Promise<{ row: PortfolioRow; content: PortfolioContent; level: ViewerLevel; connectionId?: string } | { closed: OpenTo } | null> {
   const row = SLUG.test(slug) ? await portfolios().one({ slug }).catch(() => undefined) : undefined;
   if (!row?.published) return null;
-  const level = await levelOf(row.tenant_id, viewer);
+  const { level, connectionId } = await levelOf(row.tenant_id, viewer);
   if (level === LEVEL.self) return { row, content: row.published, level };
   // Whether it was taken down, its owner is suspended, or the two blocked each other, must be known before anything is shown: a failure throws.
   if ((await hiddenListingIds(PORTFOLIO)).has(row.id)) return null;
   if (await suspensionOf(row.tenant_id)) return null;
   if (viewer && (await blockedBetween(NETWORK, viewer.tenantId, row.tenant_id))) return null;
   if (!maySee(row.open_to, level)) return { closed: row.open_to };
-  return { row, content: visibleTo(row.published, level), level };
+  return { row, content: visibleTo(row.published, level), level, ...(connectionId ? { connectionId } : {}) };
 }
 
 export async function viewPortfolio(slug: string, viewer: Session | null): Promise<PortfolioView> {
@@ -290,7 +333,7 @@ export async function viewPortfolio(slug: string, viewer: Session | null): Promi
   if ("closed" in o) return { state: "closed", openTo: o.closed };
   const net = o.content.connect && o.level !== LEVEL.self ? await profiles().one({ tenant_id: o.row.tenant_id }).catch(() => undefined) : undefined;
   const networkId = net && mayOpen(net.find_by, o.level === LEVEL.connection ? "connected" : "none") ? net.public_id : undefined;
-  return { state: "open", id: o.row.id, slug, content: o.content, level: o.level, openTo: o.row.open_to, indexable: o.row.indexable, ...(networkId ? { networkId } : {}) };
+  return { state: "open", id: o.row.id, slug, content: o.content, level: o.level, openTo: o.row.open_to, indexable: o.row.indexable, ...(networkId ? { networkId, ...(o.connectionId ? { messages: `/app/network/messages/${encodeURIComponent(o.connectionId)}` } : {}) } : {}) };
 }
 
 type SeenFile = { mime: string; bytes: Buffer };
@@ -363,10 +406,19 @@ const orNothing = <T>(work: Promise<T>, nothing: T): Promise<T> =>
     throw e;
   });
 export async function exportPortfolio(tenantId: string): Promise<unknown> {
+  const [liked, said] = await Promise.all([orNothing(likes().find({ tenant_id: tenantId }, { limit: 1000 }), []), orNothing(remarks().find({ tenant_id: tenantId }, { order: "created_at", limit: 1000 }), [])]);
   const [row, pics] = await Promise.all([orNothing(portfolios().one({ tenant_id: tenantId }), undefined), orNothing(pictures().find({ tenant_id: tenantId }, { limit: 100 }), [])]);
-  return { address: row?.slug ? `/p/${row.slug}` : null, choices: row?.draft ?? null, published: row?.published ?? null, publishedAt: row?.published_at ?? null, openTo: row?.open_to ?? null, pictures: pics.map((p) => ({ id: p.id, type: p.mime, addedAt: p.created_at, download: `/api/portfolio/media/${p.id}` })) };
+  return { address: row?.slug ? `/p/${row.slug}` : null, choices: row?.draft ?? null, published: row?.published ?? null, publishedAt: row?.published_at ?? null, openTo: row?.open_to ?? null, pictures: pics.map((p) => ({ id: p.id, type: p.mime, addedAt: p.created_at, download: `/api/portfolio/media/${p.id}` })), portfoliosLiked: liked.length, commentsOnPortfolios: said.map((c) => ({ postedAs: c.name, comment: c.body, at: c.created_at })) };
 }
 export async function erasePortfolio(tenantId: string): Promise<void> {
+  await orNothing(Promise.resolve(likes().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
+  await orNothing(Promise.resolve(remarks().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
+  // What others said on this page goes with it.
+  const mine = await orNothing(portfolios().one({ tenant_id: tenantId }), undefined);
+  if (mine) {
+    await orNothing(Promise.resolve(likes().remove({ portfolio_id: mine.id })).then(() => undefined), undefined);
+    await orNothing(Promise.resolve(remarks().remove({ portfolio_id: mine.id })).then(() => undefined), undefined);
+  }
   await orNothing(Promise.resolve(pictures().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
   await orNothing(Promise.resolve(portfolios().remove({ tenant_id: tenantId })).then(() => undefined), undefined);
 }

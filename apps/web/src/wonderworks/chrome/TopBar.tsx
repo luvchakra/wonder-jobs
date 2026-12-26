@@ -25,6 +25,7 @@ import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { LeaveNetwork } from "./LeaveNetwork";
 import { CreateButton } from "./CreateButton";
+import { FeedbackLink, feedbackHref } from "./FeedbackLink";
 import { NotificationBell } from "./NotificationBell";
 import { MessagesLink, NetworkBar } from "@/components/network/NetworkBell";
 import { useMediaQuery } from "@/lib/motion";
@@ -80,6 +81,8 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   const second = useSecondLayout();
   const pathname = usePathname();
   const nav2 = useModuleNav();
+  // Network's own page has its title only here below 1024px; every page under it but Portfolio has an <h1> of its own.
+  const NetworkTitle = pathname === NETWORK_HREF || pathname.startsWith("/app/network/portfolio") ? "h1" : "p";
   const onAsk = isActivePath(pathname, ASK_TAB);
   const place2 = onAsk ? ASK_TAB : nav2.find((item) => isActivePath(pathname, item));
   // Find is every module's first place; only there does its title carry the module menu's down arrow (owner, 2026-12-06).
@@ -150,7 +153,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
               { id: "helper", href: "/extension", label: "Install browser helper", icon: Puzzle },
               { id: "help", href: "/help", label: "Get Help", icon: LifeBuoy },
               // About WonderWorks itself (owner, 2026-12-23); it carries the page they were on.
-              { id: "feedback", href: pathname.startsWith("/app/feedback") ? "/app/feedback" : `/app/feedback?from=${encodeURIComponent(pathname)}`, label: "Send feedback", icon: MessageSquarePlus },
+              { id: "feedback", href: feedbackHref(pathname), label: "Send feedback", icon: MessageSquarePlus },
             ],
             // The order and hidden items a platform admin set for everyone (Admin → Settings → App menus).
             menuConfig,
@@ -208,13 +211,15 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   if (place === "side") {
     if (!wide) return null;
     return (
-      <div className="sticky bottom-0 z-10 -mx-4 mt-auto flex shrink-0 items-center gap-1 border-t border-line bg-surface px-4 py-2" ref={profileRef}>
-        <button type="button" aria-expanded={profileOpen} aria-label="Profile menu" onClick={() => setProfileOpen((v) => !v)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] p-1.5 text-left hover:bg-bg-soft">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-auto flex shrink-0 flex-col gap-1 border-t border-line bg-surface px-4 py-2 [@media(max-height:760px)]:flex-row-reverse [@media(max-height:760px)]:items-center" ref={profileRef}>
+        <FeedbackLink as="side" />
+        <button type="button" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)} className="flex w-full min-w-0 items-center gap-2.5 rounded-[12px] p-1.5 text-left hover:bg-bg-soft">
           <FlipAvatar name={displayName} />
           <span className="min-w-0">
             <span className="block truncate text-[13.5px] font-semibold leading-tight text-ink">{displayName}</span>
             <span className="block truncate text-[11.5px] leading-tight text-ink-3">{careerStatus}</span>
           </span>
+          <span className="sr-only">Profile menu</span>
         </button>
         {/* Over the page, not inside the sidebar (whose scroll would clip it); data-menu-trigger keeps clicks in it from closing it first. */}
         {profileOpen && createPortal(<div data-menu-trigger>{accountMenu}</div>, document.body)}
@@ -232,11 +237,11 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
        <div className="flex h-11 items-center gap-0.5">
         <div className="min-w-0 flex-1">
           {onNetwork ? (
-            <h1 className="wj-top-title wj-top-title-long truncate text-ink">
+            <NetworkTitle className="wj-top-title wj-top-title-long truncate text-ink">
               <Link href={NETWORK_HREF} className="rounded-md hover:text-brand-700">
                 My network
               </Link>
-            </h1>
+            </NetworkTitle>
           ) : (
             // The page keeps its own <h1>; this names the place it belongs to.
             // A long name ("Applications", "Connections") is set smaller, so it fits beside the icons on a phone.
@@ -283,11 +288,11 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
           2026-11-21: "move my network to top navbar"). */}
       <div className="order-[-1] flex min-w-0 flex-1 justify-center md:justify-start lg:hidden">
         {onNetwork ? (
-          <h1 className="min-w-0 truncate text-[18px] font-bold text-ink">
+          <NetworkTitle className="min-w-0 truncate text-[18px] font-bold text-ink">
             <Link href={NETWORK_HREF} className="rounded-md hover:text-brand-700">
               My network
             </Link>
-          </h1>
+          </NetworkTitle>
         ) : onAsk ? (
           // Every module's page too: the bar names it, not the module opened last. The page has its own <h1>.
           <p className="min-w-0 truncate text-[18px] font-bold text-ink">{ASK_TAB.label}</p>

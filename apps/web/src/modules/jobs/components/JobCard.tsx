@@ -1,4 +1,5 @@
 "use client";
+import { branded } from "@/lib/brand/current";
 import { shortPlace } from "@/wonderworks/find/place";
 import { useMemo } from "react";
 import Link from "next/link";
@@ -83,7 +84,7 @@ export function JobCard({ job, match, saved, onToggleSave, onReject, compact = f
           {/* Apply straight from the list. The icon says which kind, in the button's own width: the bolt is Easy Apply
               (a job posted on WonderWorks; opens its page), the arrow opens the employer's listing in a new tab. */}
           {job.sourceIds.includes("employers") ? (
-            <Link href={`/app/jobs/${job.id}`} aria-label={`Easy Apply to ${job.title} at ${job.company}`} title="Easy Apply — send your application here on WonderWorks" className={APPLY_BTN}>
+            <Link href={`/app/jobs/${job.id}`} aria-label={`Easy Apply to ${job.title} at ${job.company}`} title={branded("Easy Apply — send your application here on WonderWorks")} className={APPLY_BTN}>
               <Zap className="size-3.5 shrink-0 fill-current" aria-hidden />
               Apply
             </Link>
@@ -99,13 +100,13 @@ export function JobCard({ job, match, saved, onToggleSave, onReject, compact = f
         </>
       }
       title={
-        <Link href={`/app/jobs/${job.id}`} className={CARD_TARGET}>
+        <Link data-as-written="" href={`/app/jobs/${job.id}`} className={CARD_TARGET}>
           {job.title}
         </Link>
       }
       // The company and the first place share the line below the title.
       facts={[
-        <span key="c" className="font-semibold text-ink-2">{job.company}</span>,
+        <span data-as-written="" key="c" className="font-semibold text-ink-2">{job.company}</span>,
         <span key="p" title={job.location} className={FACT}><MapPin className={FACT_ICON} aria-hidden />{shortPlace(job.location)}</span>,
         <span key="m" className={FACT}><Laptop className={FACT_ICON} aria-hidden />{WORK_MODE_LABEL[job.workMode]}</span>,
         type && <span key="t" className={FACT} title={job.jobTypeFrom === "source" ? "As the source lists it" : "Read from the job title"}><Briefcase className={FACT_ICON} aria-hidden />{JOB_TYPE_LABEL[type]}</span>,

@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { brandFile } from "@/domain/platform/brand";
+import { currentBrand } from "@/lib/brand/current";
 import { cn } from "@/lib/cn";
 
 /**
@@ -12,6 +14,10 @@ const INNER = "translate(1.4 9.8) scale(0.11) translate(-233 -137)";
 
 export function WonderSearching({ size = 64, className }: { size?: number; className?: string }) {
   const id = useId().replace(/:/g, "");
+  const { icon } = currentBrand();
+  // An uploaded icon has no wings to open: it breathes instead (still with reduced motion).
+  // eslint-disable-next-line @next/next/no-img-element
+  if (icon) return <img src={brandFile("icon", icon.v)} alt="" width={size} height={size} className={cn("shrink-0 object-contain motion-safe:animate-pulse", className)} />;
   return (
     <svg viewBox="0 0 120 100" width={(size * 120) / 100} height={size} aria-hidden className={cn("shrink-0 overflow-visible", className)}>
       <defs>

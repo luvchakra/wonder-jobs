@@ -1,4 +1,5 @@
 "use client";
+import { branded } from "@/lib/brand/current";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -16,9 +17,11 @@ const PostSheet = dynamic(() => import("@/components/network/PostSheet").then((m
 const NewMessageSheet = dynamic(() => import("@/components/network/NewMessageSheet").then((m) => m.NewMessageSheet), { ssr: false });
 import { useModuleNav, useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
+import { FeedbackLink } from "./FeedbackLink";
 import { useNetworkMode } from "./networkMode";
 import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
+import { FEATURE_TINTS } from "@/wonderworks/brand/tiles";
 import { useSecondLayout, useUi } from "@/lib/ui";
 
 /** The bottom bar: the module's four places with Skill Up between them, nothing else. Each place's own pages are tabs at its top (or rows
@@ -124,8 +127,8 @@ export function MobileNav() {
       key: "ask",
       label: ASK_TAB.label,
       node: (
-        <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} className={cn("border border-line bg-surface text-brand-600", round)}>
-          <ASK_TAB.icon className="size-6" aria-hidden />
+        <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} className={cn("border border-line bg-surface", round)}>
+          <ASK_TAB.icon className={cn("size-6", FEATURE_TINTS.ask.icon)} aria-hidden />
         </Link>
       ),
     },
@@ -174,19 +177,21 @@ export function MobileNav() {
           be smaller"); pressed, the actions rise from it one after another, each with its name. */}
       {/* The second UI: the + lives in the top bar (CreateButton) and the account menu behind the avatar, so the round
           arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Under it, Ask
-          Wonder, one tap from every page (owner, 2026-12-25). */}
-      {!barShown && floating && (
-        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-2.5 md:hidden">
+          Wonder, one tap from every page (owner, 2026-12-25). Both stay under the header (z-30), whose open account menu
+          reaches down to them on a short screen. */}
+      {!barShown && !boxAtFoot(pathname) && !askHidden(pathname) && <FeedbackLink as="pill" />}
+      {!barShown && !boxAtFoot(pathname) && floating && (
+        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-20 flex flex-col items-end gap-2.5 md:hidden">
           <ToTop />
           {!askHidden(pathname) && (
-            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={ASK_TAB.label} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-brand-200 bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-brand-700 shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">
-              <ASK_TAB.icon className="size-5" aria-hidden />
+            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={branded(ASK_TAB.label)} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-[#fcd34d] bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-ink shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">
+              <ASK_TAB.icon className={cn("size-5", FEATURE_TINTS.ask.icon)} aria-hidden />
               Ask
             </Link>
           )}
         </div>
       )}
-      {!barShown && !floating && (
+      {!barShown && !boxAtFoot(pathname) && !floating && (
         <div ref={dial} className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-3 md:hidden">
           <div inert={!open} aria-hidden={!open} className="flex flex-col items-end gap-3">
             {actions.map((a, i) => (
@@ -344,9 +349,11 @@ function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string })
   );
 }
 
-/** Where the Ask button would sit on something else at the screen's foot, or lead to the page already open: Ask Wonder
- * itself, a conversation (its message box) and a running search (its own bar). */
-const askHidden = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`) || pathname.startsWith("/app/runs/");
+/** Ask Wonder and a conversation keep the box you type in at the screen's foot: no round button may cover its Send. */
+const boxAtFoot = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`);
+
+/** A running search has its own bar where the Ask and Feedback buttons would sit. */
+const askHidden = (pathname: string) => pathname.startsWith("/app/runs/");
 
 /** Back to the top of the page, shown once the page has scrolled past a screen's worth. */
 function ToTop() {

@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Award, Check, ChevronLeft, ChevronRight, CircleCheck, ClipboardList, Download, FileText, Database, GraduationCap, Layers, ListChecks, Lock, NotebookPen, PencilLine, Presentation } from "lucide-react";
+import { Award, Check, ChevronLeft, ChevronRight, CircleCheck, ClipboardList, Download, FileText, Database, GraduationCap, ListChecks, Lock, NotebookPen, PencilLine, Presentation } from "lucide-react";
 import { fileSize, testName, testOn, type StudyView, type TestId } from "@/domain/skills/study";
 import { lessonsOf, type Course } from "@/domain/skills/courses";
 import { Button } from "@/components/common/Button";
-import { Segmented } from "@/components/common/Input";
 import { Tabs } from "@/components/common/Tabs";
 import { cn } from "@/lib/cn";
 import { Words } from "./Question";
@@ -68,7 +67,6 @@ const ICONS: Record<string, React.ReactNode> = {
   workbook: <NotebookPen className="size-5" aria-hidden />,
   slides: <Presentation className="size-5" aria-hidden />,
   "cheat-sheet": <ClipboardList className="size-5" aria-hidden />,
-  flashcards: <Layers className="size-5" aria-hidden />,
   "practice-data": <Database className="size-5" aria-hidden />,
 };
 
@@ -113,15 +111,15 @@ export function CourseResources({ course, study }: { course: Course; study: Stud
   );
 }
 
-type Tab = "learn" | "terms" | "summary";
+type Tab = "learn" | "terms" | "cards" | "summary";
 
-/** Under the lesson: what the course teaches, key terms (as a list or flashcards) and a one-page summary. */
+/** Under the lesson: what the course teaches, key terms, the same terms as flashcards, and a one-page summary. */
 export function CourseAids({ course, study, told }: { course: Course; study: StudyView | null; /** The page already lists what it teaches: only the key terms and the summary. */ told?: boolean }) {
   const [chosen, setTab] = useState<Tab>("learn");
   const lessons = lessonsOf(course);
   const items: { value: Tab; label: string }[] = [
     ...(told ? [] : [{ value: "learn" as const, label: "Overview" }]),
-    ...(study?.terms.length ? [{ value: "terms" as const, label: "Key terms" }] : []),
+    ...(study?.terms.length ? [{ value: "terms" as const, label: "Key terms" }, { value: "cards" as const, label: "Flashcards" }] : []),
     ...(study?.sheet.length ? [{ value: "summary" as const, label: "Summary" }] : []),
   ];
   if (!items.length) return null;
@@ -151,6 +149,7 @@ export function CourseAids({ course, study, told }: { course: Course; study: Stu
         </ul>
       )}
       {tab === "terms" && study && <Terms terms={study.terms} />}
+      {tab === "cards" && study && <Flashcards terms={study.terms} />}
       {tab === "summary" && study && (
         <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {study.sheet.map((s) => (
@@ -174,7 +173,24 @@ export function CourseAids({ course, study, told }: { course: Course; study: Stu
 }
 
 function Terms({ terms }: { terms: StudyView["terms"] }) {
-  const [cards, setCards] = useState<"list" | "cards">("list");
+  return (
+    <dl className="mt-3 divide-y divide-line">
+      {terms.map(([t, m]) => (
+        <div key={t} className="py-2.5 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] sm:gap-4">
+          <dt className="text-[14px] font-semibold text-ink">
+            <Words>{t}</Words>
+          </dt>
+          <dd className="text-[14px] leading-snug text-ink-2">
+            <Words>{m}</Words>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Every key term as a card that turns over, on the page only: there is no file to print. */
+function Flashcards({ terms }: { terms: StudyView["terms"] }) {
   const [at, setAt] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const go = (by: number) => {
@@ -184,43 +200,25 @@ function Terms({ terms }: { terms: StudyView["terms"] }) {
   const [term, meaning] = terms[at];
   return (
     <div className="mt-3">
-      <Segmented value={cards} onChange={setCards} label="Show key terms as" size="sm" options={[{ value: "list", label: "List" }, { value: "cards", label: "Flashcards" }]} />
-      {cards === "list" ? (
-        <dl className="mt-3 divide-y divide-line">
-          {terms.map(([t, m]) => (
-            <div key={t} className="py-2.5 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] sm:gap-4">
-              <dt className="text-[14px] font-semibold text-ink">
-                <Words>{t}</Words>
-              </dt>
-              <dd className="text-[14px] leading-snug text-ink-2">
-                <Words>{m}</Words>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <div className="mt-3">
-          <button type="button" onClick={() => setFlipped((f) => !f)} aria-live="polite" className={cn("grid min-h-44 w-full place-items-center rounded-[18px] border px-6 py-8 text-center transition-colors", flipped ? "border-brand-300 bg-brand-50" : "border-line bg-bg-soft")}>
-            <span>
-              <span className={cn("block text-ink", flipped ? "text-[16px] leading-relaxed" : "text-[21px] font-bold")}>
-                <Words>{flipped ? meaning : term}</Words>
-              </span>
-              <span className="mt-3 block text-[12.5px] text-ink-3">{flipped ? "Tap for the term" : "Tap for the meaning"}</span>
-            </span>
-          </button>
-          <div className="mt-2.5 flex items-center justify-between">
-            <button type="button" aria-label="Previous card" onClick={() => go(-1)} className="grid size-11 place-items-center rounded-full border border-line text-ink-2 hover:bg-bg-soft">
-              <ChevronLeft className="size-5" aria-hidden />
-            </button>
-            <span className="text-[13px] tabular-nums text-ink-3">
-              {at + 1} of {terms.length}
-            </span>
-            <button type="button" aria-label="Next card" onClick={() => go(1)} className="grid size-11 place-items-center rounded-full border border-line text-ink-2 hover:bg-bg-soft">
-              <ChevronRight className="size-5" aria-hidden />
-            </button>
-          </div>
-        </div>
-      )}
+      <button type="button" onClick={() => setFlipped((f) => !f)} aria-live="polite" className={cn("grid min-h-44 w-full place-items-center rounded-[18px] border px-6 py-8 text-center transition-colors", flipped ? "border-brand-300 bg-brand-50" : "border-line bg-bg-soft")}>
+        <span>
+          <span className={cn("block text-ink", flipped ? "text-[16px] leading-relaxed" : "text-[21px] font-bold")}>
+            <Words>{flipped ? meaning : term}</Words>
+          </span>
+          <span className="mt-3 block text-[12.5px] text-ink-3">{flipped ? "Tap for the term" : "Tap for the meaning"}</span>
+        </span>
+      </button>
+      <div className="mt-2.5 flex items-center justify-between">
+        <button type="button" aria-label="Previous card" onClick={() => go(-1)} className="grid size-11 place-items-center rounded-full border border-line text-ink-2 hover:bg-bg-soft">
+          <ChevronLeft className="size-5" aria-hidden />
+        </button>
+        <span className="text-[13px] tabular-nums text-ink-3">
+          {at + 1} of {terms.length}
+        </span>
+        <button type="button" aria-label="Next card" onClick={() => go(1)} className="grid size-11 place-items-center rounded-full border border-line text-ink-2 hover:bg-bg-soft">
+          <ChevronRight className="size-5" aria-hidden />
+        </button>
+      </div>
     </div>
   );
 }

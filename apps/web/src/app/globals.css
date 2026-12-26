@@ -458,7 +458,7 @@
   }
   @media (hover: hover) {
     .wj-card-premium:hover {
-      background: linear-gradient(var(--wj-surface), var(--wj-surface)) padding-box, linear-gradient(135deg, #b9a5fc 0%, #818cf8 50%, #93c5fd 100%) border-box;
+      background: linear-gradient(var(--wj-surface), var(--wj-surface)) padding-box, linear-gradient(135deg, var(--wj-edge-1, #b9a5fc) 0%, var(--wj-edge-2, #818cf8) 50%, var(--wj-edge-3, #93c5fd) 100%) border-box;
       box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05), 0 18px 40px -14px rgba(91, 33, 182, 0.28);
       transform: translateY(-3px);
     }
@@ -976,7 +976,7 @@ html[data-splash] body {
   height: 220px;
   margin: -131px 0 0 -110px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgb(124 92 255 / 0.28), rgb(124 92 255 / 0) 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--wj-mark-2, #7c5cff) 28%, transparent), transparent 70%);
   animation: wj-splash-glow 1.3s ease-out both;
 }
 @keyframes wj-splash-mark {
@@ -1139,7 +1139,7 @@ html[data-ui="3"],
 }
 /* The page: a faint tint, with a soft wash of the two colours behind its top (it scrolls away with the page). */
 [data-ui="3"] [data-app-shell] {
-  background-image: radial-gradient(60rem 24rem at 0% -8rem, rgba(109, 59, 255, 0.16), transparent 70%), radial-gradient(48rem 22rem at 100% -9rem, rgba(225, 29, 116, 0.12), transparent 70%);
+  background-image: radial-gradient(60rem 24rem at 0% -8rem, color-mix(in srgb, var(--wj-brand-500) 16%, transparent), transparent 70%), radial-gradient(48rem 22rem at 100% -9rem, color-mix(in srgb, var(--wj-pink-500) 12%, transparent), transparent 70%);
   background-repeat: no-repeat;
 }
 /* Headings sit a little tighter. */
@@ -1377,4 +1377,12 @@ html[data-ui="3"],
   background: rgba(21, 18, 46, 0.42);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+}
+
+/* Wide screens: every page starts beside the menu, never adrift towards the right (owner, 2026-12-25: "avoid putting
+   content deep into the right"). A page still sets its own width (mx-auto max-w-…); from 1024px it's held to the left. */
+@media (min-width: 1024px) {
+  [data-app-shell] main > .mx-auto {
+    margin-inline: 0;
+  }
 }

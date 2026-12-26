@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { eraseAccount } from "@/server/privacy/subjectRights";
+import { sendDeletedEmail } from "@/server/privacy/deletedEmail";
 import { erasePreview } from "@/server/privacy/erasePreview";
 import { ERASE_PHRASE } from "@/content/privacy";
 
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
   if (!Body.safeParse(await req.json().catch(() => null)).success) return NextResponse.json({ error: `Type ${ERASE_PHRASE} to confirm.` }, { status: 400 });
   const result = await eraseAccount(session);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  const to = session.email;
+  if (to) after(() => sendDeletedEmail(to));
   const res = NextResponse.json({ erased: true });
   // The session belongs to an identity that no longer exists: clear every auth cookie on the way out.
   for (const c of req.headers.get("cookie")?.split(";") ?? []) {

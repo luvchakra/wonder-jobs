@@ -1,35 +1,49 @@
 import Image from "next/image";
 import Link from "next/link";
+import { brandFile, brandName, builtInLogo } from "@/domain/platform/brand";
+import { currentBrand } from "@/lib/brand/current";
 import { cn } from "@/lib/cn";
 
 /**
- * The WonderWorks brand assets (`public/brand/`, built by `scripts/brand-svg.py` from the identity sheet
- * `docs/brand/wonderstar-identity.png`). The wordmark's Deep Navy disappears on the product's dark
- * surfaces, so pass `tone="dark"` on anything sitting on ink/night backgrounds for the white-on-dark version.
+ * The product's logo: the one uploaded in Admin → Settings → Branding, else the built-in artwork (`public/brand/`,
+ * built by `scripts/brand-svg.py` from the identity sheet `docs/brand/wonderstar-identity.png`). The built-in artwork
+ * has the built-in name drawn in it, so under another name with no logo of its own, the mark and the name in type stand
+ * in. The wordmark's Deep Navy disappears on the product's dark surfaces, so pass `tone="dark"` on anything sitting on
+ * ink/night backgrounds for the white-on-dark version.
  */
 export type BrandTone = "light" | "dark";
 
 const MARK = { src: "/brand/wonderstar-mark.svg", width: 120, height: 100 };
 const LOGO: Record<BrandTone, string> = { light: "/brand/wonderstar-logo.svg", dark: "/brand/wonderstar-logo-white.svg" };
 const LOGO_SIZE = { width: 731, height: 100 };
-const LOCKUP: Record<BrandTone, string> = { light: "/brand/wonderstar-stacked.svg", dark: "/brand/wonderstar-stacked-white.svg" };
-const LOCKUP_SIZE = { width: 607, height: 290 };
 
 /** The mark on its own, sized by height. Decorative by default — give the wrapper the label. */
 export function WonderMark({ className, size = 28, alt = "" }: { className?: string; size?: number; alt?: string }) {
+  const { icon } = currentBrand();
+  const mark = icon ? { src: brandFile("icon", icon.v), width: icon.w, height: icon.h } : MARK;
   // shrink-0: this image is a flex item wherever it's used (TopBar's mobile header, sidebar rails). Without
   // it, a tight flex row (e.g. the mobile topbar competing with the search bar's `w-full`) applies the
   // default flex-shrink:1 to the <img> itself and squashes it well past its aspect-ratio-scaled width —
   // that's what made the mark look cut off and compressed.
-  return <Image src={MARK.src} alt={alt} aria-hidden={alt ? undefined : true} width={MARK.width} height={MARK.height} style={{ height: size, width: "auto" }} className={cn("select-none shrink-0", className)} priority unoptimized />;
+  return <Image src={mark.src} alt={alt} aria-hidden={alt ? undefined : true} width={mark.width} height={mark.height} style={{ height: size, width: "auto" }} className={cn("select-none shrink-0", className)} priority unoptimized />;
 }
 
 /** Mark + wordmark. `compact` drops the wordmark (collapsed sidebar, small screens). */
 export function WonderLogo({ href = "/", className, compact = false, size = 28, tone = "light" }: { href?: string | null; className?: string; compact?: boolean; size?: number; tone?: BrandTone }) {
+  const brand = currentBrand();
+  const own = tone === "dark" ? brand.logoDark : brand.logo;
+  const art = own ? { src: brandFile(tone === "dark" ? "logo-dark" : "logo", own.v), width: own.w, height: own.h } : builtInLogo(brand) ? { src: LOGO[tone], ...LOGO_SIZE } : null;
   const content = compact ? (
     <WonderMark size={size} />
+  ) : art ? (
+    <Image src={art.src} alt="WonderWorks" width={art.width} height={art.height} style={{ height: size, width: "auto", ...(own && { maxWidth: "100%", objectFit: "contain" }) }} className="select-none shrink-0" priority unoptimized />
   ) : (
-    <Image src={LOGO[tone]} alt="WonderWorks" width={LOGO_SIZE.width} height={LOGO_SIZE.height} style={{ height: size, width: "auto" }} className="select-none shrink-0" priority unoptimized />
+    <span className="inline-flex min-w-0 items-center gap-2" role="img" aria-label="WonderWorks">
+      <WonderMark size={size} />
+      <span className={cn("truncate font-semibold tracking-tight", tone === "dark" ? "text-white" : "text-deep-navy")} style={{ fontSize: Math.round(size * 0.78), lineHeight: `${size}px` }}>
+        {brandName(brand)}
+      </span>
+    </span>
   );
   if (!href) return <span className={cn("inline-flex items-center shrink-0", className)}>{content}</span>;
   return (
@@ -37,9 +51,4 @@ export function WonderLogo({ href = "/", className, compact = false, size = 28, 
       {content}
     </Link>
   );
-}
-
-/** Stacked logo with the "Discover opportunities. Unlock possibilities." tagline — for hero and brand moments, not navigation. */
-export function WonderLockup({ className, size = 96, tone = "light" }: { className?: string; size?: number; tone?: BrandTone }) {
-  return <Image src={LOCKUP[tone]} alt="WonderWorks" width={LOCKUP_SIZE.width} height={LOCKUP_SIZE.height} style={{ height: size, width: "auto" }} className={cn("select-none shrink-0", className)} priority unoptimized />;
 }

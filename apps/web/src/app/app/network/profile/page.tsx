@@ -17,8 +17,9 @@ import { toast } from "@/components/feedback/Toast";
 import { StatusChips } from "@/components/network/parts";
 
 /**
- * Your network profile (owner, 2026-11-20): off until you turn it on, built from your Career Profile, with a choice for
- * each part of who sees it. People on the network see a change only when you press Update.
+ * Your network profile (owner, 2026-11-20): built from your Career Profile, with a choice for each part of who sees it.
+ * Everyone starts on the network with their basics (owner, 2026-12-26), which follow the Career Profile; pressing Update
+ * adds the rest, and from then on people see a change only when you press it.
  */
 export default function NetworkProfilePage() {
   const dna = useCareerStore((s) => s.dna);
@@ -52,6 +53,8 @@ export default function NetworkProfilePage() {
 
   const base = useMemo(() => networkProfileFrom(dna), [dna]);
   const on = !!saved;
+  // What there is to add to the basics WonderWorks started them with.
+  const more = [base.about && "About", base.experience.length && "experience", base.education.length && "education"].filter(Boolean) as string[];
 
   const save = async () => {
     setBusy(true);
@@ -103,6 +106,11 @@ export default function NetworkProfilePage() {
           </Link>
           . Change them there, then press {on ? "Update" : "Join"}. Your email and phone are never shown.
         </p>
+        {saved?.auto && (
+          <p className="mt-2 text-[12px] text-ink-3">
+            On your profile now: your name, photo, headline, place and skills.{more.length > 0 && ` Press Update to add your ${more.join(", ").replace(/, ([^,]*)$/, " and $1")}, shown as you choose below.`}
+          </p>
+        )}
         {on && (
           <p className="mt-2 text-[12px] text-ink-3">
             On the network · updated {relativeTime(saved.updatedAt)} ·{" "}

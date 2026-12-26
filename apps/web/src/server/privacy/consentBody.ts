@@ -8,6 +8,11 @@ import { PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 const Current = z.object({ noticeVersion: z.literal(PRIVACY_NOTICE_VERSION), accept: z.literal(true), age: z.enum(["adult", "guardian"]) }).strict();
 const Older = z.object({ noticeVersion: z.literal(PRIVACY_NOTICE_VERSION), accept: z.literal(true), adult: z.literal(true) }).strict();
 
+const Seen = z.object({ noticeVersion: z.literal(PRIVACY_NOTICE_VERSION), seen: z.literal(true) }).strict();
+
+/** Closing the card that says what the notice changed: they were told, nothing is agreed. */
+export const isSeenBody = (raw: unknown) => Seen.safeParse(raw).success;
+
 export type AgeBand = "adult" | "guardian";
 
 export function parseConsentBody(raw: unknown): AgeBand | null {

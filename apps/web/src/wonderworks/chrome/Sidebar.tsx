@@ -1,4 +1,5 @@
 "use client";
+import { branded } from "@/lib/brand/current";
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -6,11 +7,12 @@ import { cn } from "@/lib/cn";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { useMediaQuery } from "@/lib/motion";
 import { WonderLogo } from "@/components/brand/WonderLogo";
-import { TINTS } from "@/wonderworks/brand/tiles";
+import { FEATURE_TINTS, TINTS, type FeatureTint } from "@/wonderworks/brand/tiles";
 import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
 import { useModuleNav } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { TopBar } from "./TopBar";
+import { FeedbackLink } from "./FeedbackLink";
 import { NotificationBell } from "./NotificationBell";
 
 const never = () => () => {};
@@ -59,26 +61,31 @@ function ModuleList() {
   );
 }
 
-function NavLink({ item, pathname, collapsed, shortcut }: { item: NavItem; pathname: string; collapsed: boolean; /** The keys that open it from anywhere, shown at the row's end. */ shortcut?: string }) {
+function NavLink({ item, pathname, collapsed, tint, shortcut }: { item: NavItem; pathname: string; collapsed: boolean; /** A shared feature's own colour; a module's places have none. */ tint?: FeatureTint; /** The keys that open it from anywhere, shown at the row's end. */ shortcut?: string }) {
   const active = isActivePath(pathname, item);
   const Icon = item.icon;
+  const colour = tint && FEATURE_TINTS[tint];
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? branded(item.label) : undefined}
       className={cn(
         "group flex items-center gap-3 rounded-[12px] px-3 font-medium transition-colors duration-200",
         collapsed ? "h-11 text-[14px]" : "h-[clamp(28px,4.3dvh,36px)] text-[14px]",
-        active ? "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100" : "text-ink-2 hover:bg-bg-soft hover:text-ink",
+        colour
+          ? cn("mb-1 border", active ? colour.active : cn("text-ink", colour.rest))
+          : active
+            ? "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100"
+            : "text-ink-2 hover:bg-bg-soft hover:text-ink",
         collapsed && "justify-center px-0",
       )}
     >
-      <Icon className={cn("size-[18px] shrink-0 transition-colors duration-200", active ? "text-brand-600" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
+      <Icon className={cn("size-[18px] shrink-0 transition-colors duration-200", colour ? colour.icon : active ? "text-brand-600" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
       {!collapsed && <span className="truncate">{item.label}</span>}
       {!collapsed && shortcut && (
-        <kbd aria-hidden className={cn("ml-auto shrink-0 font-sans text-[11.5px] font-medium", active ? "text-brand-600" : "text-ink-3")}>
+        <kbd aria-hidden className={cn("ml-auto shrink-0 font-sans text-[11.5px] font-medium", active ? "text-current" : "text-ink-2")}>
           {shortcut}
         </kbd>
       )}
@@ -89,8 +96,7 @@ function NavLink({ item, pathname, collapsed, shortcut }: { item: NavItem; pathn
 /**
  * Network leads the sidebar, set apart from the module's places (owner, 2026-12-06: "put the network above Find menu and
  * show it little differently to show that it's a social network kind of a feature"): its rings (NetworkMark) on a round white
- * tile, like a person's avatar, on a softly tinted card. The tint is the Look's own token, so it follows
- * the first, second and third UI. Communities are part of it, on its own page, not a second entry here (owner, 2026-12-24:
+ * tile, like a person's avatar, on a card in its own tint (FEATURE_TINTS), the same in every Look. Communities are part of it, on its own page, not a second entry here (owner, 2026-12-24:
  * "network and communities are actually the same feature"). The bottom bar (MobileNav) keeps its own order.
  */
 function NetworkLink({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
@@ -100,12 +106,12 @@ function NetworkLink({ item, pathname, collapsed }: { item: NavItem; pathname: s
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? branded(item.label) : undefined}
       data-network-link
       className={cn(
         "group flex items-center gap-2.5 rounded-[14px] border transition-colors duration-200",
         collapsed ? "size-11 justify-center self-center rounded-full border-transparent" : "h-[clamp(44px,6.5dvh,48px)] px-2.5",
-        !collapsed && (active ? "border-brand-200 bg-brand-50 text-brand-700" : "border-brand-100 bg-brand-50/60 text-ink hover:border-brand-200 hover:bg-brand-50"),
+        !collapsed && (active ? FEATURE_TINTS.network.active : cn("text-ink", FEATURE_TINTS.network.rest)),
       )}
     >
       <span className={cn("grid shrink-0 place-items-center rounded-full border border-brand-200 bg-surface shadow-sm", collapsed ? "size-10" : "size-8", active && "ring-2 ring-brand-200 ring-offset-1 ring-offset-surface")}>
@@ -114,30 +120,31 @@ function NetworkLink({ item, pathname, collapsed }: { item: NavItem; pathname: s
       {!collapsed && (
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-[14px] font-semibold">{item.label}</span>
-          <span className={cn("block truncate text-[12px]", active ? "text-brand-600" : "text-ink-3")}>People, communities</span>
+          <span className={cn("block truncate text-[12px]", active ? "text-current" : "text-ink-2")}>People, communities</span>
         </span>
       )}
     </Link>
   );
 }
 
-/** Skill Up and Portfolio, side by side just below Network: one short row for both, or two icons on a tablet. */
-function CoreLink({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
+/** Skill Up and Portfolio, side by side just below Network, each in its own tint: one short row for both, or two icons on a tablet. */
+function CoreLink({ item, tint, pathname, collapsed }: { item: NavItem; tint: FeatureTint; pathname: string; collapsed: boolean }) {
   const active = isActivePath(pathname, item);
   const Icon = item.icon;
+  const colour = FEATURE_TINTS[tint];
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? branded(item.label) : undefined}
       className={cn(
         "group flex items-center justify-center rounded-[12px] border transition-colors duration-200",
         collapsed ? "size-11 self-center" : "h-[clamp(32px,4.7dvh,36px)] min-w-0 flex-1 gap-1.5 px-1 text-[13px] font-semibold",
-        active ? "border-brand-200 bg-brand-50 text-brand-700" : cn("text-ink-2 hover:border-brand-200 hover:bg-brand-50/60 hover:text-ink", collapsed ? "border-transparent" : "border-line"),
+        active ? colour.active : cn("text-ink", colour.rest),
       )}
     >
-      <Icon className={cn("shrink-0", collapsed ? "size-5" : "size-4", active ? "text-brand-600" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
+      <Icon className={cn("shrink-0", collapsed ? "size-5" : "size-4", colour.icon)} aria-hidden />
       {!collapsed && <span className="max-w-full truncate">{item.label}</span>}
     </Link>
   );
@@ -173,17 +180,18 @@ export function Sidebar() {
             {network && <NetworkLink item={onPortfolio ? { ...network, match: () => false } : network} pathname={pathname} collapsed={collapsed} />}
             <div className={cn("flex", collapsed ? "flex-col gap-1" : "gap-1.5")}>
               {[...(skillUp ? [skillUp] : []), PORTFOLIO_TAB].map((item) => (
-                <CoreLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+                <CoreLink key={item.href} item={item} tint={item === PORTFOLIO_TAB ? "portfolio" : "skillUp"} pathname={pathname} collapsed={collapsed} />
               ))}
             </div>
           </div>
         )}
-        <NavLink item={ASK_TAB} pathname={pathname} collapsed={collapsed} shortcut={shortcut} />
+        <NavLink item={ASK_TAB} tint="ask" pathname={pathname} collapsed={collapsed} shortcut={shortcut} />
         {nav.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
         ))}
       </nav>
       {!collapsed && <ModuleList />}
+      {collapsed && <FeedbackLink as="icon" />}
       {/* From 1024px the avatar and name sit at the sidebar's foot; there's no top bar. */}
       <TopBar place="side" />
     </aside>

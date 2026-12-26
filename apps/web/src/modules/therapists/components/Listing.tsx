@@ -60,7 +60,7 @@ export const TherapistCard = memo(function TherapistCard({ item: l, onOpen }: { 
         </>
       }
       title={
-        <Link href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
+        <Link data-as-written="" href={listingHref(l.id)} onClick={() => onOpen(l.id)} className={CARD_TARGET}>
           {l.title}
         </Link>
       }

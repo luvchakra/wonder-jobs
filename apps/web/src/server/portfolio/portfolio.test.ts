@@ -16,6 +16,7 @@ import { actOnConnection, blockMember, requestConnection, saveMyProfile } from "
 import { publishPost } from "@/server/network/social";
 import { listingPreview } from "@/server/network/preview";
 import { addPicture, erasePortfolio, exportPortfolio, myPicture, myPortfolio, portfolioOf, portfoliosOf, portfolioPicture, PORTFOLIO, publishPortfolio, saveDraft, unpublishPortfolio, viewPortfolio } from "./portfolio";
+import { previewAround } from "./around";
 
 let n = 0;
 let asha: Session, ravi: Session, meera: Session;
@@ -56,7 +57,7 @@ describe("publishing", () => {
     const hash = await previewOf(asha);
     await expect(publishPortfolio(asha, hash)).rejects.toMatchObject({ status: 409 });
     await career(asha, "Asha R. Rao");
-    await expect(publishPortfolio(asha, hash, true)).rejects.toThrow(/changed since this preview/);
+    await expect(publishPortfolio(asha, hash, true)).rejects.toThrow(/changed since this page/);
     expect((await viewPortfolio("asha-rao", null)).state).toBe("none");
   });
 
@@ -112,6 +113,13 @@ describe("who sees it", () => {
     expect(await ids(ravi)).not.toContain("education");
     await actOnConnection(asha, c.connectionId!, "accept");
     expect(await ids(ravi)).toContain("education");
+    // Their conversation is offered to the connection alone.
+    expect(await viewPortfolio("asha-rao", ravi)).toHaveProperty("messages", `/app/network/messages/${c.connectionId}`);
+    for (const v of [null, meera, asha]) expect(await viewPortfolio("asha-rao", v)).not.toHaveProperty("messages");
+    // The owner's preview leads to the same network profile, and to none for strangers once they can't find it.
+    expect((await previewAround(asha)).networkId).toEqual({ others: pub.networkId, connections: pub.networkId });
+    await net(asha, "Asha Rao", "connections");
+    expect((await previewAround(asha)).networkId).toEqual({ connections: pub.networkId });
 
     await publish(asha, { openTo: "connections" });
     expect(await viewPortfolio("asha-rao", null)).toEqual({ state: "closed", openTo: "connections" });
@@ -180,13 +188,14 @@ describe("who sees it", () => {
 });
 
 describe("completed courses", () => {
-  it("lists only courses watched to the end, and none for someone who hasn't started", async () => {
+  it("shows only courses watched to the end, and none for someone who hasn't started", async () => {
     expect((await myPortfolio(asha)).sources.items.courses).toEqual([]);
     const course = (await coursesOpenToAll())!.find((c) => lessonsOf(c).length > 1)!;
     const keys = lessonsOf(course).map((l) => lessonKey(course, l));
     const watch = (k: string[]) => writeClientState(asha.tenantId, "wj.career", 1, { dna: { ...EMPTY_DNA, name: "Asha Rao" }, courseLessonsWatched: k } as never);
     await watch(keys.slice(1));
-    expect((await myPortfolio(asha)).sources.items.courses).toEqual([]);
+    // One part way through is only suggested: off until the member turns it on, and not said to be finished.
+    expect((await myPortfolio(asha)).sources.items.courses).toMatchObject([{ title: course.title, auto: false, sub: "Learning now on WonderWorks Skill Up" }]);
     await watch(keys);
     expect((await myPortfolio(asha)).sources.items.courses).toMatchObject([{ title: course.title, auto: true }]);
   });

@@ -26,9 +26,10 @@ beforeEach(() => {
 });
 
 describe("communities beside Find and courses", () => {
-  it("shows nothing to someone who isn't on the network", async () => {
+  it("shows nothing to someone who left the network", async () => {
     await join(asha, "Asha Rao");
     await C.createCommunity(asha, { name: "Quantum learners" }, true);
+    await N.leaveNetwork(kunal);
     expect(await relatedTo(kunal, { topics: ["quantum"] })).toEqual({ onNetwork: false, communities: [], discussions: [] });
   });
 

@@ -180,7 +180,7 @@ function saveFile(file: File) {
  * per network in its own format — WhatsApp and Instagram get the image (with the message or a copied caption), Facebook
  * and X the link (their preview card is the listing's image), then email, copy link and the phone's own sheet.
  */
-function ShareSheet({ title, description, build, onShared, onClose }: { title: string; description?: string; build: ShareBuilder; onShared?: (via: string) => void; onClose: () => void }) {
+export function ShareSheet({ title, description, build, onShared, onClose }: { title: string; description?: string; build: ShareBuilder; onShared?: (via: string) => void; onClose: () => void }) {
   const [{ page, image, title: postTitle }] = useState(() => build(window.location.origin, null));
   // The message is summarised before anything is shared: the buttons wait for it (7 s at most).
   const { summary, loading } = useSummary(page);
@@ -231,7 +231,7 @@ function ShareSheet({ title, description, build, onShared, onClose }: { title: s
       <div className="flex flex-col gap-4">
         {image && shown && (
           <div className="flex justify-center">
-            <div className={cn("relative aspect-[9/16] h-[min(52dvh,560px)] overflow-hidden rounded-[18px] bg-[#312E81] shadow-lg", state === "loading" && "animate-pulse")}>
+            <div className={cn("relative aspect-[9/16] h-[min(52dvh,560px)] overflow-hidden rounded-[18px] bg-[var(--wj-night-2,#312E81)] shadow-lg", state === "loading" && "animate-pulse")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a generated image from our own route; next/image adds nothing here */}
               <img src={image} alt="The image that will be shared" className="size-full object-cover" onError={() => setShown(false)} />
             </div>

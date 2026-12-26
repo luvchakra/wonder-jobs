@@ -144,7 +144,7 @@ function Page({ l }: { l: EventListing }) {
         {host && (
           <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[13px] text-ink-2">
             <span>
-              Hosted by <span className="font-medium text-ink">{host.name}</span>
+              Hosted by <span data-as-written="" className="font-medium text-ink">{host.name}</span>
             </span>
             <NetworkLink id={host.id} />
           </p>

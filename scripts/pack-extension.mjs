@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "extension");
-// `--store`: the Chrome Web Store package — the same files, minus the localhost entries only a developer needs.
+// `--store`: the Chrome Web Store package: the same files, minus the localhost entries only a developer needs.
 const store = process.argv.includes("--store");
 const manifestVersion = JSON.parse(readFileSync(join(source, "manifest.json"), "utf8")).version;
 const target = store ? join(root, `dist/wonderjobs-helper-${manifestVersion}.zip`) : join(root, "apps/web/public/wonderjobs-extension.zip");
@@ -28,6 +28,9 @@ function forStore(json) {
   for (const cs of m.content_scripts ?? []) cs.matches = keep(cs.matches);
   return Buffer.from(`${JSON.stringify(m, null, 2)}\n`);
 }
+
+/** The store's config: only the live address. */
+const configForStore = (js) => Buffer.from(js.replace(/, "http:\/\/localhost:\d+"/, ""));
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -66,7 +69,9 @@ const files = walk(source)
   .map((full) => ({ name: relative(source, full).split("\\").join("/"), data: readFileSync(full) }))
   .filter((f) => !(store && f.name === "README.md"))
   .map((f) => (store && f.name === "manifest.json" ? { ...f, data: forStore(f.data.toString("utf8")) } : f))
+  .map((f) => (store && f.name === "config.js" ? { ...f, data: configForStore(f.data.toString("utf8")) } : f))
   .sort((a, b) => a.name.localeCompare(b.name));
+if (store) for (const f of files) if (/\.(js|json|html)$/.test(f.name) && /localhost:/.test(f.data.toString("utf8"))) throw new Error(`${f.name} still names localhost`);
 
 const local = [];
 const central = [];

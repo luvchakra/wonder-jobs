@@ -33,7 +33,7 @@ export interface GatewaySourceRow {
   awaitsDelivery?: boolean;
   crawl: { pagesPerRun: number; progress: string | null; lastRead: number | null; lastFailed: number | null } | null;
 }
-export interface GatewayRunRow { at: string; sourceId: string; source: string; trigger: string; ok: boolean; discovered?: number; valid?: number; kept?: number; ms?: number; read?: number; failed?: number; code?: string }
+export interface GatewayRunRow { at: string; sourceId: string; source: string; trigger: string; ok: boolean; discovered?: number; valid?: number; kept?: number; ms?: number; read?: number; failed?: number; code?: string; /** What went wrong, as the gateway said it. */ detail?: string }
 export interface GatewayOverview {
   configured: boolean;
   sources: GatewaySourceRow[];
