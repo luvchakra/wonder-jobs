@@ -3,6 +3,7 @@ import { requireSession } from "@/server/auth";
 import { isErased } from "@/server/privacy/records";
 import { rateLimit } from "@/server/rateLimit";
 import { keepServerInbox } from "@/server/notifications/inbox";
+import { followCareer } from "@/server/network/network";
 import { isStateStoreName, MAX_BATCH_BYTES, MAX_STATE_BYTES, stateStore, type StateStoreName } from "@/server/state";
 import { routeFailed } from "@/server/platform/crash";
 
@@ -57,9 +58,12 @@ export async function PUT(req: Request) {
     if (docs["wj.career"] !== undefined) docs["wj.career"] = await keepServerInbox(tenantId, docs["wj.career"]);
     if (body.versions && typeof body.versions === "object") {
       const versions = Object.fromEntries(Object.keys(docs).map((n) => [n, Number.isInteger(body.versions![n]) ? (body.versions![n] as number) : -1]));
-      return NextResponse.json(await stateStore.putChecked(tenantId, docs, versions));
+      const out = await stateStore.putChecked(tenantId, docs, versions);
+      if (docs["wj.career"] !== undefined && !out.conflicts["wj.career"]) await followCareer(session, docs["wj.career"]);
+      return NextResponse.json(out);
     }
     const saved = await stateStore.putMany(tenantId, docs);
+    if (docs["wj.career"] !== undefined) await followCareer(session, docs["wj.career"]);
     return NextResponse.json({ saved });
   } catch (e) {
     routeFailed("state save failed", e);

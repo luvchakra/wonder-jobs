@@ -3,6 +3,7 @@ import { requireSession } from "@/server/auth";
 import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { ensureMember } from "@/server/network/network";
 import { suspensionOf } from "@/server/suspensions";
 import { consentHistory, isErased, recordConsent } from "@/server/privacy/records";
 import { parseConsentBody } from "@/server/privacy/consentBody";
@@ -46,6 +47,8 @@ export async function POST(req: Request) {
     if (age === "guardian") await recordConsent(session.tenantId, { purpose: "guardian_consent", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
     const rec = await recordConsent(session.tenantId, { purpose: "privacy_notice", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
     await recordServerAudit(session.tenantId, { actionId: `notice:${PRIVACY_NOTICE_VERSION}`, actionType: "privacy_notice", event: "accepted" });
+    // The notice says every member is on the Network with their basics; if this fails, opening Network does it.
+    await ensureMember(session).catch((e) => routeFailed("network default profile failed", e));
     return NextResponse.json({ current: true, latest: rec });
   } catch (e) {
     routeFailed("privacy consent write failed", e);

@@ -52,8 +52,8 @@ test.describe("My portfolio", () => {
       await expect(page.getByText("Career Profile updated")).toBeVisible();
       await page.goto("/app/network/profile");
     } else await openApp(page, "/app/network/profile");
-    await page.getByRole("button", { name: "Join the network" }).click();
-    await expect(page.getByText("You're on the network")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Update my network profile" }).click();
+    await expect(page.getByText("Your network profile is updated")).toBeVisible({ timeout: 30_000 });
     return { ctx, page };
   }
 

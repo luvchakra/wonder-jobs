@@ -168,9 +168,9 @@ export function PostSheet({ attach, community, onClose }: { /** The community it
         <p className="py-6 text-center text-[13px] text-ink-3">Loading…</p>
       ) : !joined ? (
         <div className="flex flex-col items-start gap-3 py-2">
-          <p className="text-[14px] text-ink-2">Posts go to the people you&apos;re connected with on WonderWorks. Join the network first: your network profile comes from your Career Profile, and you choose what it shows.</p>
+          <p className="text-[14px] text-ink-2">You left the network. Join again to post to the people you&apos;re connected with.</p>
           <Button href="/app/network/profile" onClick={onClose}>
-            Set up my network profile
+            Join again
           </Button>
         </div>
       ) : (

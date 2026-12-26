@@ -5,10 +5,10 @@ import { ERASE_PHRASE } from "../src/content/privacy";
 import { openApp } from "./fixtures/sample";
 
 /**
- * WonderWorks Network (WJ-811, WJ-812), two people each in their own browser with their own account: both join
- * from My network profile, one asks the other to connect with a note, the other sees the note and accepts, each
+ * WonderWorks Network (WJ-811, WJ-812), two people each in their own browser with their own account: both are
+ * on the network from the start and add to their profile, one asks the other to connect with a note, the other sees the note and accepts, each
  * then lists the other as a connection, and a message one sends shows in the other's Messages. A third account
- * that never joined can't open either of them or their conversation. Last, one of them deletes their account and
+ * that left can't open either of them or their conversation. Last, one of them deletes their account and
  * is gone from the other's network, conversation included.
  *
  * Two ways to run, as hiring.spec.ts:
@@ -85,15 +85,12 @@ async function deleteThroughDialog(p: Person, expectGone: RegExp[], sent = false
   await page.waitForURL(/\/\?account=deleted$/, { timeout: 30_000 });
 }
 
-/** Joins from My network profile and returns the member's network id (from "See my profile"). */
+/** Adds to the default profile on My network profile and returns the member's network id (from "See my profile"). */
 async function join(p: Person): Promise<string> {
   const { page } = p;
   await expect(page.getByRole("heading", { name: "My network profile" })).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Join the network" }).click();
-  await expect(page.getByText("You're on the network")).toBeVisible();
-  // Joining lands on My network: the feed, with People, Invitations and Connections as the icons above it.
-  await expect(page.getByRole("button", { name: "People" })).toBeVisible({ timeout: 20_000 });
-  await page.goto("/app/network/profile");
+  await page.getByRole("button", { name: "Update my network profile" }).click();
+  await expect(page.getByText("Your network profile is updated")).toBeVisible();
   const mine = page.getByRole("link", { name: "See my profile" });
   await expect(mine).toBeVisible({ timeout: 20_000 });
   const id = (await mine.getAttribute("href"))!.split("/").pop()!;
@@ -119,12 +116,12 @@ test.describe("Network — two people connect", () => {
     for (const a of accounts) await removeTestAccount(browser, a);
   });
 
-  test("NET-001 someone who hasn't joined is asked to join, and both people join from My network profile", async ({ browser }) => {
+  test("NET-001 both people are on the network without setting anything up, and add to their profile", async ({ browser }) => {
     const asha = (people.asha = await person(browser, "/app/network", "asha", accounts));
-    await expect(asha.page.getByRole("heading", { name: "Join the network" })).toBeVisible({ timeout: 30_000 });
-    await asha.page.getByRole("link", { name: "Set up my network profile" }).click();
+    await expect(asha.page.getByRole("button", { name: "People" })).toBeVisible({ timeout: 30_000 });
+    await asha.page.getByRole("link", { name: "Improve my network profile" }).click();
     await expect(asha.page).toHaveURL(/\/app\/network\/profile/);
-    // What it promises about contact details is on the page before they join.
+    // What it promises about contact details is on the page.
     await expect(asha.page.getByText("Your email and phone are never shown.")).toBeVisible();
     await join(asha);
 
@@ -205,10 +202,16 @@ test.describe("Network — two people connect", () => {
     await expect(kunal.page.locator(`a[href="${conversation}"]`)).toContainText(REPLY, { timeout: 20_000 });
   });
 
-  test("NET-005 an account that never joined can't read either profile or the conversation, and nothing sent to a browser names an account", async ({ browser }) => {
+  test("NET-005 an account that left the network can't read either profile or the conversation, and nothing sent to a browser names an account", async ({ browser }) => {
     const { asha, kunal } = people as Required<typeof people>;
     const visitor = (people.visitor = await person(browser, "/app/network", "visitor", accounts));
-    await expect(visitor.page.getByRole("heading", { name: "Join the network" })).toBeVisible({ timeout: 30_000 });
+    await expect(visitor.page.getByRole("button", { name: "People" })).toBeVisible({ timeout: 30_000 });
+    await visitor.page.goto("/app/network/profile");
+    await visitor.page.getByRole("button", { name: "Leave the network" }).click();
+    await expect(visitor.page.getByText("You've left the network")).toBeVisible();
+    // Leaving lasts: opening Network again doesn't add them back.
+    await visitor.page.goto("/app/network");
+    await expect(visitor.page.getByRole("heading", { name: "You've left the network" })).toBeVisible({ timeout: 30_000 });
     const thread = `/api/network/threads/${conversation.split("/").pop()}`;
     for (const path of [`/api/network/people/${asha.id}`, `/api/network/people/${asha.id}/photo`, "/api/network/people?q=alex", "/api/network/connections", "/api/network/threads", thread, "/api/network/updates"]) {
       const res = await visitor.page.request.get(path);

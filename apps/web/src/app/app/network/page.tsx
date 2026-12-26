@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search, IdCard, Settings2, UserCheck, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { ChevronRight, Plus, Search, IdCard, Settings2, UserCheck, Users, UsersRound, type LucideIcon } from "lucide-react";
 import type { MemberView, NetworkProfile } from "@/domain/network/network";
 import { networkApi, type MyNetwork, type NetUpdate, type Suggested } from "@/services/network/client";
 import { cn } from "@/lib/cn";
@@ -23,8 +23,8 @@ const PostSheet = dynamic(() => import("@/components/network/PostSheet").then((m
 /**
  * My network (owner, 2026-11-20): the middle tab of every module. It opens on the feed (owner, 2026-11-21): what the
  * member's connections post and do, and posts addressed to everyone on the network, with a box to post. People,
- * Invitations, Connections, Messages and My profile are the icons above it. Off until the member sets up their
- * network profile; nothing is searched until they type.
+ * Invitations, Connections, Messages and My profile are the icons above it. Every member is on it by default with
+ * their basics (owner, 2026-12-26), until they leave; nothing is searched until they type.
  */
 type View = "feed" | "people" | "invitations" | "connections";
 const VIEWS: View[] = ["people", "invitations", "connections"];
@@ -134,9 +134,9 @@ function NetworkPage() {
         <PageHeader title="My network" description="Connect with other people on WonderWorks, across every module." className="max-lg:hidden" />
         <EmptyState
           icon={<Users className="size-6" aria-hidden />}
-          title="Join the network"
-          body="Your network profile comes from your Career Profile. You choose who can find you and what each part shows, and you can leave any time. Only people on the network can see each other."
-          action={{ label: "Set up my network profile", href: "/app/network/profile" }}
+          title="You've left the network"
+          body="Nobody can find you or open your profile. Your connections come back if you join again."
+          action={{ label: "Join again", href: "/app/network/profile" }}
         />
       </div>
     );
@@ -177,6 +177,16 @@ function NetworkPage() {
 
       {view === "feed" && (
         <>
+          {me.auto && (
+            <Link href="/app/network/profile" className="mb-3 flex items-center gap-3 rounded-[16px] border border-line bg-surface p-4 hover:bg-surface-2">
+              <IdCard className="size-5 shrink-0 text-brand-600" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-semibold text-ink">Improve my network profile</span>
+                <span className="block text-[12.5px] text-ink-3">You&apos;re on the network with your basic details. Add more, or choose who sees them.</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
+            </Link>
+          )}
           {feed === null ? (
             <PageLoading rows={2} />
           ) : feed.length === 0 ? (

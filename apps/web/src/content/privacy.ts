@@ -4,7 +4,7 @@
  */
 
 /** Bump when the privacy notice changes materially; signed-in candidates are asked to review it again. */
-export const PRIVACY_NOTICE_VERSION = "2026-12-25";
+export const PRIVACY_NOTICE_VERSION = "2026-12-26";
 
 /** The candidate types this exact phrase to delete their account; a stray click or a forged request can't. */
 export const ERASE_PHRASE = "DELETE MY ACCOUNT";
@@ -29,6 +29,7 @@ export interface RetentionRule {
 export const SUSPENDED_EMAIL_DAYS = 365;
 
 export const RETENTION: RetentionRule[] = [
+  { data: "Network profile", period: "Until you leave the network or delete your account", basis: "Legitimate interest — letting members find and connect with each other" },
   { data: "Account, Career Profile, jobs, applications, run history, settings", period: "Until you delete your account", basis: "Contract — providing the service you asked for" },
   { data: "Skill Up activity (lessons you open and finish, time spent, test results, courses you share and shared links you open). Our team sees totals, never who", period: "Until you delete your account; daily activity older than a year goes as you use Skill Up", basis: "Legitimate interest — improving the courses" },
   { data: "Résumé files you upload (PDF or Word, encrypted)", period: "Until you delete the file or your account", basis: "Contract — attaching your own résumé when you apply" },

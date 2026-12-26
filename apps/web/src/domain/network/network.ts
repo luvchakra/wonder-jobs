@@ -2,7 +2,8 @@
  * WonderWorks Network (owner, 2026-11-20): members connect with each other, across every module. This file is the
  * rules, with no storage: what a network profile holds, who sees which part of it, and how two people stand.
  *
- * A network profile is opt-in and built from the member's own Career Profile. Each part is shown to Everyone on the
+ * Every member is on the network by default with their basics (owner, 2026-12-26; `basicProfile`), and may add to it,
+ * hide parts or leave. A network profile is built from the member's own Career Profile. Each part is shown to Everyone on the
  * network, to Connections, or to nobody (its tier). Email and phone are never part of it.
  */
 import type { CareerDNA } from "@/domain/career/types";
@@ -80,6 +81,8 @@ export interface NetworkProfile extends NetworkProfileInput {
   /** The id other members see; the account id never leaves the server. */
   publicId: string;
   updatedAt: string;
+  /** Made by WonderWorks from the member's basics; false once they save it themselves. */
+  auto: boolean;
 }
 
 export const HOW_KNOWN = ["Worked together", "Studied together", "Met at an event", "Shared interest", "Other"] as const;
@@ -134,6 +137,34 @@ export function networkProfileFrom(dna: CareerDNA): Pick<NetworkProfileInput, "n
     experience: (h?.experience ?? []).slice(0, 12).map((e) => ({ title: clip(e.title, 100), org: clip(e.employer, 100), start: clip(e.startDate, 20), end: clip(e.endDate, 20) || undefined, current: !!e.current || undefined, location: clip(e.location, 80) || undefined })),
     education: (h?.education ?? []).slice(0, 8).map((e) => ({ school: clip(e.institution, 120), degree: [clip(e.degree, 80), clip(e.field, 80)].filter(Boolean).join(", ") || undefined, end: clip(e.endDate, 20) || undefined })),
   };
+}
+
+/**
+ * What a member starts with on the network, without being asked (owner, 2026-12-26): name, headline, place and skills
+ * (and their photo, if they have one). About, experience and education wait for the member to add them. The place is
+ * the city part of what they wrote, never a street. Someone under 18 isn't suggested or searchable until they choose.
+ */
+export function basicProfile(dna: CareerDNA | undefined, accountName: string | undefined, minor: boolean): NetworkProfileInput {
+  const p = dna ? networkProfileFrom(dna) : undefined;
+  return {
+    name: p?.name || clip(accountName, 80),
+    headline: p?.headline ?? "",
+    location: cityOf(clip(dna?.history?.contact?.location, 200)),
+    about: "",
+    skills: p?.skills ?? [],
+    experience: [],
+    education: [],
+    tiers: DEFAULT_TIERS,
+    findBy: minor ? "connections" : "everyone",
+    requestsFrom: minor ? "second" : "everyone",
+    statuses: [],
+    shareUpdates: true,
+  };
+}
+
+/** The last three parts of a written address, leaving out any with a number (a street, a flat, a PIN code). */
+function cityOf(place: string): string {
+  return place.split(",").map((x) => x.trim()).filter((x) => x && !/\d/.test(x)).slice(-3).join(", ").slice(0, 80);
 }
 
 const oneOf = <T extends string>(v: unknown, all: readonly T[], dflt: T): T => (all.includes(v as T) ? (v as T) : dflt);

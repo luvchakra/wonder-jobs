@@ -8,7 +8,7 @@ import type { Session } from "../auth";
 import { lessonsOf } from "@/domain/skills/courses";
 import { coursesListedFor } from "../skillup/catalogue";
 import { hiddenFrom } from "../modules/safety";
-import { NETWORK, now, profiles } from "./network";
+import { NETWORK, ensureMember, now } from "./network";
 import { cmembers, communities, photoUrl, threads } from "./communities";
 
 const SHOWN = 3;
@@ -18,7 +18,7 @@ const bannedFrom = (memberships: Membership[], at = now()) => new Set(membership
 
 /** Public communities this person could open, the ones active last first, for a model to pick from (`server/skillup/suggest.ts`); none to someone not on the network. */
 export async function openCommunities(s: Session): Promise<Community[]> {
-  if (!(await profiles().one({ tenant_id: s.tenantId }))) return [];
+  if (!(await ensureMember(s))) return [];
   const [mine, open] = await Promise.all([cmembers().find({ tenant_id: s.tenantId }, { limit: 500 }), communities().find({ visibility: "public" }, { order: "updated_at", desc: true, limit: 60 })]);
   const banned = bannedFrom(mine);
   return open.filter((c) => !banned.has(c.id));
@@ -41,7 +41,7 @@ async function pagesOf(s: Session, slug: string): Promise<string[]> {
 
 export async function relatedTo(s: Session, l: Looking & { course?: string }): Promise<Related> {
   const none: Related = { onNetwork: false, communities: [], discussions: [] };
-  if (!(await profiles().one({ tenant_id: s.tenantId }))) return none;
+  if (!(await ensureMember(s))) return none;
   const pages = l.course ? await pagesOf(s, l.course) : [];
   const [memberships, open, talks, hidden] = await Promise.all([
     cmembers().find({ tenant_id: s.tenantId }, { limit: 500 }),

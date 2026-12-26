@@ -6,6 +6,8 @@ vi.mock("../push/subscriptions", () => ({ notifyTenant: vi.fn(async () => ({ sen
 import type { Session } from "../auth";
 import { resetTablesForTests } from "../db/table";
 import { stateStore } from "../state";
+import { PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { recordConsent, recordPrivacyRequest, resetPrivacyMemory } from "../privacy/records";
 import * as N from "./network";
 import { networkIdFor, networkIdsFor } from "./links";
 import { DEFAULT_TIERS, cleanProfile, mayOpen, pairKey, shortName, type NetworkProfileInput } from "@/domain/network/network";
@@ -23,7 +25,11 @@ const connect = async (a: Session, b: Session, bId: string) => {
   await N.actOnConnection(b, v.connectionId!, "accept");
 };
 
-beforeEach(() => resetTablesForTests());
+beforeEach(async () => {
+  resetTablesForTests();
+  resetPrivacyMemory();
+  for (const s of [asha, kunal, rahul, vik]) for (const d of ["wj.network", "wj.career", "wj.avatar"] as const) await stateStore.remove(s.tenantId, d);
+});
 
 describe("the rules (domain/network)", () => {
   it("shows a short name when the full name isn't for the viewer, and keeps unknown choices at the defaults", () => {
@@ -39,15 +45,62 @@ describe("the rules (domain/network)", () => {
 });
 
 describe("network profiles", () => {
-  it("is opt-in: nobody browses without being on the network, and leaving removes the profile", async () => {
+  it("someone who left can't browse, and leaving removes the profile", async () => {
     const ashaId = await join(asha, "Asha Rao");
-    await expect(N.people(kunal, "asha")).rejects.toThrow(/Turn on your network profile/);
-    await expect(N.viewMember(kunal, ashaId)).rejects.toThrow(/Turn on your network profile/);
+    await N.leaveNetwork(kunal);
+    await expect(N.people(kunal, "asha")).rejects.toThrow(/You left the network/);
+    await expect(N.viewMember(kunal, ashaId)).rejects.toThrow(/You left the network/);
     await join(kunal, "Kunal Chakraborty");
     expect((await N.people(kunal, "asha")).people.map((p) => p.name)).toEqual(["Asha Rao"]);
     await N.leaveNetwork(asha);
     expect((await N.people(kunal, "asha")).people).toEqual([]);
     await expect(N.viewMember(kunal, ashaId)).rejects.toThrow(/isn't on the network/);
+  });
+
+  const career = (more: object = {}) => ({ state: { dna: { name: "Kunal Chakraborty", headline: "IAM lead", preferredLocations: ["Remote"], skills: [{ name: "Okta" }], history: { summary: "My story", contact: { location: "12 MG Road, Bengaluru, India", email: "k@example.com", phone: "99999" }, experience: [{ title: "IAM Lead", employer: "A bank", startDate: "2022", current: true }], education: [{ institution: "IIT" }] }, ...more } } });
+
+  it("everyone is on it by default with their basics only, following the Career Profile until they save their own", async () => {
+    await stateStore.put("u-kunal", "wj.career", career());
+    const ashaId = await join(asha, "Asha Rao");
+    expect((await N.people(kunal, "asha")).people.map((p) => p.id)).toEqual([ashaId]);
+    const mine = (await N.myProfile(kunal))!;
+    expect(mine).toMatchObject({ auto: true, name: "Kunal Chakraborty", headline: "IAM lead", location: "Bengaluru, India", skills: ["Okta"], about: "", experience: [], education: [], findBy: "everyone" });
+    expect(JSON.stringify(await N.profiles().one({ tenant_id: "u-kunal" }))).not.toMatch(/example\.com|99999|MG Road|My story|A bank/);
+    await N.followCareer(kunal, career({ headline: "IAM director" }));
+    expect(await N.myProfile(kunal)).toMatchObject({ publicId: mine.publicId, headline: "IAM director", auto: true });
+    // Their own save adds the rest, isn't announced as a new role, and is never written over.
+    await join(kunal, "Kunal Chakraborty");
+    await N.followCareer(kunal, career({ headline: "Something else" }));
+    expect(await N.myProfile(kunal)).toMatchObject({ publicId: mine.publicId, headline: "IAM lead", auto: false });
+    expect(await N.updates().find({ tenant_id: "u-kunal" })).toEqual([]);
+  });
+
+  it("never adds back someone who left, until they join again", async () => {
+    await N.myProfile(kunal);
+    await N.leaveNetwork(kunal);
+    await N.followCareer(kunal, career());
+    expect(await N.myProfile(kunal)).toBeNull();
+    expect(await N.profiles().one({ tenant_id: "u-kunal" })).toBeUndefined();
+    await join(kunal, "Kunal Chakraborty");
+    expect(await N.myProfile(kunal)).toMatchObject({ auto: false });
+  });
+
+  it("uses the account's name when there is no Career Profile, and shows nobody without a name", async () => {
+    await join(asha, "Asha Rao");
+    await N.myProfile({ ...rahul, name: "Rahul Sen" });
+    await N.myProfile(vik);
+    expect((await N.people(asha, "")).people.map((p) => p.name)).toEqual(["Rahul Sen"]);
+  });
+
+  it("someone under 18 isn't suggested, searchable or openable by strangers until they choose; a deleted account isn't added", async () => {
+    await join(asha, "Asha Rao");
+    await recordConsent("u-rahul", { purpose: "guardian_consent", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
+    const young = (await N.myProfile({ ...rahul, name: "Rahul Sen" }))!;
+    expect(young).toMatchObject({ findBy: "connections", requestsFrom: "second" });
+    expect((await N.people(asha, "rahul")).people).toEqual([]);
+    await expect(N.viewMember(asha, young.publicId)).rejects.toThrow(/isn't on the network/);
+    await recordPrivacyRequest("u-vik", "erasure", "completed");
+    expect(await N.myProfile(vik)).toBeNull();
   });
 
   it("shows each part only to the viewers its tier allows, and never an account id or email", async () => {
