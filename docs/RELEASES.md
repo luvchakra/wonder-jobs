@@ -22,8 +22,9 @@ page, never here. The workflows ask the portal each time:
 | Go live | The commit status "Release gate" turns green and Vercel switches the live address | `release.yml` |
 | Live check | `apps/web/smoke` against `works.wonderapps.biz`. It stops nothing | `release-tests.yml` |
 
-These hold a release whatever the switches say: a failed build, `Founder check:` in a pull request, a database change that
-can lose stored data. A browser test that passes on its second try counts as passed here; the nightly still reports it.
+These hold a release whatever the switches say: a failed build, and a database change that can lose stored data. Nothing
+else asks the owner (owner, 2026-12-27: "remove all these dependencies on me, unless it can destroy the website").
+A browser test that passes on its second try counts as passed here; the nightly still reports it.
 
 If Vercel's signal hasn't come 12 minutes after a merge, `release-start.yml` starts the release itself. Nothing may wait
 only for a signal: give every wait a second way to go on, a time limit and an alert.
@@ -31,15 +32,11 @@ only for a signal: give every wait a second way to go on, a time limit and an al
 ## What a pull request says
 
 - `Fixes WORKS-<n>` closes that ticket once the change is live. `Refs WORKS-<n>` only comments on it.
-- `Founder check:` followed by steps, one per line, holds the change for the owner's answer before it goes live. **Write it
-  only when the change could delete data or can't be undone** (owner, 2026-12-27: "remove all these dependencies on me,
-  unless it can destroy the website"). Prices, wording, legal text and looks go live without asking; say in the thread
-  what changed.
+- `Founder check:` followed by steps, one per line, is a note for the owner on the change request. It holds nothing.
 - Ticket numbers only, never ticket text: the repository and its logs are public.
 
-A change also waits when a migration can lose or break stored data (drop, truncate, delete, rename, change of type,
-`not null`). An approved change goes live at the next run of `release-approved.yml`, which GitHub can start hours late.
-One-click rollback and at-once approvals need a hosting key, which the owner hasn't approved for this app.
+One-click rollback and at-once approvals need a hosting key, which the owner hasn't approved for this app. An approval is
+picked up at the next run of `release-approved.yml`, which GitHub can start hours late.
 
 ## Database changes
 
@@ -47,9 +44,16 @@ Add first, remove in a later release, so the version before keeps working. Befor
 **and** the test database and add its name to `public._wonderjobs_migrations` in both. Each build asks its own database
 (`apps/web/scripts/check-live-migrations.mjs`) and stops when a name is missing.
 
-**A migration that can lose stored data needs the owner's yes first**, before it is merged and before it is run on the live
-database: dropping, truncating, deleting, renaming, or changing a type. There are no backups. A release's own hold comes
-too late for this, because the migration has already been run by then. Migrations that only add things need no answer.
+**A migration that can lose stored data needs the owner's yes first:** drop, truncate, delete, rename, a change of type, or
+`set not null`. There are no backups. Open the pull request first. Its check **Stored data** is red until the owner says yes
+in the portal, and it fails `CI`, so GitHub won't merge it. Until it is green, don't run the SQL on the live database, by
+hand either: nothing technical stops that. Then, in this order:
+
+1. The owner says yes in the portal. The check runs again by itself, or re-run the failed job.
+2. Run the migration on the live and the test database and record its name.
+3. Merge. Leave auto-merge off until then, or the merge comes before the SQL and the build stops.
+
+Editing the file asks again. Migrations that only add things need no answer.
 
 ## The test site
 
