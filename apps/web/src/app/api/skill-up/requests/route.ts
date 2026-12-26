@@ -4,14 +4,18 @@ import { HiringError } from "@/server/hiring";
 import { hiringRoute } from "@/server/hiringRoute";
 import { notifyContactRecipients } from "@/server/notify";
 import { isErased } from "@/server/privacy/records";
+import { myFounding } from "@/server/network/founding";
 import { myRequests, requestCourse, requestMessage } from "@/server/skillup/courseRequests";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** The courses the caller asked for, and where each request stands. */
+/** The courses the caller asked for, and where each request stands. `founding`: they are a Founding member, whose requests the team reads first. */
 export async function GET(req: Request) {
-  return hiringRoute(req, async (s) => ({ items: await myRequests(s) }));
+  return hiringRoute(req, async (s) => {
+    const [items, founding] = await Promise.all([myRequests(s), myFounding(s)]);
+    return { items, founding };
+  });
 }
 
 const text = z.string().max(4000);

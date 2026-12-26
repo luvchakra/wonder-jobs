@@ -12,6 +12,7 @@ vi.mock("@/server/jobslake/core", () => ({ audit: async () => undefined }));
 import { GET, POST } from "@/app/api/skill-up/requests/route";
 import { OPEN_MAX, type AdminRequest, type MyRequest } from "@/domain/skills/courseRequests";
 import { resetTablesForTests } from "@/server/db/table";
+import { forgetFoundingForTests, numberMember } from "@/server/network/founding";
 import { allRequests, answerRequest, eraseCourseRequests, exportCourseRequests } from "./courseRequests";
 
 const as = (id: string) => Object.assign(who, { tenantId: id, userId: id, email: `${id}@example.com` });
@@ -60,6 +61,19 @@ describe("course requests", () => {
     expect((await mine())[0].course).toBeUndefined();
     as("m1");
     expect(await mine()).toMatchObject([{ status: "new" }]);
+  });
+  it("puts Founding members' requests first and marks them, to the admin and to the member", async () => {
+    forgetFoundingForTests();
+    await ask("Tableau");
+    Object.assign(who, { tenantId: "m2", userId: "m2", email: "m2@mail.in" });
+    await numberMember({ ...who });
+    expect(((await (await GET(new Request("http://x"))).json()) as { founding: boolean }).founding).toBe(true);
+    await ask("Rust");
+    as("m3");
+    expect(((await (await GET(new Request("http://x"))).json()) as { founding: boolean }).founding).toBe(false);
+    await new Promise((r) => setTimeout(r, 5));
+    await ask("Ruby");
+    expect((await allRequests()).map((r) => [r.topic, r.founding])).toEqual([["Rust", true], ["Ruby", false], ["Tableau", false]]);
   });
   it("lets only a platform admin read or answer them", async () => {
     const route = await import("@/app/api/jobs-lake/admin/course-requests/route");

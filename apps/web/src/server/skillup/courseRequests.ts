@@ -6,6 +6,7 @@ import { OPEN_MAX, readRequest, requestFacts, similarCourses, topicKey, type Adm
 import type { Session } from "../auth";
 import { table } from "../db/table";
 import { HiringError } from "../hiring";
+import { foundingAmong } from "../network/founding";
 import { COURSES } from "./courses";
 
 export type CourseRequestRow = {
@@ -80,14 +81,16 @@ export function requestMessage(row: CourseRequestRow): string {
   return [topic, covers, requestFacts(choices).join(" · ")].filter(Boolean).join("\n\n");
 }
 
-/** Every member's requests. Platform admins only: the route checks. */
+/** Every member's requests, Founding members' first and then newest first. Platform admins only: the route checks. */
 export async function allRequests(): Promise<AdminRequest[]> {
   const rows = await requests().all({ order: "created_at", desc: true, limit: REQUESTS_LIMIT });
   const askers = new Map<string, Set<string>>();
   for (const r of rows) askers.set(topicKey(r.topic), (askers.get(topicKey(r.topic)) ?? new Set()).add(r.tenant_id));
-  return rows.map((r) => {
+  const founding = await foundingAmong(rows.map((r) => r.tenant_id));
+  const first = [...rows.filter((r) => founding.has(r.tenant_id)), ...rows.filter((r) => !founding.has(r.tenant_id))];
+  return first.map((r) => {
     const mine = shown(r);
-    return { ...mine, name: r.name, email: r.email, askedBy: askers.get(topicKey(r.topic))!.size, similar: similarCourses(COURSES, mine).map((x) => x.course.title) };
+    return { ...mine, founding: founding.has(r.tenant_id), name: r.name, email: r.email, askedBy: askers.get(topicKey(r.topic))!.size, similar: similarCourses(COURSES, mine).map((x) => x.course.title) };
   });
 }
 

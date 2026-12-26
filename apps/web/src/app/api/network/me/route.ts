@@ -1,13 +1,17 @@
 import { z } from "zod";
 import { hiringRoute } from "@/server/hiringRoute";
+import { myFounding } from "@/server/network/founding";
 import { leaveNetwork, myProfile, saveMyProfile } from "@/server/network/network";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** The caller's own network profile, made from their basics the first time; null when they left. */
+/** The caller's own network profile, made from their basics the first time; null when they left. `founding`: they are a Founding member. */
 export async function GET(req: Request) {
-  return hiringRoute(req, async (s) => ({ profile: await myProfile(s) }));
+  return hiringRoute(req, async (s) => {
+    const [profile, founding] = await Promise.all([myProfile(s), myFounding(s)]);
+    return { profile, founding };
+  });
 }
 
 const tier = z.enum(["everyone", "connections", "hidden"]);

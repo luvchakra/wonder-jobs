@@ -24,6 +24,7 @@ import { capabilityDecision } from "../modules/responses";
 import { tellLater } from "../notifications/later";
 import { consentHistory, isErased, toldOf, type ConsentRecord } from "../privacy/records";
 import { stateStore } from "../state";
+import { isFounding } from "./founding";
 import { touchTenant } from "../supabase";
 import { routeFailed } from "../platform/crash";
 import { sameJson } from "@/domain/state/merge";
@@ -350,8 +351,8 @@ async function reach(ctx: Around, publicId: string): Promise<ProfileRow> {
 export async function viewMember(s: Session, publicId: string): Promise<MemberView> {
   const ctx = await around(await member(s));
   const r = await reach(ctx, publicId);
-  const count = r.tiers?.connections === "hidden" && r.tenant_id !== s.tenantId ? undefined : (await linksOf(r.tenant_id)).filter((c) => c.status === "connected").length;
-  return show(ctx, r, count);
+  const [links, founding] = await Promise.all([r.tiers?.connections === "hidden" && r.tenant_id !== s.tenantId ? undefined : linksOf(r.tenant_id), isFounding(r.tenant_id)]);
+  return { ...show(ctx, r, links?.filter((c) => c.status === "connected").length), ...(founding ? { founding } : {}) };
 }
 
 export interface MyNetwork {

@@ -4,6 +4,7 @@ import { rateLimit } from "@/server/rateLimit";
 import { recordServerAudit } from "@/server/audit";
 import { MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import { listMember } from "@/server/network/network";
+import { numberMember } from "@/server/network/founding";
 import { suspensionOf } from "@/server/suspensions";
 import { consentHistory, isErased, noticeAccepted, noticeCounts, recordConsent, toldOf } from "@/server/privacy/records";
 import { isSeenBody, parseConsentBody } from "@/server/privacy/consentBody";
@@ -61,6 +62,8 @@ export async function POST(req: Request) {
     await recordServerAudit(session.tenantId, { actionId: `notice:${PRIVACY_NOTICE_VERSION}`, actionType: "privacy_notice", event: "accepted" });
     // The notice says every member is on the Network with their basics; if this fails, opening Network does it.
     await listMember(session).catch((e) => routeFailed("network default profile failed", e));
+    // Their place in the order members joined (Founding member); if this fails, opening You or their profile does it.
+    await numberMember(session).catch((e) => routeFailed("member number failed", e));
     return NextResponse.json({ current: true, latest: rec });
   } catch (e) {
     routeFailed("privacy consent write failed", e);

@@ -77,7 +77,7 @@ const post = (id: string) => `/api/network/updates/${encodeURIComponent(id)}`;
 
 /** WonderWorks Network, from the browser. Members are addressed by their public id only. */
 export const networkApi = {
-  me: () => call<{ profile: NetworkProfile | null }>("/api/network/me"),
+  me: () => call<{ profile: NetworkProfile | null; founding?: boolean }>("/api/network/me"),
   save: (p: NetworkProfileInput) => call<{ profile: NetworkProfile }>("/api/network/me", { method: "PUT", json: p }),
   leave: () => call("/api/network/me", { method: "DELETE" }),
   people: (q: string) => call<{ people: Suggested[] }>(`/api/network/people?q=${encodeURIComponent(q)}`),

@@ -38,6 +38,7 @@ function RequestCourse() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState<MyRequest[] | "unavailable" | null>(null);
+  const [founding, setFounding] = useState(false);
   // One id per request: pressing Send again after a failure is the same one. Changed words make it a new one.
   const id = useRef<string | null>(null);
 
@@ -45,7 +46,11 @@ function RequestCourse() {
     let alive = true;
     fetch("/api/skill-up/requests", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
-      .then((d: { items: MyRequest[] }) => alive && setMine(d.items))
+      .then((d: { items: MyRequest[]; founding?: boolean }) => {
+        if (!alive) return;
+        setMine(d.items);
+        setFounding(!!d.founding);
+      })
       .catch(() => alive && setMine("unavailable"));
     return () => {
       alive = false;
@@ -126,7 +131,7 @@ function RequestCourse() {
             {error}
           </p>
         )}
-        <p className="text-[12px] text-ink-3">Sent to the WonderWorks team with your name and email.</p>
+        <p className="text-[12px] text-ink-3">Sent to the WonderWorks team with your name and email.{founding && " You're a Founding member, so your requests are at the top of their list."}</p>
         <Button type="submit" variant={exists ? "outline" : "primary"} loading={busy} className="w-full sm:w-auto sm:self-start">
           {exists ? "Send the request anyway" : "Send request"}
         </Button>
