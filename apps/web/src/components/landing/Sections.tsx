@@ -20,14 +20,15 @@ import { useSectionParallax } from "./useSectionParallax";
 /** Employer boards WorksLake reads directly (its built-in ATS sources), then the open feeds. */
 const EMPLOYER_BOARDS = ["Greenhouse", "Lever", "Ashby"];
 
+/** The Muse is left out: its feed has answered nothing since November 2026 (docs/JOB_SOURCE_TERMS.md). Put it back when it does. */
 export function SourceLogoStrip() {
-  const sources = [...EMPLOYER_BOARDS, ...JOB_SOURCES.filter((s) => s.integrated && s.id !== "careers").map((s) => s.name)];
+  const sources = [...EMPLOYER_BOARDS, ...JOB_SOURCES.filter((s) => s.integrated && s.id !== "careers" && s.id !== "themuse").map((s) => s.name)];
   return (
     <section className="bg-white py-14" aria-labelledby="sources-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <ScrollReveal>
           <p id="sources-title" className="wj-eyebrow text-center">
-            Live jobs and internships from employers&apos; own boards, SmartRecruiters, The Muse, Adzuna India and open remote feeds, plus what people and organisations post on WonderWorks. De-duplicated, the source named on every listing.
+            Live jobs and internships from employers&apos; own boards, SmartRecruiters, Adzuna India and open remote feeds, plus what people and organisations post on WonderWorks. De-duplicated, the source named on every listing.
           </p>
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4" aria-label="Connected job sources">
             {sources.map((name) => (
@@ -135,7 +136,7 @@ export function JourneySection() {
           <h2 id="journey-title" className="mt-3 text-h2 font-semibold">
             From search to submitted. <span className="wj-gradient-text">A few taps.</span>
           </h2>
-          <p className="mt-4 text-[16px] text-white/75">Find, Saved, Pipeline and You — that is the whole app. Wonder searches, explains and fills; you decide and submit.</p>
+          <p className="mt-4 text-[16px] text-white/75">Looking for a job takes four tabs: Find, Saved, Pipeline and You. Wonder searches, explains and fills; you decide and submit.</p>
         </ScrollReveal>
 
         <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr]">
@@ -473,11 +474,11 @@ export function FinalCTA() {
         <h2 id="cta-title" className="mt-3 text-h1 font-semibold">
           Ready to find what&apos;s next?
         </h2>
-        <p className="mt-4 text-[17px] text-white/75">Upload your CV. Your jobs are a minute away.</p>
+        <p className="mt-4 text-[17px] text-white/75">Start a course, find a job, or meet someone to build with.</p>
         <Button href="/sign-up" size="xl" className="mt-8 rounded-full" iconRight={<ArrowRight className="size-4" aria-hidden />}>
           Get Started Free
         </Button>
-        <p className="mt-4 text-[12px] text-white/60">Free to start, no card needed</p>
+        <p className="mt-4 text-[12px] text-white/60">Free, no card needed. Add it to your phone&apos;s home screen and it opens like an app.</p>
         <p className="wj-handwritten mt-10 text-[20px] text-white/70">The future works for you.</p>
       </ScrollReveal>
     </section>
@@ -545,7 +546,7 @@ export function MarketingFooter({ freeUntil = null }: { /** The last free day, w
         <div className="col-span-2">
           <WonderLogo />
           <p className="mt-2 text-[12px] text-ink-3">Find. Grow. Belong.</p>
-          <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-ink-3">Tell Wonder what you want. It searches real sources, explains every match, builds your résumé and fills the employer&apos;s form. You submit — or let it, only if you turn that on.</p>
+          <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-ink-3">Learn with free courses, meet people, and find work, scholarships and events from real sources, with every match explained.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button href="/sign-up" size="sm" className="rounded-full">
               Get started free

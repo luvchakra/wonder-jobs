@@ -38,6 +38,10 @@ const POINTS: Record<string, { line: string; does: string[] }> = {
     line: "Meetups and things to do.",
     does: ["Organisers post events with the time, place and seats", "RSVP takes a seat; when it's full you join the waitlist and the next person in line is given a seat that opens", "Free events for now; paid events aren't open yet"],
   },
+  scholarships: {
+    line: "Scholarships and student projects.",
+    does: ["Search scholarships, fellowships, hackathons and projects for Class 9–12, college and university", "Each one shows the award, the levels it's for and when it closes; the provider always decides", "Applying is always free: a listing that asks for a fee is refused"],
+  },
   marketplace: {
     line: "Handicrafts and pre-loved items.",
     does: ["List what you're selling with up to eight photos, a price and its condition", "Message the seller from the listing, make an offer and agree to meet; track it as Messaged, Offer, Visit, Done", "Report and Block on every listing and conversation, and no phone numbers or links go in a message"],
@@ -45,20 +49,22 @@ const POINTS: Record<string, { line: string; does: string[] }> = {
 };
 
 const live = MODULES.filter((m) => m.status === "live");
+/** How many kinds there are, in words, so the copy follows the registry. */
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][live.length] ?? String(live.length);
 
-/** The eight kinds as one grid of cards: what each is, and what its tab for tracking is called. Home page. */
+/** The kinds as one grid of cards: what each is, and what its tab for tracking is called. Home page. */
 export function KindsSection() {
   return (
     <section id="kinds" className="bg-white py-20 md:py-28" aria-labelledby="kinds-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <ScrollReveal>
-          <p className="wj-eyebrow text-brand-700">One account, eight kinds</p>
+          <p className="wj-eyebrow text-brand-700">One account, {COUNT} kinds</p>
           <h2 id="kinds-title" className="mt-3 text-h2 font-semibold text-ink">
             Not just jobs. <span className="wj-gradient-text">Pick what you need.</span>
           </h2>
           <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-ink-2">Switch kind from the menu at the top. Each one has the same four tabs — Find, Saved, a tab for tracking what you started, and You — so once you know one, you know them all. What you search for, save and track never mixes between kinds.</p>
         </ScrollReveal>
-        <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {live.map((m, i) => (
             <ScrollReveal as="li" key={m.id} delay={(i % 4) * 70}>
               <Link href={`/features#kind-${m.id}`} className="wj-elevate group flex h-full flex-col rounded-[22px] border border-line bg-surface-2 p-5">
@@ -86,7 +92,7 @@ export function KindFeatures() {
     <section id="kinds" className="bg-white py-16 md:py-24" aria-labelledby="kinds-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <ScrollReveal>
-          <p className="wj-eyebrow text-brand-700">Eight kinds</p>
+          <p className="wj-eyebrow text-brand-700">{COUNT[0].toUpperCase() + COUNT.slice(1)} kinds</p>
           <h2 id="kinds-title" className="mt-3 text-h2 font-semibold text-ink">
             What you can do, <span className="wj-gradient-text">kind by kind.</span>
           </h2>
