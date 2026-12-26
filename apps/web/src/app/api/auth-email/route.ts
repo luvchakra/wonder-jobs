@@ -15,7 +15,8 @@ const refuse = (status: number, message: string) => Response.json({ error: { htt
 /** Supabase Auth's Send Email Hook: writes and sends one sign-in email (server/authEmail.ts). */
 export async function POST(req: Request) {
   const body = await req.text();
-  if (!signedByAuth(req.headers, body, process.env.AUTH_EMAIL_HOOK_SECRET)) return refuse(401, "Not signed by Supabase Auth.");
+  const from = signedByAuth(req.headers, body, process.env.AUTH_EMAIL_HOOK_SECRET) ? "live" : signedByAuth(req.headers, body, process.env.AUTH_EMAIL_HOOK_SECRET_TEST) ? "test" : null;
+  if (!from) return refuse(401, "Not signed by Supabase Auth.");
   let raw: unknown = null;
   try {
     raw = JSON.parse(body);
@@ -25,8 +26,8 @@ export async function POST(req: Request) {
   const payload = readAuthEmail(raw);
   if (!payload.success) return refuse(400, "The request couldn't be read.");
 
-  const sending = sendAuthEmail(payload.data).then((r) => {
-    if (!r.sent) routeFailed("sign-in email not sent", new Error(r.reason ?? "unknown"));
+  const sending = sendAuthEmail(payload.data, from).then((r) => {
+    if (!r.sent && from === "live") routeFailed("sign-in email not sent", new Error(r.reason ?? "unknown"));
     return r;
   });
   after(() => sending);
