@@ -10,10 +10,13 @@ import { WonderLogo } from "@/components/brand/WonderLogo";
  * few bullets, a text link to begin. The detail lives on /features, /about and /help; the contact form on /contact.
  */
 const WAYS = [
-  "Find work that fits you — jobs, internships, teaching and part-time roles, with every match explained.",
-  "Keep learning — scholarships and projects that match your level and field.",
-  "Meet your people — events nearby, and co-founders who share your idea.",
-  "Get help when you need it — a pro for the home, or a counsellor to talk to.",
+  "Learn for free: courses in AI, data, cloud, cybersecurity, English for work, business and more, most with quizzes and a certificate of completion.",
+  "Find work that fits you: jobs, internships, teaching and part-time roles, with the source named and every match explained.",
+  "Get ready for it: the skills to build, a résumé from your own facts, a mock interview, and one place to track every application.",
+  "Meet people: connect and message, start or join a community, post a free event, or find a co-founder.",
+  "Show your work: a portfolio page with your projects and finished courses, on one link.",
+  "Study further: scholarships and student projects that match your level and field.",
+  "Get help when you need it: a pro for the home, or a counsellor to talk to.",
   "Buy and sell handmade and pre-loved items.",
   "Spend less time searching. Wonder reads the sources, names each one, and leaves the choices to you.",
 ];
