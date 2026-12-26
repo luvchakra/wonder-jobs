@@ -10,6 +10,10 @@ let current: Actor | null = null;
 vi.mock("@/server/auth", () => ({
   requireSession: async () => current ?? NextResponse.json({ error: "Sign in required" }, { status: 401 }),
 }));
+const sendMail = vi.hoisted(() => vi.fn(async (mail: { to: string; subject: string; text: string; html?: string }) => ({ sent: !!mail })));
+const later = vi.hoisted((): (() => Promise<unknown>)[] => []);
+vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: (fn: () => Promise<unknown>) => later.push(fn) }));
+vi.mock("@/server/notify", () => ({ sendMail }));
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
 
 import { resetTablesForTests, table } from "@/server/db/table";
@@ -17,11 +21,14 @@ import { GET, POST } from "./route";
 
 const asha: Actor = { userId: "u-asha", tenantId: "u-asha", email: "asha@example.com", name: "Asha" };
 const ravi: Actor = { userId: "u-ravi", tenantId: "u-ravi", email: "ravi@example.com", name: "Ravi" };
+const mira: Actor = { userId: "u-mira", tenantId: "u-mira", email: "mira@example.com", name: "Mira" };
 const post = (body: unknown) => POST(new Request("http://localhost/api/privacy/erase", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
 
 beforeEach(async () => {
   resetTablesForTests();
   current = null;
+  sendMail.mockClear();
+  later.length = 0;
   // Asha applied to two companies and sent one internship request; Ravi applied to one company.
   await table("job_applications").insert({ id: "a1", org_id: "o1", job_id: "j1", applicant_tenant: asha.tenantId, status: "new", created_at: "2026-11-01" });
   await table("job_applications").insert({ id: "a2", org_id: "o2", job_id: "j2", applicant_tenant: asha.tenantId, status: "new", created_at: "2026-11-02" });
@@ -54,5 +61,19 @@ describe("POST /api/privacy/erase: the deletion itself", () => {
     for (const body of [{}, { confirm: "delete my account" }, { confirm: "DELETE MY ACCOUNT", also: 1 }]) expect((await post(body)).status).toBe(400);
     expect(await table("job_applications").find({ applicant_tenant: asha.tenantId })).toHaveLength(2);
     expect(await table("responses").find({ responder_tenant: asha.tenantId })).toHaveLength(1);
+  });
+
+  it("confirms a deletion by email, to that person only, and sends nothing when it was refused", async () => {
+    current = mira;
+    await post({});
+    expect(later).toHaveLength(0);
+    expect((await post({ confirm: "DELETE MY ACCOUNT" })).status).toBe(200);
+    for (const fn of later) await fn();
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.to).toBe(mira.email);
+    expect(mail.subject).toBe("Your WonderWorks account is deleted");
+    expect(mail.text).toContain("/contact");
+    expect(mail.html).not.toContain("/app/settings");
   });
 });

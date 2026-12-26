@@ -73,7 +73,7 @@ export function ForgotPasswordForm() {
             <Mail className="size-4 text-brand-600" aria-hidden /> Check your inbox
           </p>
           <p className="mt-1">
-            If an account exists for <span className="font-medium text-ink">{email.trim()}</span>, a reset link is on its way. Open it on this device; it expires after an hour.
+            If an account exists for <span className="font-medium text-ink">{email.trim()}</span>, a reset link is on its way. It works once, for an hour.
           </p>
           <button type="button" onClick={() => setSent(false)} className="mt-3 text-[13px] font-semibold text-brand-600 hover:underline">
             Use a different email
@@ -155,7 +155,7 @@ export function ResetPasswordForm() {
 
   if (session === "no") {
     return (
-      <Shell title="This reset link has expired" sub="Reset links work once and expire after an hour. Request a new one and open it on this device.">
+      <Shell title="This reset link has expired" sub="Reset links work once and expire after an hour. Request a new one.">
         <Button className="mt-6" full href="/forgot-password">
           Request a new link
         </Button>

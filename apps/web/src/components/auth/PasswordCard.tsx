@@ -148,7 +148,7 @@ export function PasswordCard() {
         )}
         {step === "sent" && (
           <p role="status" className="text-[13.5px] text-ink-2">
-            We sent a link to <span className="font-medium text-ink">{email}</span>. Open it within an hour, in this browser.
+            We sent a link to <span className="font-medium text-ink">{email}</span>. Open it within an hour.
           </p>
         )}
         {step === "done" && (
