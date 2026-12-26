@@ -13,6 +13,13 @@ export function AuthCallback() {
   const params = useSearchParams();
   const [error, setError] = useState<{ title: string; message: string; action: { href: string; label: string } } | null>(null);
 
+  // Two of our links can differ only after the `#`: opened in a tab that is already here, that alone loads nothing.
+  useEffect(() => {
+    const again = () => window.location.reload();
+    window.addEventListener("hashchange", again);
+    return () => window.removeEventListener("hashchange", again);
+  }, []);
+
   useEffect(() => {
     const sb = getSupabaseBrowser();
     const code = params.get("code");
@@ -33,14 +40,20 @@ export function AuthCallback() {
     if (!sb) return fail("Sign-in isn't configured on this deployment.");
     const emailChange = params.get("flow") === "email";
     if (params.get("error_description") && !emailChange) return fail(params.get("error_description")!.replace(/\+/g, " "));
-    const tokenHash = params.get("token_hash");
-    const type = params.get("type");
+    // Our emails carry the token after the `#` (server/authEmail.ts).
+    const inHash = new URLSearchParams(window.location.hash.slice(1));
+    const tokenHash = inHash.get("token_hash") ?? params.get("token_hash");
+    const type = inHash.get("type") ?? params.get("type");
     (async () => {
-      const notice = emailChange ? emailChangeNotice({ code, error: params.get("error_description") ?? params.get("error") }) : null;
-      if (notice) return setError({ ...notice, action: { href: "/app/profile", label: "Go to your account" } });
+      const toAccount = { href: "/app/profile", label: "Go to your account" };
+      const notice = emailChange && !tokenHash ? emailChangeNotice({ code, error: params.get("error_description") ?? params.get("error") }) : null;
+      if (notice) return setError({ ...notice, action: toAccount });
       if (tokenHash && type) {
         // Token-hash links (recovery, magic link, email confirmation) work on any device: no PKCE verifier needed.
         const { data, error: err } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: type as "recovery" | "magiclink" | "signup" | "email" | "invite" | "email_change" });
+        // The first of a change's two links is accepted without a session; the second signs in.
+        const waiting = type === "email_change" ? emailChangeNotice({ code: data.session ? "done" : null, error: err?.message ?? null }) : null;
+        if (waiting) return setError({ ...waiting, action: toAccount });
         if (err || !data.session) return fail(err?.message ?? "This link is no longer valid. Request a new one.");
         rememberUser(data.session.user.id);
          

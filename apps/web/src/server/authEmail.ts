@@ -7,7 +7,6 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { supabaseAuthEnv } from "@/lib/auth/config";
 import { siteUrl } from "@/lib/siteUrl";
 import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "./email/layout";
 import { sendMail } from "./notify";
@@ -52,10 +51,11 @@ interface Words {
 }
 
 const IGNORE = "If you didn't ask for this, you can ignore this email.";
+/** Every subject names the app: our apps share one mailbox, and Gmail puts emails from one sender with one subject in a single conversation. */
 const WORDS: Record<string, Words> = {
-  signup: { subject: "Confirm your email address", head: "Confirm your email address", lines: ["Open the link below to confirm this address and finish signing up to WonderWorks."], button: "Confirm email address", after: IGNORE },
-  magiclink: { subject: "Your sign-in link", head: "Your sign-in link", lines: ["Open the link below to sign in to WonderWorks. It works once, for an hour."], button: "Sign in", after: IGNORE },
-  recovery: { subject: "Reset your password", head: "Reset your password", lines: ["Open the link below to choose a new WonderWorks password. It works once, for an hour."], button: "Choose a new password", after: IGNORE },
+  signup: { subject: "Confirm your email for WonderWorks", head: "Confirm your email address", lines: ["Open the link below to confirm this address and finish signing up to WonderWorks."], button: "Confirm email address", after: IGNORE },
+  magiclink: { subject: "Your WonderWorks sign-in link", head: "Your sign-in link", lines: ["Open the link below to sign in to WonderWorks. It works once, for an hour."], button: "Sign in", after: IGNORE },
+  recovery: { subject: "Reset your WonderWorks password", head: "Reset your password", lines: ["Open the link below to choose a new WonderWorks password. It works once, for an hour."], button: "Choose a new password", after: IGNORE },
   invite: { subject: "You've been invited to WonderWorks", head: "You've been invited", lines: ["Open the link below to set up your WonderWorks account."], button: "Accept invitation", after: IGNORE },
 };
 WORDS.email = WORDS.magiclink;
@@ -79,18 +79,30 @@ ${w.after ? `<p style="margin:0;font-size:13px;color:${C.muted}">${escapeHtml(w.
   return { to, subject: w.subject, ...mail };
 }
 
+/** The page that finishes an emailed link (components/auth/AuthCallback.tsx). */
+const CALLBACK = "/auth/callback";
+
+/**
+ * Where an emailed link goes: our own page, which hands the token to Supabase Auth. So the link is on the address the
+ * email comes from, not on Supabase's, and works in any browser, not only the one that asked. The token is after the
+ * `#`, which browsers keep to themselves: it reaches no server log.
+ */
+function linkTo(origin: string, redirectTo: string, tokenHash: string, type: string): string {
+  const asked = URL.canParse(redirectTo) ? new URL(redirectTo) : null;
+  // Only ever our own page, whatever the request asked for.
+  const url = asked?.origin === origin && asked.pathname === CALLBACK ? asked : new URL(CALLBACK, origin);
+  url.hash = new URLSearchParams({ token_hash: tokenHash, type }).toString();
+  return url.toString();
+}
+
 /** The emails one request needs: one, or for a change of address one to each. Null for a kind we don't write. */
-export function authEmails({ user, email_data: d }: AuthEmailPayload, authUrl: string): AuthEmail[] | null {
-  const link = (hash: string) => {
-    const url = new URL(`${authUrl}/auth/v1/verify`);
-    url.search = new URLSearchParams({ token: hash, type: d.email_action_type, ...(d.redirect_to ? { redirect_to: d.redirect_to } : {}) }).toString();
-    return url.toString();
-  };
-  if (d.email_action_type === "reauthentication") return [write(user.email, { subject: `${d.token} is your verification code`, head: "Your verification code", lines: ["Enter this code to go on. It expires shortly."], after: IGNORE }, null, d.token)];
+export function authEmails({ user, email_data: d }: AuthEmailPayload, origin: string): AuthEmail[] | null {
+  const link = (hash: string) => linkTo(origin, d.redirect_to, hash, d.email_action_type);
+  if (d.email_action_type === "reauthentication") return [write(user.email, { subject: `${d.token} is your WonderWorks code`, head: "Your verification code", lines: ["Enter this code to go on. It expires shortly."], after: IGNORE }, null, d.token)];
   if (d.email_action_type === "email_change") {
     if (!user.new_email) return null;
     const words: Words = {
-      subject: "Confirm your new sign-in email",
+      subject: "Confirm your new WonderWorks sign-in email",
       head: "Change your WonderWorks sign-in email",
       lines: [`Someone signed in to your WonderWorks account asked to change its sign-in email from ${user.email} to ${user.new_email}.`, ...(d.token_hash_new ? ["We sent a link to both addresses. The email changes only once both are opened."] : [])],
       button: "Confirm this change",
@@ -105,11 +117,9 @@ export function authEmails({ user, email_data: d }: AuthEmailPayload, authUrl: s
 
 /** Writes and sends what Supabase Auth asked for. */
 export async function sendAuthEmail(payload: AuthEmailPayload): Promise<{ sent: boolean; reason?: string }> {
-  const env = supabaseAuthEnv();
-  if (!env) return { sent: false, reason: "sign-in isn't configured" };
   // The frame takes the branding's colours as it is written.
   await freshBrand();
-  const mails = authEmails(payload, env.url);
+  const mails = authEmails(payload, siteUrl().origin);
   if (!mails) return { sent: false, reason: `no email for ${payload.email_data.email_action_type}` };
   const all = await Promise.all(mails.map((m) => sendMail(m)));
   return all.find((r) => !r.sent) ?? { sent: true };

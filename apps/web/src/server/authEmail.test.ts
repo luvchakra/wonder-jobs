@@ -5,7 +5,7 @@ import { authEmails, readAuthEmail, signedByAuth, type AuthEmailPayload } from "
 
 const KEY = Buffer.from("a-test-only-key-of-some-length");
 const SECRET = `v1,whsec_${KEY.toString("base64")}`;
-const AUTH = "https://auth.example.co";
+const SITE = "https://works.example";
 const sign = (body: string, at = Math.floor(Date.now() / 1000), key = KEY) =>
   new Headers({ "webhook-id": "msg_1", "webhook-timestamp": String(at), "webhook-signature": `v1,${createHmac("sha256", key).update(`msg_1.${at}.${body}`).digest("base64")}` });
 const asked = (type: string, more: Record<string, string> = {}, user: Record<string, string> = {}): AuthEmailPayload => {
@@ -33,29 +33,39 @@ describe("signedByAuth: nobody else can send mail from our mailbox", () => {
 });
 
 describe("authEmails", () => {
-  it.each(["signup", "magiclink", "email", "recovery", "invite"])("%s: one email with Supabase Auth's own link", (type) => {
-    const mails = authEmails(asked(type), AUTH)!;
+  const linkIn = (text: string) => new URL(text.match(/https:\/\/works\.example\S+callback\S+/)![0]);
+  it.each(["signup", "magiclink", "email", "recovery", "invite"])("%s: one email, whose link opens our own page with the token kept out of server logs", (type) => {
+    const mails = authEmails(asked(type), SITE)!;
     expect(mails.map((m) => m.to)).toEqual(["old@example.com"]);
-    const link = new URL(mails[0].text.match(/https:\/\/auth\.example\.co\S+/)![0]);
-    expect(link.pathname).toBe("/auth/v1/verify");
-    expect(Object.fromEntries(link.searchParams)).toEqual({ token: "hash", type, redirect_to: "https://works.example/auth/callback?next=/app" });
+    const link = linkIn(mails[0].text);
+    expect(link.origin + link.pathname + link.search).toBe("https://works.example/auth/callback?next=/app");
+    expect(Object.fromEntries(new URLSearchParams(link.hash.slice(1)))).toEqual({ token_hash: "hash", type });
     expect(mails[0].html).toContain(link.toString().replace(/&/g, "&amp;"));
   });
+  it("names the app in every subject, so Gmail doesn't put it in one conversation with our other apps' emails", () => {
+    for (const type of ["signup", "magiclink", "recovery", "invite", "reauthentication", "email_change"]) expect(authEmails(asked(type, {}, { new_email: "new@example.com" }), SITE)![0].subject, type).toContain("WonderWorks");
+  });
+  it("never sends a token to another site or page, whatever the request asked for", () => {
+    for (const redirect_to of ["https://evil.example/auth/callback", "https://works.example/elsewhere", "javascript:alert(1)", "", "https://works.example"]) {
+      const link = linkIn(authEmails(asked("recovery", { redirect_to }), SITE)![0].text);
+      expect(link.origin + link.pathname + link.search, redirect_to).toBe("https://works.example/auth/callback");
+    }
+  });
   it("a change of address goes to both, each with its own link", () => {
-    const mails = authEmails(asked("email_change", { token_hash_new: "for-current" }, { new_email: "new@example.com" }), AUTH)!;
-    expect(mails.map((m) => [m.to, m.text.match(/token=([\w-]+)/)?.[1]])).toEqual([
+    const mails = authEmails(asked("email_change", { token_hash_new: "for-current" }, { new_email: "new@example.com" }), SITE)!;
+    expect(mails.map((m) => [m.to, m.text.match(/token_hash=([\w-]+)/)?.[1]])).toEqual([
       ["old@example.com", "for-current"],
       ["new@example.com", "hash"],
     ]);
-    expect(authEmails(asked("email_change", {}, { new_email: "new@example.com" }), AUTH)!.map((m) => m.to)).toEqual(["new@example.com"]);
+    expect(authEmails(asked("email_change", {}, { new_email: "new@example.com" }), SITE)!.map((m) => m.to)).toEqual(["new@example.com"]);
   });
   it("a code is shown, without a link", () => {
-    const [m] = authEmails(asked("reauthentication"), AUTH)!;
-    expect(m.subject).toBe("123456 is your verification code");
-    expect(m.text).not.toContain("/verify");
+    const [m] = authEmails(asked("reauthentication"), SITE)!;
+    expect(m.subject).toBe("123456 is your WonderWorks code");
+    expect(m.text).not.toContain("/auth/callback");
   });
   it("writes nothing for a kind it doesn't know", () => {
-    for (const type of ["constructor", "phone_changed_notification"]) expect(authEmails(asked(type), AUTH)).toBeNull();
+    for (const type of ["constructor", "phone_changed_notification"]) expect(authEmails(asked(type), SITE)).toBeNull();
   });
 });
 
@@ -68,8 +78,6 @@ describe("POST /api/auth-email", () => {
     vi.doMock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: () => undefined }));
     vi.doMock("@/server/platform/crash", () => ({ routeFailed: vi.fn() }));
     vi.stubEnv("AUTH_EMAIL_HOOK_SECRET", SECRET);
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", AUTH);
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
   });
   afterEach(() => {
     vi.unstubAllEnvs();
