@@ -43,7 +43,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy notice"
       intro="What WonderWorks collects, why, who else processes it, how long it is kept, and how to exercise your rights under the EU/UK GDPR and India's Digital Personal Data Protection Act, 2023. It describes how the product actually works today."
-      updated={`25 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
+      updated={`26 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
       sections={[
         {
           id: "who",
@@ -61,6 +61,7 @@ export default function PrivacyPage() {
             <ul>
               <li>Account: your email, name and a hashed password (or your Google identity), held by our authentication provider.</li>
               <li>Career Profile: goals, skills, locations, pay expectations, work history, education and the contact details you choose to put on your résumé.</li>
+              <li>Your Network profile. Every member is on the Network from the start, and other signed-in members can find you and see your name, photo, headline, city and skills. Your work history, education and About are added only when you save your network profile, and your email and phone are never shown. If you&apos;re under {ADULT_AGE}, you aren&apos;t suggested or searchable until you choose to be. Under Network, My profile you can hide parts, choose who can find you, or leave.</li>
               <li>Résumé files, if you upload your own: the PDF or Word file itself, encrypted (AES-256-GCM) before storage and bound to your account, with its name, size and upload date. It&apos;s attached to an application only when you choose it, and deleted when you delete it or your account. A résumé you import only to fill in your Career Profile is read once and not kept.</li>
               <li>Activity: saved and dismissed jobs, drafted applications, submission records, follow-ups, interviews, search history and settings. In Skill Up: the lessons you open and finish, the time you spend on them, your test results, the links you share and those you open. Whoever sent you a link sees only how many people opened it, never who.</li>
               <li>Provider keys: if you bring your own AI key it is encrypted (AES-256-GCM) before storage and decrypted only on the server, for the request that uses it.</li>
@@ -102,6 +103,7 @@ export default function PrivacyPage() {
                 <li>Taking payments and keeping financial records — contract, and legal obligation for tax and accounting records (GDPR Art. 6(1)(c)).</li>
                 <li>Security, fraud prevention and the audit trail of what Wonder did on your behalf — legitimate interests (GDPR Art. 6(1)(f)).</li>
                 <li>Keeping out people our team suspended for misuse, including after they delete the account — legitimate interests (GDPR Art. 6(1)(f)). You can object by writing to us.</li>
+                <li>Showing your basic Network profile to other members, so people can find and connect with each other — legitimate interests (GDPR Art. 6(1)(f)). You can leave the Network at any time.</li>
                 <li>Seeing which Skill Up courses work and which need improving — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who did what.</li>
                 <li>Notifications on a device — only after you turn them on, and you can turn them off at any time.</li>
               </ul>

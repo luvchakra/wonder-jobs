@@ -86,7 +86,8 @@ describe("updates", () => {
     expect(seen).toHaveLength(2);
     // Rahul has no connections: he sees only his own share.
     expect((await S.feedFor(rahul)).map((u) => [u.mine, u.text])).toEqual([[true, "shared a listing: Not for Kunal"]]);
-    await expect(S.feedFor(person("u-nobody"))).rejects.toThrow(/Turn on your network profile/);
+    await N.leaveNetwork(person("u-nobody"));
+    await expect(S.feedFor(person("u-nobody"))).rejects.toThrow(/You left the network/);
   });
 
   it("a post reaches connections, or everyone on the network when the author chose that; only its author can delete it", async () => {

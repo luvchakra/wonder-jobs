@@ -5,7 +5,7 @@ import { leaveNetwork, myProfile, saveMyProfile } from "@/server/network/network
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** The caller's own network profile, or null when they aren't on the network. */
+/** The caller's own network profile, made from their basics the first time; null when they left. */
 export async function GET(req: Request) {
   return hiringRoute(req, async (s) => ({ profile: await myProfile(s) }));
 }

@@ -127,8 +127,9 @@ function expectNoAccountDetails(sent: string, ...who: Actor[]) {
   expect(sent).not.toMatch(/tenant_?id|"requester"|"recipient"|pair_?key|@private\.example/i);
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   resetTablesForTests();
+  for (const id of ["asha", "kunal", "rahul", "visitor", "outsider"]) await stateStore.remove(person(id).tenantId, "wj.network");
   current = null;
 });
 
@@ -177,17 +178,18 @@ describe("signed out", () => {
 });
 
 /* ---- signed in, not on the network ---------------------------------------------------------------------------- */
-describe("someone who hasn't joined", () => {
+describe("someone who left", () => {
   it("has no profile, and can't browse, open, see a photo, list or ask anyone", async () => {
     const asha = person("asha");
     const visitor = person("visitor");
     await givePhoto(asha);
     const ashaId = await join(asha);
+    await ok(call(visitor, me.DELETE, { method: "DELETE" }));
 
     expect((await ok(call(visitor, me.GET))).profile).toBeNull();
     for (const r of [await find(visitor, "asha"), await find(visitor), await view(visitor, ashaId), await mine(visitor), await ask(visitor, ashaId), await act(visitor, ashaId, { action: "block" }), await act(visitor, ashaId, { action: "report", reason: "spam profile" }), await answer(visitor, "nc_abcdefgh12", "accept"), await inbox(visitor), await read(visitor, "nc_abcdefgh12"), await write(visitor, "nc_abcdefgh12", "Hello"), await feed(visitor), await share(visitor, "/j/job_1")]) {
       expect(r.status, r.text).toBe(409);
-      expect(r.body.error).toMatch(/Turn on your network profile/);
+      expect(r.body.error).toMatch(/You left the network/);
       expect(r.text).not.toContain("Asha");
     }
     const p = await photo(visitor, ashaId);
@@ -347,6 +349,7 @@ describe("a connection request", () => {
     const kunal = person("kunal");
     const rahul = person("rahul");
     const outsider = person("outsider"); // signed in, never joined
+    await ok(call(outsider, me.DELETE, { method: "DELETE" }));
     const ashaId = await join(asha);
     await join(kunal);
     await join(rahul);
@@ -495,6 +498,7 @@ describe("messages", () => {
     const kunal = person("kunal");
     const rahul = person("rahul");
     const outsider = person("outsider"); // signed in, never joined
+    await ok(call(outsider, me.DELETE, { method: "DELETE" }));
     const ashaId = await join(asha);
     await join(kunal);
     await join(rahul);
@@ -624,10 +628,11 @@ describe("updates", () => {
 
 /* ---- the feed: posts ---------------------------------------------------------------------------------------------- */
 describe("posts on the feed", () => {
-  it("someone who hasn't joined can't post, report or remove, and a post isn't published until its author confirms", async () => {
+  it("someone who left can't post, report or remove, and a post isn't published until its author confirms", async () => {
     const asha = person("asha");
     const kunal = person("kunal");
     const outsider = person("outsider");
+    await ok(call(outsider, me.DELETE, { method: "DELETE" }));
     const ashaId = await join(asha);
     await join(kunal);
     await connected(kunal, asha, ashaId);
@@ -966,6 +971,7 @@ describe("reacting, commenting and resharing: only on a post the caller could be
   it("someone not on the network can't read, react, comment, reshare, report or remove (409)", async () => {
     const asha = person("asha");
     const outsider = person("outsider");
+    await ok(call(outsider, me.DELETE, { method: "DELETE" }));
     await join(asha);
     await ok(post(asha, "For everyone: mint-arch", "everyone"));
     const id = (await item(asha, "For everyone: mint-arch"))!.id;

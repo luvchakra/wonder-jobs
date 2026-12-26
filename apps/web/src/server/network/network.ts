@@ -1,5 +1,6 @@
 /**
- * WonderWorks Network (owner, 2026-11-20): a member's opt-in network profile, connection requests and connections.
+ * WonderWorks Network (owner, 2026-11-20): a member's network profile, connection requests and connections. Every
+ * member is on it by default with their basics (owner, 2026-12-26; `ensureMember`) until they leave.
  *
  * This is a cross-tenant read by design, and every function here guards it the same way:
  *   - the caller must be on the network themselves (`member`), so nobody browses without being seen;
@@ -9,7 +10,9 @@
  *   - a connection row is read or changed only by one of its two people.
  * Account ids, emails and phone numbers never leave the server. RLS has no policies (CLAUDE.md): the checks are here.
  */
-import { DEFAULT_TIERS, NET_STATUSES, cleanProfile, matchesSearch, mayOpen, pairKey, suggestionReason, suggestionScore, viewOf, type MemberView, type NetExperience, type NetworkProfile, type NetworkProfileInput, type Relation, type Standing } from "@/domain/network/network";
+import { DEFAULT_TIERS, basicProfile, NET_STATUSES, cleanProfile, matchesSearch, mayOpen, pairKey, suggestionReason, suggestionScore, viewOf, type MemberView, type NetExperience, type NetworkProfile, type NetworkProfileInput, type Relation, type Standing } from "@/domain/network/network";
+import type { CareerDNA } from "@/domain/career/types";
+import { PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import type { Capability } from "@/domain/automation/policy";
 import { newId } from "@/lib/ids";
 import type { Session } from "../auth";
@@ -19,8 +22,11 @@ import { HiringError } from "../hiring";
 import { blockPerson, fileReport, hiddenFrom } from "../modules/safety";
 import { capabilityDecision } from "../modules/responses";
 import { tellLater } from "../notifications/later";
+import { consentHistory, isErased } from "../privacy/records";
 import { stateStore } from "../state";
 import { touchTenant } from "../supabase";
+import { routeFailed } from "../platform/crash";
+import { sameJson } from "@/domain/state/merge";
 
 export const NETWORK = "network";
 const POOL = 500;
@@ -42,6 +48,8 @@ export type ProfileRow = {
   statuses: NetworkProfile["statuses"];
   share_updates: boolean;
   has_photo: boolean;
+  /** Made from their basics and following their Career Profile, until they save it themselves (migration 0072). */
+  auto?: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -75,6 +83,7 @@ export const toProfile = (r: ProfileRow): NetworkProfile => ({
   statuses: r.statuses ?? [],
   shareUpdates: r.share_updates !== false,
   updatedAt: r.updated_at,
+  auto: !!r.auto,
 });
 
 /**
@@ -97,14 +106,62 @@ export async function gate(tenant: string, capability: Capability, confirmed: bo
 /* ---- your own profile ---------------------------------------------------------------------------------------- */
 
 export async function myProfile(s: Session): Promise<NetworkProfile | null> {
-  const r = await profiles().one({ tenant_id: s.tenantId });
+  const r = await ensureMember(s);
   return r ? toProfile(r) : null;
 }
 
+/** The member's stored Career Profile, from the document the browser saves (`{ state: { dna } }`). */
+const dnaIn = (doc: unknown) => (doc as { state?: { dna?: CareerDNA } } | undefined)?.state?.dna;
+
+/**
+ * The member's row, made from their basics if they have none (owner, 2026-12-26: "added to the network by default with
+ * the basic information you have"), or undefined for someone who left: they are never added again unless they rejoin.
+ * Called only for a member who has accepted the privacy notice in force, which says so.
+ */
+export async function ensureMember(s: Session, career?: unknown): Promise<ProfileRow | undefined> {
+  const t = s.tenantId;
+  const had = await profiles().one({ tenant_id: t });
+  if (had) return had;
+  const [left, erased, history, doc] = await Promise.all([hasLeft(t), isErased(t), consentHistory(t), career === undefined ? stateStore.get(t, "wj.career").then((d) => d?.state) : career]);
+  if (left || erased) return undefined;
+  const minor = history.some((c) => c.purpose === "guardian_consent" && c.granted && c.noticeVersion === PRIVACY_NOTICE_VERSION);
+  const p = basicProfile(dnaIn(doc), s.name, minor);
+  await touchTenant(t);
+  const at = now();
+  const row: ProfileRow = { tenant_id: t, public_id: newId("np"), name: p.name, headline: p.headline, location: p.location, about: p.about, skills: p.skills, experience: p.experience, education: p.education, tiers: p.tiers, find_by: p.findBy, requests_from: p.requestsFrom, statuses: p.statuses, share_updates: p.shareUpdates, has_photo: await hasPhoto(t), auto: true, created_at: at, updated_at: at };
+  try {
+    await profiles().insert(row);
+  } catch (e) {
+    // Two requests at once: the first one's row stands.
+    const first = await profiles().one({ tenant_id: t });
+    if (first) return first;
+    throw e;
+  }
+  await recordServerAudit(t, { actionId: `network.profile:${row.public_id}`, actionType: "network.profile", event: "JOINED_BY_DEFAULT" });
+  return row;
+}
+
+/** Their Career Profile was saved: a profile made by default follows it, until the member saves their own. Never throws. */
+export async function followCareer(s: Session, career: unknown): Promise<void> {
+  try {
+    const r = await ensureMember(s, career);
+    if (!r?.auto) return;
+    const p = basicProfile(dnaIn(career), s.name, false);
+    const next = { name: p.name, headline: p.headline, location: p.location, skills: p.skills };
+    if (sameJson(next, { name: r.name, headline: r.headline, location: r.location, skills: r.skills ?? [] })) return;
+    // Only while it is still the default one: a profile the member just saved, or left, is never written over.
+    await profiles().update({ tenant_id: s.tenantId, auto: true }, { ...next, updated_at: now() });
+  } catch (e) {
+    routeFailed("network default profile failed", e);
+  }
+}
+
+const hasLeft = async (tenant: string) => !!((await stateStore.get(tenant, "wj.network"))?.state as { left?: string } | undefined)?.left;
+
 /** The caller's own row, or a refusal: only members of the network see other members. */
 export async function member(s: Session): Promise<ProfileRow> {
-  const r = await profiles().one({ tenant_id: s.tenantId });
-  if (!r) throw new HiringError("Turn on your network profile first.", 409);
+  const r = await ensureMember(s);
+  if (!r) throw new HiringError("You left the network. Join again to see people and communities.", 409);
   return r;
 }
 
@@ -150,10 +207,12 @@ export async function saveMyProfile(s: Session, input: Partial<NetworkProfileInp
     statuses: p.statuses,
     share_updates: p.shareUpdates,
     has_photo: await hasPhoto(s.tenantId),
+    auto: false,
     created_at: old?.created_at ?? at,
     updated_at: at,
   };
   await profiles().upsert(row, ["tenant_id"]);
+  if (!old) await stateStore.remove(s.tenantId, "wj.network");
   if (old && p.shareUpdates) await noteChanges(old, row).catch(() => undefined);
   return toProfile(row);
 }
@@ -166,11 +225,14 @@ async function noteChanges(old: ProfileRow, row: ProfileRow): Promise<void> {
     if (meta) await add(`status:${st}`, meta.module, `${meta.update}.`);
   }
   const role = topRole(row.experience);
-  if (role && role !== topRole(old.experience ?? []) && row.tiers.experience !== "hidden") await add("role", "jobs", `started a new role: ${role}.`);
+  // The first save of a default profile adds roles the member already had: not news.
+  if (!old.auto && role && role !== topRole(old.experience ?? []) && row.tiers.experience !== "hidden") await add("role", "jobs", `started a new role: ${role}.`);
 }
 
 /** Leave the network: the profile and its updates go; connections are kept, unseen, in case the member returns. */
 export async function leaveNetwork(s: Session): Promise<void> {
+  // Noted first, so nothing adds them back in between.
+  await stateStore.put(s.tenantId, "wj.network", { left: now() });
   await profiles().remove({ tenant_id: s.tenantId });
   await dropUpdates(s.tenantId);
 }
@@ -289,7 +351,7 @@ export async function myNetwork(s: Session): Promise<MyNetwork> {
 /** Search the network by name, skill or role; with nothing typed, people the member may know and why. */
 export async function people(s: Session, q: string): Promise<{ people: (MemberView & { reason?: string })[] }> {
   const ctx = await around(await member(s));
-  const pool = (await profiles().all({ order: "updated_at", desc: true, limit: POOL })).filter((r) => r.tenant_id !== s.tenantId && !ctx.hidden.has(r.tenant_id));
+  const pool = (await profiles().all({ order: "updated_at", desc: true, limit: POOL })).filter((r) => r.tenant_id !== s.tenantId && !!r.name && !ctx.hidden.has(r.tenant_id));
   if (q.trim()) {
     // Search finds people who are findable by everyone, and anyone the member already stands with.
     const found = pool.filter((r) => r.find_by === "everyone" || ctx.links.has(r.tenant_id)).map((r) => show(ctx, r)).filter((v) => matchesSearch(v, q));
