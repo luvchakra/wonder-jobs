@@ -85,6 +85,8 @@ export function sourceOf(address: string, referrer: string): MemberSource {
   let source: Source = "direct";
   if (named) source = ALIASES[named] ?? (SOURCES as readonly string[]).find((s): s is Source => s === named) ?? "other";
   else if (from && from !== url.hostname && !PASSED_THROUGH.test(from)) source = SITES.find(([re]) => re.test(from))?.[1] ?? "other";
+  // Our own site's links carry no tags: there it is our advert or app list, on another of our apps just that app.
+  if (!named && source === "wonderapps") return { source, medium: /^(www\.)?wonderapps\.biz$/.test(from) ? "ad" : "", campaign: "", landing: landingOf(url.pathname) };
   // Instagram's own tags on a profile link; ours would say profile and bio.
   const bio = tags.get("utm_content") === "link_in_bio";
   return { source, medium: bio ? "profile" : tag(tags.get("utm_medium")), campaign: bio ? "bio" : tag(tags.get("utm_campaign")), landing: landingOf(url.pathname) };

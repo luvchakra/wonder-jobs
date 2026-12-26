@@ -33,6 +33,12 @@ describe("where a visit came from", () => {
     for (const [url, source] of Object.entries(sites)) expect(from("/", url).source, url).toBe(source);
   });
 
+  it("knows our own site's adverts from our other apps, without tags", () => {
+    for (const url of ["https://wonderapps.biz/forms", "https://www.wonderapps.biz/"]) expect(from("/", url)).toEqual({ source: "wonderapps", medium: "ad", campaign: "", landing: "/" });
+    expect(from("/", "https://home.wonderapps.biz/")).toEqual({ source: "wonderapps", medium: "", campaign: "", landing: "/" });
+    expect(from("/?utm_source=wonderapps&utm_medium=ad&utm_campaign=home-forms", "https://wonderapps.biz/").campaign).toBe("home-forms");
+  });
+
   it("is direct with nothing to go by, or only our own, sign-in and payment pages", () => {
     for (const url of ["", `${site}/about`, "https://accounts.google.com/", "https://abc.supabase.co/", "https://api.razorpay.com/", "not a url"]) expect(from("/", url).source, url).toBe("direct");
   });
