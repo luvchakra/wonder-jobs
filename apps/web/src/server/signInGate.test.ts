@@ -82,6 +82,21 @@ describe("signInGate", () => {
     expect(sent).not.toHaveBeenCalled();
   });
 
+  it("asks once more when Supabase Auth gave up waiting for our email page, and only then", async () => {
+    const answer = (status: number, body: object) => new Response(JSON.stringify(body), { status });
+    sent.mockImplementationOnce(async () => answer(422, { code: 422, error_code: "hook_timeout" }));
+    expect((await signInGate("recover", { email: "slow@example.com" }, null, address())).status).toBe(200);
+    expect(sent).toHaveBeenCalledTimes(2);
+    // One request of the person's is one email in their count.
+    expect(db.rpc).toHaveBeenCalledTimes(1);
+    sent.mockReset().mockImplementation(async () => answer(422, { code: 422, error_code: "hook_timeout" }));
+    expect((await signInGate("recover", { email: "slower@example.com" }, null, address())).status).toBe(422);
+    expect(sent).toHaveBeenCalledTimes(2);
+    sent.mockReset().mockImplementation(async () => answer(422, { code: 422, error_code: "weak_password" }));
+    expect((await signInGate("recover", { email: "other@example.com" }, null, address())).status).toBe(422);
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
   it("answers plainly when Supabase Auth doesn't", async () => {
     sent.mockRejectedValue(new Error("down"));
     expect((await signInGate("password", { email: "e@example.com", password: "x" }, null, address())).status).toBe(503);

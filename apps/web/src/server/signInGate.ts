@@ -94,6 +94,8 @@ async function mayEmail(kind: SignInRequest, to: string, address: string): Promi
   return null;
 }
 
+const timedOutOnEmail = (body: unknown) => /^hook_timeout/.test(String((body as { error_code?: unknown } | null)?.error_code ?? ""));
+
 /** Checks one request and passes it to Supabase Auth. `address` is the caller's, as the edge saw it. */
 export async function signInGate(kind: unknown, raw: unknown, redirectTo: string | null, address: string): Promise<GateAnswer> {
   const env = supabaseAuthEnv();
@@ -117,17 +119,22 @@ export async function signInGate(kind: unknown, raw: unknown, redirectTo: string
   if (what === "password") url.searchParams.set("grant_type", "password");
   // Supabase Auth itself refuses to send anyone to an address that isn't on its list.
   else if (redirectTo) url.searchParams.set("redirect_to", redirectTo.slice(0, 2048));
-  try {
+  const ask = async (): Promise<GateAnswer> => {
     const res = await fetch(url, {
       method: "POST",
       // Sb-Forwarded-For: Supabase's own per-address limits count the person, not this server.
       headers: { "content-type": "application/json", apikey: key, authorization: `Bearer ${key}`, ...(address !== "unknown" ? { "sb-forwarded-for": address } : {}) },
       body: JSON.stringify(parsed.data),
       cache: "no-store",
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(12_000),
     });
-    const body: unknown = await res.json().catch(() => ({}));
-    return { status: res.status, body };
+    return { status: res.status, body: await res.json().catch(() => ({})) };
+  };
+  try {
+    const first = await ask();
+    // Supabase Auth waits five seconds for our email page (/api/auth-email), which can take longer to start after a
+    // release. It undoes the request then, so asking once more is safe, and by now the page is awake.
+    return timedOutOnEmail(first.body) ? await ask() : first;
   } catch (e) {
     routeFailed("sign-in request failed", e);
     return refuse(503, "unavailable", "Sign-in didn't answer. Try again in a moment.");
