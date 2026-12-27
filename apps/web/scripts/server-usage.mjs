@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
- * How much of Vercel's free plan the live site uses (WJ-1748). Past an allowance Vercel pauses the site, so look before
+ * How much of Vercel's free plan the live site uses (WJ-1749). Past an allowance Vercel pauses the site, so look before
  * and after a change to a scheduled job, the proxy or a page many people open.
  *
  *   node apps/web/scripts/server-usage.mjs
  *
  * Needs Vercel access (a cloud session has it; elsewhere sign in with `npx vercel login`). Reads only. Exits 1 when an
- * allowance is 75% used, or would be at the pace of the last 7 days.
+ * allowance is half used, or would run out at the pace of the last 7 days.
  */
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 const SCOPE = process.env.VERCEL_SCOPE || "wonder-works-team";
-const WARN = 75;
+/** Half used, or a pace that would use it all in 30 days: the same limits as WonderApps' check of its other apps. */
+const USED = 50;
+const PACE = 100;
 const run = promisify(execFile);
 
 const args = ["-y", "vercel@latest", "billing", "usage", "--json", "--breakdown", "daily", "--scope", SCOPE];
@@ -27,9 +29,9 @@ for (const a of usage.allowances) {
   // Whole days only: today isn't over.
   const week = a.periods.slice(-8, -1);
   const pace = week.length ? ((week.reduce((n, d) => n + d.used, 0) / week.length) * 30 * 100) / a.included : 0;
-  const warn = a.percentUsed >= WARN || pace >= WARN;
+  const warn = a.percentUsed >= USED || pace >= PACE;
   high ||= warn;
-  console.log(`${warn ? "!" : " "} ${a.name.padEnd(22)} ${a.used.toFixed(2)} of ${a.included} ${a.unit} (${a.percentUsed.toFixed(0)}%); at the last 7 days' pace ${pace.toFixed(0)}%`);
+  console.log(`${warn ? "LOOK" : "ok  "} ${a.name.padEnd(22)} ${a.used.toFixed(2)} of ${a.included} ${a.unit} (${a.percentUsed.toFixed(0)}%); at the last 7 days' pace ${pace.toFixed(0)}%`);
 }
 const by = (product) => new Map(usage.allowances.find((a) => a.product === product)?.periods.map((d) => [d.periodKey, d.used]));
 const calls = by("function-invocations");

@@ -119,7 +119,7 @@ async function readKeys(now: number): Promise<void> {
   const store = jobsLakeStore();
   const values: Record<string, string> = {};
   try {
-    // One read for all of them: one each made about 50 requests a time, most of what the site asked its database (WJ-1748).
+    // One read for all of them: one each made about 50 requests a time, most of what the site asked its database (WJ-1749).
     for (const c of await store.listCredentials(ref(""))) {
       const name = c.ref.slice(ref("").length);
       if (NAMES.has(name)) values[name] = decrypt(c.ciphertext);

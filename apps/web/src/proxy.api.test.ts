@@ -8,7 +8,7 @@ import { config } from "./proxy";
 const HOST = "works.example";
 const runs = (path: string, headers: Record<string, string> = {}) => matches({ config, url: `https://${HOST}${path}`, headers, nextConfig: {} });
 
-describe("where the proxy runs on the API (WJ-1748)", () => {
+describe("where the proxy runs on the API (WJ-1749)", () => {
   it("runs wherever the cross-site check would refuse", () => {
     const some = <T,>(...v: T[]) => v;
     let refused = 0;

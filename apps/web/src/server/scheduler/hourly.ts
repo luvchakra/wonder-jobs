@@ -1,7 +1,7 @@
 /**
  * What happens every hour with nobody looking: reminders, members' due searches and, every third hour, starting the
  * collection on GitHub. One call does all three (`/api/cron/hourly/<hour>`): each call after a quiet spell starts the
- * server afresh, which costs far more CPU than the checks themselves (WJ-1748). Each part is recorded and fails on its
+ * server afresh, which costs far more CPU than the checks themselves (WJ-1749). Each part is recorded and fails on its
  * own, so one that breaks never stops the others.
  */
 import { TRIGGER_EVERY_HOURS } from "@/domain/gateway/budget";

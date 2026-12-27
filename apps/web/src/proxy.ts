@@ -75,7 +75,7 @@ export const config = {
   // /p/<name> (a portfolio) is public; it is matched so a signed-in viewer whose token aged out is still recognised.
   // /api is matched only for the CSRF check above, and only for a request it could refuse: one with an `Origin`, or that
   // the browser calls cross-site, and without `Authorization` (lib/csrf.ts; proxy.api.test.ts holds the two together).
-  // The proxy is a server of its own, so running it on every read started two for one answer (WJ-1748). Each API route
+  // The proxy is a server of its own, so running it on every read started two for one answer (WJ-1749). Each API route
   // checks its own session, secret or signature; none relies on the proxy for that.
   // Not /api/company-logo or /api/img: read-only, CDN-cached images loaded many times per page (they take GET only, so
   // there's no cross-site mutation to refuse).

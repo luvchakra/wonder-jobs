@@ -15,7 +15,7 @@ import { loadBrand } from "@/server/platform/brand";
  * `navigator.getInstalledRelatedApps()` whether it's already installed and keep the install banner away
  * (WJ-301). Browsers only honour a same-origin entry, so it names the site's own address (`siteUrl`), not the one that
  * asked: the file is the same for everyone, so it's made once and kept until the branding changes, instead of starting
- * the server on every page load (WJ-1748). At another address of the same deployment the check just finds nothing.
+ * the server on every page load (WJ-1749). At another address of the same deployment the check just finds nothing.
  */
 /** The home-screen icon's version (2: the rounded-wings mark on white, 2026-10-29). */
 const ICON_VERSION = 2;
