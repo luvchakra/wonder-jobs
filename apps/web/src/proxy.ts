@@ -30,7 +30,7 @@ function clearSessionCookies(res: NextResponse, req: NextRequest) {
 }
 
 export async function proxy(req: NextRequest) {
-  // Log-only scraping evidence; never changes the response.
+  // Log-only scraping evidence; never changes the response. Of the API it sees only what the matcher below lets through (writes).
   watchActivity(clientAddress(req.headers), req.nextUrl.pathname);
   if (req.nextUrl.pathname.startsWith("/api/")) {
     // API routes authenticate themselves; the proxy only refuses cross-site mutations (CSRF).
@@ -73,8 +73,15 @@ export const config = {
   // /platform is matched only so an admin's session is refreshed there; it isn't in PROTECTED, because
   // the admin portal answers 404 to anyone who isn't an admin rather than revealing a sign-in page.
   // /p/<name> (a portfolio) is public; it is matched so a signed-in viewer whose token aged out is still recognised.
-  // /api is matched only for the CSRF check above; it returns before any session work.
-  // Not /api/company-logo or /api/img: read-only, CDN-cached images loaded many times per page; running the proxy on
-  // each cost CPU for nothing (they take GET only, so there's no cross-site mutation to refuse).
-  matcher: ["/app/:path*", "/onboarding", "/start", "/help", "/help/:path*", "/sign-in", "/sign-up", "/forgot-password", "/platform/:path*", "/p/:slug", "/receipt/:order", "/api/((?!company-logo|img).*)"],
+  // /api is matched only for the CSRF check above, and only for a request it could refuse: one with an `Origin`, or that
+  // the browser calls cross-site, and without `Authorization` (lib/csrf.ts; proxy.api.test.ts holds the two together).
+  // The proxy is a server of its own, so running it on every read started two for one answer (WJ-1748). Each API route
+  // checks its own session, secret or signature; none relies on the proxy for that.
+  // Not /api/company-logo or /api/img: read-only, CDN-cached images loaded many times per page (they take GET only, so
+  // there's no cross-site mutation to refuse).
+  matcher: [
+    "/app/:path*", "/onboarding", "/start", "/help", "/help/:path*", "/sign-in", "/sign-up", "/forgot-password", "/platform/:path*", "/p/:slug", "/receipt/:order",
+    { source: "/api/((?!company-logo|img).*)", has: [{ type: "header", key: "origin" }], missing: [{ type: "header", key: "authorization" }] },
+    { source: "/api/((?!company-logo|img).*)", has: [{ type: "header", key: "sec-fetch-site", value: "cross-site" }], missing: [{ type: "header", key: "authorization" }] },
+  ],
 };

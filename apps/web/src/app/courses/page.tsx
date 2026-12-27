@@ -11,7 +11,8 @@ import { brandMetadata } from "@/server/platform/brandMetadata";
 import { publicCourses } from "@/server/skillup/publicCourses";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+// Kept, the same for everyone; remade when an admin changes a course (server/skillup/catalogue.ts) and every hour, for sales that end.
+export const revalidate = 3600;
 
 const META: Metadata = { title: "Online courses", description: "Short courses by WonderWorks in AI, data, cloud, cybersecurity, software, business, finance and communication, from beginner to advanced.", alternates: { canonical: "/courses" } };
 export const generateMetadata = () => brandMetadata(META);

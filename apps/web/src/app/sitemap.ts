@@ -5,8 +5,8 @@ import { siteUrl } from "@/lib/siteUrl";
 import { publicCourses, videoPicture } from "@/server/skillup/publicCourses";
 
 export const runtime = "nodejs";
-// Admin → Courses decides which courses are listed, so it is made when it's asked for.
-export const dynamic = "force-dynamic";
+// Admin → Courses decides which courses are listed: remade when it changes one (server/skillup/catalogue.ts), and every hour.
+export const revalidate = 3600;
 
 const PAGES = ["/", "/courses", "/features", "/extension", "/api-reference", "/about", "/contact", "/careers", "/security", "/privacy", "/terms", "/cookies"];
 /** Next.js writes a video's words into the XML as they are. */

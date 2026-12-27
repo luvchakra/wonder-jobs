@@ -3,13 +3,19 @@ import type { Course } from "@/domain/skills/courses";
 import { lessonsOf } from "@/domain/skills/courses";
 import { playerUrl, publicCoursePath, type CourseVideos } from "@/domain/skills/courseVideos";
 import { sharedPicture } from "@/components/skillup/share";
-import { coursesOpenToAll } from "./catalogue";
+import { platformKeysRead } from "@/server/jobslake/platformKeys";
+import { coursesOpenToAll, forgetControl } from "./catalogue";
 
 /**
  * The courses with a public page (`/courses/<slug>`): those every member sees, as the admin set them. It throws when the
  * settings can't be read, so a search engine is told to come back, not that the courses are gone.
  */
 export const publicCourses = cache(async (): Promise<Course[]> => {
+  // These pages are kept for an hour, so one made just after an admin's change must not start from the settings another
+  // server remembered from before it.
+  forgetControl();
+  // Without the keys every video course would look closed.
+  if (!(await platformKeysRead())) throw new Error("Platform keys can't be read");
   const courses = await coursesOpenToAll();
   if (!courses) throw new Error("Course settings can't be read");
   return courses;

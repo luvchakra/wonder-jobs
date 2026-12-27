@@ -91,6 +91,7 @@ const NAMES = new Set(PLATFORM_KEYS.map((k) => k.name));
 const SPEC = new Map(PLATFORM_KEYS.map((k) => [k.name, k]));
 const ref = (name: string) => `platform:${name}`;
 const TTL = 60_000;
+let everRead = false;
 let cache: { at: number; values: Record<string, string> } | null = null;
 // One read at a time: a page that resolves 100+ sources at once used to start 100+ reads of every key in parallel, and
 // the burst failed ("fetch failed"). Concurrent callers now share the read in flight.
@@ -108,17 +109,23 @@ export function loadPlatformKeys(now = Date.now(), force = false): Promise<void>
   return inflight;
 }
 
+/** For a page that is kept: false when the keys have never been read, so it isn't kept as if none were set. */
+export async function platformKeysRead(): Promise<boolean> {
+  await loadPlatformKeys();
+  return everRead;
+}
+
 async function readKeys(now: number): Promise<void> {
   const store = jobsLakeStore();
   const values: Record<string, string> = {};
   try {
-    await Promise.all(
-      PLATFORM_KEYS.map(async (k) => {
-        const c = await store.getCredential(ref(k.name));
-        if (c) values[k.name] = decrypt(c.ciphertext);
-      }),
-    );
+    // One read for all of them: one each made about 50 requests a time, most of what the site asked its database (WJ-1748).
+    for (const c of await store.listCredentials(ref(""))) {
+      const name = c.ref.slice(ref("").length);
+      if (NAMES.has(name)) values[name] = decrypt(c.ciphertext);
+    }
     cache = { at: now, values };
+    everRead = true;
   } catch (e) {
     console.warn(`[jobslake] couldn't read platform keys: ${e instanceof Error ? e.message : e}`);
     cache = { at: now, values: cache?.values ?? {} };
@@ -266,5 +273,6 @@ export function kaggleAuthorization(): string | undefined {
 
 /** Tests only. */
 export function __resetPlatformKeys() {
+  everRead = false;
   cache = null;
 }

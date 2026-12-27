@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { isLive, moduleById } from "@/modules/registry";
+import { isLive, MODULES, moduleById } from "@/modules/registry";
 import { ModuleComingSoon } from "@/wonderworks/shell/ModulePages";
 import { shellModule, type ShellParams } from "./shell";
+
+/** The tabs' pages are shells the browser fills in, the same for everyone: made with the build, so opening one starts no server. */
+export const generateStaticParams = () => MODULES.filter((m) => m.id !== "jobs").map((m) => ({ module: m.id as string }));
 
 export async function generateMetadata({ params }: ShellParams): Promise<Metadata> {
   return { title: moduleById((await params).module)?.label ?? "Not found" };

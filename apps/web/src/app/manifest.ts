@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 import { brandName, BUILT_IN } from "@/domain/platform/brand";
 import { branded } from "@/lib/brand/current";
 import { envLabel } from "@/lib/envLabel";
+import { siteUrl } from "@/lib/siteUrl";
 import { loadBrand } from "@/server/platform/brand";
 
 /**
@@ -13,19 +13,16 @@ import { loadBrand } from "@/server/platform/brand";
  *
  * `related_applications` lists this web app itself so a normal browser tab can ask
  * `navigator.getInstalledRelatedApps()` whether it's already installed and keep the install banner away
- * (WJ-301). Browsers only honour a same-origin entry, so the absolute URL is built from the host that
- * asked — production, a preview deployment or localhost each name themselves. That makes this route
- * dynamic, which costs nothing for a file this small.
+ * (WJ-301). Browsers only honour a same-origin entry, so it names the site's own address (`siteUrl`), not the one that
+ * asked: the file is the same for everyone, so it's made once and kept until the branding changes, instead of starting
+ * the server on every page load (WJ-1748). At another address of the same deployment the check just finds nothing.
  */
 /** The home-screen icon's version (2: the rounded-wings mark on white, 2026-10-29). */
 const ICON_VERSION = 2;
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const [h, brand] = await Promise.all([headers(), loadBrand()]);
+  const brand = await loadBrand();
   const appName = brandName(brand);
-  const host = h.get("host") ?? h.get("x-forwarded-host");
-  const local = !!host && /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
-  const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() || (local ? "http" : "https");
   // A test deployment names itself and versions its icons apart, so its installed app reads "WonderWorks TEST".
   const label = envLabel();
   const v = [ICON_VERSION, brand.icon?.v, label?.toLowerCase()].filter(Boolean).join("-");
@@ -53,7 +50,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
       { src: "/landing/step-1-search.webp", sizes: "780x620", type: "image/webp", form_factor: "wide", label: branded("Tell Wonder the role and see the jobs it found") },
       { src: "/landing/step-6-pipeline.webp", sizes: "780x606", type: "image/webp", form_factor: "wide", label: "Track every application in Pipeline" },
     ],
-    related_applications: host ? [{ platform: "webapp", url: `${proto}://${host}/manifest.webmanifest` }] : [],
+    related_applications: [{ platform: "webapp", url: new URL("/manifest.webmanifest", siteUrl()).href }],
     prefer_related_applications: false,
     shortcuts: [
       { name: "Find jobs", url: "/app/jobs", description: "Your jobs, ranked by fit" },

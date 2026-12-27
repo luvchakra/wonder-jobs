@@ -1,6 +1,6 @@
 /**
  * The searches that are due, for everyone: Jobs' saved schedules and every other module's. The daily run and the
- * hourly check (`/api/cron/due-searches`) both do exactly this, so a schedule behaves the same whichever finds it due.
+ * hourly check (server/scheduler/hourly.ts) both do exactly this, so a schedule behaves the same whichever finds it due.
  * Each schedule moves on to its next time as it runs, so the other one doesn't run it again.
  */
 import { errorWords } from "@/domain/scheduler/settings";
