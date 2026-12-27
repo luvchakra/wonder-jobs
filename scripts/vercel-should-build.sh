@@ -11,8 +11,11 @@
 #      prefixed branch from deploying; this is the backstop. A skipped build still counts toward the
 #      daily deployment cap, so the vercel.json rule is the one that saves slots.)
 #   2. Previews of a squash-merge commit ("… (#123)"): skipped. Production builds that exact commit.
-#   3. Only docs/Markdown changed since the last deployment: skipped (production included). A preview
-#      whose last deployment is gone from history (branch reset after a merge) compares with main.
+#   3. A commit more than 15 minutes old: built. No merge asked for that build: it is a redeploy, to pick up a
+#      changed setting. release.mjs asks this script too, about merges only (RELEASE_CHECK).
+#   4. Nothing that reaches the site changed since the last version built (docs, workflows, tests, the release script):
+#      skipped (production included). Everything not named below is built. A preview whose last deployment is gone
+#      from history (branch reset after a merge) compares with main.
 # Production is never skipped by 1 or 2.
 set -u
 
@@ -38,6 +41,13 @@ if [ -z "$head" ]; then
   echo "No commit SHA — building."
   exit 1
 fi
+if [ -z "${RELEASE_CHECK:-}" ]; then
+  made="$(git log -1 --format=%ct "$head" 2>/dev/null || true)"
+  if [ -z "$made" ] || [ "$(($(date +%s) - made))" -gt 900 ]; then
+    echo "No merge asked for this build — building."
+    exit 1
+  fi
+fi
 if [ -z "$prev" ] || ! git cat-file -e "$prev^{commit}" 2>/dev/null; then
   # Working branches are reset to main after each squash merge, so a preview's previous deployment is
   # usually gone from history. For previews only, diff from the newest squash-merge commit ("… (#123)")
@@ -60,10 +70,13 @@ if [ -z "$changed" ]; then
   exit 1
 fi
 
-if echo "$changed" | grep -qvE '^(docs/|apps/[^/]+/docs/|.*\.md$|LICENSE$)'; then
+# Checked 2026-12-27: no page, build step or migration check reads any of these. Not sure about a file? Leave it out.
+quiet='^(docs/|\.github/|\.claude/|apps/[^/]+/docs/|apps/web/(e2e|smoke)/|apps/web/playwright\.(smoke\.)?config\.ts$'
+quiet="$quiet"'|apps/web/src/.*\.test\.tsx?$|scripts/release\.mjs$|([^/]+/){0,2}[^/]+\.md$|LICENSE$)'
+if printf '%s\n' "$changed" | grep -qvE "$quiet"; then
   echo "Source changes detected — building."
   exit 1
 fi
 
-echo "Only docs/markdown changed — skipping build."
+echo "Nothing that reaches the site changed — skipping build."
 exit 0

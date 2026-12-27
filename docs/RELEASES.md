@@ -38,8 +38,20 @@ signal: give every wait a second way to go on, a time limit and an alert.
 - `Founder check:` followed by steps, one per line, is a note for the owner on the change request. It holds nothing.
 - Ticket numbers only, never ticket text: the repository and its logs are public.
 
-One-click rollback and at-once approvals need a hosting key, which the owner hasn't approved for this app. An approval is
-picked up at the next run of `release-approved.yml`, which GitHub can start hours late.
+**Rolling back:** the Roll back button on WonderApps' CI/CD page. The portal holds a hosting key limited to this one project
+(the owner's yes, 2026-12-27); it is kept encrypted there and is nowhere in this repository. With it the portal also carries out
+an approval at once. `release-approved.yml` looks once an hour, as the second way.
+
+## Keeping hosting use low
+
+Vercel's free plan pauses the site when a month's use is gone (WJ-1749, HUB-65).
+
+- **A merge that changes nothing on the site isn't built**, so it has no release and no live check: docs, workflows, tests, the
+  release script. The list is in `scripts/vercel-should-build.sh`; everything not named there is built, a migration always. It compares with
+  the version built last, not the commit before. A redeploy of a commit over 15 minutes old is always built. A skipped build
+  still counts towards the 100 deployments a day.
+- **`/api/version` is made with the build**, and the release asks for it only once the build is done.
+- **The live check opens each page once**, on a phone, without pictures, video, fonts or pages fetched ahead.
 
 ## Database changes
 
@@ -89,5 +101,5 @@ belongs in `apps/web/e2e`.
   waits for an answer. Missing: `release.yml` hasn't started (`release-start.yml` starts it once the version is built; or run it by
   hand with the commit), or a newer version is carrying this one.
 - **Several merges at once** are released one at a time; if more wait, only the newest runs and carries the others.
-- **Only docs changed:** Vercel builds nothing, so there is no release.
+- **Only docs, tests or workflows changed:** Vercel builds nothing, so there is no release.
 - **The portal is down.** Vercel → wonder-jobs → Deployments → the version → Promote. This skips the gate: emergencies only.
