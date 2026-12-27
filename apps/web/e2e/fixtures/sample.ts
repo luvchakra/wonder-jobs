@@ -28,6 +28,8 @@ export interface SampleOptions {
   automation?: Partial<AutomationPolicy>;
   /** Where a sample job's Apply leads instead (job id → address). */
   applyUrls?: Record<string, string>;
+  /** The site's address, needed only outside a Playwright test (scripts/*.mjs), where there is no project to read it from. */
+  baseURL?: string;
   /** Work history to have instead of the sample's, from the first page on. */
   experience?: (sample: Experience[]) => Experience[];
 }
@@ -75,7 +77,7 @@ export async function openApp(page: Page, next = "/app", opts: SampleOptions = {
   // token as it starts, and whichever cookie came last won, so the notice could be accepted for one account and the
   // page opened as another. Named again below, in case the helper's answer was still on its way.
   const jar = page.context();
-  const { origin } = new URL(test.info().project.use.baseURL!);
+  const { origin } = new URL(opts.baseURL ?? test.info().project.use.baseURL!);
   const id = (await jar.cookies(origin)).find((c) => c.name === "wj_uid")?.value ?? `u_${randomBytes(16).toString("hex")}`;
   const name = () => jar.addCookies([{ name: "wj_uid", value: id, url: origin, httpOnly: true, secure: true, sameSite: "Lax" }]);
   await name();

@@ -27,10 +27,11 @@ const opt = (name, fallback) => {
 const ui = ["1", "2", "3"].includes(opt("ui", "2")) ? opt("ui", "2") : "2";
 const out = opt("out", `ui${ui}.png`);
 const executablePath = process.env.WJ_CHROMIUM ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
+const base = process.env.WJ_URL ?? "http://localhost:3123";
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
-const page = await browser.newPage({ baseURL: process.env.WJ_URL ?? "http://localhost:3123", viewport: { width: Number(opt("width", "390")), height: Number(opt("height", "844")) }, deviceScaleFactor: Number(opt("scale", "2")) });
+const page = await browser.newPage({ baseURL: base, viewport: { width: Number(opt("width", "390")), height: Number(opt("height", "844")) }, deviceScaleFactor: Number(opt("scale", "2")) });
 await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [UI_PREVIEW_KEY, ui]);
-await openApp(page, path, { empty: args.includes("--empty") });
+await openApp(page, path, { empty: args.includes("--empty"), baseURL: base });
 await page.waitForURL((u) => u.pathname === path.split("?")[0], { timeout: 120_000 });
 await page.waitForLoadState("networkidle").catch(() => {});
 // The dev server's own badge isn't part of the product.

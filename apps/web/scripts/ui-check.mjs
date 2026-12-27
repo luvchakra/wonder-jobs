@@ -37,7 +37,7 @@ const width = Number(opt("width", "412"));
 const executablePath = process.env.WJ_CHROMIUM ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
 const page = await browser.newPage({ baseURL: base, viewport: { width, height: 900 }, deviceScaleFactor: 1 });
-await openApp(page, path, { empty: args.includes("--empty") });
+await openApp(page, path, { empty: args.includes("--empty"), baseURL: base });
 await page.waitForURL((u) => u.pathname === path.split("?")[0], { timeout: 120_000 });
 await page.waitForLoadState("networkidle").catch(() => {});
 for (const c of all("click")) {
