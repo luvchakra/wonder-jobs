@@ -109,7 +109,10 @@ export function dataChange(sql) {
     .map((s) => s.trim().replace(/^(?!merge|insert|with|create|select)[\s\S]*?\b(?:begin|then|else|loop)\s+(?=(?:alter|update|insert|drop|delete|merge|truncate)\b)/i, ""))
     .filter((s) => s && !quiet.test(s));
   const calls = statements.filter((s) => /^(?:begin\s+)?(select|perform|call|with|execute)\b/i.test(s));
-  const runs = (f) => !run.includes(f.body) && new RegExp(String.raw`\b${f.name}"?\s*\(`, "i").test([...calls, ...run].join("\n"));
+  // Quoted text in a body is a call only when it reads like a statement: 'select f()' is, the name 'f(int)' isn't.
+  const quoted = /'((?:[^']|'')*)'/g;
+  const called = (body) => body.replace(quoted, (_, text) => (/^\s*(select|perform|call|with|do|insert|update)\b/i.test(text) ? ` ${text} ` : "''"));
+  const runs = (f) => !run.includes(f.body) && new RegExp(String.raw`\b${f.name}"?\s*\(`, "i").test([...calls, ...run.map(called)].join("\n"));
   for (let f; (f = functions.find(runs)); ) run.push(f.body); // one function can call the next
   // SQL written as text: execute 'drop table a', or execute format('…').
   const written = run.filter((b) => /\bexecute\b/i.test(b)).flatMap((b) => [...b.matchAll(/'((?:[^']|'')*)'|(\$\w*\$)([\s\S]*?)\2/g)].map((m) => (m[1] ?? m[3]).replace(/''/g, "'")));
