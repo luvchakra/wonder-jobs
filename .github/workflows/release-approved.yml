@@ -31,6 +31,14 @@ jobs:
       approved: ${{ steps.next.outputs.APPROVED }}
     steps:
       - uses: actions/checkout@v4
+        id: code
+        continue-on-error: true
+        timeout-minutes: 1 # GitHub's download sometimes hangs for minutes: give up and ask again
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - if: steps.code.outcome != 'success'
+        uses: actions/checkout@v4
         timeout-minutes: 3
         with:
           sparse-checkout: scripts
@@ -60,6 +68,14 @@ jobs:
       LIVE_URL: https://works.wonderapps.biz
     steps:
       - uses: actions/checkout@v4 # main, because an older version's script may not know the portal's questions
+        id: code
+        continue-on-error: true
+        timeout-minutes: 1 # GitHub's download sometimes hangs for minutes: give up and ask again
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - if: steps.code.outcome != 'success'
+        uses: actions/checkout@v4
         timeout-minutes: 3
         with:
           sparse-checkout: scripts
