@@ -28,9 +28,9 @@ else asks the owner (owner, 2026-12-27: "remove all these dependencies on me, un
 A browser test that passes on its second try counts as passed here; the nightly still reports it.
 
 `release.yml` starts at the merge itself. When tests may stop a release it leaves again, because they need the built
-version's address, and `release-start.yml` starts it once Vercel says the version is ready. `release-start.yml` also starts
-any release that the merge didn't. Nothing may wait only for a signal: give every wait a second way to go on, a time limit
-and an alert.
+version's address, and `release-start.yml` starts it once Vercel says the version is ready. Every regular look of
+`release-approved.yml` also starts a release, or the check beside one, that nothing else started. Nothing may wait only for a
+signal: give every wait a second way to go on, a time limit and an alert.
 
 ## What a pull request says
 
@@ -47,8 +47,8 @@ Add first, remove in a later release, so the version before keeps working. Befor
 **and** the test database and add its name to `public._wonderjobs_migrations` in both. Each build asks its own database
 (`apps/web/scripts/check-live-migrations.mjs`) and stops when a name is missing.
 
-**A migration that can lose stored data needs the owner's yes first:** drop, truncate, delete, rename, a change of type, or
-`set not null`. There are no backups. Open the pull request first. Its check **Stored data** is red until the owner says yes
+**A migration that can lose stored data needs the owner's yes first:** drop, truncate, delete, rename, a change of type,
+`set not null`, or overwriting values already there. There are no backups. Open the pull request first. Its check **Stored data** is red until the owner says yes
 in the portal, and it fails `CI`, so GitHub won't merge it. Until it is green, don't run the SQL on the live database, by
 hand either: nothing technical stops that. Then, in this order:
 
@@ -58,10 +58,12 @@ hand either: nothing technical stops that. Then, in this order:
 
 Editing the file asks again. Migrations that only add things need no answer.
 
-**The check doesn't see an upsert** (`insert ... on conflict do update`) that overwrites rows already there. Look for one by
-hand in every migration. If there is one, name it in the pull request and treat it as a change that can lose stored data:
-auto-merge off, and neither merged nor run on the live database until the owner has said yes, on a card in this project,
-because the portal doesn't ask about it.
+It also asks about an `update`, an upsert (`insert ... on conflict do update`) or a `merge` that overwrites values already
+there. **It still misses** SQL that a migration runs through a function it calls or a string (`execute '...'`), `drop` and
+`rename` of a column written without the word `column`, `drop materialized view` and `drop owned`. Look for those by hand. If
+there is one, name it in the pull request and treat it as a change that can lose stored data: auto-merge off, and neither
+merged nor run on the live database until the owner has said yes, on a card in this project, because the portal doesn't ask
+about it.
 
 ## The test site
 
