@@ -1,41 +1,23 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { CourseHints } from "@/components/skillup/CourseHints";
-import { answerParts, jobsModeOf, jobsSearchHref, questionTopic } from "@/domain/wonder/question";
-import { ownReply, type OwnReply, type ReplyContext, type ReplyLink } from "@/domain/wonder/reply";
+import { jobsModeOf, jobsSearchHref, questionTopic } from "@/domain/wonder/question";
+import { ownReply, type OwnReply, type ReplyContext } from "@/domain/wonder/reply";
+import { Answer } from "./Answer";
 import type { Turn } from "./conversation";
 
 const NO_TITLES: string[] = [];
 
-/** Pages an answer points to, one row each. */
-function Links({ links }: { links: ReplyLink[] }) {
-  if (!links.length) return null;
-  return (
-    <ul className="-mx-4 mt-2 divide-y divide-line border-t border-line">
-      {links.map((i) => (
-        <li key={i.id}>
-          <Link href={i.href} className="flex min-h-12 items-center gap-3 px-4 py-2.5 hover:bg-surface-2">
-            <span className="min-w-0 flex-1">
-              <span className="block break-words text-[14px] font-medium text-ink">{i.label}</span>
-              {i.hint && <span className="block break-words text-[12px] text-ink-3">{i.hint}</span>}
-            </span>
-            <ArrowRight className="size-4 shrink-0 text-ink-4" aria-hidden />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** An answer made from the member's own data: a sentence, then the things it is about. */
+/** An answer made from the member's own data: in the same format, its links being the things it is about. */
 function Own({ reply }: { reply: OwnReply }) {
   return (
     <>
-      <p className="break-words text-[14.5px] leading-relaxed text-ink">{reply.text}</p>
-      <Links links={reply.items} />
+      <div className="text-[14.5px] leading-relaxed text-ink">
+        <Answer text={reply.text} links={reply.items} />
+      </div>
       {reply.button && (
         <Button size="sm" variant="secondary" href={reply.button.href} className="mt-3">
           {reply.button.label}
@@ -97,28 +79,9 @@ export function AskTurn({ turn, ctx, there, onAnswer }: { turn: Turn; ctx: Reply
           </p>
         ) : (
           <>
-            <div className="flex flex-col gap-2.5 text-[14.5px] leading-relaxed text-ink">
-              {answerParts(reply!.answer!).map((p, i) =>
-                typeof p === "string" ? (
-                  <p key={i} className="break-words">
-                    {p}
-                  </p>
-                ) : (
-                  <ul key={i} className="flex list-disc flex-col gap-1.5 pl-5 marker:text-ink-3">
-                    {p.map((x, k) => (
-                      <li key={k} className="break-words">
-                        {x}
-                      </li>
-                    ))}
-                  </ul>
-                ),
-              )}
+            <div className="text-[14.5px] leading-relaxed text-ink">
+              <Answer text={reply!.answer!} links={reply!.links} />
             </div>
-            {reply!.links && (
-              <div className="mt-3">
-                <Links links={reply!.links} />
-              </div>
-            )}
             <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-3">
               {reply!.source === "model" ? (
                 <>

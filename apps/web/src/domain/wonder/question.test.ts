@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerParts, askHref, jobsModeOf, jobsSearchHref, looksLikeQuestion, questionTopic } from "./question";
+import { answerParts, askHref, inPoints, jobsModeOf, jobsSearchHref, looksLikeQuestion, questionTopic } from "./question";
 
 describe("a question, told apart from words to search for", () => {
   it.each(["tell me about quantum computing", "Tell me about quantum computing", "what is a notice period", "What's an SIP?", "how do I negotiate salary", "how to become a product manager", "explain machine learning", "can you explain blockchain", "please tell me about UX design", "why do startups fail", "who is a scrum master", "difference between CV and resume", "is an MBA worth it?", "should I learn Python", "best way to learn SQL?"])("“%s” is a question", (q) => {
@@ -21,6 +21,12 @@ describe("a question, told apart from words to search for", () => {
   });
 });
 
+describe("inPoints", () => {
+  it("puts our own longer text in the same format, and leaves short text alone", () => {
+    expect(inPoints("Yes. It is free.")).toBe("Yes. It is free.");
+    expect(inPoints("Open it. Use a file, e.g. PDF or Word. Press Save. Done!", 2)).toBe("Open it.\n- Use a file, e.g. PDF or Word.\n- Press Save.");
+  });
+});
 describe("answerParts", () => {
   it("draws points that follow each other as one list, and leaves other text alone", () => {
     expect(answerParts("Yes.\n- One\n- Two\n\nAsk a lawyer - not me.")).toEqual(["Yes.", ["One", "Two"], "Ask a lawyer - not me."]);

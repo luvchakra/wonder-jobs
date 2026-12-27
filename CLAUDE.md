@@ -93,6 +93,9 @@ Never show a candidate anything WonderWorks didn't actually find, compute or rec
 - **AI proposes; application code decides.**
   - `services/ai/service.ts` / `domain/ai/types.ts` is the only model boundary: the WonderWorks template provider, or Anthropic/OpenAI/Gemini BYOK.
   - Model output is only ever a draft. It never authorizes an action, assigns ownership, or triggers a side effect.
+- **Every answer Wonder gives a member has one format** (owner, 2026-12-27: "this should be the format for any answer or revert from wonder"): one sentence, then 3 to 5 short points, then up to 3 links to pages in WonderWorks that fit, none when nothing fits.
+  - Draw it with `components/ask/Answer.tsx`. A model gets `ANSWER_FORMAT` and names pages only by id from `answerPlaces()` (`server/ai/answerFormat.ts`, `answerLinks.ts`); our own text goes through `inPoints`.
+  - Not answers, so left as they are: what a member asks Wonder to write for them (letters, résumé or portfolio text). Crisis helplines always show in full, as written.
 - **WonderWorks' own AI key is spent only through `server/ai/platformCall.ts::platformComplete`** (or `assist`, which uses it), naming a feature from `domain/ai/budget.ts::AI_FEATURES` (owner, 2026-12-25). It holds every call to the monthly limit first and counts it after; every feature has something to do without AI. Usage, limits and switches: `/platform/jobs-lake/ask-wonder`.
 - **`domain/automation/policy.ts::resolveCapability` is the single gate** for every AI-touching or external-effect capability.
   - It combines the capability's risk tier, the automation level (Assist/Guided/Autonomous/Continuous) and the per-capability policy (automatic/ask/off).

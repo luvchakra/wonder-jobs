@@ -34,7 +34,7 @@ describe("Ask Wonder's answers from the member's own data", () => {
   });
   it("says when nothing is waiting, and suggests only what is true of them", () => {
     const r = ask("What should I focus on today?")!;
-    expect(r.text).toMatch(/^Nothing is waiting for you today\. You have no applications yet/);
+    expect(r.text).toMatch(/^Nothing is waiting for you today\..*\n- You have no applications yet\.\n- There are no new/);
     expect(r.items.map((i) => i.id)).toEqual(["skills", "run", "schedule"]);
     const done = ask("What should I focus on today?", ctx({ dna: { skills: [{ name: "SQL", level: 3 }], careerGoal: "PM", headline: "" }, scheduled: true, learning: true }))!;
     expect(done.items.map((i) => i.id)).toEqual(["run", "learn"]);

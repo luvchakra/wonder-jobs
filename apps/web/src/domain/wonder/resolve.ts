@@ -18,6 +18,8 @@ export interface WonderAction {
   id: string;
   label: string;
   hint?: string;
+  /** What the hint says, one thing each, for an answer in points. */
+  points?: string[];
   href: string;
 }
 
@@ -102,6 +104,7 @@ export function resolveWonderQuery(raw: string, ctx: WonderContext, intent = par
       return {
         id: "wonder-explain",
         label: `Why Wonder surfaced ${job.title} · ${job.company}`,
+        ...(d.why.length ? { points: d.why.slice(0, 5) } : {}),
         hint: d.why.length ? d.why.slice(0, 2).join(" · ") : "See how it lines up with your Career Profile.",
         href: `/app/jobs/${job.id}?tab=why`,
       };
@@ -114,6 +117,7 @@ export function resolveWonderQuery(raw: string, ctx: WonderContext, intent = par
       return {
         id: "wonder-prepare-top",
         label: `Prepare packs for ${top.length === 1 ? "your strongest match" : `your ${top.length} strongest matches`}`,
+        points: [...top.slice(0, 5).map((j) => `${j.title} · ${j.company}`), "Wonder prepares; nothing is sent to an employer."],
         hint: `${top.map((j) => `${j.title} · ${j.company}`).join(" · ")} — Wonder prepares; nothing is sent to an employer.`,
         href: "/app/jobs?fit=strong",
       };
