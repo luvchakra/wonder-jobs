@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CronRun } from "@/domain/scheduler/settings";
 
-const s = vi.hoisted(() => ({ runs: [] as unknown[], enabled: true, due: vi.fn(), run: vi.fn(), modules: vi.fn(), suspended: [] as string[] }));
+const s = vi.hoisted(() => ({ runs: [] as unknown[], enabled: true, due: vi.fn(), run: vi.fn(), modules: vi.fn(), suspended: [] as string[], reminders: vi.fn(), collect: vi.fn() }));
+vi.mock("@/server/workflow/reminderPass", () => ({ runReminderPass: (...a: unknown[]) => s.reminders(...a) }));
+vi.mock("@/server/gateway/collectionTimer", () => ({ startScheduledCollection: (...a: unknown[]) => s.collect(...a) }));
+vi.mock("@/server/platform/teamEmails", () => ({ listTeamEmails: async () => undefined }));
 vi.mock("@/server/scheduler/store", () => ({ loadScheduler: async () => ({ scheduledRuns: { enabled: s.enabled, maxTenants: 200, tenantBudgetSec: 60, reminders: true, digests: true } }), recordCronRun: async (r: unknown) => void s.runs.push(r) }));
 vi.mock("@/server/workflow/dueTenants", () => ({ listTenantsWithDueSchedules: (...a: unknown[]) => s.due(...a) }));
 vi.mock("@/server/workflow/scheduledRun", () => ({ runDueSchedules: (...a: unknown[]) => s.run(...a) }));
@@ -12,8 +15,8 @@ vi.mock("@/server/platform/crash", () => ({ routeFailed: () => undefined }));
 import { GET } from "./route";
 
 const SECRET = "s".repeat(32);
-const call = (secret = SECRET) => GET(new Request("http://localhost/api/cron/due-searches", { headers: { authorization: `Bearer ${secret}` } }));
-const last = () => s.runs.at(-1) as CronRun;
+const call = (secret = SECRET, hour = "4") => GET(new Request(`http://localhost/api/cron/hourly/${hour}`, { headers: { authorization: `Bearer ${secret}` } }), { params: Promise.resolve({ hour }) });
+const last = () => (s.runs as CronRun[]).findLast((r) => r.job === "due-searches")!;
 
 describe("the hourly check for scheduled searches", () => {
   beforeEach(() => {
@@ -21,6 +24,8 @@ describe("the hourly check for scheduled searches", () => {
     s.runs.length = 0;
     s.enabled = true;
     s.suspended = [];
+    s.reminders.mockReset().mockResolvedValue({ tenants: 1, raised: 1, failures: [] });
+    s.collect.mockReset().mockResolvedValue({ ok: true, started: true, summary: "Collection started on GitHub" });
     s.due.mockReset().mockResolvedValue(["person-1", "person-2"]);
     s.run.mockReset().mockResolvedValue({ ran: 1 });
     s.modules.mockReset().mockResolvedValue({ tenants: 1, ran: 2, notified: 1, failed: 0, failures: [] });
@@ -52,5 +57,31 @@ describe("the hourly check for scheduled searches", () => {
     await call();
     expect(s.run).not.toHaveBeenCalled();
     expect(last().outcome).toBe("skipped");
+  });
+
+  it("raises the reminders every hour, and starts the collection every third", async () => {
+    for (const h of ["0", "1", "3", "23"]) await call(SECRET, h);
+    expect(s.reminders).toHaveBeenCalledTimes(4);
+    expect(s.collect).toHaveBeenCalledTimes(2);
+    expect((s.runs as CronRun[]).filter((r) => r.job === "reminders")[0]).toMatchObject({ outcome: "ok", summary: "1 reminders · 1 accounts" });
+  });
+
+  it("does the rest when one part breaks, and says it wasn't all right", async () => {
+    s.reminders.mockRejectedValue(new Error("no database"));
+    s.collect.mockRejectedValue(new Error("GitHub is down"));
+    expect((await call(SECRET, "6")).status).toBe(500);
+    expect(last()).toMatchObject({ outcome: "ok" });
+    s.reminders.mockResolvedValue({ tenants: 0, raised: 0, failures: [] });
+    s.due.mockRejectedValue(new Error("no database"));
+    s.reminders.mockClear();
+    expect((await call()).status).toBe(500);
+    expect(s.reminders).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing without the secret or for an hour that doesn't exist", async () => {
+    expect((await call("x".repeat(32), "3")).status).toBe(401);
+    expect((await call(SECRET, "24")).status).toBe(404);
+    expect(s.reminders).not.toHaveBeenCalled();
+    expect(s.collect).not.toHaveBeenCalled();
   });
 });

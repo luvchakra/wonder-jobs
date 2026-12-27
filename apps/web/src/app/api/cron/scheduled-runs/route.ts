@@ -31,7 +31,7 @@ const INVOCATION_BUDGET_MS = 240_000;
  * Until now both of these only happened while the candidate had a tab open, which made "every weekday
  * at 08:00" — and "your interview is tomorrow" — promises the product couldn't keep. Vercel Cron calls
  * this; it does the same work the browser's scheduler did, against persisted state, for everyone. The hourly
- * check (`/api/cron/due-searches`) runs the searches due at every other hour.
+ * check (`/api/cron/hourly/<hour>`) runs the searches due at every other hour.
  *
  * Authentication: `CRON_SECRET`, which Vercel sends as `Authorization: Bearer …` on scheduled
  * invocations. With no secret configured the endpoint refuses to run rather than standing open.

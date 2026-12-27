@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { accessNote, cleanControl, cleanSetting, forSale, hasLessons, inOrder, mayOpen, withSetting, type CourseControl, type CourseSetting } from "@/domain/skills/courseControl";
 import { cleanCoupons, COUPON_CODE, couponCode, freeLessons, priceNow, COURSE_CURRENCY, type CourseOffer } from "@/domain/skills/coursePrice";
 import { isWritten, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
@@ -152,10 +153,23 @@ async function plansOf(tenantId: string): Promise<PaidPlanId[]> {
 
 export class CourseControlError extends Error {}
 
+/** The courses' public pages and the site map are kept between visits: a course closed here goes from them at once. */
+function remakePublicPages() {
+  try {
+    revalidatePath("/courses");
+    revalidatePath("/courses/[slug]", "page");
+    revalidatePath("/sitemap.xml");
+  } catch (e) {
+    // Outside a request (a script, a unit test) Next keeps no pages.
+    console.warn("[skill-up] public pages not remade now, within the hour:", e instanceof Error ? e.message.slice(0, 120) : "unknown");
+  }
+}
+
 async function change(edit: (c: CourseControl) => CourseControl): Promise<CourseControl> {
   const control = cleanControl(edit(await readControl()));
   await stateStore.put(PLATFORM_TENANT, STORE, control);
   kept = { at: Date.now(), control };
+  remakePublicPages();
   return control;
 }
 const known = (slugs: unknown): string[] => {

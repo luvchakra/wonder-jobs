@@ -1,11 +1,12 @@
-# The backup for the interview and follow-up reminders: Vercel's timer (apps/web/vercel.json) runs them every hour, and
-# GitHub starts scheduled runs late or not at all. Calls /api/cron/reminders every hour with the same CRON_SECRET Vercel's crons use; the route is idempotent,
-# so a missed or doubled call changes nothing. Needs the repository secret CRON_SECRET (same value as on Vercel).
+# The backup for the interview and follow-up reminders: Vercel's timer (apps/web/vercel.json) runs them every hour. This
+# calls /api/cron/reminders every 6 hours (GitHub starts scheduled runs late or not at all) with the same CRON_SECRET Vercel's
+# crons use; the route is idempotent, so a missed or doubled call changes nothing. Not hourly: each call starts the server
+# again, which costs the free plan's CPU (WJ-1749). Needs the repository secret CRON_SECRET (same value as on Vercel).
 name: Reminders
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "47 */6 * * *"
   workflow_dispatch:
 
 permissions:

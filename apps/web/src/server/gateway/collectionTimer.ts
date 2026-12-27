@@ -1,9 +1,9 @@
 /**
  * The scheduled collection's clock. GitHub drops most of its own scheduled triggers (measured 2026-11-13 to 2026-12-24:
  * about 2.4 of the 8 planned runs a day, with gaps of up to 26 hours), so Vercel's cron keeps the time and GitHub does the
- * work: each tick asks GitHub to start the collection workflow. Vercel's Hobby plan runs a cron once a day, at any minute
- * of its hour, and allows 100 of them, so vercel.json has one for every third hour (COLLECTION_CRONS); no cost, and one
- * short call each. The workflow's own schedule stays as the backup: it does nothing right after a run (MIN_GAP_MINUTES).
+ * work: each tick asks GitHub to start the collection workflow. The hourly check calls this every third hour
+ * (server/scheduler/hourly.ts). The workflow's own schedule stays as the backup: it does nothing right after a run
+ * (MIN_GAP_MINUTES).
  */
 import { TIMER_GAP_MINUTES } from "@/domain/gateway/budget";
 import { recordCronRun } from "@/server/scheduler/store";

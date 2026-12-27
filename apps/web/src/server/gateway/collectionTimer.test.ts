@@ -9,7 +9,6 @@ vi.mock("@/server/scheduler/store", () => ({ recordCronRun: s.record }));
 
 import { TRIGGER_EVERY_HOURS } from "@/domain/gateway/budget";
 import { startScheduledCollection } from "./collectionTimer";
-import { GET } from "@/app/api/cron/collection-timer/route";
 
 beforeEach(() => {
   Object.assign(s, { active: false, recent: false });
@@ -41,13 +40,5 @@ describe("the collection timer", () => {
     s.dispatch.mockResolvedValue({ ok: false, message: "GitHub refused to start the collection (401)." });
     expect(await startScheduledCollection()).toMatchObject({ ok: false, started: false });
     expect(s.record).toHaveBeenCalledWith(expect.objectContaining({ job: "gateway-collect", outcome: "failed", summary: expect.stringContaining("401") }));
-  });
-
-  it("answers only a caller with the cron secret", async () => {
-    vi.stubEnv("CRON_SECRET", "timer-secret");
-    expect((await GET(new Request("https://x.test/api/cron/collection-timer"))).status).toBe(401);
-    expect(s.dispatch).not.toHaveBeenCalled();
-    expect((await GET(new Request("https://x.test/api/cron/collection-timer", { headers: { authorization: "Bearer timer-secret" } }))).status).toBe(200);
-    vi.unstubAllEnvs();
   });
 });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { __MemoryStore, __setJobsLakeStore } from "./store";
-import { __resetPlatformKeys, kaggleAuthorization, loadPlatformKeys, PLATFORM_KEYS, platformKey, platformKeyStatus, importPlatformKeysFromEnv, platformEnv, removePlatformKeyAt, setPlatformKey } from "./platformKeys";
+import { __resetPlatformKeys, kaggleAuthorization, loadPlatformKeys, platformKey, platformKeyStatus, importPlatformKeysFromEnv, platformEnv, removePlatformKeyAt, setPlatformKey } from "./platformKeys";
 
 describe("platform API keys — set on the platform, not the hosting dashboard", () => {
   beforeEach(() => {
@@ -34,11 +34,12 @@ describe("platform API keys — set on the platform, not the hosting dashboard",
   it("shares one read between callers that arrive together (a page resolving every source at once)", async () => {
     const store = new __MemoryStore();
     __setJobsLakeStore(store);
-    const spy = vi.spyOn(store, "getCredential");
+    const spy = vi.spyOn(store, "listCredentials");
+    const each = vi.spyOn(store, "getCredential");
     await Promise.all(Array.from({ length: 50 }, () => loadPlatformKeys()));
-    const keys = spy.mock.calls.length;
-    expect(keys).toBeGreaterThan(0);
-    expect(keys).toBe(PLATFORM_KEYS.length); // one read of each key, not fifty
+    // One read of all the keys: not fifty, and not one a key.
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(each).not.toHaveBeenCalled();
   });
 
   it("lets a deployment variable of the same name win", async () => {

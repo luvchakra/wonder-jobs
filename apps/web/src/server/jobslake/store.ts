@@ -56,6 +56,8 @@ export interface JobsLakeStore {
   listAudit(limit?: number, sourceId?: string): Promise<AuditEvent[]>;
   putCredential(c: StoredCredential): Promise<void>;
   getCredential(ref: string): Promise<StoredCredential | undefined>;
+  /** Every credential whose ref starts with this. */
+  listCredentials(prefix: string): Promise<StoredCredential[]>;
   deleteCredential(ref: string): Promise<void>;
   upsertOpportunities(opps: CanonicalOpportunity[], module?: ModuleId): Promise<void>;
   getOpportunity(id: string, module?: ModuleId): Promise<CanonicalOpportunity | undefined>;
@@ -70,6 +72,8 @@ export interface JobsLakeStore {
 }
 
 type RunRow = SourceRun & { relevant?: number; strong?: number };
+
+const storedCredential = (r: { ref: string; ciphertext: string; masked: string; created_at: string; replaced_at: string | null }): StoredCredential => ({ ref: r.ref, ciphertext: r.ciphertext, masked: r.masked, createdAt: new Date(r.created_at).toISOString(), replacedAt: r.replaced_at ?? undefined });
 
 class MemoryStore implements JobsLakeStore {
   sources = new Map<string, SourceRecord>();
@@ -119,6 +123,9 @@ class MemoryStore implements JobsLakeStore {
   }
   async getCredential(ref: string) {
     return this.creds.get(ref);
+  }
+  async listCredentials(prefix: string) {
+    return [...this.creds.values()].filter((c) => c.ref.startsWith(prefix));
   }
   async deleteCredential(ref: string) {
     this.creds.delete(ref);
@@ -268,7 +275,14 @@ class SupabaseStore implements JobsLakeStore {
     if (fb) return fb.getCredential(ref);
     const { data, error } = await this.sb().from("jobslake_credentials").select("*").eq("ref", ref).maybeSingle();
     if (error) this.fail("load the credential", error);
-    return data ? { ref: data.ref, ciphertext: data.ciphertext, masked: data.masked, createdAt: new Date(data.created_at).toISOString(), replacedAt: data.replaced_at ?? undefined } : undefined;
+    return data ? storedCredential(data) : undefined;
+  }
+  async listCredentials(prefix: string) {
+    const fb = await this.ready();
+    if (fb) return fb.listCredentials(prefix);
+    const { data, error } = await this.sb().from("jobslake_credentials").select("ref, ciphertext, masked, created_at, replaced_at").like("ref", `${prefix.replace(/[\\%_]/g, "\\$&")}%`).limit(1000);
+    if (error) this.fail("load the credentials", error);
+    return (data ?? []).map(storedCredential);
   }
   async deleteCredential(ref: string) {
     const fb = await this.ready();

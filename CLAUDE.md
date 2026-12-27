@@ -232,6 +232,10 @@ The app must feel instant. Measure before and after on hot paths.
   - Memoise items with stable, id-taking callbacks (`JobsBoard.tsx::JobResult`).
   - Subscribe to narrow store slices.
   - Memoise filtering and sorting; debounce typing.
+- **Keep the server asleep** (owner, 2026-12-27: "bring it down, control it, and let's keep it to minimum"; WJ-1749). Vercel's free plan pauses the site past 4 CPU hours in 30 days, and a call that wakes the server costs about 1.8 CPU seconds, 20 times a normal one. `node apps/web/scripts/server-usage.mjs` shows the use; look before and after a change to any of these.
+  - Hourly work goes into `server/scheduler/hourly.ts`, never into a new cron; nothing on GitHub calls the live site more often than it must.
+  - A public page or answer that is the same for everyone is kept (`revalidate`, or `force-static`) and remade when an admin changes it (`revalidatePath`), never `force-dynamic`. Never keep anything of a member's.
+  - The proxy runs only where it can refuse or refresh something. An API route checks its own session, secret or signature.
 - **Lazy-load heavy code** (dialogs, editors, PDF tools) via `next/dynamic` or `import()`.
 - **Fetch in parallel, once per page.**
 

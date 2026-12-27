@@ -20,7 +20,11 @@ import { loadBrand } from "@/server/platform/brand";
 import { courseJsonLd, publicCourses } from "@/server/skillup/publicCourses";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+// Kept, the same for everyone; remade when an admin changes a course (server/skillup/catalogue.ts) and every hour, for sales that end.
+export const revalidate = 3600;
+
+/** Each course's page is made when it's first asked for, then kept. */
+export const generateStaticParams = (): { slug: string }[] => [];
 
 type Props = { params: Promise<{ slug: string }> };
 

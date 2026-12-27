@@ -7,6 +7,8 @@ import sitemap from "@/app/sitemap";
 import known from "@/content/courseVideos.json";
 import { videosOf } from "@/domain/skills/courseVideos";
 import { lessonsOf } from "@/domain/skills/courses";
+import { __resetPlatformKeys } from "@/server/jobslake/platformKeys";
+import { __MemoryStore, __setJobsLakeStore } from "@/server/jobslake/store";
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
 import { forgetControl, saveCourse } from "./catalogue";
@@ -70,5 +72,16 @@ describe("the courses' public pages", () => {
     const [first, video] = courseJsonLd(course, videosOf(course), new URL("https://x.test"), "WonderWorks")["@graph"];
     expect(first).toMatchObject({ "@type": "Course", url: `https://x.test/courses/${SLUG}`, provider: { name: "WonderWorks" } });
     expect(video).toMatchObject({ "@type": "VideoObject", thumbnailUrl: `https://x.test/courses/lessons/${SLUG}--1-1.webp`, embedUrl: expect.stringContaining("youtube-nocookie.com/embed/"), uploadDate: expect.stringMatching(/^2026-/) });
+  });
+
+  it("isn't made at all when the keys can't be read, rather than kept without the video courses", async () => {
+    const store = new __MemoryStore();
+    __setJobsLakeStore(store);
+    __resetPlatformKeys();
+    vi.spyOn(store, "listCredentials").mockRejectedValue(new Error("no database"));
+    await expect(publicCourses()).rejects.toThrow("keys can't be read");
+    __setJobsLakeStore(new __MemoryStore());
+    __resetPlatformKeys();
+    expect((await publicCourses()).length).toBeGreaterThan(0);
   });
 });
