@@ -24,7 +24,14 @@ async function withPass(route: Route) {
 /** Pages opened here pass the hosting sign-in where there is one; the pass goes to the site itself, never to anyone else. */
 export const test = base.extend({
   context: async ({ context }, use) => {
+    // Pictures, and pages fetched ahead in case someone clicks, only use up hosting here. Added last, so it is asked first.
+    const skipExtras = (route: Route) => {
+      const r = route.request();
+      const ahead = r.headers()["next-router-prefetch"] || r.headers()["purpose"] === "prefetch";
+      return ahead || ["image", "media", "font"].includes(r.resourceType()) ? route.abort() : route.fallback();
+    };
     if (process.env.SMOKE_SIGN_IN) await context.route((url) => sameSite(url.href, site), withPass);
+    await context.route("**/*", skipExtras);
     await use(context);
   },
 });

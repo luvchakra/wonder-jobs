@@ -23,7 +23,8 @@ export default defineConfig({
   // SMOKE_CHANNEL: GitHub's machines come with Chrome, so the live check downloads no browser there.
   use: { baseURL: process.env.SMOKE_URL, trace: "off", launchOptions: { executablePath }, ...(process.env.SMOKE_CHANNEL && { channel: process.env.SMOKE_CHANNEL }) },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // Each page is opened once, on a phone: that is how most people open them.
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: /services\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /pages\.spec\.ts/ },
   ],
 });
