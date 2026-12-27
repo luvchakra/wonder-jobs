@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, CheckCircle2, Bookmark, CalendarDays, Mail, Briefcase } from "lucide-react";
 import { HeroScene } from "./HeroScene";
-import { useTyped } from "./OutcomeSections";
 import { Button } from "@/components/common/Button";
 import { useLowPowerHint, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -79,7 +78,7 @@ export function ParallaxHero() {
             <span className="wj-gradient-text">Wonder finds it.</span>
           </h1>
           <p className="wj-hero-in mt-6 max-w-lg text-[17px] leading-relaxed text-ink-2" style={{ "--wj-i": 2 } as CSSProperties}>
-            Free courses with certificates. Real jobs, internships and scholarships, with the source named on each. People to learn with, communities to join and someone to build with. One account for all of it, on your phone or your computer.
+            Learn a new skill for free, find a job, an internship or a scholarship, and meet people who can help. All in one account, on your phone or computer.
           </p>
           <div className="wj-hero-in mt-8 flex flex-wrap items-center gap-3" style={{ "--wj-i": 3 } as CSSProperties}>
             <Button href="/sign-up" size="xl" className="rounded-full" iconRight={<ArrowRight className="size-4" aria-hidden />}>
@@ -100,9 +99,6 @@ export function ParallaxHero() {
         </div>
 
         <div className="wj-hero-in relative hidden min-h-[420px] md:block" style={{ "--wj-i": 3 } as CSSProperties}>
-          <p className="wj-handwritten absolute left-0 top-0 rotate-[-8deg] text-[22px] text-ink" data-parallax={FACTORS.copy}>
-            A better you is a few steps away.
-          </p>
           <p className="absolute -bottom-6 left-6 text-[11px] text-ink-4">Illustration · sample data</p>
           {/* Floating product UI — three layers at different depths so the scene reads in 3D on scroll. */}
           <div data-parallax={FACTORS.pill} className="absolute left-10 top-14 z-10 w-[330px] will-change-transform">
@@ -130,6 +126,33 @@ export function ParallaxHero() {
       </div>
     </section>
   );
+}
+
+/**
+ * Types `text` out character by character once `active` turns true, then reports completion. Under
+ * reduced motion the full text appears at once — the content is identical, only the motion goes.
+ */
+function useTyped(text: string, active: boolean, speed = 34) {
+  const reduced = useReducedMotion();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    if (reduced) {
+      const t = setTimeout(() => setN(text.length), 0);
+      return () => clearTimeout(t);
+    }
+    let i = 0;
+    const id = setInterval(() => {
+      i += 1;
+      setN(i);
+      if (i >= text.length) clearInterval(id);
+    }, speed);
+    return () => {
+      clearInterval(id);
+      setN(0);
+    };
+  }, [text, active, speed, reduced]);
+  return { shown: text.slice(0, n), done: n >= text.length };
 }
 
 /** The Find entry in miniature: the candidate's own words, typed out, and what Wonder read from them. */
@@ -171,7 +194,7 @@ function ParallaxBinder() {
   return null;
 }
 
-export function FloatingDashboardCard({ className }: { className?: string }) {
+function FloatingDashboardCard({ className }: { className?: string }) {
   return (
     <div className={cn("wj-glass rounded-[22px] p-5 shadow-lg", className)} aria-label="Preview of the WonderWorks dashboard">
       <p className="text-[12px] text-ink-2">Good morning 👋</p>

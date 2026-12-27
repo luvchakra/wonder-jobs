@@ -2,7 +2,7 @@
 
 Status as of 2026-10-02 (WJ-166). This is the map from each requirement to the code that meets it, the operator
 steps needed to turn it on, and what is **not** done. Landing-page and legal-page copy must stay consistent with
-this file — if a control here changes, change the copy in `components/landing/TrustSection.tsx`,
+this file — if a control here changes, change the copy in
 `app/(marketing)/{privacy,security,terms,cookies}` and `content/privacy.ts` with it.
 
 ---
