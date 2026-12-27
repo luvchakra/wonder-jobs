@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FreeNotice } from "@/components/billing/FreeNotice";
 import { AccountDeletedNote } from "@/components/privacy/AccountDeletedNote";
+import { SocialLinks } from "@/components/brand/SocialLinks";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 
 /**
@@ -73,6 +74,7 @@ export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string 
             </Link>
           ))}
         </nav>
+        <SocialLinks className="mt-4" />
         {freeUntil && <FreeNotice until={freeUntil} feedbackHref="/contact" className="mt-2 text-[12px]" />}
         <p className="mt-2">© {new Date().getFullYear()} WonderWorks</p>
       </footer>

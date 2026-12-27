@@ -8,6 +8,7 @@ import { AI_PROVIDERS, type AIProviderId } from "@/domain/ai/types";
 import { ScrollReveal } from "@/components/common/ScrollReveal";
 import { Button } from "@/components/common/Button";
 import { FreeNotice } from "@/components/billing/FreeNotice";
+import { SocialLinks } from "@/components/brand/SocialLinks";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { ProviderMark } from "@/components/ai/ProviderMark";
 import { HeroScene } from "./HeroScene";
@@ -552,6 +553,7 @@ export function MarketingFooter({ freeUntil = null }: { /** The last free day, w
               Get started free
             </Button>
           </div>
+          <SocialLinks className="mt-5" />
         </div>
         {FOOTER.map((c) => (
           <div key={c.title}>
