@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { MarketingFooter } from "@/components/landing/Sections";
-import { ContactSection } from "@/components/landing/Showcase";
+import { ContactSection } from "@/components/landing/ContactSection";
 import { brandMetadata } from "@/server/platform/brandMetadata";
 
 const META: Metadata = { title: "Contact WonderWorks", description: "Write to the WonderWorks team: a question, feedback, a privacy request or a security report." };

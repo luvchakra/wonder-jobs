@@ -5,21 +5,19 @@ import { WonderLogo } from "@/components/brand/WonderLogo";
 import { Button } from "@/components/common/Button";
 import { cn } from "@/lib/cn";
 
-// Four links; every other section is in the footer.
+// A few links; the rest are in the footer.
 const LINKS: { href: string; label: string }[] = [
   { href: "/features", label: "Features" },
+  { href: "/courses", label: "Courses" },
   // The help center is for signed-in accounts (WJ-309); signed-out visitors reach a person instead.
   { href: "/contact", label: "Contact" },
 ];
 
-/** The full landing page's own sections (FullLanding), linked only while that page is the one in use. */
-const FULL_LINKS: { href: string; label: string }[] = [
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#pricing", label: "Pricing" },
-];
+/** The full landing page's own section, linked only while that page is the one in use. */
+const PRICING = { href: "/#pricing", label: "Pricing" };
 
 export function MarketingNav({ full = false, pricing = true }: { /** Whether the full page shows its pricing section now. */ pricing?: boolean; /** On the full landing page: its sections are linked too. */ full?: boolean } = {}) {
-  const links = full ? [FULL_LINKS[0], ...LINKS.slice(0, 1), ...(pricing ? [FULL_LINKS[1]] : []), ...LINKS.slice(1)] : LINKS;
+  const links = full && pricing ? [...LINKS, PRICING] : LINKS;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
