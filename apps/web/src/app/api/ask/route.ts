@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSession } from "@/server/auth";
 import { BEFORE_CHARS, BEFORE_MAX } from "@/domain/wonder/question";
 import { answerQuestion } from "@/server/ai/answer";
+import { coursesOpenTo } from "@/server/skillup/catalogue";
 import { capabilityDecision } from "@/server/modules/responses";
 import { rateLimit } from "@/server/rateLimit";
 
@@ -27,5 +28,7 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Ask a shorter question (up to 500 characters)." }, { status: 400, headers: NO_STORE });
   if ((await capabilityDecision(session.tenantId, "ask_answer")) === "skip") return NextResponse.json({ error: "Answers are off in Automation." }, { status: 403, headers: NO_STORE });
-  return NextResponse.json(await answerQuestion(parsed.data.question, parsed.data.before), { headers: NO_STORE });
+  // Courses that can't be read are only links left out, never a question left unanswered.
+  const courses = (await coursesOpenTo(session).catch(() => null)) ?? [];
+  return NextResponse.json(await answerQuestion(parsed.data.question, parsed.data.before, courses), { headers: NO_STORE });
 }

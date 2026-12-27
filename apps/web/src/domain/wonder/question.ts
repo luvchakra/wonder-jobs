@@ -1,5 +1,6 @@
 import type { FindMode } from "@/domain/jobs/findMode";
 import type { WonderIntent } from "./intent";
+import type { ReplyLink } from "./reply";
 
 /**
  * A question to answer, told apart from words to search listings for (owner, 2026-12-25: a question typed anywhere gets an
@@ -67,6 +68,20 @@ export const FIND_MODES_IN_ORDER: readonly FindMode[] = ["full_time", "part_time
 /** A jobs search in the kind named on the button pressed. */
 export const jobsSearchHref = (words: string, mode: FindMode) => `/app/jobs?search=${encodeURIComponent(words.trim())}&mode=${mode}`;
 
+/** Starts each point of an answer, on a line of its own. */
+export const POINT = "- ";
+/** An answer's lines as the page draws them: sentences, and the points that follow each other as one list. */
+export function answerParts(answer: string): (string | string[])[] {
+  const parts: (string | string[])[] = [];
+  for (const l of answer.split(/\n+/).filter((x) => x.trim())) {
+    const last = parts.at(-1);
+    if (!l.startsWith(POINT)) parts.push(l);
+    else if (Array.isArray(last)) last.push(l.slice(POINT.length));
+    else parts.push([l.slice(POINT.length)]);
+  }
+  return parts;
+}
+
 /** What `/api/ask` returns: a model's answer, or the crisis helplines, or null when none could be written. */
 export interface AskReply {
   answer: string | null;
@@ -75,6 +90,8 @@ export interface AskReply {
   source?: "model" | "guide";
   /** The Help section the answer rests on, when the question was about using WonderWorks. */
   section?: { id: string; title: string };
+  /** Pages in WonderWorks that go with the answer: picked by the model from a list of ours, so each one exists. */
+  links?: ReplyLink[];
   /** AI is off or at its spending limit (Admin → AI usage): what was found without it, never a model's words. */
   free?: true;
 }

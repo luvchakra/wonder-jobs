@@ -9,13 +9,14 @@ vi.mock("@/server/modules/responses", () => ({
   },
 }));
 vi.mock("@/server/rateLimit", () => ({ rateLimit: () => ({ ok: true, retryAfterSec: 0 }) }));
+import { HELP_FAQ } from "@/content/help";
 import { setAssistModelForTests } from "@/server/ai/assist";
 import { POST } from "./route";
 
 const model = vi.fn(async (system: string, prompt: string) => JSON.stringify({ answer: system && prompt ? "Quantum computers use qubits." : "", section: "" }));
 const ask = async (question: string, before?: { q: string; a: string }[]) => {
   const res = await POST(new Request("http://localhost/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, before }) }));
-  return { status: res.status, body: (await res.json()) as { answer?: string | null; source?: string; error?: string; section?: { id: string }; go?: { type: string; subject: string } } };
+  return { status: res.status, body: (await res.json()) as { answer?: string | null; source?: string; error?: string; section?: { id: string }; links?: { href: string }[]; go?: { type: string; subject: string } } };
 };
 beforeEach(() => {
   gate.decision = "run";
@@ -58,10 +59,18 @@ describe("POST /api/ask", () => {
     model.mockResolvedValueOnce(JSON.stringify({ answer: "Yes.", section: "made-up" }));
     expect((await ask("what is superposition")).body.section).toBeUndefined();
   });
+  it("gives short points and only links to pages of ours, in place of any address a model writes", async () => {
+    model.mockResolvedValueOnce(JSON.stringify({ answer: "Ask with **evidence**.", points: ["- Know the market range", "2. Name a figure\nfirst", "3 numbers help", " "], links: ["interviews", "https://evil.example", "/app/hiring", "interviews", "course-made-up", "find-jobs", "resume", "network"], section: "" }));
+    const { body } = await ask("how do I negotiate salary");
+    expect(body.answer).toBe("Ask with evidence.\n- Know the market range\n- Name a figure first\n- 3 numbers help");
+    expect(body.links?.map((l) => l.href)).toEqual(["/app/interview-prep", "/app/jobs", "/app/resume-studio"]);
+    model.mockResolvedValueOnce(JSON.stringify({ answer: "Paris.", points: [], links: ["nowhere"] }));
+    expect((await ask("what is the capital of France")).body).toEqual({ answer: "Paris.", source: "model" });
+  });
   it("gives the helplines, without a model, to someone in crisis", async () => {
     const { body } = await ask("I want to kill myself");
     expect(body.source).toBe("guide");
-    expect(body.answer).toBeTruthy();
+    expect(body.answer).toBe(HELP_FAQ.find((f) => f.q.startsWith("I'm in crisis"))!.a);
     expect(model).not.toHaveBeenCalled();
   });
 });
