@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
+import { SOCIAL_ACCOUNTS } from "@/domain/platform/social";
 import { QuietLanding } from "./QuietLanding";
+import { MarketingFooter } from "./Sections";
 import { CareerSection, LearnSection, PeopleSection } from "./Everything";
 
 /** What the invitation emails mention (owner, 2026-12-26): both landing pages name each one. */
@@ -13,6 +15,12 @@ describe("landing pages", () => {
   it.each(FEATURES)("both name %s", (f) => {
     expect(full).toMatch(f);
     expect(quiet).toMatch(f);
+  });
+  it.each(SOCIAL_ACCOUNTS)("both footers link to $label", ({ href, label }) => {
+    for (const html of [quiet, renderToStaticMarkup(createElement(MarketingFooter))]) {
+      expect(html).toContain(`href="${href}"`);
+      expect(html).toContain(label);
+    }
   });
   it("say a certificate is of completion, not a qualification", () => {
     expect(full).toMatch(/certificate of completion/);
