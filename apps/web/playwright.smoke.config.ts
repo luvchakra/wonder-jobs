@@ -20,7 +20,8 @@ export default defineConfig({
   outputDir: "test-results/smoke",
   // No traces: they would keep the request headers, and this repository's run files are public.
   reporter: [["list"], ["json", { outputFile: process.env.SMOKE_REPORT || "test-results/smoke.json" }]],
-  use: { baseURL: process.env.SMOKE_URL, trace: "off", launchOptions: { executablePath } },
+  // SMOKE_CHANNEL: GitHub's machines come with Chrome, so the live check downloads no browser there.
+  use: { baseURL: process.env.SMOKE_URL, trace: "off", launchOptions: { executablePath }, ...(process.env.SMOKE_CHANNEL && { channel: process.env.SMOKE_CHANNEL }) },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /pages\.spec\.ts/ },

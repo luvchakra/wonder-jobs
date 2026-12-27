@@ -52,7 +52,7 @@ jobs:
     name: Live check
     needs: look
     if: needs.look.outputs.live == 'true'
-    runs-on: ubuntu-24.04 # pinned for Playwright's browser packages
+    runs-on: ubuntu-24.04 # pinned: this machine comes with Chrome
     timeout-minutes: 20
     permissions:
       contents: read
@@ -70,8 +70,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-        working-directory: apps/web
       - name: Live check
         id: live
         continue-on-error: true
@@ -79,6 +77,7 @@ jobs:
         env:
           SMOKE_URL: ${{ env.LIVE_URL }}
           SMOKE_REPORT: test-results/live.json
+          SMOKE_CHANNEL: chrome # already on the machine; downloading a browser took up to three minutes
         run: npx playwright test -c playwright.smoke.config.ts
       - uses: actions/checkout@v4 # main's script again, beside the results
         if: always()
