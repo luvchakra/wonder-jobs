@@ -1,5 +1,6 @@
 # Picks up an approval given in the portal: lets that version through, and runs the "Stored data" check of an approved
-# pull request again. It also notices a release, or a test beside one, that went quiet. See docs/RELEASES.md.
+# pull request again. It also starts a release, or the tests beside one, that nothing else started, and notices one that
+# went quiet. See docs/RELEASES.md.
 name: Release approved
 
 on:
@@ -9,6 +10,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  VERCEL_CONFIG: apps/web/vercel.json # holds the rule for merges that Vercel doesn't build
 
 concurrency:
   group: release-approved
@@ -21,7 +25,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      actions: write # runs an approved pull request's red check again
+      actions: write # runs an approved pull request's red check again, and starts what nothing else started
       id-token: write
     outputs:
       approved: ${{ steps.next.outputs.APPROVED }}

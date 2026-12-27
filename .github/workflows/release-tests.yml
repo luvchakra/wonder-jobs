@@ -6,31 +6,28 @@
 name: Release tests
 
 on:
-  workflow_dispatch: # by release.yml, once the version is live
+  workflow_dispatch: # by release.yml or release-approved.yml, once the version is live
     inputs:
       sha:
         description: "Commit on main that is live (full)"
         required: true
-  repository_dispatch: # when the portal put it live: an approval or a rollback
-    types: [vercel.deployment.promoted]
 
 permissions:
   contents: read
 
 # One queue per version: a newer release never cancels or delays the tests of the one before.
 concurrency:
-  group: release-tests-${{ inputs.sha || github.event.client_payload.git.sha || github.run_id }}
+  group: release-tests-${{ inputs.sha }}
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: ${{ inputs.sha || github.event.client_payload.git.sha }}
+  RELEASE_SHA: ${{ inputs.sha }}
   LIVE_URL: https://works.wonderapps.biz
   TEST_URL: https://test.works.wonderapps.biz
 
 jobs:
   look:
     name: What should run?
-    if: github.event_name == 'workflow_dispatch' || (github.event.client_payload.environment == 'production' && github.event.client_payload.git.sha)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
