@@ -8,11 +8,13 @@ import { stateStore } from "@/server/state";
 
 const KEY = "wj.look";
 
+/** The choice in force; throws when it can't be read. */
+export const readUi = async (): Promise<UiConfig> => cleanUi((await stateStore.get(PLATFORM_TENANT, KEY))?.state);
+
 /** The choice in force; the first UI when none is saved or the store can't be read (the look never breaks). */
 export async function loadUi(): Promise<UiConfig> {
   try {
-    const doc = await stateStore.get(PLATFORM_TENANT, KEY);
-    return cleanUi(doc?.state);
+    return await readUi();
   } catch (e) {
     console.error(`[ui] choice unreadable, using the first UI: ${e instanceof Error ? e.message : "unknown"}`);
     return { version: UI_DEFAULT };

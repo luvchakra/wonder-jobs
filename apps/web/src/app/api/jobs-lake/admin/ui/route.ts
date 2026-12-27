@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { isUiVersion } from "@/domain/platform/ui";
 import { jlError, requireAdmin } from "@/server/jobslake/access";
 import { audit } from "@/server/jobslake/core";
@@ -23,6 +24,7 @@ export async function PUT(req: Request) {
   if (!body) return badJson();
   if (!isUiVersion(body.version)) return jlError("INVALID_REQUEST", "The UI is 1, 2 or 3.", 400);
   const ui = await saveUi({ version: body.version }, a.actor);
+  revalidatePath("/api/ui");
   await audit(a.actor, "ui.update", undefined, { version: ui.version });
   return json({ ui });
 }

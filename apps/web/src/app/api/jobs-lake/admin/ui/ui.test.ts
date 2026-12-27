@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextResponse } from "next/server";
 
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
+const remade = vi.fn();
+vi.mock("next/cache", async (orig) => ({ ...(await orig<typeof import("next/cache")>()), revalidatePath: (p: string) => remade(p) }));
 let admin: string | null = "admin@wonderapps.biz";
 vi.mock("@/server/jobslake/access", async (orig) => {
   const real = await orig<typeof import("@/server/jobslake/access")>();
@@ -30,10 +32,11 @@ describe("the platform's UI switch", () => {
     expect(await (await publicGET()).json()).toEqual({ version: 1 });
   });
 
-  it("switches everyone to the second UI and back, briefly cached, and audits who did it", async () => {
+  it("switches everyone to the second UI and back, remaking the kept answer, and audits who did it", async () => {
     expect((await put({ version: 2 })).status).toBe(200);
     const pub = await publicGET();
-    expect(pub.headers.get("cache-control")).toContain("s-maxage=60");
+    expect(pub.headers.get("cache-control")).toBe("public, max-age=60");
+    expect(remade).toHaveBeenLastCalledWith("/api/ui");
     // Only the version leaves the server: not who set it.
     expect(await pub.json()).toEqual({ version: 2 });
     expect((await (await GET()).json()).ui).toMatchObject({ version: 2, updatedBy: "admin@wonderapps.biz" });
