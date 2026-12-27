@@ -59,11 +59,11 @@ hand either: nothing technical stops that. Then, in this order:
 Editing the file asks again. Migrations that only add things need no answer.
 
 It also asks about an `update`, an upsert (`insert ... on conflict do update`) or a `merge` that overwrites values already
-there. **It still misses** SQL that a migration runs through a function it calls or a string (`execute '...'`), `drop` and
-`rename` of a column written without the word `column`, `drop materialized view` and `drop owned`. Look for those by hand. If
-there is one, name it in the pull request and treat it as a change that can lose stored data: auto-merge off, and neither
-merged nor run on the live database until the owner has said yes, on a card in this project, because the portal doesn't ask
-about it.
+there. It looks into `do` blocks, functions that the same file creates and runs, and SQL written as text inside them.
+**It can't see what a function already in the database does,** or SQL put together from what a table holds. When a migration
+calls such a function, read the function. If it could change or remove stored rows, say so in the pull request and treat the
+migration as one that can lose stored data: auto-merge off, and neither merged nor run on the live database until the owner
+has said yes, on a card in this project, because the portal doesn't ask about it.
 
 ## The test site
 
