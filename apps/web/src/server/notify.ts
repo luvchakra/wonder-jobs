@@ -123,9 +123,11 @@ export function renderContactEmail(payload: ContactNotifyPayload, origin: string
  * Best-effort notification. Never throws: a failure here must never fail the person's contact
  * submission, which is already safely stored (or logged).
  */
-export async function notifyContactRecipients(payload: ContactNotifyPayload, given?: Env): Promise<NotifyResult> {
+export async function notifyContactRecipients(payload: ContactNotifyPayload, given?: Env, id: "contact-message" | "feedback" | "course-request" = "contact-message"): Promise<NotifyResult> {
   const env = given ?? (await platformEnv());
-  const recipients = parseEmailList(env.CONTACT_NOTIFY_EMAILS);
+  // Imported here: teamEmails.ts reads this file's address rules.
+  const { teamRecipients } = await import("@/server/platform/teamEmails");
+  const { to: recipients } = await teamRecipients(id, parseEmailList(env.CONTACT_NOTIFY_EMAILS));
   if (recipients.length === 0) return { attempted: false, sent: false, recipients: [] };
 
   const smtp = smtpConfig(env);

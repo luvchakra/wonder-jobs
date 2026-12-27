@@ -22,6 +22,7 @@ import { touchTenant } from "./supabase";
 import { stateStore } from "./state";
 import { resumeFileStore } from "./resume/files";
 import { parseEmailList, sendMail } from "./notify";
+import { teamRecipients } from "./platform/teamEmails";
 import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "./email/layout";
 import { siteUrl } from "@/lib/siteUrl";
 import { deliver } from "./notifications/deliver";
@@ -234,7 +235,7 @@ export async function requestVerificationReview(s: Session, orgId: string, note:
   if (!org) throw new HiringError("That workspace no longer exists.", 404);
   if (org.verified) throw new HiringError("This company is already verified.", 409);
   if (!websiteDomain(org.website)) throw new HiringError("Add your company's website first (Hiring → the pencil next to the company), so the team can check it.");
-  const team = parseEmailList((await platformEnv()).CONTACT_NOTIFY_EMAILS);
+  const { to: team } = await teamRecipients("verify-company", parseEmailList((await platformEnv()).CONTACT_NOTIFY_EMAILS));
   if (!team.length) return { sent: false };
   const text = note.trim().slice(0, 2000);
   const mail = renderEmailLayout({

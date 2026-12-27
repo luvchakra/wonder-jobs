@@ -295,10 +295,10 @@ export async function alertTeam(r: Filed, now = Date.now()): Promise<boolean> {
   const today = [...(await reports().all(recent)), ...(await cofounders.reports().all(recent))].filter((x) => x.created_at > since).length;
   if (today > MAILS_A_DAY) return false;
 
-  const [{ sendMail, parseEmailList }, { platformEnv }, { renderEmailLayout, escapeHtml, EMAIL_COLORS }, { siteUrl }, { moduleById }] = await Promise.all([import("@/server/notify"), import("@/server/jobslake/platformKeys"), import("@/server/email/layout"), import("@/lib/siteUrl"), import("@/modules/registry")]);
+  const [{ sendMail, parseEmailList }, { platformEnv }, { renderEmailLayout, escapeHtml, EMAIL_COLORS }, { siteUrl }, { moduleById }, { teamRecipients }] = await Promise.all([import("@/server/notify"), import("@/server/jobslake/platformKeys"), import("@/server/email/layout"), import("@/lib/siteUrl"), import("@/modules/registry"), import("@/server/platform/teamEmails")]);
   const env = await platformEnv();
   const team = parseEmailList(env.CONTACT_NOTIFY_EMAILS);
-  const to = team.length ? team : parseEmailList(env.JOBSLAKE_ADMIN_EMAILS);
+  const { to } = await teamRecipients("member-report", team.length ? team : parseEmailList(env.JOBSLAKE_ADMIN_EMAILS));
   const origin = siteUrl().origin;
   const link = `${origin}/platform/jobs-lake/moderation`;
   const what = r.kind === "listing" ? "listing" : r.module === NETWORK && r.kind === "message" ? "post or comment" : r.module === SKILL_UP ? "course review" : r.module === PORTFOLIO ? "comment" : RAW_KIND[r.kind];

@@ -37,6 +37,9 @@ export function gatewayCursorSecret(env: Env = process.env): string | undefined 
   return explicit(env.GATEWAY_CURSOR_SECRET) ?? (supabaseConfigured(env) ? derive(env, "gateway-cursor") : undefined);
 }
 
+/** What the collection runner shows the site when it asks who gets one of the team's emails (server/platform/teamEmails.ts). */
+export const teamEmailsToken = (env: Env = process.env): string | undefined => derive(env, "team-emails");
+
 /** The hosted gateway can run: both its secrets exist (set, or derived with Supabase configured). */
 export function gatewayConfigured(env: Env = process.env): boolean {
   return !!gatewayAdminToken(env) && !!gatewayCursorSecret(env);

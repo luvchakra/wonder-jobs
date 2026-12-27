@@ -2,7 +2,8 @@
 /**
  * The gateway collection on the GitHub Actions runner (.github/workflows/gateway-collect.yml): runs the app's own
  * collection code (src/server/gateway/runner.ts) in this process, against Supabase, with the repository's secrets as
- * its environment. The site is never called. Loads the TypeScript through jiti with the app's "@/…" alias, like
+ * its environment. The site is called only to ask who gets the
+ * "finished" email (src/server/platform/teamEmails.ts). Loads the TypeScript through jiti with the app's "@/…" alias, like
  * scripts/ui-check.mjs.
  *
  *   WJ_COLLECT_MODE    scheduled (default: what's due) · all (Import now) · module (Import this module) · resume (finish a stopped import)

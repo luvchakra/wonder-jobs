@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       // A device still signed in after the account was deleted must not write it back into existence.
       if (await isErased(s.tenantId)) throw new HiringError("This account was deleted.", 403);
       const { row, repeated } = await requestCourse(s, id, input);
-      if (!repeated) after(() => notifyContactRecipients({ name: row.name, email: row.email, topic: "Course request", message: requestMessage(row), page: "/app/skill-up/request" }));
+      if (!repeated) after(() => notifyContactRecipients({ name: row.name, email: row.email, topic: "Course request", message: requestMessage(row), page: "/app/skill-up/request" }, undefined, "course-request"));
       return { items: await myRequests(s) };
     },
     { schema: Body, write: true },

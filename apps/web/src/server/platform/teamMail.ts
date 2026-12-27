@@ -2,8 +2,11 @@ import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "@/server/email/layo
 import { platformEnv } from "@/server/jobslake/platformKeys";
 import { parseEmailList, sendMail } from "@/server/notify";
 import { siteUrl } from "@/lib/siteUrl";
+import { teamRecipients, type TeamEmailId } from "./teamEmails";
 
 export interface TeamMail {
+  /** Which email this is, so the owner can redirect it (teamEmails.ts). */
+  id: TeamEmailId;
   subject: string;
   head: string;
   facts: [string, string][];
@@ -13,11 +16,12 @@ export interface TeamMail {
   reason: string;
 }
 
-/** An email to whoever runs the platform: the team addresses (Admin → Platform keys), else the platform admins. True when at least one went. */
-export async function mailTeam(m: TeamMail): Promise<boolean> {
+/** An email to whoever runs the platform: the team addresses (Admin → Platform keys), else the platform admins; the owner's choice in the WonderApps portal wins. "off" when they switched it off. */
+export async function mailTeam(m: TeamMail): Promise<"sent" | "off" | "failed"> {
   const env = await platformEnv();
   const team = parseEmailList(env.CONTACT_NOTIFY_EMAILS);
-  const to = team.length ? team : parseEmailList(env.JOBSLAKE_ADMIN_EMAILS);
+  const { to, off } = await teamRecipients(m.id, team.length ? team : parseEmailList(env.JOBSLAKE_ADMIN_EMAILS));
+  if (off) return "off";
   const origin = siteUrl().origin;
   const url = `${origin}${m.link.path}`;
   const C = EMAIL_COLORS;
@@ -32,5 +36,5 @@ export async function mailTeam(m: TeamMail): Promise<boolean> {
   });
   let sent = false;
   for (const one of to) if ((await sendMail({ to: one, subject: `[WonderWorks] ${m.subject}`.slice(0, 150), ...mail }, env)).sent) sent = true;
-  return sent;
+  return sent ? "sent" : "failed";
 }

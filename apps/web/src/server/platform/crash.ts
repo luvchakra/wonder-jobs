@@ -82,11 +82,14 @@ export async function mailCrash(g: CrashGroup): Promise<boolean> {
   const { mailTeam } = await import("./teamMail");
   const when = `${new Date(g.last).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST`;
   const head = g.first === g.last ? "Something broke" : "Still breaking";
-  return mailTeam({
+  const r = await mailTeam({
+    id: "crash-alert",
     subject: `${head}: ${g.where}`,
     head: `${head} on WonderWorks`,
     facts: [["Where", g.where], ["What", g.message], ["Side", g.side === "server" ? "Our server" : `A member's browser${g.device ? ` (${g.device})` : ""}`], ["Seen", `At least ${g.count} ${g.count === 1 ? "time" : "times"}, last at ${when}`]],
     link: { path: "/platform/jobs-lake/health", label: "See recent crashes" },
     reason: "The same crash is emailed at most once a day.",
   });
+  // Switched off in the portal: not emailed, and Health says so.
+  return r === "sent";
 }

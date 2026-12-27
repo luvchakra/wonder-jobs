@@ -8,6 +8,7 @@ const usd = (n: number) => `$${n.toFixed(2)}`;
 export function limitMail(a: AiLimitAlert) {
   const whose = a.allowance === "shared" ? "WonderWorks AI" : AI_FEATURES[a.allowance].label;
   return {
+    id: "ai-limit" as const,
     subject: `${whose} reached its ${usd(a.limitUsd)} monthly limit`,
     head: `${whose} reached its monthly limit`,
     facts: [
@@ -26,7 +27,7 @@ export function alertAdmins(a: AiLimitAlert): void {
   const send = async () => {
     const { mailTeam } = await import("@/server/platform/teamMail");
     // Tried twice: it is marked as sent already, so there is no later request to try it again.
-    for (let i = 0; i < 2; i++) if (await mailTeam(limitMail(a)).catch(() => false)) return;
+    for (let i = 0; i < 2; i++) if ((await mailTeam(limitMail(a)).catch(() => "failed")) !== "failed") return;
     console.error("[ai-budget] couldn't email the admins that the limit was reached");
   };
   try {

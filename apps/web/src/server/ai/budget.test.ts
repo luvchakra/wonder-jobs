@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/supabase", () => ({ getSupabaseAdmin: () => null, touchTenant: async () => undefined }));
 const complete = vi.hoisted(() => vi.fn());
-const mailTeam = vi.hoisted(() => vi.fn(async () => true));
+const mailTeam = vi.hoisted(() => vi.fn(async () => "sent"));
 vi.mock("@/server/platform/teamMail", () => ({ mailTeam }));
 vi.mock("@/server/providers", () => ({ getServerProvider: () => ({ id: "anthropic", complete }) }));
 const ai = vi.hoisted(() => ({ model: "claude-sonnet-5", key: true }));
@@ -24,7 +24,7 @@ beforeEach(async () => {
   ai.model = "claude-sonnet-5";
   ai.key = true;
   complete.mockReset().mockImplementation(async () => reply());
-  mailTeam.mockReset().mockResolvedValue(true);
+  mailTeam.mockReset().mockResolvedValue("sent");
   vi.stubEnv("WJ_CRASH_ALERTS", "1");
   await stateStore.remove(PLATFORM_TENANT, "wj.askai");
 });
@@ -105,7 +105,7 @@ describe("WonderWorks AI held to its limit", () => {
     expect(mailTeam).toHaveBeenCalledTimes(2);
   });
   it("tries the email a second time, and sends none anywhere but the live site", async () => {
-    mailTeam.mockResolvedValueOnce(false);
+    mailTeam.mockResolvedValueOnce("failed");
     await setAiBudget({ limitUsd: 0.01 }, "a@b.c");
     await answerQuestion(question());
     await mailed();

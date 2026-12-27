@@ -5,6 +5,7 @@ import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "../email/layout";
 import { platformEnv } from "../jobslake/platformKeys";
 import { parseEmailList, sendMail } from "../notify";
 import { crashAlertsOn } from "../platform/crash";
+import { teamRecipients } from "../platform/teamEmails";
 import { titleOf } from "./receipt";
 import type { PurchaseRow } from "./purchaseStore";
 
@@ -18,7 +19,8 @@ export async function alertRefundAsked(row: Pick<PurchaseRow, "order_id" | "tena
   try {
     const env = await platformEnv();
     const admins = parseEmailList(env.JOBSLAKE_ADMIN_EMAILS);
-    const to = admins.length ? admins : parseEmailList(env.CONTACT_NOTIFY_EMAILS);
+    const { to, off } = await teamRecipients("refund-asked", admins.length ? admins : parseEmailList(env.CONTACT_NOTIFY_EMAILS));
+    if (off) return;
     const origin = siteUrl().origin;
     const link = `${origin}/platform/jobs-lake/course-sales`;
     const line = `Someone who bought ${await titleOf(row.course)} for ${rupees(Number(row.amount))} asked for their money back.${row.test ? " It was a test payment, so no money moved." : ""}`;
