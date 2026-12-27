@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     req,
     async (s, b) => {
       const { row, repeated } = await sendFeedback(s, b, req.headers.get("user-agent"));
-      if (!repeated) after(() => notifyContactRecipients({ name: row.name, email: row.email, topic: `Feedback: ${kindLabel(b.kind)}`, message: row.message, page: row.page ?? "the app" }));
+      if (!repeated) after(() => notifyContactRecipients({ name: row.name, email: row.email, topic: `Feedback: ${kindLabel(b.kind)}`, message: row.message, page: row.page ?? "the app" }, undefined, "feedback"));
       return { items: await myFeedback(s) };
     },
     { schema: Body, write: true },

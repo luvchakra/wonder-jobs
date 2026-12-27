@@ -4,6 +4,7 @@ import { failedStepsOf } from "@/domain/scheduler/settings";
 import { loadScheduler, recordCronRun } from "@/server/scheduler/store";
 import { runReminderPass } from "@/server/workflow/reminderPass";
 import { routeFailed } from "@/server/platform/crash";
+import { listTeamEmails } from "@/server/platform/teamEmails";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,8 @@ export async function GET(req: Request) {
   if (!expected) return NextResponse.json({ error: "CRON_SECRET is not configured on this deployment" }, { status: 503 });
   if (!bearerMatches(req, expected)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const startedAt = new Date();
+  // Once a release and once a day; it never throws, and doesn't depend on reminders being on.
+  await listTeamEmails(startedAt);
   const settings = (await loadScheduler()).scheduledRuns;
   if (!settings.enabled || !settings.reminders) {
     await recordCronRun({ job: "reminders", trigger: "cron", startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), outcome: "skipped", summary: "Reminders turned off in Scheduler" });

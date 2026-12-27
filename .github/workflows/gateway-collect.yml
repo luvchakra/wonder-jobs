@@ -1,7 +1,7 @@
 # WorksLake gateway collection, every 3 hours, on this runner (owner, 2026-11-06: moved off Vercel, which had paused the
 # site for CPU use). The job runs the app's own collection code (apps/web/scripts/gateway-collect.mjs →
 # src/server/gateway/runner.ts) against Supabase: it finishes any Setup job, collects the sources that are due, refreshes
-# every module's Find and emails the admins. The site is never called. "Run workflow" by hand starts an Import now
+# every module's Find and emails the admins (it asks the site who gets that email, nothing else). "Run workflow" by hand starts an Import now
 # (mode=all) or Import this module (mode=module), as the admin's buttons do (they dispatch this workflow).
 #
 # GitHub drops most scheduled triggers, so the site's timer (/api/cron/collection-timer, on Vercel's cron) starts this

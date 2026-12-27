@@ -8,6 +8,7 @@ import { RATINGS_FREQUENCIES, failedStepsOf, ratingsDue } from "@/domain/schedul
 import { siteUrl } from "@/lib/siteUrl";
 import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "@/server/email/layout";
 import { sendMail } from "@/server/notify";
+import { teamRecipients } from "@/server/platform/teamEmails";
 import { loadScheduler, recordCronRun } from "@/server/scheduler/store";
 import { listRatingRuns, recordRatingSlice, type RatingRun } from "./ratingRuns";
 import { runRatings, type RatingsRunReport } from "./ratingsJob";
@@ -73,8 +74,11 @@ export async function runScheduledRatings(opts: { now?: Date; budgetMs?: number;
     if (report.status === "needs_key" && !lastEmailed) {
       step = "Emailing the owner";
       const mail = renderNeedsKeyEmail({ left: report.left, origin: siteUrl().origin });
-      const sent = await (opts.send ?? sendMail)({ to: settings.notifyEmail, ...mail });
-      email = { to: settings.notifyEmail, sent: sent.sent, ...(sent.reason ? { reason: sent.reason } : {}) };
+      const { to, off } = await teamRecipients("ratings-key", [settings.notifyEmail]);
+      const results = await Promise.all(to.map((one) => (opts.send ?? sendMail)({ to: one, ...mail })));
+      const sent = results.some((r) => r.sent);
+      const reason = off ? "switched off in WonderApps" : results.find((r) => r.reason)?.reason;
+      email = { to: off ? settings.notifyEmail : to.join(", "), sent, ...(!sent && reason ? { reason } : {}) };
     }
     step = "Saving the run";
     // A run that was carrying on from an earlier tick is the same run.

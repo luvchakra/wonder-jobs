@@ -9,6 +9,7 @@
 import { siteUrl } from "@/lib/siteUrl";
 import { EMAIL_COLORS, escapeHtml, renderEmailLayout } from "@/server/email/layout";
 import { parseEmailList, sendMail } from "@/server/notify";
+import { teamRecipients } from "@/server/platform/teamEmails";
 import { SCHEDULER_DEFAULTS, type SchedulerSettings } from "@/domain/scheduler/settings";
 import { loadScheduler } from "@/server/scheduler/store";
 import { MODULE_LABELS } from "@/server/schedules/labels";
@@ -80,7 +81,8 @@ export async function sendImportEmail(run: ImportRun, earlier: ImportRun[], deps
     // Sources → Import → Emails: each kind of run can be switched off; a failed lookup keeps the default (on).
     const settings = deps.settings ?? (await loadScheduler().catch(() => SCHEDULER_DEFAULTS)).importEmail;
     if (!(run.kind === "hourly" ? settings.hourly : settings.imports)) return { sent: 0, reason: "turned off" };
-    const to = deps.recipients ?? (await importEmailRecipients(process.env, settings.to));
+    const { to, off } = await teamRecipients("import-finished", deps.recipients ?? (await importEmailRecipients(process.env, settings.to)));
+    if (off) return { sent: 0, reason: "switched off in WonderApps" };
     if (!to.length) return { sent: 0, reason: "no admin email set" };
     const mail = renderImportEmail(whole, counts, siteUrl().origin);
     const send = deps.send ?? sendMail;

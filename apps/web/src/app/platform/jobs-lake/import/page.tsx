@@ -539,7 +539,7 @@ function Emails({ d, reload }: { d: ImportView; reload: () => void }) {
           <Button type="submit" size="sm" variant="outline" disabled={saving || to === e.to.join(", ")}>
             Save
           </Button>
-          <p className="w-full text-[12px] text-ink-3">Comma-separated, up to 10. Leave empty for the platform admins.</p>
+          <p className="w-full text-[12px] text-ink-3">Comma-separated, up to 10. Leave empty for the platform admins. An address set on WonderApps&apos; Email page comes first.</p>
         </form>
       </div>
     </Fold>
