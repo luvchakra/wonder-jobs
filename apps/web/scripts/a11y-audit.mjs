@@ -164,7 +164,7 @@ async function main() {
   const unaudited = [];
   try {
     // Sign in as the sample candidate once; its cookie and saved state carry across the rest of the pages in this context.
-    await openApp(page, "/app");
+    await openApp(page, "/app", { baseURL: base });
     await page.waitForFunction(() => document.querySelector("main h1"), null, { timeout: 20_000 }).catch(() => {});
 
     for (const p of [...PUBLIC_PAGES, ...APP_PAGES]) {
