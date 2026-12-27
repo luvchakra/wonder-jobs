@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans, Poppins } from "next/font/google";
+import { FirstPage } from "@/components/growth/FirstPage";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { INSTALL_EARLY_CAPTURE } from "@/lib/installBanner";
@@ -85,6 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: SPLASH_EARLY }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <FirstPage />
         <LaunchSplash />
         {/* Phones and tablets only, when this browser can install the app and it isn't installed. */}
         <InstallBanner />

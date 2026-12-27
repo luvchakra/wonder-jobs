@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { sharedLink } from "@/domain/growth/source";
 import { branded } from "@/lib/brand/current";
 import { Suspense, use, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -146,7 +147,7 @@ function CommunityPage({ id }: { id: string }) {
               post
               className="size-9 text-ink-3"
               build={(origin) => {
-                const url = `${origin}${c.visibility === "public" ? `/c/${c.id}` : `/app/network/communities/${c.id}`}`;
+                const url = sharedLink(`${origin}${c.visibility === "public" ? `/c/${c.id}` : `/app/network/communities/${c.id}`}`, "community");
                 const line = `Join ${c.name}, ${branded("a community on WonderWorks")}${c.members > 1 ? ` with ${c.members} members` : ""}.`;
                 const about = c.about ? excerpt(c.about, 200) : "";
                 const text = [line, about].filter(Boolean).join("\n\n");

@@ -10,6 +10,7 @@
  * profile may also open the seeker's photo and one résumé file, only when they turned each on (`talentPhoto`,
  * `talentResume`), and only for a workspace member who may search talent.
  */
+import { sharedLink } from "@/domain/growth/source";
 import { platformEnv } from "@/server/jobslake/platformKeys";
 import { cleanQuestions, type ScreeningQuestion } from "@/domain/org/screening";
 import { randomUUID } from "node:crypto";
@@ -309,7 +310,7 @@ export async function inviteMember(s: Session, orgId: string, to: string, role: 
 /** The invitation email: who invited them, to which company and role, and one button to Hiring, where they accept. */
 export function inviteEmail(orgName: string, role: OrgRole, inviter?: string): { html: string; text: string } {
   const origin = siteUrl().origin;
-  const link = new URL("/app/hiring", origin).toString();
+  const link = sharedLink(new URL("/app/hiring", origin).toString(), "team");
   const who = inviter ? `${inviter} invited you` : "You're invited";
   const line = `${who} to join ${orgName}'s hiring workspace on WonderWorks as ${ORG_ROLE_LABEL[role]}. Sign in with this email address to accept.`;
   return renderEmailLayout({

@@ -6,6 +6,7 @@ import { clock, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { MESSAGE_MAX, newShareCode, shareMessage, shareQuery, startOf } from "@/domain/skills/sharing";
 import { Modal } from "@/components/common/Modal";
 import { courseShare } from "@/components/skillup/share";
+import { sharedLink } from "@/domain/growth/source";
 import { track } from "@/lib/analytics";
 import { getClientMode } from "@/lib/mode";
 import { cn } from "@/lib/cn";
@@ -30,7 +31,7 @@ export function ShareCourse({ course, lesson, at = 0, onClose }: { course: Cours
   const [copied, setCopied] = useState<"yes" | "no">();
   const [posting, setPosting] = useState(false);
   const moment = startOf(at, lesson);
-  const link = `${window.location.origin}${about.url}${shareQuery(fromHere ? moment : 0, code)}`;
+  const link = sharedLink(`${window.location.origin}${about.url}${shareQuery(fromHere ? moment : 0, code)}`, about.noun);
   const whole = `${text.trim()}\n\n${link}`.trim();
   const subject = `${lesson ? `${lesson.title} · ` : ""}${course.title}`;
   const native = typeof navigator.share === "function";

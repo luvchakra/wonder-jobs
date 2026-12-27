@@ -8,6 +8,7 @@ import { suspensionOf } from "@/server/suspensions";
 import { AuthRequiredError, NOTICE_REQUIRED_MESSAGE, SUSPENDED_MESSAGE, getSession, noticeState, type Session } from "@/server/auth";
 import { authenticateKey, presentedKey } from "./developer";
 import { jobsLakeFlags } from "./flags";
+import { noteStaff } from "../memberSource";
 
 /**
  * Who may use which part of WorksLake.
@@ -52,6 +53,7 @@ export async function currentAdmin(): Promise<AdminActor | null> {
   if (!jobsLakeFlags().jobsLakeAdminEnabled) return null;
   try {
     const s = await getSession();
+    if (isAdminSession(s)) await noteStaff(s.tenantId);
     return isAdminSession(s) ? { actor: s.email ?? `local:${s.userId.slice(0, 10)}`, session: s } : null;
   } catch (e) {
     if (e instanceof AuthRequiredError) return null;

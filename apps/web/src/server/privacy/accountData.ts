@@ -15,6 +15,7 @@ import { eraseCourseInvites, exportCourseInvites } from "../skillup/catalogue";
 import { erasePurchases, exportPurchases } from "../skillup/purchaseStore";
 import { eraseCourseRequests, exportCourseRequests } from "../skillup/courseRequests";
 import { erasePortfolio, exportPortfolio } from "../portfolio/portfolio";
+import { eraseMemberSource, exportMemberSource } from "../memberSource";
 import { eraseMemberNumber, exportMemberNumber } from "../network/founding";
 import { eraseCommunities, exportCommunities } from "../network/communities";
 import { eraseSuspension, exportSuspension } from "../suspensions";
@@ -58,6 +59,8 @@ export const ACCOUNT_DATA: AccountData[] = [
   { key: "coursePurchases", export: exportPurchases, erase: erasePurchases },
   // Courses the person asked for in Skill Up (they also cascade from the tenant row; the export needs them).
   { key: "courseRequests", export: exportCourseRequests, erase: eraseCourseRequests },
+  // Where they came from when they joined (it also goes with the sign-in identity; the export needs it).
+  { key: "cameFrom", export: exportMemberSource, erase: eraseMemberSource },
   // A suspension by a platform admin: when and why (what the person is told); the name kept with it goes too.
   { key: "suspension", export: exportSuspension, erase: eraseSuspension },
 ];

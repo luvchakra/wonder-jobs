@@ -1,5 +1,6 @@
 "use client";
 import { ShareButton } from "@/wonderworks/listing/ShareButton";
+import { sharedLink } from "@/domain/growth/source";
 import { track } from "@/lib/analytics";
 import { shareFacts, shareMessage, type ShareJob } from "@/domain/jobs/share";
 
@@ -17,7 +18,7 @@ export function ShareJobLink({ job }: { job: ShareJob }) {
       className="size-10 border border-line bg-surface text-ink-2"
       onShared={(via) => track("job_shared", { via })}
       build={(origin) => {
-        const url = window.location.href.split("#")[0];
+        const url = sharedLink(`${origin}${window.location.pathname}`, "job");
         return { url, message: shareMessage(job, url, origin, null) };
       }}
     />
