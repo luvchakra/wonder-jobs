@@ -8,7 +8,7 @@ import type { CareerDNA } from "@/domain/career/types";
 import { formatDate } from "@/lib/format";
 import { computeMissingSkills } from "./insights";
 import type { WonderIntent } from "./intent";
-import { jobsModeOf, jobsSearchHref } from "./question";
+import { jobsModeOf, jobsSearchHref, POINT, sentences } from "./question";
 import { openStrongMatches, resolveWonderQuery, type WonderContext } from "./resolve";
 
 export interface ReplyLink {
@@ -75,7 +75,7 @@ function today(ctx: ReplyContext): OwnReply {
     ...(!ctx.scheduled ? [{ id: "schedule", label: "Have Wonder look on its own", hint: "Pick how often; it tells you what's worth it", href: "/app/automation/settings#scheduled" }] : []),
     ...(ctx.learning ? [{ id: "learn", label: "Continue your course", href: "/app/skill-up" }] : []),
   ];
-  return { text: `Nothing is waiting for you today. ${apps.length ? "No follow-ups or interviews are due, no application needs you" : "You have no applications yet"}, and there are no new strong matches this week. A good use of today:`, items: ideas.slice(0, 3) };
+  return { text: ["Nothing is waiting for you today. Good uses of it are below.", apps.length ? "No follow-ups or interviews are due, and no application needs you." : "You have no applications yet.", "There are no new strong matches this week."].join(`\n${POINT}`), items: ideas.slice(0, 3) };
 }
 
 function progress(ctx: ReplyContext): OwnReply {
@@ -104,7 +104,8 @@ const ANY_JOB = /^(?:an?|any|the right|good|more|enough|jobs?|work|roles?)\b(?!.
 export function ownReply(raw: string, ctx: ReplyContext, intent: WonderIntent): OwnReply | null {
   const known = () => {
     const a = resolveWonderQuery(raw, ctx, intent);
-    return a && { text: [a.label, a.hint].filter(Boolean).join(". ").replace(/([.!?])\. /g, "$1 "), href: a.href };
+    const points = a?.points ?? (a?.hint ? sentences(a.hint) : []);
+    return a && { text: [a.label, ...points].join(`\n${POINT}`), href: a.href };
   };
   const withButton = (label: string): OwnReply | null => {
     const k = known();
@@ -126,7 +127,7 @@ export function ownReply(raw: string, ctx: ReplyContext, intent: WonderIntent): 
       const skills = computeMissingSkills(ctx.dna, Object.values(ctx.jobs), ctx.matches);
       if (!skills.length) return { text: `None that show. Every skill named in the ${read} job${s(read)} that match${read === 1 ? "es" : ""} you is already in your Career Profile.`, items: [] };
       return {
-        text: `Your matching jobs (${read}) ask for these, and they aren't in your Career Profile. If you have one, add it there; if not, a course can help.`,
+        text: [`Your matching jobs (${read}) ask for the skills below, and they aren't in your Career Profile.`, "If you have one, add it there.", "If you don't, a course can help."].join(`\n${POINT}`),
         items: skills.map((k) => ({ id: k.name, label: k.name, hint: `Asked for by ${k.count} job${s(k.count)}`, href: `/app/skill-up?q=${encodeURIComponent(k.name)}` })),
         button: { label: "Add to Career Profile", href: "/app/career-dna" },
       };

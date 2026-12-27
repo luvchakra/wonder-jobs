@@ -4,9 +4,11 @@ import Link from "next/link";
 import { ArrowRight, Bot, Send, User } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { Input } from "@/components/common/Input";
+import { Answer } from "@/components/ask/Answer";
+import type { ReplyLink } from "@/domain/wonder/reply";
 import { cn } from "@/lib/cn";
 
-type Turn = { role: "user" | "assistant"; text: string; sectionId?: string | null; sectionTitle?: string | null; source?: "guide" | "model" };
+type Turn = { role: "user" | "assistant"; text: string; sectionId?: string | null; sectionTitle?: string | null; source?: "guide" | "model"; links?: ReplyLink[] };
 
 const SUGGESTIONS = ["Where do the jobs come from?", "Does Wonder apply for me?", "Can Wonder submit an application for me?", "Why is a remote job only 'worth considering'?"];
 
@@ -27,7 +29,7 @@ export function HelpAssistant({ className }: { className?: string }) {
       const data = (await res.json().catch(() => ({}))) as Partial<Turn> & { error?: string; answer?: string };
       if (res.status === 401) throw new Error("Your session has ended. Sign in again to ask the guide.");
       if (!res.ok) throw new Error(data.error ?? "Something went wrong");
-      setTurns((t) => [...t, { role: "assistant", text: data.answer ?? "", sectionId: data.sectionId, sectionTitle: data.sectionTitle, source: data.source }]);
+      setTurns((t) => [...t, { role: "assistant", text: data.answer ?? "", sectionId: data.sectionId, sectionTitle: data.sectionTitle, source: data.source, links: data.links }]);
     } catch (e) {
       setTurns((t) => [...t, { role: "assistant", text: e instanceof Error ? e.message : "Something went wrong. Browse the sections below instead." }]);
     } finally {
@@ -64,7 +66,7 @@ export function HelpAssistant({ className }: { className?: string }) {
               </span>
             )}
             <div className={cn("max-w-[85%] rounded-[16px] px-3.5 py-2.5 text-[13.5px] leading-relaxed", t.role === "user" ? "bg-brand-500 text-white" : "bg-surface-2 text-ink")}>
-              <p>{t.text}</p>
+              {t.role === "assistant" ? <Answer text={t.text} links={t.links} bleed="-mx-3.5" /> : <p>{t.text}</p>}
               {t.role === "assistant" && t.sectionId && (
                 <Link href={`#${t.sectionId}`} className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-brand-600 hover:underline">
                   Read: {t.sectionTitle} <ArrowRight className="size-3.5" aria-hidden />

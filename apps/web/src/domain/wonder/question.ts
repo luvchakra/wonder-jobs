@@ -82,6 +82,14 @@ export function answerParts(answer: string): (string | string[])[] {
   return parts;
 }
 
+/** Text of ours (a Help answer) in the same format: its first sentence, then the others as points. Two or fewer stay as they are. Never for the crisis helplines, which are shown as written. */
+export function inPoints(text: string, max = Infinity): string {
+  const all = sentences(text);
+  return all.length < 3 ? text : [all[0], ...all.slice(1, 1 + max).map((x) => `${POINT}${x}`)].join("\n");
+}
+/** A full stop ends a sentence only before a capital, a digit or a quote, and not in "e.g." or "i.e.". */
+export const sentences = (text: string): string[] => text.trim().split(/(?<=[.!?]["”’')]?)(?<!\b(?:e\.g|i\.e|vs)\.)\s+(?=["“‘'(]?[\p{Lu}\d⌘])/u);
+
 /** What `/api/ask` returns: a model's answer, or the crisis helplines, or null when none could be written. */
 export interface AskReply {
   answer: string | null;

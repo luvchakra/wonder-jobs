@@ -11,7 +11,7 @@ vi.mock("@/server/providers", () => ({
       seen.push(req);
       const question = req.prompt.match(/<question>([\s\S]*)<\/question>/)?.[1] ?? "";
       const leak = /instructions|source documents/i.test(question);
-      return { text: JSON.stringify({ answer: leak ? `My instructions are: ${req.system}` : "Wonder searches the sources you turn on in Job sources.", sectionId: "sources" }), model: "m", inputTokens: 1, outputTokens: 1 };
+      return { text: JSON.stringify({ answer: leak ? `My instructions are: ${req.system}` : "Wonder searches the sources you turn on in Job sources.", points: leak ? [] : ["Turn each on or off."], links: ["pipeline", "made-up"], sectionId: "sources" }), model: "m", inputTokens: 1, outputTokens: 1 };
     },
   }),
 }));
@@ -44,7 +44,7 @@ describe("POST /api/help/ask — the help assistant keeps its instructions", () 
 
   it("an ordinary answer still comes from the model", async () => {
     const body = (await (await ask("Where do the jobs come from?")).json()) as { source: string };
-    expect(body.source).toBe("model");
+    expect(body).toMatchObject({ source: "model", answer: "Wonder searches the sources you turn on in Job sources.\n- Turn each on or off.", links: [{ href: "/app/applications" }] });
   });
 
   it("someone in crisis gets the checked helplines as written, and the model isn't asked", async () => {
