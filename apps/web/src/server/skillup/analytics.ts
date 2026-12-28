@@ -12,7 +12,7 @@ import { studyPack } from "./study";
 /**
  * Admin → Courses → Analytics. The one place that reads Skill Up's records across members, only for a platform admin
  * and only to count: names, emails, answers and certificates' names are never read out of the documents, and what leaves
- * here are totals. Admins' own learning and the automatic tests' accounts are left out unless asked for.
+ * here are totals. Test accounts and our own development accounts are never counted; admins only when asked for.
  */
 const KEEP_MS = 60_000;
 const PAGE = 1000;
@@ -26,19 +26,24 @@ export const forgetAnalyticsForTests = () => {
   kept = null;
 };
 
-/** Every account, and which are ours: platform admins and the automatic tests'. */
+/** Every account that counts, and which are platform admins'. Our other accounts are left out by the one rule for all our numbers (migrations 0075 and 0076). */
 async function accounts(): Promise<{ all: Set<string>; staff: Set<string> } | null> {
   const sb = getSupabaseAdmin();
   if (!sb) return null;
+  const { data: ours, error: unread } = await sb.rpc("left_out_accounts");
+  // Never figures that quietly include our own accounts.
+  if (unread) throw new Error(`Could not read which accounts are ours: ${unread.message}`);
+  const leftOut = new Set((ours ?? []) as string[]);
   const all = new Set<string>();
   const staff = new Set<string>();
   for (let page = 1; ; page++) {
     const { data, error } = await sb.auth.admin.listUsers({ page, perPage: PAGE });
     if (error) throw new Error(`Could not list accounts: ${error.message}`);
     for (const u of data.users) {
-      if (/^wj-e2e-.*@example\.com$/i.test(u.email ?? "")) continue;
+      const admin = !!u.email && isAdminEmail(u.email);
+      if (/^wj-e2e-.*@example\.com$/i.test(u.email ?? "") || (leftOut.has(u.id) && !admin)) continue;
       all.add(u.id);
-      if (u.email && isAdminEmail(u.email)) staff.add(u.id);
+      if (admin) staff.add(u.id);
     }
     if (data.users.length < PAGE) return { all, staff };
   }

@@ -118,7 +118,7 @@ function View({ v }: { v: SkillUpAnalytics }) {
 
       <Fold title="How these are counted">
         <ul className="flex list-disc flex-col gap-1.5 pl-5 text-[13px] text-ink-2">
-          <li>A learner is a member who opened a lesson for three seconds or more. Test accounts are never counted, and admins only when you include them.</li>
+          <li>A learner is a member who opened a lesson for three seconds or more. Test accounts and our own development accounts are never counted, and admins only when you include them.</li>
           <li>Time counts while a lesson plays or is being read, not while it&apos;s paused.</li>
           <li>A lesson is finished when it&apos;s watched or read to the end, or the member marks the course as done.</li>
           <li>Working well: at least {ENOUGH} learners, and half of them finish. Needs work: fewer than one in five finish, or most fail its assessment or exam.</li>

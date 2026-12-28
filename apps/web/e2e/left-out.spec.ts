@@ -52,6 +52,11 @@ test("staff, test addresses, our own addresses and listed accounts are left out;
     expect(out.sort()).toEqual([...ours, staff, listed, "left-out-ours"].sort());
     expect((await pg.query("select 1 from wonderapps_dashboard.left_out where id is null")).rowCount).toBe(0);
 
+    await pg.query(MIGRATIONS.find((m) => m.name === "0076_left_out_ids.sql")!.sql);
+    const ids: string[] = (await pg.query("select wonderjobs.left_out_accounts() as ids")).rows[0].ids;
+    expect(ids).toEqual(expect.arrayContaining([...ours, staff, listed]));
+    for (const id of [real, lookAlike, "left-out-ours"]) expect(ids).not.toContain(id);
+
     const write = (email: string, tenant: string | null) =>
       pg.query("insert into wonderjobs.contact_messages (name, email, topic, message, tenant_id, created_at) values ('N', $1, 'general', 'Hello', $2, '2001-01-01')", [email, tenant]);
     await write("visitor@made-up.dev", null);
