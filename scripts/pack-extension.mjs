@@ -16,9 +16,11 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "extension");
 // `--store`: the Chrome Web Store package: the same files, minus the localhost entries only a developer needs.
-const store = process.argv.includes("--store");
+// `--edge`: that package for Microsoft Edge Add-ons, whose rules don't allow another browser to be named.
+const edge = process.argv.includes("--edge");
+const store = edge || process.argv.includes("--store");
 const manifestVersion = JSON.parse(readFileSync(join(source, "manifest.json"), "utf8")).version;
-const target = store ? join(root, `dist/wonderjobs-helper-${manifestVersion}.zip`) : join(root, "apps/web/public/wonderjobs-extension.zip");
+const target = store ? join(root, `dist/wonderjobs-helper${edge ? "-edge" : ""}-${manifestVersion}.zip`) : join(root, "apps/web/public/wonderjobs-extension.zip");
 
 /** The store manifest: no localhost host permission or content-script match. */
 function forStore(json) {
@@ -31,6 +33,9 @@ function forStore(json) {
 
 /** The store's config: only the live address. */
 const configForStore = (js) => Buffer.from(js.replace(/, "http:\/\/localhost:\d+"/, ""));
+
+/** The Edge package's words: "Chrome" becomes "Microsoft Edge"; the `chrome.*` calls and `chrome-extension:` addresses stay. */
+const namesEdge = (text) => Buffer.from(text.replace(/\bChrome\b/g, "Microsoft Edge"));
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -70,6 +75,7 @@ const files = walk(source)
   .filter((f) => !(store && f.name === "README.md"))
   .map((f) => (store && f.name === "manifest.json" ? { ...f, data: forStore(f.data.toString("utf8")) } : f))
   .map((f) => (store && f.name === "config.js" ? { ...f, data: configForStore(f.data.toString("utf8")) } : f))
+  .map((f) => (edge && /\.(js|json|html|css)$/.test(f.name) ? { ...f, data: namesEdge(f.data.toString("utf8")) } : f))
   .sort((a, b) => a.name.localeCompare(b.name));
 if (store) for (const f of files) if (/\.(js|json|html)$/.test(f.name) && /localhost:/.test(f.data.toString("utf8"))) throw new Error(`${f.name} still names localhost`);
 
