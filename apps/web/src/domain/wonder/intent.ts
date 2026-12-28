@@ -67,8 +67,9 @@ interface Rule {
 const RULES: Rule[] = [
   {
     type: "today_priorities",
-    // Only what to do now: "should I focus on Python or Java" and "what should I do about a bad boss" are questions to answer.
-    test: /\b(?:what|which|where)\b[^?]{0,20}\b(?:should|do|can|must) i (?:be )?(?:focus(?:ing)?|do|work(?:ing)?|start|prioriti[sz]e|tackle)(?: (?:on|with|first|next|now|today|tomorrow|this (?:week|morning|evening)|right now))*\s*[?.!]*$|\bfocus on (?:first|next|now|today|this week)\b|\b(?:my|today'?s|this week'?s)\b.*\bpriorit(?:y|ies)\b|\bpriorit(?:y|ies)\b.*\b(?:today|this week)\b|\bprioriti[sz]e my\b/i,
+    // Only what to do now: "should I focus on Python or Java" and "what should I do about a bad boss" are questions to answer,
+    // and so is one that comes after what it is about: "I feel stressed at work, what can I do?".
+    test: /^(?:(?:hi|hello|hey|ok|okay|so|and|please|now|wonder|tell me)\b[\s,!.]*)*(?:what|which|where)\b[^?]{0,20}\b(?:should|do|can|must) i (?:be )?(?:focus(?:ing)?|do|work(?:ing)?|start|prioriti[sz]e|tackle)(?: (?:on|with|first|next|now|today|tomorrow|this (?:week|morning|evening)|right now))*\s*[?.!]*$|\bfocus on (?:first|next|now|today|this week)\b|\b(?:my|today'?s|this week'?s)\b.*\bpriorit(?:y|ies)\b|\bpriorit(?:y|ies)\b.*\b(?:today|this week)\b|\bprioriti[sz]e my\b/i,
   },
   {
     type: "application_progress",

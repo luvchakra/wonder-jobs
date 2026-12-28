@@ -58,34 +58,6 @@ test.describe("Real account walk-through", () => {
     expect(await feed.text()).toContain("BEGIN:VCALENDAR");
   });
 
-  test("REAL-003 Ask Wonder's own answers are short points, and every link in them opens", async ({ browser }, info) => {
-    test.skip(!LIVE, "Needs the deployment's AI key: a local build has none");
-    const account = await createTestAccount("ask");
-    accounts.push(account);
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
-    const page = await ctx.newPage();
-    await signInThroughUI(page, account);
-    await skipOnboardingIfShown(page);
-    await page.goto("/app/ask");
-    const box = page.getByRole("textbox", { name: "Ask Wonder" });
-    const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
-    for (const [i, q] of ["How do I negotiate salary?", "Tell me about quantum computing", "How do I prepare for a job interview?", "What is the capital of France?", "I feel stressed at work, what can I do?", "How do I add my résumé here?"].entries()) {
-      await box.fill(q);
-      const answered = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/ask", { timeout: 40_000 });
-      await box.press("Enter");
-      const reply = (await (await answered).json()) as { answer: string | null; source?: string; links?: { label: string; href: string }[] };
-      console.log(`${q}\n${JSON.stringify(reply, null, 1)}`);
-      expect(reply, q).toMatchObject({ source: "model" });
-      expect.soft(words(reply.answer ?? ""), q).toBeLessThan(160);
-      for (const l of reply.links ?? []) expect.soft((await page.request.get(l.href)).status(), l.href).toBe(200);
-      const article = page.getByRole("article", { name: q });
-      await expect(article.getByText("AI-generated. Check anything important.")).toBeVisible();
-      await page.waitForTimeout(600);
-      await info.attach(`answer-${i + 1}`, { body: await page.screenshot(), contentType: "image/png" });
-    }
-    await ctx.close();
-  });
-
   test("REAL-002 career profile → résumé template → real search → Apply with Wonder (guided), isolated from a second account", async ({ browser }) => {
     const a = await freshSignedIn(browser, "journey");
     accounts.push(a.account);
@@ -206,5 +178,33 @@ test.describe("Real account walk-through", () => {
     await expect(b.page.locator("#name")).not.toHaveValue(NAME);
     await b.close();
     await a.close();
+  });
+
+  test("REAL-003 Ask Wonder's own answers are short points, and every link in them opens", async ({ browser }, info) => {
+    test.skip(!LIVE, "Needs the deployment's AI key: a local build has none");
+    const account = await createTestAccount("ask");
+    accounts.push(account);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await signInThroughUI(page, account);
+    await skipOnboardingIfShown(page);
+    await page.goto("/app/ask");
+    const box = page.getByRole("textbox", { name: "Ask Wonder" });
+    const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+    for (const [i, q] of ["How do I negotiate salary?", "Tell me about quantum computing", "How do I prepare for a job interview?", "What is the capital of France?", "I feel stressed at work, what can I do?", "How do I add my résumé here?"].entries()) {
+      await box.fill(q);
+      const answered = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/ask", { timeout: 40_000 });
+      await box.press("Enter");
+      const reply = (await (await answered).json()) as { answer: string | null; source?: string; links?: { label: string; href: string }[] };
+      console.log(`${q}\n${JSON.stringify(reply, null, 1)}`);
+      expect(reply, q).toMatchObject({ source: "model" });
+      expect.soft(words(reply.answer ?? ""), q).toBeLessThan(160);
+      for (const l of reply.links ?? []) expect.soft((await page.request.get(l.href)).status(), l.href).toBe(200);
+      const article = page.getByRole("article", { name: q });
+      await expect(article.getByText("AI-generated. Check anything important.")).toBeVisible();
+      await page.waitForTimeout(600);
+      await info.attach(`answer-${i + 1}`, { body: await page.screenshot(), contentType: "image/png" });
+    }
+    await ctx.close();
   });
 });
