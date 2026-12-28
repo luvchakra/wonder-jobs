@@ -448,7 +448,8 @@ test.describe("Lesson player", () => {
       const shown = sheet.getByText(/\/s\/skillup\//);
       await expect(shown).not.toHaveText(/[?&]t=/);
       await sheet.getByRole("checkbox", { name: /^Start at 0:\d\d$/ }).check();
-      await expect(shown).toHaveText(/\/s\/skillup\/ai-for-hr--1-1\?t=\d+&r=\w{8}$/);
+      // The tags say it was shared by a member, never by whom (`sharedLink`, WORKS-99).
+      await expect(shown).toHaveText(/\/s\/skillup\/ai-for-hr--1-1\?t=\d+&r=\w{8}&utm_source=share&utm_medium=member&utm_campaign=video$/);
       return new URL((await shown.textContent())!);
     });
     await test.step("It opens on that lesson, at that moment, and leaves the address clean", async () => {
