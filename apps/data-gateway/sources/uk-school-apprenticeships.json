@@ -1,0 +1,45 @@
+{
+  "url": "https://teaching-vacancies.service.gov.uk/api/v1/jobs.json?page=1",
+  "kind": "json_api",
+  "modules": [
+    "internships"
+  ],
+  "geography": [
+    "GB"
+  ],
+  "permission": "terms_permit",
+  "permissionEvidence": "teaching-vacancies.service.gov.uk/pages/terms-and-conditions (read 2026-12-28): listing data may be reused under the Open Government Licence v3.0 and published on other sites, with one restriction for API users: no fee or commission for contacting, interviewing or hiring a respondent. The API needs no key and names the same licence in info.license. robots.txt allows /api/. Only titles that offer an apprenticeship are kept, never jobs running an apprenticeship programme.",
+  "termsReviewed": true,
+  "robotsReviewed": true,
+  "redistributionAllowed": true,
+  "externalRedistributionAllowed": false,
+  "attribution": "Teaching Vacancies apprenticeships (DfE, UK) — contains public sector information licensed under the Open Government Licence v3.0",
+  "itemsPath": "data",
+  "nextPath": "links.next",
+  "maxPagesPerRun": 50,
+  "requestDelayMs": 500,
+  "mapping": {
+    "id": "url",
+    "title": "title",
+    "employer": "hiringOrganization.name",
+    "location": [
+      "jobLocation.address.addressLocality",
+      "jobLocation.address.addressRegion",
+      "jobLocation.address.addressCountry"
+    ],
+    "description": "description",
+    "applyUrl": "url",
+    "postedAt": "datePosted",
+    "organizationUrl": "hiringOrganization.sameAs",
+    "attr.deadline": "validThrough"
+  },
+  "dropPastAfter": "deadline",
+  "moduleFilter": {
+    "internships": {
+      "field": "title",
+      "match": "^(?!.*\\b(assessor|trainer|tutor|lecturer|manager|mentor|co-?ordinator))(.*\\bapprentice\\b|(?!.*(advis|officer|practitioner)).*\\bapprenticeship\\b)"
+    }
+  },
+  "retentionHours": 72,
+  "minIntervalMinutes": 360
+}

@@ -14,6 +14,7 @@ import intern_servicenowInternships from "../../../../data-gateway/sources/servi
 import intern_continentalInternships from "../../../../data-gateway/sources/continental-internships.json";
 import intern_deliveryheroInternships from "../../../../data-gateway/sources/deliveryhero-internships.json";
 import intern_ubisoftInternships from "../../../../data-gateway/sources/ubisoft-internships.json";
+import intern_ukSchoolApprenticeships from "../../../../data-gateway/sources/uk-school-apprenticeships.json";
 import intern_undpInternships from "../../../../data-gateway/sources/undp-internships.json";
 import intern_higherinInternships from "../../../../data-gateway/sources/higherin-internships.json";
 import intern_internsgInternships from "../../../../data-gateway/sources/internsg-internships.json";
@@ -379,6 +380,7 @@ export const CATALOGUE: Record<string, Record<string, unknown>> = {
   "continental-internships.json": intern_continentalInternships as Record<string, unknown>,
   "deliveryhero-internships.json": intern_deliveryheroInternships as Record<string, unknown>,
   "ubisoft-internships.json": intern_ubisoftInternships as Record<string, unknown>,
+  "uk-school-apprenticeships.json": intern_ukSchoolApprenticeships as Record<string, unknown>,
   "undp-internships.json": intern_undpInternships as Record<string, unknown>,
   "higherin-internships.json": intern_higherinInternships as Record<string, unknown>,
   "internsg-internships.json": intern_internsgInternships as Record<string, unknown>,
