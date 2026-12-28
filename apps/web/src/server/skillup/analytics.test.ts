@@ -55,21 +55,27 @@ describe("the admin's figures", () => {
     expect(await readCourseAnalytics("nope", false)).toBeNull();
   });
 
-  it("ask the database for the counted parts only, page by page, and leave out admins and test accounts", async () => {
+  it("ask the database for the counted parts only, page by page, and leave out admins, test accounts and our own", async () => {
     const asked: string[] = [];
-    const rows: Record<string, object[]> = { "wj.learnlog": ["boss", "member", "robot", "deleted"].map((t) => ({ tenant_id: t, days: { "2026-12-01": { lessons: { [`${COURSE}/1.1`]: [1, 60, 0] }, touch: 0, audio: 0 } } })) };
+    const rows: Record<string, object[]> = { "wj.learnlog": ["boss", "member", "robot", "ours", "deleted"].map((t) => ({ tenant_id: t, days: { "2026-12-01": { lessons: { [`${COURSE}/1.1`]: [1, 60, 0] }, touch: 0, audio: 0 } } })) };
     const from = () => {
       let store = "";
       const q = { select: (c: string) => (asked.push(c), q), eq: (_: string, s: string) => ((store = s), q), order: () => q, range: async () => ({ data: rows[store] ?? [], error: null }), maybeSingle: async () => ({ data: null, error: null }) };
       return q;
     };
-    const users = [{ id: "boss", email: "boss@example.com" }, { id: "member", email: "a@b.com" }, { id: "robot", email: "wj-e2e-x@example.com" }];
-    vi.mocked(getSupabaseAdmin).mockReturnValue({ from, auth: { admin: { listUsers: async () => ({ data: { users }, error: null }) } } } as never);
+    const users = [{ id: "boss", email: "boss@example.com" }, { id: "member", email: "a@b.com" }, { id: "robot", email: "wj-e2e-x@example.com" }, { id: "ours", email: "dev@b.com" }];
+    const rpc = vi.fn<() => Promise<{ data: string[] | null; error: { message: string } | null }>>(async () => ({ data: ["boss", "ours"], error: null }));
+    vi.mocked(getSupabaseAdmin).mockReturnValue({ from, rpc, auth: { admin: { listUsers: async () => ({ data: { users }, error: null }) } } } as never);
     const learners = (v: Awaited<ReturnType<typeof readAnalytics>>) => [v.funnel[0].count, v.courses.find((c) => c.slug === COURSE)?.learners];
     expect(learners(await readAnalytics(30, false))).toEqual([1, 1]);
     expect(learners(await readAnalytics(30, true))).toEqual([2, 2]);
+    expect(rpc).toHaveBeenCalledWith("left_out_accounts");
     expect(asked).toHaveLength(4);
     expect(asked.join()).toContain("watched:state->state->courseLessonsWatched");
     expect(asked.join()).not.toMatch(/dna|assignments|name|state->open|\bstate,/);
+    // When the list can't be read there are no figures, rather than wrong ones.
+    forgetAnalyticsForTests();
+    rpc.mockResolvedValue({ data: null, error: { message: "down" } });
+    await expect(readAnalytics(30, false)).rejects.toThrow("which accounts are ours");
   });
 });
