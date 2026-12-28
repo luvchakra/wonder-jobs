@@ -88,7 +88,7 @@ export default function PrivacyPage() {
                 <li>On your device: a sign-in token that lasts 30 minutes, and your agreement.</li>
               </ul>
               <p>It never reads passwords, one-time codes or card details. What you put in a form goes to the site that form belongs to. Otherwise this data is shared only with the services listed under &ldquo;Who else processes it&rdquo;. Disconnect in the helper, or removing it from your browser, stops all of this.</p>
-              <p>The use of information received from the helper adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements: it is used only to provide and improve what the helper does, never sold, never used for advertising or to decide on credit, and never read by our team unless you ask us to, for security, or where the law requires it.</p>
+              <p>The use of information received from the helper adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements: it is used only to provide and improve what the helper does, never sold, never used for advertising or to decide on credit, and never read by our team unless you ask us to, for security, or where the law requires it. The same limits apply when you use the helper in Microsoft Edge or any other browser.</p>
             </>
           ),
         },
