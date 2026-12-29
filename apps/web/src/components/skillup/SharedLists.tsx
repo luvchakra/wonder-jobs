@@ -37,20 +37,20 @@ export function SharedList({ title, courses, rows }: { title: string; courses: C
   if (!found.length) return null;
   return (
     <section aria-label={title}>
-      <div className="mb-2 flex items-center justify-between lg:justify-start gap-3 md:mb-3 md:min-h-8">
+      <div className="mb-3 flex min-h-8 items-center justify-between lg:justify-start gap-3">
         <h2 className="text-[18px] font-semibold leading-tight tracking-tight text-ink">{title}</h2>
         {found.length > FIRST && (
-          <button type="button" onClick={() => setAll((x) => !x)} className="min-h-11 text-[13px] font-semibold text-brand-600 hover:underline max-md:-my-2">
+          <button type="button" onClick={() => setAll((x) => !x)} className="min-h-11 text-[13px] font-semibold text-brand-600 hover:underline">
             {all ? "Show fewer" : `Show all ${found.length}`}
           </button>
         )}
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2 md:gap-2.5 lg:grid-cols-3">
+      <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {(all ? found : found.slice(0, FIRST)).map(({ course, lesson, note }) => {
           const picture = lesson && thumbnailOf(course.slug, lesson.id);
           return (
             <li key={`${course.slug}/${lesson?.id ?? ""}`}>
-              <Link href={sharedHref(course, lesson)} className="flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface p-2 md:p-2.5 hover:bg-bg-soft">
+              <Link href={sharedHref(course, lesson)} className="flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface p-2.5 hover:bg-bg-soft">
                 <span className="w-24 shrink-0 overflow-hidden rounded-[10px]">
                   {/* eslint-disable-next-line @next/next/no-img-element -- our own static thumbnail */}
                   {picture ? <img src={picture} alt="" width={640} height={360} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" /> : <CourseCover course={course} small />}

@@ -35,28 +35,22 @@ function Current({ course }: { course: Course }) {
   const watched = useWatched();
   const next = resumeLesson(course, useLastLessons()[course.slug], watched);
   return (
-    <div className="flex flex-col gap-2.5 md:gap-3">
-      <div className="flex items-center gap-3 md:items-start">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start gap-3">
         <span className="block w-28 shrink-0 overflow-hidden rounded-[10px] sm:w-40">
           <CourseCover course={course} small />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-1">
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{course.title}</span>
           {next && (
             <span className="line-clamp-2 text-[13px] leading-snug text-ink-3">
               Lesson {next.id}: {next.title}
             </span>
           )}
-          {/* On a phone the bar sits beside the picture, so it takes no line of its own. */}
-          <span className="mt-0.5 md:hidden">
-            <Bar course={course} />
-          </span>
         </span>
       </div>
-      <span className="max-md:hidden">
-        <Bar course={course} />
-      </span>
-      <Button href={playHref(course, usePath().includes(course.slug))} full className="max-md:h-10" icon={<Play className="size-4" fill="currentColor" aria-hidden />} aria-label={`Continue ${course.title}`}>
+      <Bar course={course} />
+      <Button href={playHref(course, usePath().includes(course.slug))} full icon={<Play className="size-4" fill="currentColor" aria-hidden />} aria-label={`Continue ${course.title}`}>
         Continue
       </Button>
     </div>
@@ -72,7 +66,7 @@ function Step({ course, n, onMore }: { course: Course; n: number; onMore: (c: Co
   const round = "grid size-11 shrink-0 place-items-center rounded-full hover:bg-bg-soft";
   return (
     <li className="flex items-center">
-      <Link href={started ? learnHref(course) : courseHref(course)} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[12px] py-0.5 hover:bg-bg-soft md:min-h-[52px] md:py-1.5">
+      <Link href={started ? learnHref(course) : courseHref(course)} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold", done ? "bg-success-600 text-white" : started && !paused ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700")}>{done ? <Check className="size-4" strokeWidth={2.6} aria-hidden /> : n}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold text-ink">{course.title}</span>
@@ -168,7 +162,7 @@ function PlayPath({ path, next, main }: { path: Course[]; next: Course | undefin
   const p = pathProgress(path, watched);
   const lesson = next && resumeLesson(next, last[next.slug], watched);
   return (
-    <div className="mb-1.5 flex flex-col gap-1.5 md:mb-2 md:gap-2.5">
+    <div className="mb-2 flex flex-col gap-2.5">
       <span className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
         <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((p.watched / p.total) * 100)}%` }} />
       </span>
@@ -176,7 +170,7 @@ function PlayPath({ path, next, main }: { path: Course[]; next: Course | undefin
         {p.watched} of {p.total} lessons done{p.minutesLeft > 0 && ` · ${p.minutesLeft} min left`}
       </p>
       {next && lesson ? (
-        <Button href={playHref(next, true)} variant={main ? "primary" : "secondary"} full className="max-md:h-10" icon={<ListVideo className="size-4 shrink-0" aria-hidden />} aria-label={`Play my path: ${next.title}, lesson ${lesson.id}`}>
+        <Button href={playHref(next, true)} variant={main ? "primary" : "secondary"} full icon={<ListVideo className="size-4 shrink-0" aria-hidden />} aria-label={`Play my path: ${next.title}, lesson ${lesson.id}`}>
           <span className="truncate">Play my path</span>
         </Button>
       ) : (
@@ -186,7 +180,7 @@ function PlayPath({ path, next, main }: { path: Course[]; next: Course | undefin
   );
 }
 
-const card = "min-w-0 rounded-[18px] border border-line bg-surface p-3 md:p-4";
+const card = "min-w-0 rounded-[18px] border border-line bg-surface p-4";
 const heading = "text-[16px] font-semibold leading-tight text-ink";
 const quiet = "min-h-11 text-[13px] font-semibold text-brand-600 hover:underline";
 
@@ -206,15 +200,15 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
     <div className={cn("grid gap-3 md:gap-4", current && "md:grid-cols-2")}>
       {current && (
         <section aria-labelledby={`${id}-now`} className={card}>
-          <h2 id={`${id}-now`} className={cn(heading, "mb-2 md:mb-3")}>
+          <h2 id={`${id}-now`} className={cn(heading, "mb-3")}>
             {taking.length > 1 ? "Courses I'm taking" : "Continue learning"}
           </h2>
           <Current course={current} />
           {others.length > 0 && (
-            <ul className="mt-2 border-t border-line pt-1 md:mt-3 md:pt-2">
+            <ul className="mt-3 border-t border-line pt-2">
               {others.map((c) => (
                 <li key={c.slug}>
-                  <Link href={learnHref(c)} className="flex min-h-11 items-center gap-3 rounded-[12px] py-0.5 hover:bg-bg-soft md:min-h-[52px] md:py-1.5">
+                  <Link href={learnHref(c)} className="flex min-h-[52px] items-center gap-3 rounded-[12px] py-1.5 hover:bg-bg-soft">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold text-ink">{c.title}</span>
                       <Bar course={c} />
@@ -250,8 +244,8 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
           )}
         </section>
       ) : (
-        <button type="button" onClick={() => setEditing(true)} className="flex min-h-16 items-center gap-3 rounded-[18px] border border-brand-200 bg-brand-50 px-3 py-2.5 text-left hover:border-brand-400 md:min-h-20 md:gap-4 md:p-4">
-          <span className="wj-gradient-bg grid size-10 shrink-0 place-items-center rounded-full text-white md:size-11">
+        <button type="button" onClick={() => setEditing(true)} className="flex min-h-20 items-center gap-4 rounded-[18px] border border-brand-200 bg-brand-50 p-4 text-left hover:border-brand-400">
+          <span className="wj-gradient-bg grid size-11 shrink-0 place-items-center rounded-full text-white">
             <Route className="size-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
