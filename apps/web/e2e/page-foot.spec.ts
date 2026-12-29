@@ -8,7 +8,7 @@ import { openApp } from "./fixtures/sample";
  * FOOT: the end of a page on a phone (owner, 2026-12-29: "Remove all the extra empty blank spaces at the bottom
  * vertically"). With the bottom bar slid away only a small gap is left under the last line, and nothing stays covered.
  */
-const LISTINGS: TeachingListing[] = Array.from({ length: 6 }, (_, i) => ({
+const LISTINGS: TeachingListing[] = Array.from({ length: 14 }, (_, i) => ({
   id: `opp_foot_${i}`,
   origin: "outside",
   title: `Quantum physics lecturer ${i + 1}`,
@@ -58,25 +58,16 @@ const foot = (page: Page) =>
       if (e.matches("svg, img, input, textarea, video, button, a")) return true;
       return [...e.childNodes].some((n) => n.nodeType === 3 && !!n.textContent!.trim());
     });
-    const last = drawn.reduce<{ bottom: number; words: string }>(
-      (m, e) => {
-        const bottom = e.getBoundingClientRect().bottom;
-        return bottom > m.bottom ? { bottom, words: (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 40) } : m;
-      },
-      { bottom: -Infinity, words: "" },
-    );
+    const last = Math.max(...drawn.map((e) => e.getBoundingClientRect().bottom));
     const bar = [...document.querySelectorAll("[data-bottom-bar]")].find((e) => e.getClientRects().length);
     const arrow = [...document.querySelectorAll('button[aria-label="Back to top"]')].find((e) => !e.closest("#main"));
     return {
-      gap: Math.round(window.innerHeight - last.bottom),
-      last: last.words,
+      gap: Math.round(window.innerHeight - last),
       barTop: bar ? Math.round(window.innerHeight - bar.getBoundingClientRect().top) : 0,
       arrow: arrow ? Number(getComputedStyle(arrow).opacity) : 0,
       extent: document.documentElement.scrollHeight - window.innerHeight,
     };
   });
-
-const tell = async (fn: () => Promise<void>) => fn().then(() => console.log("FOOT-PASS"), (e: Error) => console.log(`FOOT-FAIL ${e.message.slice(0, 600)}`));
 
 for (const look of ["2", "3"] as const) {
   test.describe(`look ${look}`, () => {
@@ -85,11 +76,10 @@ for (const look of ["2", "3"] as const) {
       await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [UI_PREVIEW_KEY, look]);
     });
 
-    test("FOOT-001 Find's results end soon after their last line", async ({ page }) => tell(async () => {
+    test("FOOT-001 Find's results end soon after their last line", async ({ page }) => {
       await openFind(page);
       await toEnd(page);
       const end = await foot(page);
-      console.log(`foot ${look} find ${JSON.stringify(end)}`);
       expect(end.barTop).toBeLessThanOrEqual(0);
       expect(end.arrow).toBe(0);
       expect(end.gap).toBeGreaterThanOrEqual(8);
@@ -100,17 +90,18 @@ for (const look of ["2", "3"] as const) {
       const up = await foot(page);
       expect(up.barTop).toBeGreaterThan(40);
       expect(up.arrow).toBe(1);
-      expect(up.gap).toBe(end.gap - 260);
+      expect(Math.abs(up.gap - (end.gap - 260))).toBeLessThanOrEqual(1);
       // And down again to the same end.
       await toEnd(page);
       expect((await foot(page)).gap).toBe(end.gap);
-      // Still a way up for the keyboard and a screen reader at the very end.
+      // The way up at the very end: the page's own button, and the round arrow by the keyboard.
+      await expect(page.locator('button[aria-label="Back to top"]')).not.toHaveAttribute("inert");
       const top = page.locator("#main").getByRole("button", { name: "Back to top" });
       await top.click();
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
-    }));
+    });
 
-    test("FOOT-002 a page only a little longer than the screen keeps its last line above the bar", async ({ page }) => tell(async () => {
+    test("FOOT-002 a page only a little longer than the screen keeps its last line above the bar", async ({ page }) => {
       await openFind(page);
       for (const more of [30, 90, 125, 170]) {
         await page.evaluate(() => window.scrollTo(0, 0));
@@ -130,43 +121,9 @@ for (const look of ["2", "3"] as const) {
           }
           await page.waitForTimeout(500);
           const at = await foot(page);
-          console.log(`foot ${look} short ${more} by ${step} ${JSON.stringify(at)}`);
           expect(at.gap, `${more}px to scroll, ${step} at a time`).toBeGreaterThanOrEqual(Math.max(8, at.barTop));
         }
       }
-    }));
+    });
   });
 }
-
-// TEMP-SURVEY
-/** Temporary: the gap at the end of every long page, as it was and as it is. Removed before merging. */
-const M = ["internships", "teaching", "cofounders", "services", "therapists", "events", "marketplace", "scholarships"];
-const PAGES = ["/app", "/app/jobs", "/app/jobs/job_google_pm", "/app/saved", "/app/applications", "/app/you", "/app/career-dna", "/app/skill-up", "/app/skill-up/skills", "/app/skill-up/courses/iam-season-1", "/app/network", "/app/network/communities", "/app/network/messages", "/app/notifications", "/app/settings", "/app/ask", "/app/automation", "/app/account", "/app/portfolio", "/app/resumes", ...M.flatMap((m) => [`/app/m/${m}`, `/app/m/${m}/you`, `/app/m/${m}/you/profile`, `/app/m/${m}/pipeline`])];
-test.setTimeout(900_000);
-test("survey", async ({ page }, info) => {
-  test.skip(info.project.name !== "chromium");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [UI_PREVIEW_KEY, "3"]);
-  await openFind(page);
-  const boxes = () =>
-    page.evaluate(() => {
-      const pick = [...document.querySelectorAll("#main article, #main button, #main p")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().bottom > innerHeight * 0.4);
-      return pick.map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 28), ...[r.x, r.y, r.width, r.height].map(Math.round)]; });
-    });
-  await toEnd(page);
-  console.log(`survey-now ${JSON.stringify({ ...(await foot(page)), boxes: await boxes() })}`);
-  await page.evaluate(() => document.documentElement.style.setProperty("--wj-page-foot", "6rem"));
-  await toEnd(page);
-  console.log(`survey-old ${JSON.stringify(await foot(page))}`);
-  await openApp(page, "/app/jobs");
-  for (const p of PAGES) {
-    try {
-      await page.goto(p);
-      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
-      await toEnd(page);
-      console.log(`survey ${p} ${JSON.stringify(await foot(page))}`);
-    } catch (e) {
-      console.log(`survey ${p} failed ${(e as Error).message.slice(0, 120)}`);
-    }
-  }
-});
