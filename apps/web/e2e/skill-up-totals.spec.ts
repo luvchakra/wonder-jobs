@@ -63,6 +63,18 @@ test("eight views over one document: the agreed columns, nothing before the firs
     expect(status).toHaveLength(1);
     expect([new Date(status[0].updated_at).toISOString(), status[0].recorded_from]).toEqual([NOW.toISOString(), "2026-12-22"]);
 
+    // The key Refresh asks with (migration 0082): made once, kept when run again.
+    await pg.query("reset role");
+    await pg.query("delete from wonderjobs.app_state where tenant_id = '__platform__' and store = 'wj.skillupask'");
+    const ask = MIGRATIONS.find((m) => m.name === "0082_skill_up_ask.sql")!.sql;
+    await pg.query(ask);
+    const made = (await rows("skill_up_ask"))[0].key;
+    expect(made).toMatch(/^[0-9a-f]{64}$/);
+    await pg.query(ask);
+    await pg.query("set local role wonderapps_dashboard");
+    expect(await rows("skill_up_ask")).toEqual([{ key: made }]);
+    views.push("skill_up_ask");
+
     // Nobody else reads the views, and this role reads nothing behind them.
     await pg.query("reset role");
     const readers = (await pg.query("select v, r from unnest($1::text[]) v, unnest(array['anon','authenticated','wonderapps_dashboard']) r where has_table_privilege(r, 'wonderapps_dashboard.' || v, 'select')", [views])).rows;

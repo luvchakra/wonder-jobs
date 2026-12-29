@@ -56,8 +56,8 @@ const text = (x: unknown): x is string => typeof x === "string";
 const record = <T,>(v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, T>;
 const dated = (x: unknown): x is { slug: string; at: string } => text((x as Doc | null)?.slug) && text((x as Doc).at);
 
-async function everyone(): Promise<Everyone> {
-  if (kept && Date.now() - kept.at < KEEP_MS) return kept.everyone;
+async function everyone(fresh = false): Promise<Everyone> {
+  if (!fresh && kept && Date.now() - kept.at < KEEP_MS) return kept.everyone;
   const [career, study, log, shares, who] = await Promise.all([
     parts("wj.career", { watched: ["state", "courseLessonsWatched"], last: ["state", "courseLastLessons"], path: ["state", "learningPath"], paused: ["state", "coursesPaused"], saved: ["state", "skillUpSaved"], interests: ["state", "coursePrefs", "interests"] }),
     parts("wj.study", { results: ["results"], log: ["log"], asked: ["asked"], certificates: ["certificates"] }),
@@ -104,9 +104,9 @@ export async function readAnalytics(days: Period, withStaff: boolean): Promise<S
   return skillUpAnalytics(courses, counted(e, withStaff), e.accounts - (withStaff ? 0 : e.staff), days);
 }
 
-/** What the totals for the WonderApps dashboard are worked out from (totals.ts), admins left out. Server only: it lets nothing out itself. */
+/** What the totals for the WonderApps dashboard are worked out from (totals.ts), admins left out. Read now, never from the minute kept for the admin page. Server only: it lets nothing out itself. */
 export async function countedLearning() {
-  const [e, courses] = await Promise.all([everyone(), listed()]);
+  const [e, courses] = await Promise.all([everyone(true), listed()]);
   return { courses, members: counted(e, false), accounts: e.accounts - e.staff, counts: e.counts };
 }
 
