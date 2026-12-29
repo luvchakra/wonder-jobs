@@ -94,6 +94,14 @@ export async function allRequests(): Promise<AdminRequest[]> {
   });
 }
 
+/** The field of each request still open, from the accounts that count; null when they chose none. Reads nothing a member typed. */
+export async function openRequestFields(counts: (tenant: string) => boolean): Promise<(string | null)[]> {
+  // The database answers at most 1,000 rows at a time, far more than are ever open at once.
+  const rows = await requests().findIn("status", ["new", "planned"], {}, { columns: ["tenant_id", "field"], limit: 1000 });
+  if (rows.length === 1000) console.warn("[skill-up] over 1,000 open course requests: the dashboard's count stops there");
+  return rows.filter((r) => counts(r.tenant_id)).map((r) => r.field);
+}
+
 /** Where a request stands, and the course that answers it. Platform admins only: the route checks. Audited without its words or sender. */
 export async function answerRequest(actor: string, id: string, status: RequestStatus, course: string | undefined): Promise<boolean> {
   if (status === "added" && !COURSES.some((c) => c.slug === course)) throw new HiringError("Choose the course that answers it.");

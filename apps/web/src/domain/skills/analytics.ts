@@ -99,6 +99,8 @@ export interface Finding {
   /** The course it is about. */
   slug?: string;
   fix?: "course" | "tests" | "courses";
+  /** It names a skill members saved. */
+  wanted?: true;
 }
 export interface SkillUpAnalytics {
   days: Period;
@@ -154,6 +156,16 @@ function periodFigures(members: readonly MemberLearning[], from: string, to: str
     out.certificates += m.certificates.filter((c) => inside(c.at)).length;
   }
   out.minutes = Math.round(seconds / 60);
+  return out;
+}
+
+/** Every day between two, those with nothing included. */
+export function dailyFigures(members: readonly MemberLearning[], from: string, to: string): { day: string; learners: number; finished: number; minutes: number }[] {
+  const out = [];
+  for (let day = from; day <= to; day = addDays(day, 1)) {
+    const { learners, finished, minutes } = periodFigures(members, day, day);
+    out.push({ day, learners, finished, minutes });
+  }
   return out;
 }
 
@@ -290,6 +302,12 @@ export function leavingPoint(lessons: readonly LessonFigures[]): { lesson: Lesso
   return lesson && lesson.stopped >= 3 && lesson.stopped / of >= 0.4 ? { lesson, of } : null;
 }
 
+/** How many left a course unfinished over a week ago, and where most of them did. */
+export function stoppedIn(c: Course, members: readonly MemberLearning[], at: Date): { stopped: number; leaving: LessonFigures | null } {
+  const lessons = lessonFigures(c, members, at);
+  return { stopped: lessons.reduce((n, l) => n + l.stopped, 0), leaving: leavingPoint(lessons)?.lesson ?? null };
+}
+
 const HARD = 0.4;
 function hardQuestions(members: readonly MemberLearning[], slug: string): { test: TestId; id: string; asked: number; right: number }[] {
   const all = new Map<string, [number, number]>();
@@ -326,7 +344,7 @@ function findings(courses: readonly ListedCourse[], rows: readonly CourseFigures
   for (const r of rows.filter((x) => x.open && x.waiting >= ENOUGH && x.waiting > x.learners)) improve.push({ slug: r.slug, text: `${r.title} is planned more than it's started`, detail: `${r.waiting} members have it on their learning path and haven't opened it.`, weight: r.waiting });
   const unopened = rows.filter((r) => r.open && !r.learners);
   if (unopened.length && unopened.length < rows.length) improve.push({ fix: "courses", text: `${plural(unopened.length, "open course")} ${unopened.length === 1 ? "hasn't" : "haven't"} been started by anyone`, detail: `${unopened.slice(0, 3).map((r) => r.title).join(", ")}${unopened.length > 3 ? ` and ${unopened.length - 3} more` : ""}. Move the ones that matter up the list.`, weight: 2 });
-  if (o.wanted[0]) improve.push({ text: `Members want to learn ${o.wanted[0].key}, and no course teaches it`, detail: `${o.wanted[0].count} saved it as a skill to learn.`, weight: o.wanted[0].count });
+  if (o.wanted[0]) improve.push({ text: `Members want to learn ${o.wanted[0].key}, and no course teaches it`, detail: `${o.wanted[0].count} saved it as a skill to learn.`, wanted: true, weight: o.wanted[0].count });
   const { now, before } = o;
   if (before && Math.max(now.learners, before.learners) >= ENOUGH && before.learners) {
     const change = now.learners / before.learners - 1;
@@ -335,7 +353,7 @@ function findings(courses: readonly ListedCourse[], rows: readonly CourseFigures
     if (change <= -0.2) improve.push({ text: `${pc(-change)} fewer learners than before`, detail, weight: 100 });
   }
   if (now.learners >= ENOUGH && now.returning / now.learners >= 0.4) working.push({ text: "Learners come back", detail: `${now.returning} of ${now.learners} learned on more than one day.`, weight: 50 });
-  const best = (list: (Finding & { weight: number })[]): Finding[] => list.sort((a, b) => b.weight - a.weight).slice(0, 8).map((f) => ({ text: f.text, detail: f.detail, ...(f.slug ? { slug: f.slug } : {}), ...(f.fix ? { fix: f.fix } : {}) }));
+  const best = (list: (Finding & { weight: number })[]): Finding[] => list.sort((a, b) => b.weight - a.weight).slice(0, 8).map((f) => ({ text: f.text, detail: f.detail, ...(f.slug ? { slug: f.slug } : {}), ...(f.fix ? { fix: f.fix } : {}), ...(f.wanted ? { wanted: f.wanted } : {}) }));
   return { working: best(working), improve: best(improve) };
 }
 
