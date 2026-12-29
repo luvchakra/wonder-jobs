@@ -61,8 +61,8 @@ function Inbox() {
       <div className="mb-4 flex items-center gap-3 text-[13px]">
         <Switch checked={data.button} onChange={(on) => void show(on)} label={`${FEEDBACK_NAME} button`} disabled={saving} />
         <span>
-          <span className="font-medium text-ink">{FEEDBACK_NAME} button on every page</span>
-          <span className="block text-[12px] text-ink-3">Off: members still find it in the avatar menu.</span>
+          <span className="font-medium text-ink">{FEEDBACK_NAME} button in the sidebar</span>
+          <span className="block text-[12px] text-ink-3">On tablets and computers. Members also find it in the avatar menu, its only place on a phone.</span>
         </span>
       </div>
       <Panel
