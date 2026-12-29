@@ -36,6 +36,35 @@ describe("My Saved Skills", () => {
   });
 });
 
+describe("Skill Up's last searches", () => {
+  beforeEach(() => useCareerStore.setState({ recentCourseSearches: [] }));
+  const kept = () => useCareerStore.getState().recentCourseSearches;
+
+  it("keeps the last five, newest first, each once whatever its case", () => {
+    const { rememberCourseSearch } = useCareerStore.getState();
+    for (const q of ["iam", "excel", "python", "ai governance", "quantum", "cloud", " Python "]) rememberCourseSearch(q);
+    expect(kept()).toEqual(["Python", "cloud", "quantum", "ai governance", "excel"]);
+  });
+
+  it("changes nothing for no words or the same search again, and forgets one", () => {
+    const { rememberCourseSearch, forgetCourseSearch } = useCareerStore.getState();
+    rememberCourseSearch("iam");
+    rememberCourseSearch("excel");
+    const was = kept();
+    rememberCourseSearch("  ");
+    rememberCourseSearch("excel");
+    expect(kept()).toBe(was);
+    forgetCourseSearch("iam");
+    expect(kept()).toEqual(["excel"]);
+  });
+
+  it("starts empty for an account saved before it existed", () => {
+    useCareerStore.setState({ recentCourseSearches: undefined as unknown as string[] });
+    useCareerStore.getState().rememberCourseSearch("iam");
+    expect(kept()).toEqual(["iam"]);
+  });
+});
+
 describe("my learning path", () => {
   beforeEach(() => useCareerStore.setState({ learningPath: [], courseLastLessons: {}, coursesPaused: [], courseLessonsWatched: [] }));
 

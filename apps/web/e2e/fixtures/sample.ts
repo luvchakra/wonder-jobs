@@ -33,8 +33,8 @@ export interface SampleOptions {
   baseURL?: string;
   /** Work history to have instead of the sample's, from the first page on. */
   experience?: (sample: Experience[]) => Experience[];
-  /** Skill Up as this candidate left it: lessons finished ("<course>/<lesson>"), the lesson last opened in each course, and the learning path. */
-  learning?: { courseLessonsWatched?: string[]; courseLastLessons?: LastLessons; learningPath?: string[] };
+  /** Skill Up as this candidate left it: lessons finished ("<course>/<lesson>"), the lesson last opened in each course, the learning path, and the last searches. */
+  learning?: { courseLessonsWatched?: string[]; courseLastLessons?: LastLessons; learningPath?: string[]; recentCourseSearches?: string[] };
 }
 type Experience = NonNullable<typeof SEED_DNA.history>["experience"][number];
 
