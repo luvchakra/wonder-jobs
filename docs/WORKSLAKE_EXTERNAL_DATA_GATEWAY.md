@@ -12,7 +12,7 @@ Build a standalone, deployable **WorksLake External Data Gateway** (WEDG), initi
 
 ## 2. Repository discovery and invariants
 
-Verified entry points in wonder-jobs:
+Verified entry points in this repository:
 - `apps/web/src/modules/registry.ts` defines all eight modules.
 - `apps/web/src/domain/jobslake/protocol.ts` defines current Protocol v1 and its `SearchRequest`, `SearchResponse`, `CanonicalOpportunity`, source status and provenance.
 - `apps/web/src/server/jobslake/registry.ts` has per-module source lists, `isAvailable`, `runConnector`, and `json_api` routing.

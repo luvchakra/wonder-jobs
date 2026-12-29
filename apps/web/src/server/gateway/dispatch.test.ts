@@ -32,27 +32,10 @@ describe("dispatching the collection workflow from Import now", () => {
     expect(JSON.stringify(r)).toContain("401");
   });
 
-  describe("while the repository is being renamed (WJ-1761)", () => {
-    const token = { GITHUB_DISPATCH_TOKEN: "ghp_secret" };
-    const repos = (f: ReturnType<typeof vi.fn>) => f.mock.calls.map((c) => String(c[0]).split("/repos/")[1].split("/actions/")[0]);
-    const answers = (...statuses: number[]) => {
-      const fetcher = vi.fn();
-      statuses.forEach((status) => fetcher.mockResolvedValueOnce(new Response(null, { status })));
-      return fetcher;
-    };
-
-    it("asks under the new name when GitHub doesn't know the old one", async () => {
-      const fetcher = answers(404, 204);
-      expect(await dispatchCollection({ mode: "scheduled", by: "a" }, fetcher as never, token)).toEqual({ ok: true });
-      expect(repos(fetcher)).toEqual(["luvchakra/wonder-jobs", "luvchakra/wonder-works"]);
-    });
-
-    it("asks once when the first name works, is refused, or was set on the deployment", async () => {
-      for (const [status, env] of [[204, token], [403, token], [500, token], [404, { ...token, GITHUB_DISPATCH_REPO: "owner/repo" }]] as const) {
-        const fetcher = answers(status);
-        expect((await dispatchCollection({ mode: "scheduled", by: "a" }, fetcher as never, env)).ok).toBe(status === 204);
-        expect(fetcher).toHaveBeenCalledTimes(1);
-      }
-    });
+  it("asks once, on this repository, when none is set", async () => {
+    const fetcher = vi.fn(async () => new Response(null, { status: 404 }));
+    expect((await dispatchCollection({ mode: "scheduled", by: "a" }, fetcher as never, { GITHUB_DISPATCH_TOKEN: "ghp_secret" })).ok).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(String((fetcher.mock.calls[0] as unknown[])[0])).toContain("/repos/luvchakra/wonder-works/");
   });
 });

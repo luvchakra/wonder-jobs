@@ -4,7 +4,7 @@ The product is WonderWorks; it was called WonderJobs until 2026-10-29. On 2026-1
 
 | Old name | What depends on it | Can it change? |
 |---|---|---|
-| GitHub repository `luvchakra/wonder-jobs` | The WonderApps portal (releases sign in with the repository's name), Vercel's Trusted Sources rule, Claude's access to the repository, `server/gateway/dispatch.ts` | Yes. The portal, Vercel and `dispatch.ts` accept `luvchakra/wonder-works` too since 2026-12-29, so the owner can rename it. GitHub forwards the old addresses, as long as nobody makes a new repository with the old name. |
+| GitHub repository's old address `luvchakra/wonder-jobs` | Old links, and Vercel's Trusted Sources rule, which accepts both names | Done: the owner renamed it to `wonder-works` on 2026-12-29. GitHub forwards the old address as long as nobody makes a new repository called `wonder-jobs`. |
 | Vercel project `wonder-jobs` and its `wonder-jobs-*.vercel.app` addresses | The rollback link in `release.yml`, the portal, our notes. The live and test addresses don't use it. | Yes, in step with WonderApps. |
 | Database schema `wonderjobs`, table `public._wonderjobs_migrations`, trigger `wonderjobs_sign_in_email_changed` | Every query, function and view, the build's migration check, the WonderApps portal's views | Possible, but a rename stops the live version until the new one is up. Nobody outside sees it. |
 | `WONDERJOBS_AI_KEY`, `_PROVIDER`, `_MODEL`, `WONDERJOBS_CAREERS_KEY`, `_URL` | The AI values saved in Admin → Settings → Platform keys (Vercel holds none of these) | Yes: read both names, copy the values, then drop the old ones. |
