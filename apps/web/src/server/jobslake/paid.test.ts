@@ -140,3 +140,39 @@ describe("TheirStack request and mapping", () => {
     expect(rawFromTheirStack({ id: 9, job_title: "No link" })).toBeNull();
   });
 });
+
+describe("someone without an account (Find until 31 March 2027)", () => {
+  const asked = () => new Set(connector.mock.calls.map(([src]) => (src as { id: string }).id));
+  const keyed = new Set(BUILTIN_SOURCES.filter((s) => s.secretRef && !s.liveRead).map((s) => s.id));
+  beforeEach(() => {
+    connector.mockImplementation(async (src: { id: string }) => ({ jobs: src.id === "greenhouse" || src.id === "jooble" ? [job(src.id)] : [], warnings: [] }));
+  });
+
+  it("never asks a paid source or one on a limited key, and says so", async () => {
+    const { response } = await search(req(), { trigger: "search", visitor: "live" });
+    expect(asked().has("greenhouse")).toBe(true);
+    expect([...asked()].filter((id) => keyed.has(id))).toEqual([]);
+    expect(response.sources.find((s) => s.sourceId === "jooble")).toMatchObject({ outcome: "skipped", message: "Searched once you sign in" });
+    expect(response.sources.some((s) => s.sourceId === "theirstack")).toBe(false);
+  });
+
+  it("uses what a limited source already answered a member", async () => {
+    await search(req(), { trigger: "search" });
+    connector.mockClear();
+    const { response } = await search(req(), { trigger: "search", visitor: "live" });
+    expect(asked().has("jooble")).toBe(false);
+    expect(response.sources.find((s) => s.sourceId === "jooble")).toMatchObject({ outcome: "ok", retrieved: 2 });
+  });
+
+  it("asks no outside source once the day's live searches are used", async () => {
+    await search(req(), { trigger: "search", visitor: "stored" });
+    expect([...asked()].filter((id) => ["greenhouse", "ashby", "workday", "jooble"].includes(id))).toEqual([]);
+  });
+
+  it("keeps the words out of the run history", async () => {
+    await search(req(), { trigger: "search", visitor: "live" });
+    const runs = await jobsLakeStore().listRuns({ limit: 100 });
+    expect(runs.length).toBeGreaterThan(0);
+    expect(JSON.stringify(runs)).not.toMatch(/identity security/i);
+  });
+});

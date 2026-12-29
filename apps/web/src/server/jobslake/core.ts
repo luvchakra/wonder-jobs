@@ -31,6 +31,7 @@ import { boardRef, closedRefs } from "@/server/jobs/origin";
 import { postingTooOld } from "@/domain/jobs/age";
 import { loadPlatformKeys } from "./platformKeys";
 import { homeFirst, placeWithCountry } from "@/domain/jobslake/country";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
 import { gatewayRefreshStamp, isGatewayFed } from "./warm";
 import { loadState, waitingText } from "./loading";
 
@@ -192,10 +193,18 @@ export interface SearchOptions {
    * answering is given up on, so the search ends with what it has. None (admin playground, coverage): as long as it takes.
    */
   budgetMs?: number;
+  /**
+   * Someone without an account (domain/growth/visitorFind.ts). Never asks a paid source, nor one on a key with a limited
+   * quota: those answer from the search cache only, so visitors can't use up what members search with. "stored" asks no
+   * outside source at all. The words aren't written to the run history.
+   */
+  visitor?: VisitorReach;
 }
 
 /** A candidate's search: sources are asked for this long, then its writes and stored-listing read get this much more. */
 export const SEARCH_BUDGET_MS = 38_000;
+/** A module's search on behalf of a visitor: their reach, and the time limit that goes with it. Nothing for a member. */
+export const visiting = (input: { visitor?: VisitorReach }): Pick<SearchOptions, "visitor" | "budgetMs"> => (input.visitor ? { visitor: input.visitor, budgetMs: SEARCH_BUDGET_MS } : {});
 const SETTLE_MS = 8_000;
 /** Too little time left for another source to be worth asking. */
 const WORTH_ASKING_MS = 3_000;
@@ -287,7 +296,7 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   // listings, newest first. Nothing is fetched and nothing guessed; the place filter and every exclusion still apply.
   if (!req.query.text?.trim() && !req.query.titles?.length) return latestListings(req, dataset, sources, banned, requestId, emit);
   // Restricted: the planner only ever sees the allowed sources, so an empty list plans nothing.
-  const plannable = await Promise.all(sources.filter((s) => !only || allowed!.includes(s.id)).map(async (s) => ({ id: s.id, name: s.name, status: s.status, available: await isAvailable(s), geography: s.geography, paid: s.paid, jobTypes: s.jobTypes })));
+  const plannable = await Promise.all(sources.filter((s) => (!only || allowed!.includes(s.id)) && !(opts.visitor && s.paid)).map(async (s) => ({ id: s.id, name: s.name, status: s.status, available: await isAvailable(s), geography: s.geography, paid: s.paid, jobTypes: s.jobTypes })));
   const plan = planSearch({ ...req, sourceIds: allowed }, plannable, health);
   const byId = new Map(sources.map((s) => [s.id, s]));
   const planned = plan.waves.flat();
@@ -304,7 +313,7 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   const phrasings = [req.query.text, ...(req.query.variants ?? [])].filter((q, i, all) => q.trim() && all.findIndex((x) => searchKey({ query: x, locations: [] }) === searchKey({ query: q, locations: [] })) === i).slice(0, 4);
   const criteriaFor = (q: string) => ({ query: q, locations: req.query.locations });
   // Therapists' words can say why someone is looking (health data): its run history keeps no query text.
-  const runSearch = req.module === "therapists" ? undefined : { query: req.query.text.slice(0, 120), places: req.query.locations.slice(0, 5).map((l) => l.slice(0, 60)), phrasings: phrasings.length };
+  const runSearch = req.module === "therapists" || opts.visitor ? undefined : { query: req.query.text.slice(0, 120), places: req.query.locations.slice(0, 5).map((l) => l.slice(0, 60)), phrasings: phrasings.length };
 
   // The search cache: a recent answer from the same source to the same search (however worded) is
   // reused instead of asking again; a source that fails now falls back to its last answer, labelled.
@@ -340,10 +349,16 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
     const a = await attemptRaw(src, q);
     return { ...a, jobs: placeWithCountry(a.jobs, src.geography) };
   };
+  // Listings of our own (WonderWorks', the gateway's) cost no one's quota and are always read.
+  const keptAnswersOnly = (src: SourceRecord) => !!opts.visitor && isCacheable(src) && !isGatewayFed(src) && (opts.visitor === "stored" || !!src.secretRef);
   const attemptRaw = async (src: SourceRecord, q: string): Promise<Attempt> => {
     const c = caches.get(q) ?? noCache;
     const hit = req.cache === "refresh" ? undefined : c.fresh.get(src.id);
     if (hit) return { jobs: hit.jobs.slice(0, src.limits.maxResults), warnings: [], called: false, cachedAt: hit.fetchedAt, cacheUse: "fresh" };
+    if (keptAnswersOnly(src)) {
+      const kept = c.fallback.get(src.id);
+      return kept ? { jobs: kept.jobs.slice(0, src.limits.maxResults), warnings: [], called: false, cachedAt: kept.fetchedAt, cacheUse: "fresh" } : { jobs: [], warnings: [], called: false };
+    }
     const fetchedAt = new Date().toISOString();
     // An earlier answer that's no longer fresh: a source that filters by date is asked only for what's new since then.
     const earlier = req.cache === "refresh" || !asksSince(src) ? undefined : c.fallback.get(src.id);
@@ -399,7 +414,9 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
     let status: SourceSearchStatus;
     const cached = results.filter((r) => r.cacheUse);
     const oldest = cached.map((r) => r.cachedAt!).sort()[0];
-    if (!jobs.length && !answered.length && !cached.length) {
+    if (!called.length && !cached.length) {
+      status = { sourceId, sourceName: src.name, outcome: "skipped", retrieved: 0, durationMs, message: "Searched once you sign in" };
+    } else if (!jobs.length && !answered.length && !cached.length) {
       const err = failed[0].error!;
       status = { sourceId, sourceName: src.name, outcome: err.outcome, retrieved: 0, durationMs, message: err.message };
     } else {

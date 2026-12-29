@@ -12,5 +12,5 @@ const Body = z.object({ query: z.string().trim().max(120), places: z.array(z.str
 
 /** Internships Find: the student's words and places, searched across the Internships dataset's sources (never Jobs'). */
 export async function POST(req: Request) {
-  return hiringRoute(req, (_s, b) => searchInternships(b).then(hideIn("internships")), { schema: Body, write: true });
+  return hiringRoute(req, (_s, b) => searchInternships(b).then(hideIn("internships")), { schema: Body, write: true, visitor: { module: "internships", run: (b) => searchInternships(b).then(hideIn("internships")) } });
 }

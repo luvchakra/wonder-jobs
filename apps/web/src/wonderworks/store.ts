@@ -174,7 +174,7 @@ export function compactModuleState(
 
 type Persisted = ReturnType<typeof compactModuleState>;
 
-function make(id: Exclude<ModuleId, "jobs">, opts: ModuleStoreOptions) {
+function make(id: ModuleId, opts: ModuleStoreOptions) {
   const name = moduleStoreName(id);
   const trim = opts.trimItem ?? storedListing;
   const privateSearch = PRIVATE_SEARCH_MODULES.has(id);
@@ -283,12 +283,12 @@ function claimDeviceCopy(name: string) {
 
 const stores = new Map<ModuleId, UseBoundStore<StoreApi<ModuleState>>>();
 
-/** The module-scoped store for a module (one per module, made on first use with that call's options). Jobs uses store/jobs.ts instead. */
-export function moduleStore(id: Exclude<ModuleId, "jobs">, opts: ModuleStoreOptions = {}) {
+/** The module-scoped store for a module (one per module, made on first use with that call's options). Jobs uses store/jobs.ts instead; only its public Find (/find), which keeps nothing past the tab, has one here. */
+export function moduleStore(id: ModuleId, opts: ModuleStoreOptions = {}) {
   let s = stores.get(id);
   if (!s) stores.set(id, (s = make(id, opts)));
   return s;
 }
 
 /** The persisted document name for a module's store (listed in server/state.ts STATE_STORES). */
-export const moduleStoreName = (id: Exclude<ModuleId, "jobs">) => `wj.m.${id}` as const;
+export const moduleStoreName = (id: ModuleId) => `wj.m.${id}` as const;

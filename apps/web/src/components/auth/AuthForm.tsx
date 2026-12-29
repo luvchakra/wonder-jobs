@@ -14,6 +14,7 @@ import { getSupabaseBrowser, rememberUser } from "@/lib/auth/browser";
 import { friendlyAuthError } from "@/lib/auth/friendly";
 import { track } from "@/lib/analytics";
 import { FreeNotice } from "@/components/billing/FreeNotice";
+import { VISITOR_HOME, findOpenToVisitors } from "@/domain/growth/visitorFind";
 import { cn } from "@/lib/cn";
 import { safeNextPath } from "@/lib/safeRedirect";
 
@@ -201,6 +202,14 @@ export function AuthForm({ mode, jobTeaser, freeUntil }: { mode: "sign-in" | "si
               </>
             )}
           </p>
+          {mode === "sign-in" && findOpenToVisitors() && (
+            <p className="mt-1.5 text-center text-[13px] text-ink-3">
+              Just looking?{" "}
+              <Link href={VISITOR_HOME} prefetch={false} className="font-semibold text-brand-600 hover:underline">
+                Search without an account
+              </Link>
+            </p>
+          )}
           <p className="mt-1.5 text-center text-[12px] text-ink-4">
             Stuck?{" "}
             <Link href="/forgot-password" className="font-semibold text-brand-600 hover:underline">

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { Button } from "@/components/common/Button";
+import { VISITOR_HOME, findOpenToVisitors } from "@/domain/growth/visitorFind";
 import { cn } from "@/lib/cn";
 
 // A few links; the rest are in the footer.
@@ -13,11 +14,13 @@ const LINKS: { href: string; label: string }[] = [
   { href: "/contact", label: "Contact" },
 ];
 
+/** Find without an account, while it is open (until 31 March 2027). */
+const FIND = { href: VISITOR_HOME, label: "Find" };
 /** The full landing page's own section, linked only while that page is the one in use. */
 const PRICING = { href: "/#pricing", label: "Pricing" };
 
 export function MarketingNav({ full = false, pricing = true }: { /** Whether the full page shows its pricing section now. */ pricing?: boolean; /** On the full landing page: its sections are linked too. */ full?: boolean } = {}) {
-  const links = full && pricing ? [...LINKS, PRICING] : LINKS;
+  const links = [...(findOpenToVisitors() ? [FIND] : []), ...LINKS, ...(full && pricing ? [PRICING] : [])];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {

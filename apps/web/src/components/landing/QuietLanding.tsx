@@ -3,6 +3,7 @@ import { FreeNotice } from "@/components/billing/FreeNotice";
 import { AccountDeletedNote } from "@/components/privacy/AccountDeletedNote";
 import { SocialLinks } from "@/components/brand/SocialLinks";
 import { WonderLogo } from "@/components/brand/WonderLogo";
+import { VISITOR_HOME, findOpenToVisitors } from "@/domain/growth/visitorFind";
 
 /**
  * The quiet landing page (the default): one page (owner, 2026-11-07: "i want the landing page of WonderWorks to be like [zenhabits.net].
@@ -55,6 +56,11 @@ export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string 
           <Link href="/sign-up" className="font-medium text-brand-600 underline decoration-brand-200 underline-offset-[6px] transition-colors hover:decoration-brand-600">
             Get started →
           </Link>
+          {findOpenToVisitors() && (
+            <Link href={VISITOR_HOME} prefetch={false} className="ml-6 text-ink-2 underline decoration-line-strong underline-offset-[6px] transition-colors hover:text-ink">
+              Search without an account
+            </Link>
+          )}
         </p>
         {/* The launch gift (owner, 2026-11-28), quietly under the link; while everything is free, the footer says so instead. */}
         {!freeUntil && gift && <p className="mt-2 text-[14px] text-ink-3">{gift}</p>}

@@ -1,6 +1,6 @@
 "use client";
 import type { PersistStorage, StorageValue } from "zustand/middleware";
-import { getClientMode, storageKeyFor, syncsToServer } from "@/lib/mode";
+import { getClientMode, onVisitorPage, storageKeyFor, syncsToServer } from "@/lib/mode";
 import { noticeRequired } from "@/lib/privacyNotice";
 import { mergeDocs, sameJson } from "@/domain/state/merge";
 
@@ -80,6 +80,8 @@ let awaitingNotice = false;
 
 function local() {
   try {
+    // A visitor's searches last as long as the tab: the next person at a shared computer finds nothing, and joining takes nothing along.
+    if (onVisitorPage()) return sessionStorage;
     if (typeof localStorage !== "undefined") return localStorage;
   } catch {
     /* blocked */

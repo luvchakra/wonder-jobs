@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { lessonsOf } from "@/domain/skills/courses";
 import { playerUrl, publicCoursePath, videosOf } from "@/domain/skills/courseVideos";
+import { findOpenToVisitors, visitorFindHref } from "@/domain/growth/visitorFind";
+import { MODULES, isLive } from "@/modules/registry";
 import { siteUrl } from "@/lib/siteUrl";
 import { publicCourses, videoPicture } from "@/server/skillup/publicCourses";
 
@@ -16,7 +18,7 @@ const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = siteUrl();
   return [
-    ...PAGES.map((p) => ({ url: new URL(p, site).href })),
+    ...[...PAGES, ...(findOpenToVisitors() ? MODULES.filter(isLive).map((m) => visitorFindHref(m.id)) : [])].map((p) => ({ url: new URL(p, site).href })),
     ...(await publicCourses()).map((c) => {
       const videos = videosOf(c);
       return {

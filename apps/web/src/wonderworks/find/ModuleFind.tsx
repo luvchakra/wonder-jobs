@@ -18,6 +18,7 @@ import { useSecondLayout } from "@/lib/ui";
 import { useModuleNav } from "@/wonderworks/chrome/useModuleNav";
 import { CardRail, ChipRow, Section, SectionHeader, Sections } from "@/wonderworks/ui2/parts";
 import { SkeletonCard, SkeletonRegion } from "@/wonderworks/ui2/Skeleton";
+import { useVisitor } from "./visitor";
 import { ChoiceChips, DictationNotes, FIND_AREA, FIND_FORM, FIND_PILL_WIDE, FIND_REFINE, FIND_ROW, FIND_SUBMIT, FIND_TOP_BOX, PillButton, closeKeyboard, RefineCheck, RefinePanel, RefinePlaces, RefineSelect, RefineToggle, ResultsGrid, ResultsLine, SearchBox, SearchSubmit, SearchingBanner, ShowMore, SortSelect, historyFor, refineSectionClass } from "./parts";
 
 /**
@@ -26,8 +27,6 @@ import { ChoiceChips, DictationNotes, FIND_AREA, FIND_FORM, FIND_PILL_WIDE, FIND
  * button, the Refine panel, the line that says how many and from where, the cards, and the same empty states. A module
  * plugs in only its own fields (`facets`), its search, its card and its sheet. Opening the page searches nothing.
  */
-
-type Shell = Exclude<ModuleId, "jobs">;
 
 /** One Refine field a module adds. `pill`: also shown in the row under the search box (at most two). `corner`: the check box at Refine's top right. */
 export type FacetSpec =
@@ -46,7 +45,8 @@ export interface FindRun<L> {
 }
 
 export interface ModuleFindProps<L extends { id: string }> {
-  module: Shell;
+  /** Jobs only on its public Find; inside the app it has its own page. */
+  module: ModuleId;
   /** Refine's "WonderWorks only" check (default on). */
   ownFilter?: boolean;
   /** Which results were posted on WonderWorks, where `origin`/`outside` don't say (Co-founders: its own source). */
@@ -105,6 +105,8 @@ const set = (v: FacetValues) => Object.values(v).filter((x) => x !== undefined &
 
 export function ModuleFind<L extends { id: string }>({ module, noun, placeholder, startWords, facets, sorts, search, refine, Card, Sheet, idle, dictateHint, global = false, ownFilter = true, isOwn = postedOnWonderWorks, coursesAbout, skillsOf, aiReads = "search", notice }: ModuleFindProps<L>) {
   const store = moduleStore(module);
+  // Someone without an account (./visitor.tsx): the same search, without what needs one.
+  const visitor = useVisitor();
   const recent = store((s) => s.recentSearches);
   const forget = store((s) => s.forgetSearch);
   // Persisted values exist only in the browser: read them after mount, so the first render matches the server's.
@@ -185,7 +187,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
   const go = async (text = draft, anyway = false) => {
     // A question gets its answer, on Ask Wonder, not a search for its words (owner, 2026-12-25). Where words are never sent
     // to a model (Therapists), everything typed is a search.
-    if (!anyway && aiReads !== "nothing" && looksLikeQuestion(text)) {
+    if (!anyway && !visitor && aiReads !== "nothing" && looksLikeQuestion(text)) {
       router.push(askHref(text, { from: module }));
       return;
     }
@@ -241,7 +243,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
   const visible = kept.slice(0, limit);
   const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
   const titles = useMemo(() => (aiReads === "search" ? kept.map((l) => (l as { title?: string }).title ?? "") : NONE), [kept, aiReads]);
-  const hints = <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} settled={!busy} ai={aiReads !== "nothing"} />;
+  const hints = visitor ? null : <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} settled={!busy} ai={aiReads !== "nothing"} />;
   const pills = facets.filter((f): f is Extract<FacetSpec, { kind: "chips" }> => f.kind === "chips" && !!f.pill).slice(0, 2);
   const corner = facets.find((f): f is Extract<FacetSpec, { kind: "check" }> => f.kind === "check" && !!f.corner);
   const shownValues = more ? editing : values;
@@ -443,7 +445,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
       )}
 
       {/* No results to sit among: the same row under what the page says. */}
-      {mounted && !busy && !kept.length && <ul className="mt-4">{hints}</ul>}
+      {mounted && !busy && !kept.length && hints && <ul className="mt-4">{hints}</ul>}
 
       {/* What the list is from — every source's count a tap away — under the results, out of the way. */}
       {run && !busy && (

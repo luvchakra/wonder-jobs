@@ -1,3 +1,5 @@
+import { VISITOR_SEARCH_DAYS } from "@/domain/growth/visitorFind";
+
 /**
  * Privacy facts shared by the privacy notice (/privacy), the in-app "Your data" card and the server
  * (consent records, retention purge). One source, so what the notice says is what the code does.
@@ -52,6 +54,7 @@ export const RETENTION: RetentionRule[] = [
   { data: "Résumé files you upload (PDF or Word, encrypted)", period: "Until you delete the file or your account", basis: "Contract — attaching your own résumé when you apply" },
   { data: "Encrypted AI provider keys", period: "Until you remove the key or delete your account", basis: "Contract" },
   { data: "Action audit (what Wonder did on your behalf, and when)", period: "Until you delete your account; rows can't be edited", basis: "Legitimate interest — accountability and security" },
+  { data: "Searches made without an account: the words and places, and how many times they were searched that day, never who searched. For Therapists, only that a search was made", period: "180 days, then deleted automatically", days: VISITOR_SEARCH_DAYS, basis: "Legitimate interest — seeing what people look for, and keeping the free service running" },
   { data: "Contact-form messages and feedback you send", period: "24 months, then deleted automatically", days: 730, basis: "Legitimate interest — answering you and improving the app" },
   { data: "If your account is deleted while suspended for breaking our rules: a one-way code of its email (not the email itself), so it can't be used to sign up again", period: "12 months after deletion, then deleted automatically", days: SUSPENDED_EMAIL_DAYS, basis: "Legitimate interest — keeping members safe from people suspended for misuse" },
   { data: "Notice acknowledgements and consents", period: "Until you delete your account", basis: "Legal obligation — proof of notice and consent" },

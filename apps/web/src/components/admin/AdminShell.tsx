@@ -55,6 +55,7 @@ export const ADMIN_MENUS: AdminMenu[] = [
       { href: `${LAKE}/feedback`, label: "Feedback" },
       { href: `${LAKE}/founding-members`, label: "Founding members" },
       { href: `${LAKE}/ask-wonder`, label: "AI usage" },
+      { href: `${LAKE}/visitor-searches`, label: "Visitor searches" },
     ],
   },
   {
