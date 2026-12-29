@@ -18,14 +18,14 @@ export function MyCertificates() {
   }, []);
   if (!list.length) return null;
   return (
-    <section aria-labelledby="certificates" className="mt-8">
-      <h2 id="certificates" className="mb-3 text-[17px] font-semibold text-ink">
+    <section aria-labelledby="certificates" className="mt-5 md:mt-8">
+      <h2 id="certificates" className="mb-2 md:mb-3 text-[17px] font-semibold text-ink">
         Your certificates
       </h2>
-      <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-2 md:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((c) => (
           <li key={c.code}>
-            <a href={`/certificate/${c.code}`} target="_blank" rel="noopener" className="flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 hover:bg-bg-soft">
+            <a href={`/certificate/${c.code}`} target="_blank" rel="noopener" className="flex min-h-14 items-center gap-3 rounded-[16px] border border-line bg-surface px-3 py-2 md:min-h-16 md:px-4 md:py-3 hover:bg-bg-soft">
               <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand-100 text-brand-700">
                 <Award className="size-5" aria-hidden />
               </span>
