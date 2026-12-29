@@ -87,12 +87,12 @@
      it exactly, instead of a guessed pixel offset that overlaps once the safe-area inset grows
      (e.g. a mobile browser's own bottom toolbar reserving space via viewport-fit=cover). */
   /* While the bottom bar slides away on scroll (useScrollBars), what sits above it follows it down. */
-  --wj-mobile-nav-h: calc(4rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px));
+  --wj-mobile-nav-h: calc(4rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px) + var(--wj-notice-h, 0px));
 }
 
 /* Network mode (owner, 2026-11-22): on Network's pages there is no bottom bar, so what sat above it rests on the screen's foot. */
 :root[data-network-mode] {
-  --wj-mobile-nav-h: env(safe-area-inset-bottom, 0px);
+  --wj-mobile-nav-h: calc(env(safe-area-inset-bottom, 0px) + var(--wj-notice-h, 0px));
 }
 
 /* ---------------------------------------------------------------------------
@@ -152,11 +152,11 @@
   --wj-dur: 200ms;
 
   /* The floating bottom bar: its pill (3.75rem), the gap under it (0.75rem) and the safe area. */
-  --wj-mobile-nav-h: calc(4.5rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px));
+  --wj-mobile-nav-h: calc(4.5rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px) + var(--wj-notice-h, 0px));
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 :root[data-ui][data-network-mode] {
-  --wj-mobile-nav-h: env(safe-area-inset-bottom, 0px);
+  --wj-mobile-nav-h: calc(env(safe-area-inset-bottom, 0px) + var(--wj-notice-h, 0px));
 }
 
 /* ---------------------------------------------------------------------------
@@ -235,7 +235,7 @@
   --wj-dur: 220ms;
 
   /* The floating bottom bar, as in the second UI. */
-  --wj-mobile-nav-h: calc(4.5rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px));
+  --wj-mobile-nav-h: calc(4.5rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px) + var(--wj-notice-h, 0px));
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -1401,5 +1401,41 @@ html[data-ui="3"],
 @media (prefers-reduced-motion: reduce) {
   .wj-float {
     transition: none;
+  }
+}
+
+/* "We've updated our privacy page": a bar across the foot of the page, like a cookie notice (owner, 2026-12-29;
+   PrivacyNoticeGate.tsx). While it shows, whatever rests at the foot sits above it: on phones through --wj-mobile-nav-h,
+   which it raises (it sits on the tabs itself), on wider screens by the margin below. It starts beside the sidebar. */
+:root:has(.wj-notice-bar) {
+  --wj-notice-h: 3.5rem;
+}
+:root:has(.wj-notice-bar) body {
+  padding-bottom: 3.5rem;
+}
+.wj-notice-bar {
+  bottom: 0;
+  min-height: 3.5rem;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 767px) {
+  :root:has([data-bottom-bar]) .wj-notice-bar {
+    bottom: calc(var(--wj-mobile-nav-h) - 3.5rem);
+    padding-bottom: 0;
+  }
+  /* The raised Skill Up button reaches a little into the bar. */
+  :root[data-ui="3"]:has([data-bottom-bar]) .wj-notice-bar {
+    padding-bottom: 0.625rem;
+  }
+}
+@media (min-width: 768px) {
+  :root:has([data-sidebar="wide"]) .wj-notice-bar {
+    left: 232px;
+  }
+  :root:has([data-sidebar="narrow"]) .wj-notice-bar {
+    left: 72px;
+  }
+  :root:has(.wj-notice-bar) :is(.fixed, .sticky):is(.md\:bottom-0, .md\:bottom-2, .md\:bottom-4, .md\:bottom-6) {
+    margin-bottom: 3.5rem;
   }
 }
