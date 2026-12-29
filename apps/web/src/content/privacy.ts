@@ -8,10 +8,10 @@
  * "reduce the number of acceptance prompts"): a new version is told to them in a small card (`PRIVACY_NOTICE_CHANGE`)
  * that doesn't stop them.
  */
-export const PRIVACY_NOTICE_VERSION = "2026-12-27";
+export const PRIVACY_NOTICE_VERSION = "2026-12-29";
 
 /** What the version above changed, in one line, for members who agreed to an earlier one. Rewrite it with every bump. */
-export const PRIVACY_NOTICE_CHANGE = "When someone creates an account, we now save what kind of place they came from, such as a search engine or one of our links; nothing is saved for accounts that already exist. Also this month: everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
+export const PRIVACY_NOTICE_CHANGE = "Our team can now see a private list of members: name, email, company, account details and counts of what you use, never what you write. When someone creates an account, we now save what kind of place they came from, such as a search engine or one of our links; nothing is saved for accounts that already exist. Also this month: everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
 
 /**
  * The oldest version whose acceptance still counts. Raise it, to the new version, only when a change needs everyone's
