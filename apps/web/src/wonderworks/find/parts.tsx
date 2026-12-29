@@ -429,7 +429,8 @@ export function ShowMore({ left, shown, onClick }: { left: number; shown: number
   const top = shown > 4;
   if (!left && !top) return null;
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+    // On a phone the button's own 44px box is most of the gap around its words, so little is added to it.
+    <div className={cn("flex flex-wrap items-center justify-center gap-2 md:mb-0 md:mt-5", left > 0 ? "mt-4" : "-mb-2 mt-1")}>
       {left > 0 && (
         <Button variant="outline" onClick={onClick}>
           Show more ({left} left)

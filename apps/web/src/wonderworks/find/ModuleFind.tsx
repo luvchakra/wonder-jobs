@@ -472,7 +472,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
 
       {/* What the list is from — every source's count a tap away — under the results, out of the way. */}
       {run && !busy && (
-        <div className="mb-4 mt-6 text-[13px]">
+        <div className="mt-3 text-[13px] md:mb-4 md:mt-6">
           <p className="flex items-center gap-1.5 text-ink-3">
             <button type="button" onClick={() => setShowSources((v) => !v)} aria-expanded={showSources} className="min-w-0 text-left underline-offset-2 hover:underline">
               Searched {answered} of {run.sources.length} {run.sources.length === 1 ? "source" : "sources"} {forWhat(run.searched.query)}{run.searched.places.length ? ` in ${run.searched.places.join(", ")}` : ""}
