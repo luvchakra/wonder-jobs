@@ -22,7 +22,7 @@ beforeEach(async () => {
   await stateStore.remove(PLATFORM_TENANT, "wj.feedbackbutton");
 });
 
-describe("the Send feedback button's switch", () => {
+describe("the Feedback / complaints button's switch", () => {
   it("is on until an admin turns it off, for everyone, and back on; audited", async () => {
     expect(await shown()).toBe(true);
     expect((await put({ button: false })).status).toBe(200);

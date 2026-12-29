@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { FEEDBACK_KINDS, kindLabel, type FeedbackKind, type InboxMessage } from "@/domain/feedback/feedback";
+import { FEEDBACK_KINDS, FEEDBACK_NAME, kindLabel, type FeedbackKind, type InboxMessage } from "@/domain/feedback/feedback";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { Select, Switch } from "@/components/common/Input";
@@ -11,7 +11,7 @@ import { relativeTime } from "@/lib/format";
 type Kind = "all" | FeedbackKind | "contact";
 
 /**
- * Admin → Feedback (owner, 2026-12-23): what members sent from Send feedback, and what came through the contact form,
+ * Admin → Feedback / complaints (owner, 2026-12-23): what members sent from there, and what came through the contact form,
  * which is kept in the same place. Each can be answered by email and marked handled; the member sees "Handled".
  */
 export default function FeedbackInboxPage() {
@@ -45,12 +45,12 @@ export default function FeedbackInboxPage() {
 
   return (
     <>
-      <PageTitle title="Feedback" subtitle="What members sent from Send feedback, and messages from the contact form." />
+      <PageTitle title={FEEDBACK_NAME} subtitle="What members sent us, and messages from the contact form." />
       <div className="mb-4 flex items-center gap-3 text-[13px]">
-        <Switch checked={data.button} onChange={(on) => void show(on)} label="Send feedback button" disabled={saving} />
+        <Switch checked={data.button} onChange={(on) => void show(on)} label={`${FEEDBACK_NAME} button`} disabled={saving} />
         <span>
-          <span className="font-medium text-ink">Send feedback button on every page</span>
-          <span className="block text-[12px] text-ink-3">Off: members still find Send feedback in the avatar menu.</span>
+          <span className="font-medium text-ink">{FEEDBACK_NAME} button on every page</span>
+          <span className="block text-[12px] text-ink-3">Off: members still find it in the avatar menu.</span>
         </span>
       </div>
       <Panel
@@ -74,13 +74,13 @@ export default function FeedbackInboxPage() {
         }
       >
         {rows.length === 0 ? (
-          <p className="py-4 text-center text-[13px] text-ink-3">{data.rows.length === 0 ? "Nobody has sent feedback yet." : state === "open" ? "Nothing open here." : "Nothing handled here yet."}</p>
+          <p className="py-4 text-center text-[13px] text-ink-3">{data.rows.length === 0 ? "Nobody has written yet." : state === "open" ? "Nothing open here." : "Nothing handled here yet."}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-line">
             {rows.map((r) => (
               <li key={r.id} className="flex flex-col gap-1.5 py-3 text-[13px]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={r.kind === "issue" ? "warning" : r.kind ? "brand" : "neutral"}>{r.kind ? kindLabel(r.kind) : `Contact form: ${r.topic}`}</Badge>
+                  <Badge tone={r.kind === "issue" || r.kind === "complaint" ? "warning" : r.kind ? "brand" : "neutral"}>{r.kind ? kindLabel(r.kind) : `Contact form: ${r.topic}`}</Badge>
                   <span className="text-ink-3">{relativeTime(r.at)}</span>
                 </div>
                 <p className="whitespace-pre-wrap break-words text-[14px] text-ink">{r.message}</p>
@@ -95,7 +95,7 @@ export default function FeedbackInboxPage() {
                     {r.handledAt ? "Open again" : "Mark handled"}
                   </Button>
                   {r.email && (
-                    <Button size="sm" variant="ghost" external href={`mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Your WonderWorks feedback")}`}>
+                    <Button size="sm" variant="ghost" external href={`mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(r.kind === "complaint" ? "Your complaint to WonderWorks" : "Your message to WonderWorks")}`}>
                       Reply by email
                     </Button>
                   )}

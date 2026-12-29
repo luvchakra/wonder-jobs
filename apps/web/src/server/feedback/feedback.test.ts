@@ -67,5 +67,6 @@ describe("feedback", () => {
     for (const bad of ["https://evil.test/app", "//evil.test", "/application", "", null]) expect(feedbackPage(bad)).toBeUndefined();
     expect(feedbackKind("feedback")).toBeUndefined();
     expect(feedbackKind("feedback:idea")).toBe("idea");
+    expect(feedbackKind("feedback:complaint")).toBe("complaint");
   });
 });

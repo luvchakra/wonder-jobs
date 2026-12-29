@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   return json({ ok: true });
 }
 
-/** Show or hide the Send feedback button for everyone. Platform admins only; audited. */
+/** Show or hide the Feedback / complaints button for everyone. Platform admins only; audited. */
 export async function PUT(req: Request) {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
