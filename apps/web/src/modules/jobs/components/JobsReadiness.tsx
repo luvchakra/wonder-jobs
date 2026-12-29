@@ -195,7 +195,7 @@ function NoteBody({ note }: { note: RelevanceNote }) {
     return (
       <>
         <p>
-          Your scheduled search “{note.name}” looks for <strong>“{note.query}”</strong>, which isn&apos;t your field — so it keeps finding jobs that don&apos;t fit.
+          Your scheduled search “{note.name}” looks for <strong>“{note.query}”</strong>. If that isn&apos;t your field, change it here:
         </p>
         <Button size="sm" className="mt-2" onClick={fix}>
           Search for “{note.suggested}” instead
