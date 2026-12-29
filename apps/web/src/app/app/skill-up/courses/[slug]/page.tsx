@@ -25,7 +25,7 @@ import { LessonReading } from "@/components/skillup/LessonReading";
 import { courseShare, SKILL_UP_SHARE } from "@/components/skillup/share";
 import { ShareCourse } from "@/components/skillup/ShareCourse";
 import type { PlayerControl } from "@/components/skillup/player/VideoPlayer";
-import { readShareCode, startOf } from "@/domain/skills/sharing";
+import { readShareMark, startOf } from "@/domain/skills/sharing";
 import { Button } from "@/components/common/Button";
 import { usePostAbout } from "@/wonderworks/chrome/postTarget";
 import { useCareerStore } from "@/store/career";
@@ -47,7 +47,7 @@ export default function CoursePage({ params, searchParams }: { params: Promise<{
   if (courses === null) return <ErrorState page title="Couldn't open the course" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }, { label: "Back to Skill Up", href: "/app/skill-up", variant: "outline" }]} />;
   const course = courses.find((c) => c.slug === slug);
   if (!course) return <EmptyState page icon={<GraduationCap className="size-5" aria-hidden />} title="This course isn't available" body="It may have moved, or isn't open yet." action={{ label: "Back to Skill Up", href: "/app/skill-up" }} />;
-  return <CourseView key={`${course.slug} ${lesson ?? ""}`} course={course} courses={courses} shared={lesson} from={t} code={readShareCode(r)} play={play === "1"} coupon={coupon} onPath={path === "1"} />;
+  return <CourseView key={`${course.slug} ${lesson ?? ""}`} course={course} courses={courses} shared={lesson} from={t} code={readShareMark(r)} play={play === "1"} coupon={coupon} onPath={path === "1"} />;
 }
 
 /** A lesson's thumbnail in the list, with a tick once it's watched or read; the plain icon for a course without thumbnails. */
@@ -118,7 +118,7 @@ const ShareAction = ({ onClick, children }: { onClick: () => void; children: str
 /** While the video stays in view, a control the keyboard reaches further down stops under it, not behind it. */
 const UNDER_PLAYER = "max-lg:portrait:[&_:is(a,button,input,select,textarea)]:scroll-mt-[calc(56.25vw+5rem)]";
 
-function CourseView({ course, courses, shared, from, code, play, coupon, onPath }: { /** A coupon that came with the link. */ coupon?: string; /** The second a shared link starts its lesson at. */ from?: string; /** A shared link's code. */ code?: string; course: Course; courses: Course[]; /** The lesson a shared link names: shown first, wherever this member left off. */ shared?: string; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
+function CourseView({ course, courses, shared, from, code, play, coupon, onPath }: { /** A coupon that came with the link. */ coupon?: string; /** The second a shared link starts its lesson at. */ from?: string; /** Came by a shared link: its code, or that it had none. */ code?: string; course: Course; courses: Course[]; /** The lesson a shared link names: shown first, wherever this member left off. */ shared?: string; /** Opened by a play button: the lesson starts by itself. */ play: boolean; /** Opened from the learning path: its next course follows. */ onPath: boolean }) {
   const params = useSearchParams();
   const learning = params.get("learn") === "1" || params.get("play") === "1" || params.has("lesson");
   const watched = useWatched();
@@ -163,7 +163,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
   // Once they start it or move on, a reload opens where they left off, not the shared lesson again.
   useEffect(() => {
     if (!code) return;
-    // Someone's link: kept under Shared with you, and counted for whoever sent it without saying who opened it.
+    // Someone's link: kept under Shared with you. One with a code is counted for whoever sent it, without saying who opened it.
     void fetch("/api/skill-up/shares", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "open", code, course: course.slug, lesson: shared }), keepalive: true }).catch(() => {});
   }, [code, course.slug, shared]);
   const moved = playing || chosen?.id !== shared;

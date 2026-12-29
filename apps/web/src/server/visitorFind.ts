@@ -35,7 +35,8 @@ const refuse = (status: number, error: string, extra: Record<string, string> = {
 
 /** New each time a server starts, so the hash of an address means nothing anywhere else. */
 const SALT = randomBytes(16);
-const addressKey = (req: Request) => `visitor:${createHash("sha256").update(SALT).update(clientAddress(req.headers)).digest("hex").slice(0, 12)}`;
+/** Names a visitor's address for a limit, for as long as this server runs; the address itself is never kept. */
+export const addressKey = (req: Request, what = "visitor") => `${what}:${createHash("sha256").update(SALT).update(clientAddress(req.headers)).digest("hex").slice(0, 12)}`;
 
 /** Today's total, as the last count or a read each few minutes says. */
 let today: { day: string; total: number; readAt: number } | null = null;

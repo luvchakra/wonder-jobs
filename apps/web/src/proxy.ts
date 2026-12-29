@@ -73,6 +73,7 @@ export const config = {
   // /platform is matched only so an admin's session is refreshed there; it isn't in PROTECTED, because
   // the admin portal answers 404 to anyone who isn't an admin rather than revealing a sign-in page.
   // /p/<name> (a portfolio) is public; it is matched so a signed-in viewer whose token aged out is still recognised.
+  // /s/skillup/<video> is public too, and matched only for a browser that was signed in, for the same reason.
   // /api is matched only for the CSRF check above, and only for a request it could refuse: one with an `Origin`, or that
   // the browser calls cross-site, and without `Authorization` (lib/csrf.ts; proxy.api.test.ts holds the two together).
   // The proxy is a server of its own, so running it on every read started two for one answer (WJ-1749). Each API route
@@ -81,6 +82,7 @@ export const config = {
   // there's no cross-site mutation to refuse).
   matcher: [
     "/app/:path*", "/onboarding", "/start", "/help", "/help/:path*", "/sign-in", "/sign-up", "/forgot-password", "/platform/:path*", "/p/:slug", "/receipt/:order",
+    { source: "/s/skillup/:id", has: [{ type: "cookie", key: "wj_user" }] },
     { source: "/api/((?!company-logo|img).*)", has: [{ type: "header", key: "origin" }], missing: [{ type: "header", key: "authorization" }] },
     { source: "/api/((?!company-logo|img).*)", has: [{ type: "header", key: "sec-fetch-site", value: "cross-site" }], missing: [{ type: "header", key: "authorization" }] },
   ],

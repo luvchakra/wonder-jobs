@@ -13,8 +13,9 @@ import { distinctText, excerpt } from "@/wonderworks/listing/share";
 import { SharedListingView, present } from "@/wonderworks/listing/SharedListingView";
 import { sharedListing } from "@/server/share/listing";
 import { SharedCourse } from "@/components/skillup/SharedCourse";
+import { SharedVideo } from "@/components/skillup/SharedVideo";
 import { SKILL_UP_SHARE, sharedHref } from "@/components/skillup/share";
-import { previewText, readShareCode, startOf } from "@/domain/skills/sharing";
+import { BY_LINK, playsForAnyone, previewText, readShareCode, startOf } from "@/domain/skills/sharing";
 import { sharedCourse } from "@/server/skillup/share";
 import { brandName } from "@/domain/platform/brand";
 import { loadBrand } from "@/server/platform/brand";
@@ -62,8 +63,11 @@ export default async function SharedListingPage({ params, searchParams }: Props)
   const { t, r } = await searchParams;
   const taught = module === SKILL_UP_SHARE ? await sharedCourse(id).catch(() => null) : null;
   const start = startOf(t, taught?.lesson);
-  // Someone signed in sees it inside the app instead, without the sign-up asks (owner, 2026-11-23).
-  if (authConfigured() && (await getSession().then(() => true, () => false))) redirect(taught ? sharedHref(taught.course, taught.lesson, start, readShareCode(r)) : `/app/network/listing/${encodeURIComponent(module)}/${encodeURIComponent(id)}`);
+  const mark = readShareCode(r) ?? BY_LINK;
+  const plays = !!taught && playsForAnyone(taught.course, taught.lesson);
+  // Someone signed in sees it inside the app instead, without the sign-up asks (owner, 2026-11-23); a video starts there.
+  if (authConfigured() && (await getSession().then(() => true, () => false))) redirect(taught ? sharedHref(taught.course, taught.lesson, start, mark, plays) : `/app/network/listing/${encodeURIComponent(module)}/${encodeURIComponent(id)}`);
+  if (taught?.lesson && plays) return <SharedVideo course={taught.course} lesson={taught.lesson} start={start} mark={mark} />;
   const l = await sharedListing(module, id);
   const m = l ? MODULES.find((x) => x.id === l.module) : undefined;
   const action = l ? (ACTION[l.module] ?? "Open") : "";
@@ -73,7 +77,7 @@ export default async function SharedListingPage({ params, searchParams }: Props)
       <MarketingNav />
       <main id="main" className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:px-6">
         {taught ? (
-          <SharedCourse course={taught.course} lesson={taught.lesson} start={start} code={readShareCode(r)} />
+          <SharedCourse course={taught.course} lesson={taught.lesson} start={start} code={mark} />
         ) : l ? (
           <>
             {l.module === "therapists" && <UrgentHelp className="mb-4" />}

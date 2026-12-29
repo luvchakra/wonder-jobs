@@ -71,8 +71,8 @@ export default defineConfig({
         // `.next` from a differently-configured build would silently test the wrong backend.
         command: `next build && next start -p ${PORT}`,
         // Throwaway keys when none are set, so the browser helper can be issued its session token here and the cron routes
-        // check theirs; never real secrets.
-        env: { ...process.env, WJ_E2E_FIXTURE_JOBS: process.env.NEXT_PUBLIC_SUPABASE_URL ? "" : "1", SECRET_ENCRYPTION_KEY: process.env.SECRET_ENCRYPTION_KEY || "e2e-only-not-a-secret-key-0123456789", CRON_SECRET: process.env.CRON_SECRET || "e2e-only-cron-secret", JOBSLAKE_LOCAL_ADMIN: "1", WJ_E2E_LEGACY_EMAIL: "1" },
+        // check theirs; never real secrets. The course videos' keys only have video courses listed; specs bring their own video.
+        env: { ...process.env, WJ_E2E_FIXTURE_JOBS: process.env.NEXT_PUBLIC_SUPABASE_URL ? "" : "1", SECRET_ENCRYPTION_KEY: process.env.SECRET_ENCRYPTION_KEY || "e2e-only-not-a-secret-key-0123456789", CRON_SECRET: process.env.CRON_SECRET || "e2e-only-cron-secret", JOBSLAKE_LOCAL_ADMIN: "1", WW_COURSE_MEDIA_KEY_ID: process.env.WW_COURSE_MEDIA_KEY_ID || "e2e", WW_COURSE_MEDIA_SECRET: process.env.WW_COURSE_MEDIA_SECRET || "e2e", WJ_E2E_LEGACY_EMAIL: "1" },
         url: baseURL,
         timeout: 180_000,
         reuseExistingServer: false,
