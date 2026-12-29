@@ -51,9 +51,8 @@ for (const look of ["1", "2", "3"] as const) {
 }
 
 /**
- * TOPROW-003 the category in use shows as its icon left of the page's name, from Find to Saved, Skill Up, Pipeline and You,
- * and after a reload (owner, 2026-12-29: "that icon should stay there so that it keeps telling the user that which category
- * he is in right now"). It changes with the category, and no name is cut short on a small phone.
+ * TOPROW-003 the category in use shows as its icon left of the page's name, from Find to Saved, Pipeline and You, and after a reload (owner, 2026-12-29: "that icon should stay there so that it keeps telling the user that which category
+ * he is in right now"). Skill Up shows its own icon instead, the bottom bar's. The icon changes with the category, and no name is cut short on a small phone.
  */
 for (const look of ["2", "3"] as const) {
   test(`TOPROW-003 the category's icon stays left of the page's name, look ${look}`, async ({ page }, info) => {
@@ -70,22 +69,23 @@ for (const look of ["2", "3"] as const) {
       expect(a.x + a.width).toBeLessThan(b.x);
     };
     await expect(icon).toHaveClass(/lucide-briefcase/);
-    // On Find a tap on the icon opens the same menu as the arrow.
+    // On Find a tap on the icon opens the same menu as the arrow. (Co-founders: its icon isn't Skill Up's cap.)
     await icon.click();
-    await page.getByRole("menuitemradio", { name: /^Internships/ }).click();
-    await expect(page).toHaveURL(/\/app\/m\/internships$/);
-    await expect(icon).toHaveClass(/lucide-graduation-cap/);
+    await page.getByRole("menuitemradio", { name: /^Co-founders/ }).click();
+    await expect(page).toHaveURL(/\/app\/m\/cofounders$/);
+    await expect(icon).toHaveClass(/lucide-handshake/);
     await fits();
-    for (const place of ["Saved", "Skill Up", "Applications", "You"]) {
+    for (const place of ["Saved", "Skill Up", "Connections", "You"]) {
       await bottom.getByRole("link", { name: place, exact: true }).click();
       await expect(title).toHaveText(place);
-      await expect(top.getByRole("img", { name: "Internships", exact: true })).toBeVisible();
-      await expect(icon).toHaveClass(/lucide-graduation-cap/);
+      const own = place === "Skill Up";
+      await expect(top.getByRole("img", { name: "Co-founders", exact: true })).toHaveCount(own ? 0 : 1);
+      await expect(icon).toHaveClass(own ? /lucide-graduation-cap/ : /lucide-handshake/);
       await fits();
       await info.attach(`${place}, look ${look}`, { body: await top.screenshot(), contentType: "image/png" });
     }
     await page.reload();
-    await expect(top.getByRole("img", { name: "Internships", exact: true })).toBeVisible();
+    await expect(top.getByRole("img", { name: "Co-founders", exact: true })).toBeVisible();
     // Network belongs to no category: its bar has none.
     await top.getByRole("link", { name: "Open my network" }).click();
     await expect(page).toHaveURL(/\/app\/network$/);
