@@ -6,7 +6,7 @@ import { sendFirstPage } from "@/lib/memberSource";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
 import { Fold } from "@/components/common/Fold";
-import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_CHANGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { ADULT_AGE, MINIMUM_AGE, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import { signOutEverywhere } from "@/lib/auth/browser";
 import { getClientMode } from "@/lib/mode";
 import { onNoticeRequired } from "@/lib/privacyNotice";
@@ -49,7 +49,7 @@ function Suspended({ notice }: { notice: SuspendedNotice }) {
 
 const RELOADED_KEY = "wj.notice.reloaded";
 
-/** The notice changed since they agreed: what changed, without stopping them. OK records that they were told. */
+/** The notice changed since they agreed: one short line with the link, without stopping them. OK records that they were told. */
 function Changed({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const ok = async () => {
@@ -60,17 +60,17 @@ function Changed({ onDone }: { onDone: () => void }) {
     if (res?.ok) onDone();
   };
   return (
-    <section aria-label="Our privacy notice changed" className="fixed inset-x-4 bottom-[calc(var(--wj-mobile-nav-h)+4.5rem)] z-40 rounded-[16px] border border-line bg-surface p-4 shadow-lg md:inset-x-auto md:bottom-6 md:left-1/2 md:w-[28rem] md:-translate-x-1/2">
-      <p className="text-[14px] font-semibold text-ink">Our privacy notice changed</p>
-      <p className="mt-1 text-[13px] text-ink-2">{PRIVACY_NOTICE_CHANGE}</p>
-      <div className="mt-3 flex items-center gap-4">
-        <Button size="sm" loading={busy} onClick={ok}>
-          OK
-        </Button>
-        <Link href="/privacy" target="_blank" className="text-[13px] font-medium text-brand-700 underline">
-          Read the notice
+    <section aria-label="Privacy page updated" className="fixed inset-x-4 bottom-[calc(var(--wj-mobile-nav-h)+4.5rem)] z-40 rounded-[16px] border border-line bg-surface p-4 shadow-lg md:inset-x-auto md:bottom-6 md:left-1/2 md:w-[28rem] md:-translate-x-1/2">
+      <p className="text-[14px] text-ink">
+        We&apos;ve updated our privacy page.{" "}
+        <Link href="/privacy" target="_blank" className="font-medium text-brand-700 underline">
+          Read it here
         </Link>
-      </div>
+        .
+      </p>
+      <Button size="sm" className="mt-3" loading={busy} onClick={ok}>
+        OK
+      </Button>
     </section>
   );
 }
@@ -90,7 +90,7 @@ function reloadForVersion(version: string): boolean {
 /**
  * Asks a member once, when they first sign in, to agree to the privacy notice and say their age (18 or older, or 16–17
  * with a parent or guardian's agreement). When the notice changes later they aren't asked again (owner, 2026-12-26:
- * "reduce the number of acceptance prompts"): a small card says what changed until they close it. The server decides: until the acceptance is in
+ * "reduce the number of acceptance prompts"): a small card says so until they close it. The server decides: until the acceptance is in
  * `consent_records`, every member route refuses (`requireSession`), so there is no way past this but accepting.
  * Someone who won't can still download or delete their data, or sign out. A suspended account sees why instead
  * (`Suspended`), with the same ways out.

@@ -1,6 +1,6 @@
 import { getSupabaseAdmin, touchTenant } from "../supabase";
 import { sha256Hex } from "../crypto";
-import { PRIVACY_NOTICE_ACCEPTED_FROM, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
+import { NETWORK_NOTICE_VERSION, PRIVACY_NOTICE_ACCEPTED_FROM, PRIVACY_NOTICE_VERSION, SHORT_CARD_FROM } from "@/content/privacy";
 
 /**
  * Consent / notice records and data-subject request records (migration 0008). Both append-only.
@@ -24,6 +24,13 @@ export const noticeCounts = (r: { noticeVersion: string; granted: boolean } | un
 
 /** Whether the member was told what `version` says: they accepted it or a later one, or closed the card about it. */
 export const toldOf = (history: ConsentRecord[], version: string) => history.some((c) => (c.purpose === "privacy_notice" || c.purpose === "privacy_notice_seen") && c.granted && c.noticeVersion >= version);
+
+/**
+ * Whether the member was told that everyone is on the Network: the notice they agreed to says so, or they closed a card
+ * that did. The one-line card (from SHORT_CARD_FROM) doesn't say it, so closing that one makes nobody findable.
+ */
+export const toldOfNetwork = (history: ConsentRecord[]) =>
+  history.some((c) => c.granted && c.noticeVersion >= NETWORK_NOTICE_VERSION && (c.purpose === "privacy_notice" || (c.purpose === "privacy_notice_seen" && c.noticeVersion < SHORT_CARD_FROM)));
 
 const g = globalThis as { __wjConsents?: Map<string, ConsentRecord[]>; __wjPrivacyRequests?: { subjectRef: string; kind: string; event: string; detail?: string; at: string }[] };
 const memConsents = () => (g.__wjConsents ??= new Map());

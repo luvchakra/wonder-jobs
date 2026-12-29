@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 /**
  * Privacy-notice acknowledgement (GDPR Art. 13, DPDP s.5–6). Every decision is a new row in
  * `consent_records`; nothing is ever overwritten. `current` is true only when the latest decision
- * is an acceptance of a version that still counts. `told` is false when the notice changed since: the page then says how, in a card. `suspended` says when and why, while the account is.
+ * is an acceptance of a version that still counts. `told` is false when the notice changed since: the page then says so, in a card. `suspended` says when and why, while the account is.
  */
 export async function GET() {
   const session = await requireSession({ beforeNotice: true });
@@ -43,7 +43,6 @@ export async function POST(req: Request) {
     try {
       if ((await isErased(session.tenantId)) || !(await noticeAccepted(session.tenantId))) return NextResponse.json({ error: "Accept the privacy notice first." }, { status: 409 });
       await recordConsent(session.tenantId, { purpose: "privacy_notice_seen", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
-      await listMember(session).catch((e) => routeFailed("network default profile failed", e));
       return NextResponse.json({ told: true });
     } catch (e) {
       routeFailed("privacy notice seen write failed", e);
