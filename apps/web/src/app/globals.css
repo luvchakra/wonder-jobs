@@ -1386,3 +1386,20 @@ html[data-ui="3"],
     margin-inline: 0;
   }
 }
+
+/* The phone's floating Feedback / complaints and Ask buttons step aside while the page moves (useScrollBars.ts), and let
+   a tap through to what is under them. They stay in the tab order and for screen readers; one with the focus stays. */
+.wj-float {
+  transition:
+    opacity 200ms ease-out,
+    scale 200ms ease-out;
+}
+[data-scrolling] .wj-float:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wj-float {
+    transition: none;
+  }
+}
