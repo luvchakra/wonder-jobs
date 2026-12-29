@@ -399,11 +399,18 @@ export function VideoPlayer({
     const exit = () => {
       if (track.current) track.current.track.mode = "hidden";
     };
+    // A phone set to show captions everywhere turns the video's own on too, at its very edge and over these.
+    const own = () => {
+      if (track.current?.track.mode === "showing" && !(v as AppleVideo).webkitDisplayingFullscreen) exit();
+    };
+    own();
+    v.textTracks.addEventListener("change", own);
     v.addEventListener("webkitbeginfullscreen", enter);
     v.addEventListener("webkitendfullscreen", exit);
     return () => {
       v.removeEventListener("webkitbeginfullscreen", enter);
       v.removeEventListener("webkitendfullscreen", exit);
+      v.textTracks.removeEventListener("change", own);
     };
   }, [prefs.captions]);
 
@@ -966,7 +973,7 @@ export function VideoPlayer({
       )}
 
       {prefs.captions && cue && !resting && !scrubbing && !over && (
-        <p className={cn("pointer-events-none absolute inset-x-4 text-center transition-[bottom]", visible ? (compact ? full ? "bottom-[72px]" : "bottom-[58px]" : "bottom-20") : "bottom-[5%]")}>
+        <p className={cn("pointer-events-none absolute inset-x-4 text-center transition-[bottom]", visible ? (compact ? full ? "bottom-[72px]" : "bottom-[58px]" : "bottom-20") : "bottom-[max(5%,16px)]")}>
           <span className={cn("whitespace-pre-line rounded-[4px] bg-black/75 box-decoration-clone px-2 py-0.5 leading-[1.5] text-white", CAPTION_TEXT[prefs.captionSize])}>{cue}</span>
         </p>
       )}

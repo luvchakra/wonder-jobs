@@ -184,7 +184,7 @@ export function LessonPlayer({
   };
 
   return (
-    <div ref={shell} onClickCapture={allow} className={cn("relative aspect-video w-full overflow-hidden bg-ink lg:rounded-[16px] [&:has([role=menu])>button]:invisible [&:fullscreen]:rounded-none", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
+    <div ref={shell} onClickCapture={allow} className={cn("relative aspect-video w-full overflow-hidden bg-ink lg:rounded-[16px] lg:shadow-sm lg:ring-1 lg:ring-line-strong [&:has([role=menu])>button]:invisible [&:fullscreen]:rounded-none [&:fullscreen]:ring-0", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
       <audio ref={audio} preload="auto" className="hidden" />
       {media && (
         <VideoPlayer
