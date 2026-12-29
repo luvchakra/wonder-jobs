@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Atom, Award, BookOpen, Captions, Check, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Download, GraduationCap, Headphones, Layers, ListChecks, Lock, Minus, MonitorSmartphone, PencilLine, Play, PlayCircle, Plus, Share2, type LucideIcon } from "lucide-react";
-import { clock, isWritten, lessonKey, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { clock, courseKind, lessonKey, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { interestLabel, levelLabel } from "@/domain/skills/courseCatalogue";
 import { courseLength, lengthOf, relatedCourses, requirementsOf, secondsOf, whoFor } from "@/domain/skills/coursePage";
 import { courseSeries, type CourseSeries } from "@/domain/skills/courseSeries";
@@ -76,21 +76,21 @@ function About(p: LandingProps & { series: CourseSeries | undefined }) {
   const { course, courses, series } = p;
   const { reviews, reload } = useReviews(course.slug);
   const lessons = lessonsOf(course);
-  const written = isWritten(course);
+  const kind = courseKind(course);
   const main = course.interests[0];
   const related = relatedCourses(course, courses);
   const listed = new Set([course.slug, ...(series?.tabs.map((t) => t.course.slug) ?? []), ...related.map((c) => c.slug)]);
   const more = courses.filter((c) => c.area === course.area && !listed.has(c.slug));
   const facts: [string, string][] = [
     [String(lessons.length), lessons.length === 1 ? "lesson" : "lessons"],
-    [courseLength(course), written ? "to read" : "of video"],
+    [courseLength(course), { read: "to read", watch: "of video", both: "to watch and read" }[kind]],
     [levelLabel(course.level), "level"],
   ];
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_356px] lg:grid-rows-[auto_1fr_auto] lg:gap-x-6">
       <div className="lg:hidden">
         <div className="overflow-hidden rounded-[12px]">
-          <Preview {...p} written={written} />
+          <Preview {...p} />
         </div>
       </div>
       <header className="pt-4 lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:rounded-t-[18px] lg:bg-[#17181f] lg:px-8 lg:pb-14 lg:pr-[404px] lg:pt-8 lg:text-white">
@@ -128,13 +128,13 @@ function About(p: LandingProps & { series: CourseSeries | undefined }) {
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-2 lg:mt-3 lg:text-white/85">
           <span>Created by WonderWorks</span>
           <span className="inline-flex items-center gap-1.5">
-            <Captions className="size-4" aria-hidden /> {written ? "English" : "English, with captions"}
+            <Captions className="size-4" aria-hidden /> {kind === "read" ? "English" : "English, with captions"}
           </span>
         </p>
       </header>
 
       <aside aria-label="Take this course" className="z-10 pt-4 lg:sticky lg:top-[calc(1.25rem+var(--tabs,0px))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-6 lg:self-start lg:pt-8">
-        <CourseOfferCard {...p} written={written} />
+        <CourseOfferCard {...p} />
       </aside>
 
       <div className="flex min-w-0 flex-col gap-9 pt-6 lg:col-start-1 lg:row-start-2 lg:pt-0">
@@ -162,7 +162,7 @@ function About(p: LandingProps & { series: CourseSeries | undefined }) {
             ))}
           </ul>
         </section>
-        <Includes course={course} study={p.study} written={written} />
+        <Includes course={course} study={p.study} kind={kind} />
         <Content {...p} />
         {/* The course's own material is here too, so none of it waits behind a lesson (owner, 2026-12-24: "don't remove any content"). */}
         <CourseHandsOn course={course} />
@@ -185,7 +185,7 @@ function About(p: LandingProps & { series: CourseSeries | undefined }) {
             ))}
           </ul>
         </section>
-        <Description course={course} written={written} />
+        <Description course={course} kind={kind} />
         {series && <Series course={course} series={series} />}
         {related.length > 0 && <Related courses={related} />}
         <section aria-labelledby="maker-title">
@@ -203,7 +203,7 @@ function About(p: LandingProps & { series: CourseSeries | undefined }) {
               </p>
             </div>
           </div>
-          <p className="mt-3 text-[14px] leading-relaxed text-ink-2">Short, practical courses for work, made by WonderWorks.{!written && " The narration is computer-generated."}</p>
+          <p className="mt-3 text-[14px] leading-relaxed text-ink-2">Short, practical courses for work, made by WonderWorks.{kind !== "read" && " The narration is computer-generated."}</p>
         </section>
         {reviews ? <CourseReviews course={course} reviews={reviews} reload={reload} /> : reviews === null && <p className="text-[14px] text-ink-3">The reviews couldn&apos;t be loaded just now.</p>}
         <CourseCommunity course={course} attach={course.limited ? undefined : { page: courseShare(course).url, title: course.title }} />
@@ -231,13 +231,13 @@ function Fact({ value, label }: { value: string; label: string }) {
 }
 
 /** The course's picture, which opens it. */
-function Preview({ course, resume, started, written, onOpen }: Pick<LandingProps, "course" | "resume" | "started" | "onOpen"> & { written: boolean }) {
+function Preview({ course, resume, started, onOpen }: Pick<LandingProps, "course" | "resume" | "started" | "onOpen">) {
   if (!resume) return <CourseCover course={course} />;
   return (
     <button type="button" onClick={() => onOpen(resume)} aria-label={`${started ? "Continue" : "Preview"} ${course.title}`} className="group relative block w-full">
       <CourseCover course={course} />
       <span aria-hidden className="absolute inset-0 grid place-items-center bg-gradient-to-t from-black/85 via-black/20 to-transparent">
-        <span className="grid size-16 place-items-center rounded-full bg-white text-[#17181f] shadow-lg transition-transform group-hover:scale-105 motion-reduce:transition-none">{written ? <BookOpen className="size-7" /> : <Play className="ml-1 size-7" fill="currentColor" />}</span>
+        <span className="grid size-16 place-items-center rounded-full bg-white text-[#17181f] shadow-lg transition-transform group-hover:scale-105 motion-reduce:transition-none">{resume.written ? <BookOpen className="size-7" /> : <Play className="ml-1 size-7" fill="currentColor" />}</span>
         <span className="absolute inset-x-0 bottom-3 text-center text-[15px] font-semibold text-white">{started ? "Continue this course" : "Preview this course"}</span>
       </span>
     </button>
@@ -245,13 +245,13 @@ function Preview({ course, resume, started, written, onOpen }: Pick<LandingProps
 }
 
 /** The preview, the price and the one press that opens the course; it stays in view beside the page from 1024px. */
-function CourseOfferCard({ course, resume, started, coupon, progress, written, onOpen, onShare }: LandingProps & { written: boolean }) {
+function CourseOfferCard({ course, resume, started, coupon, progress, onOpen, onShare }: LandingProps) {
   const buying = !!course.offer && !course.bought && !!course.locked;
   const first = resume;
   return (
     <div className="lg:overflow-hidden lg:rounded-[16px] lg:border lg:border-line lg:bg-surface lg:shadow-lg">
       <div className="max-lg:hidden">
-        <Preview course={course} resume={resume} started={started} written={written} onOpen={onOpen} />
+        <Preview course={course} resume={resume} started={started} onOpen={onOpen} />
       </div>
       <div className="flex flex-col gap-3 lg:p-5">
         {buying && course.offer ? (
@@ -307,13 +307,14 @@ function WhatYouLearn({ lessons }: { lessons: CourseLesson[] }) {
 }
 
 /** Only what the course really has; its quizzes and files are counted from what was published. */
-function Includes({ course, study, written }: { course: Course; study: StudyView | null; written: boolean }) {
+function Includes({ course, study, kind }: { course: Course; study: StudyView | null; kind: ReturnType<typeof courseKind> }) {
   const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
   const quizzes = study && testOn("quiz-1", course.slug, study.rules) ? study.quizzes.length : 0;
   const exam = !!study && study.rules && testOn("exam", course.slug, study.rules);
   const files = study?.files.filter((f) => !f.name.endsWith(".zip")).length ?? 0;
   const rows: [LucideIcon, string][] = [
-    [written ? BookOpen : PlayCircle, written ? `${courseLength(course)} of reading` : `${courseLength(course)} of on-demand video`],
+    ...(kind === "read" ? [] : [[PlayCircle, `${lengthOf(secondsOf(lessonsOf(course).filter((l) => !l.written)))} of on-demand video`] as [LucideIcon, string]]),
+    ...(kind === "watch" ? [] : [[BookOpen, `${lengthOf(secondsOf(lessonsOf(course).filter((l) => l.written)))} of reading`] as [LucideIcon, string]]),
     ...(quizzes ? [[ListChecks, many(quizzes, "quiz", "quizzes")] as [LucideIcon, string]] : []),
     ...(study?.assignments.length ? [[PencilLine, many(study.assignments.length, "assignment", "assignments")] as [LucideIcon, string]] : []),
     ...(files ? [[Download, many(files, "downloadable resource", "downloadable resources")] as [LucideIcon, string]] : []),
@@ -321,7 +322,7 @@ function Includes({ course, study, written }: { course: Course; study: StudyView
     ...(hasHandsOn(course.slug) ? [[Atom, "Hands-on practice"] as [LucideIcon, string]] : []),
     ...(study?.assessmentQuestions && testOn("assessment", course.slug, study.rules) ? [[ClipboardList, exam ? "Final assessment and certification exam" : "Final assessment"] as [LucideIcon, string]] : []),
     ...(exam ? [[Award, "Certificate of completion"] as [LucideIcon, string]] : []),
-    ...(written ? [] : ([[Captions, "Captions in English"], [Headphones, "Audio-only listening"]] as [LucideIcon, string][])),
+    ...(kind === "read" ? [] : ([[Captions, "Captions in English"], [Headphones, "Audio-only listening"]] as [LucideIcon, string][])),
     [MonitorSmartphone, "Phone, tablet and computer"],
   ];
   return (
@@ -417,7 +418,7 @@ function Content({ course, study, studyError, closed, onOpen }: LandingProps) {
 }
 
 const FIRST_SKILLS = 8;
-function Description({ course, written }: { course: Course; written: boolean }) {
+function Description({ course, kind }: { course: Course; kind: ReturnType<typeof courseKind> }) {
   const [all, setAll] = useState(false);
   const skills = all ? course.skills : course.skills.slice(0, FIRST_SKILLS);
   return (
@@ -426,7 +427,7 @@ function Description({ course, written }: { course: Course; written: boolean }) 
         Description
       </h2>
       <p className="mt-3 text-[14px] leading-relaxed text-ink-2">
-        {course.summary} It has {lessonsOf(course).length} short lessons to {written ? "read" : "watch"}, in your own time and order. People and companies in the examples are invented.
+        {course.summary} It has {lessonsOf(course).length} short lessons to {{ read: "read", watch: "watch", both: "watch or read" }[kind]}, in your own time and order. People and companies in the examples are invented.
       </p>
       <h3 className="mt-4 text-[15px] font-semibold text-ink">Who this course is for</h3>
       <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{whoFor(course)}</p>

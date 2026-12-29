@@ -1,4 +1,4 @@
-import { clock, courseMinutes, isWritten, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { clock, courseMinutes, lessonsLabel, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { publicPath, type ListingShareInput } from "@/wonderworks/listing/share";
 
@@ -37,7 +37,7 @@ export function courseShare(course: Course, lesson?: CourseLesson): ListingShare
     module: SKILL_UP_SHARE,
     noun: "course",
     title: course.title,
-    facts: [`${lessonsOf(course).length} ${isWritten(course) ? "lessons to read" : "video lessons"}`, `${courseMinutes(course)} min`, levelLabel(course.level)],
+    facts: [lessonsLabel(course), `${courseMinutes(course)} min`, levelLabel(course.level)],
     lines: [course.skills.length > 0 && `Skills: ${course.skills.slice(0, 5).join(", ")}`],
     details: course.summary,
     url,

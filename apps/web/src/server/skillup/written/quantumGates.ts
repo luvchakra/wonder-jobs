@@ -18,6 +18,7 @@ export const QUANTUM_GATES: WrittenCourse = {
           id: "1.1",
           title: "The phase gates",
           goal: "Use Z, S, T and P to add a phase, and predict what it does to the result.",
+          video: { file: "1-1-the-phase-gates", seconds: 373 },
           reading: {
             blocks: [
               "This course builds on Quantum Programming with Qiskit and PennyLane. You should know X, Y, Z and H, and how to run a circuit in Qiskit.",

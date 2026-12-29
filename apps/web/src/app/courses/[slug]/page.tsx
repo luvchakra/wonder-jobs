@@ -12,7 +12,7 @@ import { brandName } from "@/domain/platform/brand";
 import { levelLabel } from "@/domain/skills/courseCatalogue";
 import { courseLength, relatedCourses, requirementsOf, whoFor } from "@/domain/skills/coursePage";
 import { seriesOf } from "@/domain/skills/courseSeries";
-import { isWritten, lessonsOf, type Course } from "@/domain/skills/courses";
+import { courseKind, lessonsOf, type Course } from "@/domain/skills/courses";
 import { publicCoursePath, videosOf } from "@/domain/skills/courseVideos";
 import { publicPath } from "@/wonderworks/listing/share";
 import { siteUrl } from "@/lib/siteUrl";
@@ -28,7 +28,10 @@ export const generateStaticParams = (): { slug: string }[] => [];
 
 type Props = { params: Promise<{ slug: string }> };
 
-const kindOf = (c: Course) => `${c.offer ? "" : "Free "}${isWritten(c) ? "written" : "video"} course`;
+const kindOf = (c: Course) => {
+  const kind = `${c.offer ? "" : "free "}${{ read: "written ", watch: "video ", both: "" }[courseKind(c)]}course`;
+  return kind[0].toUpperCase() + kind.slice(1);
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

@@ -3,8 +3,9 @@ import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BookOpen, CircleCheck, GraduationCap, Lock, PlayCircle, Share2 } from "lucide-react";
-import { clock, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { clock, courseKind, courseProgress, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { pathProgress, placeIn, resumeLesson } from "@/domain/skills/learningPath";
+import { Fold } from "@/components/common/Fold";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { courseHref, useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
 import { CourseLanding } from "@/components/skillup/landing/CourseLanding";
@@ -72,7 +73,7 @@ function YourProgress({ course, className }: { course: Course; className?: strin
     <section aria-label="Your progress" className={className}>
       <p className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px] text-ink-3">
         <span>
-          <span className="font-semibold text-ink">Your progress</span> · {done === total ? "Completed" : `${done} of ${total} ${isWritten(course) ? "read" : "watched"} · ${minutesLeft} min left`}
+          <span className="font-semibold text-ink">Your progress</span> · {done === total ? "Completed" : `${done} of ${total} ${{ read: "read", watch: "watched", both: "done" }[courseKind(course)]} · ${minutesLeft} min left`}
         </span>
         {/* A finished course is on their portfolio's draft by itself; publishing it stays their press there. */}
         {done === total && !course.limited && (
@@ -86,6 +87,25 @@ function YourProgress({ course, className }: { course: Course; className?: strin
         <span className={cn("block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", done === total ? "bg-success-600" : "bg-brand-600")} style={{ width: `${share}%` }} />
       </span>
     </section>
+  );
+}
+
+/** The text of a lesson that also has a video, under it: asked for the first time it's opened. */
+function LessonText({ playing, ...lesson }: Omit<Parameters<typeof LessonReading>[0], "counts"> & { playing: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(false);
+  return (
+    <Fold
+      title="Read this lesson"
+      hint="The same lesson as text, with its code and questions to check yourself"
+      className="mt-4"
+      onToggle={(on) => {
+        setOpen(on);
+        if (on) setAsked(true);
+      }}
+    >
+      {asked && <LessonReading {...lesson} counts={open && !playing} />}
+    </Fold>
   );
 }
 
@@ -244,6 +264,17 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
       {!course.limited && <ShareAction onClick={() => share(current)}>{current.written ? "Share lesson" : "Share video"}</ShareAction>}
     </div>
   );
+  /** The lesson's text: the lesson itself, or under its video. */
+  const reading = {
+    course: course.slug,
+    lesson: current,
+    done: watched.includes(lessonKey(course, current)),
+    last: current.id === lessons.at(-1)?.id,
+    onDone: () => {
+      ended(true);
+      document.getElementById("lesson")?.scrollIntoView({ block: "start" });
+    },
+  };
   const content = (
     <section aria-label="Course content" className="overflow-hidden rounded-[18px] border border-line bg-surface lg:max-h-[calc(100dvh-2.5rem-var(--tabs,0px))] lg:overflow-y-auto">
       <div className="border-b border-line px-4 py-3">
@@ -346,6 +377,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
           <div className="min-w-0 max-lg:pt-2 lg:col-start-1">
             {strip}
             {lessonHead}
+            {current.reading && <LessonText key={current.id} {...reading} playing={playing} />}
             <div className="mt-5">
               {buy}
               {tabs}
@@ -378,19 +410,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
           )}
           {strip}
           {lessonHead}
-          {lessons.length > 0 && (
-            <LessonReading
-              key={current.id}
-              course={course.slug}
-              lesson={current}
-              done={watched.includes(lessonKey(course, current))}
-              last={current.id === lessons[lessons.length - 1].id}
-              onDone={() => {
-                ended(true);
-                document.getElementById("lesson")?.scrollIntoView({ block: "start" });
-              }}
-            />
-          )}
+          {lessons.length > 0 && <LessonReading key={current.id} {...reading} />}
         </section>
         <div className="min-w-0 lg:sticky lg:top-[calc(1.25rem+var(--tabs,0px))] lg:row-span-2">{content}</div>
         <div className="flex min-w-0 flex-col gap-6">{extras}</div>

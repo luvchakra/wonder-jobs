@@ -1,6 +1,6 @@
 import { dailyFigures, skillUpAnalytics, stoppedIn, type ListedCourse, type MemberLearning, type PeriodFigures } from "./analytics";
 import { INTERESTS, levelLabel } from "./courseCatalogue";
-import { isWritten } from "./courses";
+import { courseKind } from "./courses";
 import { addDays, dayOf } from "./learnLog";
 
 /**
@@ -107,7 +107,7 @@ export function skillUpTotals(o: {
         title: c.title,
         topic: c.area,
         level: levelLabel(course.level),
-        format: isWritten(course) ? "To read" : "Video",
+        format: courseKind(course) === "watch" ? "Video" : "To read",
         open: c.open,
         lessons: c.lessons,
         learners: c.learners,
