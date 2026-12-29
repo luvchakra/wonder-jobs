@@ -344,7 +344,7 @@ export function SearchStatusLine({ search, monitoring = false }: { search: JobSe
   const n = last.config.sourceIds.length || sources.filter((s) => s.enabled).length;
   const failed = last.status === "FAILED" && !foundNothing(last);
   return (
-    <div className="mb-4 text-[13px]">
+    <div className="mb-2 text-[13px] md:mb-4">
       {widened && <p className="mb-1 text-ink-2">{widened}</p>}
       <p className={cn("flex items-center gap-1.5", failed ? "text-danger-600" : "text-ink-3")} role={failed ? "alert" : undefined}>
         {/* The line itself opens the search's details; one icon searches again. */}

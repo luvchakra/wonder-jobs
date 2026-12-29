@@ -88,6 +88,8 @@
      (e.g. a mobile browser's own bottom toolbar reserving space via viewport-fit=cover). */
   /* While the bottom bar slides away on scroll (useScrollBars), what sits above it follows it down. */
   --wj-mobile-nav-h: calc(4rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px) + var(--wj-notice-h, 0px));
+  /* The room a page keeps under its last line on a phone (AppShell). */
+  --wj-page-foot: 6rem;
 }
 
 /* Network mode (owner, 2026-11-22): on Network's pages there is no bottom bar, so what sat above it rests on the screen's foot. */
@@ -154,6 +156,12 @@
   /* The floating bottom bar: its pill (3.75rem), the gap under it (0.75rem) and the safe area. */
   --wj-mobile-nav-h: calc(4.5rem + env(safe-area-inset-bottom, 0px) - var(--wj-bottom-hidden, 0px) + var(--wj-notice-h, 0px));
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* The second and third UI: only what the bottom bar covers just now, and a small gap. It shrinks as the bar slides away and
+   grows as it comes back (owner, 2026-12-29: "Remove all the extra empty blank spaces at the bottom vertically"). Never
+   less than the phone's own bar needs. The privacy bar's height is left out: the body already keeps it. */
+:root[data-ui] {
+  --wj-page-foot: calc(max(var(--wj-mobile-nav-h) - var(--wj-notice-h, 0px), env(safe-area-inset-bottom, 0px)) + 1.25rem);
 }
 :root[data-ui][data-network-mode] {
   --wj-mobile-nav-h: calc(env(safe-area-inset-bottom, 0px) + var(--wj-notice-h, 0px));
