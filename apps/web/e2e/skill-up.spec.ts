@@ -31,3 +31,47 @@ for (const ui of [1, 3])
     for (const c of await page.locator("main").locator("a, button, select").filter({ visible: true }).all()) expect((await box(c)).height, (await c.textContent()) ?? "").toBeGreaterThanOrEqual(36);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
+
+/** How a piece of text is set: everything a reader could see differ. */
+const look = (l: Locator) =>
+  l.first().evaluate((e) => {
+    const c = getComputedStyle(e);
+    const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, color } = c;
+    return { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, color };
+  });
+
+// Owner, 2026-12-29: "The fonts for the skill up page should actually match with what you have in the find page."
+for (const [ui, width] of [[1, 390], [3, 390], [3, 1280]] as const)
+  test(`SKILL-UP-002 its text is set as Find's is (UI ${ui}, ${width} wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript((v) => localStorage.setItem("wj.look.preview", v), String(ui));
+    await openApp(page, "/app/jobs", { learning });
+    const main = page.locator("main");
+    const card = main.getByRole("article").first();
+    await expect(card.getByRole("heading")).toBeVisible();
+    const find = {
+      pill: await look(main.locator("button.wj-pill:not([title=Refine])").filter({ visible: true })),
+      line: await look(main.locator("p").filter({ hasText: /^Showing / })),
+      title: await look(card.getByRole("heading")),
+      facts: await look(card.locator("h3 + p")),
+    };
+    // Full-time jobs have a line to press where every other kind of Find has the search box.
+    await page.goto("/app/m/teaching");
+    const box = await look(main.locator("input[enterkeyhint=search]"));
+
+    await page.goto("/app/skill-up");
+    const taking = page.getByRole("region", { name: "Courses I'm taking" });
+    await expect(taking).toBeVisible();
+    const skillUp = {
+      box: await look(page.getByRole("searchbox", { name: "Search courses and lessons" })),
+      pill: await look(page.getByRole("button", { name: "My courses", exact: true })),
+      line: await look(page.getByText("Free courses, in short lessons.")),
+      title: await look(taking.getByText("Cloud Security Foundations")),
+      facts: await look(taking.getByText(/^Lesson 1\.2/)),
+    };
+    expect(skillUp).toEqual({ box, ...find });
+    // Every heading and course title down the page is set as a listing's title, and every card's words as a listing's.
+    for (const h of await main.locator("h2").filter({ visible: true }).all()) expect(await look(h), (await h.textContent()) ?? "").toEqual(find.title);
+    const rail = page.getByRole("region", { name: "Identity" }).getByRole("listitem").first();
+    expect(await look(rail.getByText("IAM Season 1", { exact: true }))).toEqual(find.title);
+  });

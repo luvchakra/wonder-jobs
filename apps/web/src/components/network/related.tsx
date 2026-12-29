@@ -9,6 +9,7 @@ import { interestLabel } from "@/domain/skills/courseCatalogue";
 import type { Course } from "@/domain/skills/courses";
 import { isLive, moduleById } from "@/modules/registry";
 import { communityApi } from "@/services/network/client";
+import { useFindText } from "@/wonderworks/find/text";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
 import { Button } from "@/components/common/Button";
@@ -105,6 +106,9 @@ export function CourseCommunity({ course, attach }: { course: Course; /** The co
  * there; the communities come once they're read.
  */
 export function TopicLinks({ topic }: { topic: Course["interests"][number] }) {
+  // Skill Up's page reads like Find: these are its pills.
+  const text = useFindText();
+  const chip = cn(CHIP, "shrink-0 font-normal", text.pill, text.pillTone);
   const [r, setR] = useState<{ topic: string; related: Related } | null>(null);
   useEffect(() => {
     let live = true;
@@ -116,16 +120,16 @@ export function TopicLinks({ topic }: { topic: Course["interests"][number] }) {
   const now = r?.topic === topic ? r.related : null;
   return (
     <nav aria-label={`More on ${interestLabel(topic)}`} className="wj-scrollbar-none -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
-      <Link href={`/app/jobs?q=${encodeURIComponent(topicSearch(topic))}`} className={cn(CHIP, "shrink-0")}>
+      <Link href={`/app/jobs?q=${encodeURIComponent(topicSearch(topic))}`} className={chip}>
         <Search className="size-3.5" aria-hidden /> {interestLabel(topic)} jobs
       </Link>
       {now?.communities.slice(0, 2).map((c) => (
-        <Link key={c.id} href={href(c.id)} className={cn(CHIP, "shrink-0")}>
+        <Link key={c.id} href={href(c.id)} className={chip}>
           <UsersRound className="size-3.5" aria-hidden /> <span data-as-written="" className="max-w-[14rem] truncate">{c.name}</span>
         </Link>
       ))}
       {now && !now.communities.length && (
-        <Link href={now.onNetwork ? `/app/network/communities?new=${topic}` : "/app/network/profile"} className={cn(CHIP, "shrink-0")}>
+        <Link href={now.onNetwork ? `/app/network/communities?new=${topic}` : "/app/network/profile"} className={chip}>
           <UsersRound className="size-3.5" aria-hidden /> {now.onNetwork ? "Start a community" : "Join the network"}
         </Link>
       )}

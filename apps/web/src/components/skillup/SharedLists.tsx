@@ -6,6 +6,8 @@ import { lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain
 import type { MySharing } from "@/domain/skills/sharing";
 import { CourseCover } from "@/components/skillup/CourseCard";
 import { sharedHref } from "@/components/skillup/share";
+import { useFindText } from "@/wonderworks/find/text";
+import { cn } from "@/lib/cn";
 
 /** What others sent this member and what they sent, once read; nothing while loading or when it can't be. */
 export function useSharing(): MySharing | undefined {
@@ -28,6 +30,7 @@ const FIRST = 3;
 /** Courses and lessons by name, those this member can still open: "Shared with you" and "Your shares". */
 export function SharedList({ title, courses, rows }: { title: string; courses: Course[]; rows: { item: string; note?: string }[] }) {
   const [all, setAll] = useState(false);
+  const text = useFindText();
   const found = rows.flatMap(({ item, note }): { course: Course; lesson?: CourseLesson; note?: string }[] => {
     const [slug, id] = item.split("/");
     const course = courses.find((c) => c.slug === slug);
@@ -38,9 +41,9 @@ export function SharedList({ title, courses, rows }: { title: string; courses: C
   return (
     <section aria-label={title}>
       <div className="mb-2 flex items-center justify-between lg:justify-start gap-3 md:mb-3 md:min-h-8">
-        <h2 className="text-[18px] font-semibold leading-tight tracking-tight text-ink">{title}</h2>
+        <h2 className={text.title}>{title}</h2>
         {found.length > FIRST && (
-          <button type="button" onClick={() => setAll((x) => !x)} className="min-h-11 text-[13px] font-semibold text-brand-600 hover:underline max-md:-my-2">
+          <button type="button" onClick={() => setAll((x) => !x)} className={cn("min-h-11 max-md:-my-2", text.link)}>
             {all ? "Show fewer" : `Show all ${found.length}`}
           </button>
         )}
@@ -56,8 +59,8 @@ export function SharedList({ title, courses, rows }: { title: string; courses: C
                   {picture ? <img src={picture} alt="" width={640} height={360} loading="lazy" decoding="async" className="aspect-video w-full bg-ink object-cover" /> : <CourseCover course={course} small />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{lesson?.title ?? course.title}</span>
-                  <span className="block truncate text-[12.5px] text-ink-3">{note ?? (lesson ? course.title : "Course")}</span>
+                  <span className={cn("line-clamp-2", text.title)}>{lesson?.title ?? course.title}</span>
+                  <span className={cn("block truncate", text.facts)}>{note ?? (lesson ? course.title : "Course")}</span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
               </Link>

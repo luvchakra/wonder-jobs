@@ -2,10 +2,13 @@
 import { useEffect, useState } from "react";
 import { Award, ChevronRight } from "lucide-react";
 import type { Certificate } from "@/domain/skills/study";
+import { useFindText } from "@/wonderworks/find/text";
+import { cn } from "@/lib/cn";
 
 /** The certificates this member has earned, on the Skill Up page; nothing at all until there is one. */
 export function MyCertificates() {
   const [list, setList] = useState<Certificate[]>([]);
+  const text = useFindText();
   useEffect(() => {
     let off = false;
     fetch("/api/skill-up/certificates")
@@ -19,7 +22,7 @@ export function MyCertificates() {
   if (!list.length) return null;
   return (
     <section aria-labelledby="certificates" className="mt-5 md:mt-8">
-      <h2 id="certificates" className="mb-2 md:mb-3 text-[17px] font-semibold text-ink">
+      <h2 id="certificates" className={cn("mb-2 md:mb-3", text.title)}>
         Your certificates
       </h2>
       <ul className="grid gap-2 md:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -30,8 +33,8 @@ export function MyCertificates() {
                 <Award className="size-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[14.5px] font-semibold leading-snug text-ink">{c.course}</span>
-                <span className="block text-[12.5px] text-ink-3">
+                <span className={cn("block", text.title)}>{c.course}</span>
+                <span className={cn("block", text.facts)}>
                   {new Date(c.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {c.percent}%
                 </span>
               </span>
