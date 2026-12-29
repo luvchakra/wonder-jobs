@@ -580,7 +580,8 @@ test.describe("Lesson player", () => {
       const { time } = await state(page);
       await page.getByRole("link", { name: "About this course" }).click();
       await expect(page.getByRole("button", { name: "Continue: lesson 1.2" })).toBeVisible();
-      await expect.poll(async () => (await kept(page))?.seconds ?? 0, { timeout: 15_000 }).toBeGreaterThanOrEqual(Math.floor(time));
+      // The lesson opened is saved first, then the second it was left at.
+      await expect.poll(async () => ((k) => (k?.lesson === "1.2" ? k.seconds : 0))(await kept(page)), { timeout: 15_000 }).toBeGreaterThanOrEqual(Math.floor(time));
       expect((await kept(page))!.seconds).toBeLessThan(time + 8);
     });
     await test.step("On another device", async () => {
@@ -617,6 +618,8 @@ test.describe("Lesson player", () => {
     const phone = info.project.name === "Mobile Chrome";
     await playing(page);
     if (phone) await becomes(page, { lead: "audio" });
+    // The test course is short: a low window makes its page longer than the screen.
+    else await page.setViewportSize({ width: 1280, height: 420 });
     const foot = () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await foot();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
