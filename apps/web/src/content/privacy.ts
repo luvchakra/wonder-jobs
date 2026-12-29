@@ -7,8 +7,8 @@ import { VISITOR_SEARCH_DAYS } from "@/domain/growth/visitorFind";
 
 /**
  * Bump when the privacy notice changes materially. Members agree once, when they first sign in (owner, 2026-12-26:
- * "reduce the number of acceptance prompts"): a new version is told to them in a small card that doesn't stop them. The
- * card is one short line with a link, whatever changed (owner, 2026-12-29: "keep it one liner, very short, no need to
+ * "reduce the number of acceptance prompts"): a new version is told to them in a bar at the foot of the page that
+ * doesn't stop them. It is one short line with a link, whatever changed (owner, 2026-12-29: "keep it one liner, very short, no need to
  * elaborate"); the details are in the notice.
  */
 export const PRIVACY_NOTICE_VERSION = "2026-12-29.2";

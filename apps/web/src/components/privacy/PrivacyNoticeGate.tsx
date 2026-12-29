@@ -49,26 +49,26 @@ function Suspended({ notice }: { notice: SuspendedNotice }) {
 
 const RELOADED_KEY = "wj.notice.reloaded";
 
-/** The notice changed since they agreed: one short line with the link, without stopping them. OK records that they were told. */
+/** The notice changed since they agreed: one short line in a bar at the foot of the page, without stopping them. OK records that they were told. */
 function Changed({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const ok = async () => {
     setBusy(true);
     const res = await fetch("/api/privacy/consent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ noticeVersion: PRIVACY_NOTICE_VERSION, seen: true }) }).catch(() => null);
     setBusy(false);
-    // Not saved: the card stays, and says it again next time.
+    // Not saved: the bar stays, and says it again next time.
     if (res?.ok) onDone();
   };
   return (
-    <section aria-label="Privacy page updated" className="fixed inset-x-4 bottom-[calc(var(--wj-mobile-nav-h)+4.5rem)] z-40 rounded-[16px] border border-line bg-surface p-4 shadow-lg md:inset-x-auto md:bottom-6 md:left-1/2 md:w-[28rem] md:-translate-x-1/2">
+    <section aria-label="Privacy page updated" className="wj-notice-bar fixed inset-x-0 z-[39] flex items-center gap-4 border-t border-line bg-surface px-4 md:px-6">
       <p className="text-[14px] text-ink">
-        We&apos;ve updated our privacy page.{" "}
+        We&apos;ve updated our{" "}
         <Link href="/privacy" target="_blank" className="font-medium text-brand-700 underline">
-          Read it here
+          privacy page
         </Link>
         .
       </p>
-      <Button size="sm" className="mt-3" loading={busy} onClick={ok}>
+      <Button size="sm" loading={busy} onClick={ok}>
         OK
       </Button>
     </section>
@@ -90,7 +90,7 @@ function reloadForVersion(version: string): boolean {
 /**
  * Asks a member once, when they first sign in, to agree to the privacy notice and say their age (18 or older, or 16–17
  * with a parent or guardian's agreement). When the notice changes later they aren't asked again (owner, 2026-12-26:
- * "reduce the number of acceptance prompts"): a small card says so until they close it. The server decides: until the acceptance is in
+ * "reduce the number of acceptance prompts"): a small bar says so until they close it. The server decides: until the acceptance is in
  * `consent_records`, every member route refuses (`requireSession`), so there is no way past this but accepting.
  * Someone who won't can still download or delete their data, or sign out. A suspended account sees why instead
  * (`Suspended`), with the same ways out.

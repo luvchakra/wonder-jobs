@@ -167,7 +167,7 @@ export function Sidebar() {
   const onPortfolio = isActivePath(pathname, PORTFOLIO_TAB);
   const nav = all.filter((i) => i !== network && i !== skillUp);
   return (
-    <aside className={cn("hidden md:flex h-dvh sticky top-0 shrink-0 flex-col border-r border-line bg-surface", collapsed ? "w-[72px] px-3" : "w-[232px] overflow-y-auto px-4 [scrollbar-width:thin]")} aria-label="Sidebar">
+    <aside data-sidebar={collapsed ? "narrow" : "wide"} className={cn("hidden md:flex h-dvh sticky top-0 shrink-0 flex-col border-r border-line bg-surface", collapsed ? "w-[72px] px-3" : "w-[232px] overflow-y-auto px-4 [scrollbar-width:thin]")} aria-label="Sidebar">
       <div className={cn("flex shrink-0 items-center", collapsed ? "h-16 justify-center" : "h-[clamp(52px,8dvh,64px)] justify-between gap-2 pr-1")}>
         <WonderLogo href="/app" size={collapsed ? 24 : 22} compact={collapsed} />
         {/* From 1024px the bell sits beside the logo (owner, 2026-11-06); tablets keep it in the top bar. */}
