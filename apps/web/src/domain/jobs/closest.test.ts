@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyJobFilters } from "./filterExplain";
-import { closestJobs, closestReasons } from "./closest";
+import { closestJobs } from "./closest";
 import { DEFAULT_FILTERS } from "@/store/jobs";
 import type { CanonicalJob, JobFilters, JobMatch } from "./types";
 
@@ -22,7 +22,7 @@ describe("the closest jobs when Refine would hide every one", () => {
   it("lists them all with why: below the minimum fit, too old, elsewhere", () => {
     const r = near([job("a"), job("b"), job("old", { postedAt: new Date(NOW - 30 * DAY).toISOString() }), job("far", { location: "Austin, United States" })], { minFit: "strong", locations: ["Mumbai"] });
     expect(r.found?.visibleIds).toEqual(["a", "b", "old", "far"]);
-    expect(closestReasons(r.found!.visibleIds, r.hidden)).toBe("3 below your minimum fit, 1 posted more than 2 weeks ago");
+    expect(r.found!.visibleIds.map((id) => r.hidden.hiddenReason[id])).toEqual(["min_fit", "min_fit", "too_old", "min_fit"]);
   });
   it("stays out of the way when some jobs do meet Refine", () => {
     expect(near([job("a"), job("b", { location: "Austin" })], { locations: ["Mumbai"] }).found).toBeNull();
@@ -37,7 +37,7 @@ describe("the closest jobs when Refine would hide every one", () => {
     expect(near(jobs, { query }).found).toBeNull();
     const r = near(jobs, { query }, { asked: query });
     expect(r.found?.visibleIds).toEqual(["c", "b"]);
-    expect(closestReasons(r.found!.visibleIds, r.hidden)).toBe("2 with only part of your search");
+    expect(r.found!.visibleIds.map((id) => r.hidden.hiddenReason[id])).toEqual(["search_text", "search_text"]);
     expect(near([job("a")], { query }, { asked: query }).found).toBeNull();
   });
   it("takes what the sources were asked, when places were typed among the words", () => {

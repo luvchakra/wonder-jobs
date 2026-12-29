@@ -19,7 +19,7 @@ import { useModuleNav } from "@/wonderworks/chrome/useModuleNav";
 import { CardRail, ChipRow, Section, SectionHeader, Sections } from "@/wonderworks/ui2/parts";
 import { SkeletonCard, SkeletonRegion } from "@/wonderworks/ui2/Skeleton";
 import { useVisitor } from "./visitor";
-import { closestLine, closestToRefine, type Closest } from "./closest";
+import { CLOSEST_LINE, closestToRefine, type Closest } from "./closest";
 import { ChoiceChips, ClosestNote, DictationNotes, FIND_AREA, FIND_FORM, FIND_PILL_WIDE, FIND_REFINE, FIND_ROW, FIND_SUBMIT, FIND_TOP_BOX, PillButton, closeKeyboard, RefineCheck, RefinePanel, RefinePlaces, RefineSelect, RefineToggle, ResultsGrid, ResultsLine, SearchBox, SearchSubmit, SearchingBanner, ShowMore, SortSelect, historyFor, refineSectionClass } from "./parts";
 
 /**
@@ -238,19 +238,18 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
 
   // "WonderWorks only" (owner, 2026-11-03): only what was posted here, in every module where Find mixes in outside sources.
   // When Refine would hide every result, the closest ones are listed instead, under a line that says so (./closest.ts).
-  const { kept, hidden, missed } = useMemo(() => {
+  const { kept, hidden, nearOnly } = useMemo(() => {
     const keep = (list: L[], v: FacetValues) => {
       const r = refine(list, v, sort).kept;
       return v[OWN_KEY] === "1" ? r.filter(isOwn) : r;
     };
     const all = run?.results ?? [];
     const met = keep(all, values);
-    if (met.length || !all.length) return { kept: met, hidden: all.length - met.length, missed: null };
+    if (met.length || !all.length) return { kept: met, hidden: all.length - met.length, nearOnly: false };
     const near = closestToRefine(all, values, keep);
-    return { kept: near.list, hidden: all.length - near.list.length, missed: near.missed };
+    return { kept: near, hidden: all.length - near.length, nearOnly: true };
   }, [refine, run, values, sort, isOwn]);
-  const closest = !!run && kept.length > 0 && (!!missed || !!run.closest);
-  const labelOf = (key: string) => (key === OWN_KEY ? "WonderWorks only" : (facets.find((f) => f.key === key)?.label ?? key));
+  const closest = !!run && kept.length > 0 && (nearOnly || !!run.closest);
   const visible = kept.slice(0, limit);
   const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
   const titles = useMemo(() => (aiReads === "search" ? kept.map((l) => (l as { title?: string }).title ?? "") : NONE), [kept, aiReads]);
@@ -441,9 +440,9 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
           <h2 className="wj-sr-only">Results</h2>
           {closest && (
             <ClosestNote
-              {...closestLine({ noun: noun.many, query: run.searched.query, places: run.searched.places, closest: run.closest, missed: missed?.map((m) => ({ label: labelOf(m.key), count: m.count })) })}
+              text={CLOSEST_LINE}
               action={
-                missed || run.closest !== "words"
+                nearOnly || run.closest !== "words"
                   ? {
                       label: "Change Refine",
                       onClick: () => {
