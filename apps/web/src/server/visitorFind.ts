@@ -7,7 +7,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, after } from "next/server";
 import type { z } from "zod";
-import { VISITOR_HEADER, VISITOR_SEARCH_DAYS, findOpenToVisitors, indiaDay, reachFor, trackedSearch, type VisitorReach } from "@/domain/growth/visitorFind";
+import { VISITOR_COUNTED, VISITOR_HEADER, VISITOR_OURS, VISITOR_SEARCH_DAYS, findOpenToVisitors, indiaDay, reachFor, trackedSearch, type VisitorReach } from "@/domain/growth/visitorFind";
 import { clientAddress } from "./activityWatch";
 import { table } from "./db/table";
 import { routeFailed } from "./platform/crash";
@@ -23,7 +23,8 @@ export interface VisitorSearch<T> {
   run: (body: T & { visitor: VisitorReach }) => Promise<{ results: unknown[] }>;
 }
 
-export const asksAsVisitor = (req: Request) => req.headers.get(VISITOR_HEADER) === "1";
+const said = (req: Request) => req.headers.get(VISITOR_HEADER);
+export const asksAsVisitor = (req: Request) => said(req) === VISITOR_COUNTED || said(req) === VISITOR_OURS;
 
 const NO_STORE = { "cache-control": "no-store" };
 const refuse = (status: number, error: string, extra: Record<string, string> = {}) => NextResponse.json({ error }, { status, headers: { ...NO_STORE, ...extra } });
@@ -44,20 +45,23 @@ async function searchesToday(now = new Date()): Promise<number> {
   return total;
 }
 
+/** One of our own searches (the browser says so): a bare daily total no report shows, so it still uses up the day's limit. */
+const OURS = { module: "ours", words: "", places: "" };
+
 /** Counts one search. A failure is recorded and swallowed: the visitor has their answer. */
-export async function countVisitorSearch(module: string, query: string, places: readonly string[], found: boolean, now = new Date()): Promise<void> {
+export async function countVisitorSearch(module: string, query: string, places: readonly string[], found: boolean, now = new Date(), ours = false): Promise<void> {
   const day = indiaDay(now);
-  const t = trackedSearch(module, query, places);
+  const t = ours ? OURS : trackedSearch(module, query, places);
   try {
     const sb = getSupabaseAdmin();
     if (sb) {
-      const { data, error } = await sb.rpc("count_visitor_search", { p_day: day, p_module: t.module, p_words: t.words, p_places: t.places, p_found: found });
+      const { data, error } = await sb.rpc("count_visitor_search", { p_day: day, p_module: t.module, p_words: t.words, p_places: t.places, p_found: found || ours });
       if (error) throw new Error(error.message);
       today = { day, total: Number(data), readAt: now.getTime() };
       return;
     }
     const had = await rows().one({ day, ...t });
-    await rows().upsert({ day, ...t, searches: (had?.searches ?? 0) + 1, found_nothing: (had?.found_nothing ?? 0) + (found ? 0 : 1) }, ["day", "module", "words", "places"]);
+    await rows().upsert({ day, ...t, searches: (had?.searches ?? 0) + 1, found_nothing: (had?.found_nothing ?? 0) + (found || ours ? 0 : 1) }, ["day", "module", "words", "places"]);
     today = null;
   } catch (e) {
     routeFailed("visitor search not counted", e);
@@ -78,7 +82,7 @@ export async function visitorSearch<T>(req: Request, schema: z.ZodType<T>, searc
   const body = parsed.data as T & { query?: string; places?: string[]; refresh?: boolean };
   const query = body.query ?? "";
   const places = body.places ?? [];
-  const count = (found: boolean) => countVisitorSearch(search.module, query, places, found);
+  const count = (found: boolean) => countVisitorSearch(search.module, query, places, found, new Date(), said(req) === VISITOR_OURS);
   const later = (work: () => Promise<void>) => {
     try {
       after(work);
@@ -113,7 +117,8 @@ export async function visitorSearch<T>(req: Request, schema: z.ZodType<T>, searc
 export async function visitorReport(days = 30, now = new Date()) {
   const since = Array.from({ length: days }, (_, i) => indiaDay(new Date(now.getTime() - i * 86_400_000)));
   // The totals come from the database's own sums (at most a row per module a day); the words from the most searched rows.
-  const [list, summed] = await Promise.all([rows().findIn("day", since, {}, { order: "searches", desc: true, limit: 1_000 }), getSupabaseAdmin() ? table<Totals>("visitor_search_days").findIn("day", since) : null]);
+  const [read, summed] = await Promise.all([rows().findIn("day", since, {}, { order: "searches", desc: true, limit: 1_000 }), getSupabaseAdmin() ? table<Totals>("visitor_search_days").findIn("day", since) : null]);
+  const list = read.filter((r) => r.module !== OURS.module);
   const totals: Totals[] = summed ?? list;
   const add = <R extends Totals>(from: R[], key: (r: R) => string) => {
     const m = new Map<string, { searches: number; nothing: number }>();
