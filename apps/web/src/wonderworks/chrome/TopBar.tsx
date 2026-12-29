@@ -36,6 +36,7 @@ import { usePathname } from "next/navigation";
 import { useSecondLayout } from "@/lib/ui";
 import { isActivePath } from "./nav";
 import { useModuleNav } from "./useModuleNav";
+import { useCloseMenu } from "./useCloseMenu";
 
 function useOutside(ref: React.RefObject<HTMLElement | null>, onOut: () => void) {
   useEffect(() => {
@@ -77,6 +78,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   const { available: canInstall, promptInstall } = useInstallPrompt();
   const profileRef = useRef<HTMLDivElement>(null);
   useOutside(profileRef, () => setProfileOpen(false));
+  useCloseMenu(profileOpen, () => setProfileOpen(false));
 
   // The second UI's header (domain/platform/ui.ts): the place's name as the title, the module as its context line.
   const second = useSecondLayout();
