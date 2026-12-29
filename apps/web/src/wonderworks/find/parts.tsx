@@ -457,7 +457,7 @@ export function ShowMore({ left, shown, onClick }: { left: number; shown: number
 /** A search in progress: a tinted banner with what's happening, and a progress sweep. */
 export function SearchingBanner({ aside, children }: { aside: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div role="status" aria-live="polite" className="mb-4 overflow-hidden rounded-2xl border border-brand-300 bg-brand-50">
+    <div role="status" aria-live="polite" aria-label="Search in progress" className="mb-4 overflow-hidden rounded-2xl border border-brand-300 bg-brand-50">
       <div className="flex items-start gap-3 px-4 py-3">
         <div className="flex shrink-0 flex-col items-center gap-1.5">{aside}</div>
         {children}

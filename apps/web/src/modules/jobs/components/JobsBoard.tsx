@@ -151,8 +151,8 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
     if (savedOnly) return null;
     // The words alone, or with the places typed among them ("barista in Pune" searches "barista").
     const was = (wordsQuery(searchedFor) ?? "").trim().toLowerCase();
-    const wordsSearched = !!was && [query, deriveSearchIntent(query).query].some((q) => q.trim().toLowerCase() === was);
-    return closestJobs({ hidden: filterResult, order: listed, jobs, matches, rejected, saved: kept, filters: effective, now: hour, inPipeline, wordsSearched });
+    const asked = was && [query, deriveSearchIntent(query).query].some((q) => q.trim().toLowerCase() === was) ? was : null;
+    return closestJobs({ hidden: filterResult, order: listed, jobs, matches, rejected, saved: kept, filters: effective, now: hour, inPipeline, asked });
   }, [savedOnly, searchedFor, query, filterResult, listed, jobs, matches, rejected, kept, effective, hour, inPipeline]);
   const shownResult = near ?? filterResult;
   const results = useMemo(() => {
@@ -347,7 +347,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
                   brief={briefs.get(jobBriefKey(jobs[id]))}
                   saved={!!saved[id]}
                   onToggleSave={toggleSave}
-                  status={closed[id] ? "posting closed" : appByJob.get(id) ? cardStatus(appByJob.get(id)!).label : removedFromPipeline[id] ? "Removed from Pipeline" : near && filterResult.hiddenReason[id] ? hiddenTag(filterResult.hiddenReason[id], mode) : undefined}
+                  status={closed[id] ? "posting closed" : appByJob.get(id) ? cardStatus(appByJob.get(id)!).label : removedFromPipeline[id] ? "Removed from Pipeline" : near && filterResult.hiddenReason[id] ? (filterResult.hiddenReason[id] === "search_text" ? "Part of your search" : hiddenTag(filterResult.hiddenReason[id], mode)) : undefined}
                   statusTone={!closed[id] && appByJob.get(id) ? cardStatus(appByJob.get(id)!).tone : near ? "neutral" : undefined}
                   compareSelected={compare.includes(id)}
                   onToggleCompare={compareMode ? toggleCompare : undefined}

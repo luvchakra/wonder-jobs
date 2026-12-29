@@ -27,7 +27,7 @@ const coreOf = (text: string) => strong(queryTerms(corePhrase(text)));
  * itself: its synonyms ("developer") would bring in website and business development. Else every one of
  * two or more words in its description. 0 is unrelated.
  */
-export function partOf(o: Listing, text: string): number {
+export function partOf(o: { title: string; description: string; skills: string[]; enrichment: { tags: string[] } }, text: string): number {
   const core = coreOf(text);
   const head = `${o.title} ${o.enrichment.tags.join(" ")} ${o.skills.join(" ")}`;
   const score = core.reduce((n, t) => n + (TITLE_WORDS.has(t) ? (hasTerm(o.title, t) ? 20 : 0) : hasTermOrSynonym(o.title, t) ? 20 : hasTermOrSynonym(head, t) ? 10 : 0), 0);

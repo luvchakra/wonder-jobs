@@ -94,8 +94,14 @@ test.describe("FIND", () => {
     await page.waitForTimeout(600); // longer than the old live-filter debounce
     await expect(prompt).toBeVisible();
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(page.locator("#main").getByRole("status").first()).toContainText(/for “senior product/i);
-    await expect(page.locator("#main").getByRole("status")).toHaveCount(0, { timeout: 45_000 });
+    const progress = page.locator("#main").getByRole("status", { name: "Search in progress" });
+    await expect(progress).toContainText(/for “senior product/i);
+    await expect(progress).toHaveCount(0, { timeout: 45_000 });
+    // None has every word typed ("fintech" too): the closest are listed, said to be so, and each has some of the words.
+    await expect(page.locator("#main").getByRole("status")).toContainText(/They may not be an ideal fit: \d+ with only part of your search/);
+    const first = page.getByRole("list", { name: "Job results" }).locator(":scope > li").first();
+    await expect(first).toContainText(/senior product/i);
+    await expect(first).toContainText("Part of your search");
     await openRefine(page);
     await expect(page.locator("#main")).toContainText(/Searched \d+ sources? for “senior product[^”]*” in Mumbai/i);
   });
