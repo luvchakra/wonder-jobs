@@ -341,11 +341,13 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
           <div className="min-w-0 lg:col-start-1">
             {strip}
             {lessonHead}
-            <div className="mt-5 empty:hidden">{buy}</div>
-            {tabs}
-            {header}
-            {progressBar}
-            {adminNote}
+            <div className="mt-5">
+              {buy}
+              {tabs}
+              {header}
+              {progressBar}
+              {adminNote}
+            </div>
           </div>
           <div className={cn("mt-2 min-w-0 lg:sticky lg:top-5 lg:col-start-2", wide ? "lg:row-span-2 lg:row-start-2 lg:mt-3" : "lg:row-span-3 lg:row-start-1 lg:mt-0")}>{content}</div>
           <div className="mt-6 flex min-w-0 flex-col gap-6 lg:col-start-1">{extras}</div>
