@@ -14,6 +14,7 @@ import { onRemoteChange } from "./remoteStorage";
 import { setScheduleOwner } from "@/services/scheduler";
 import { getWorkflowService } from "@/services/workflow/service";
 import { getClientMode } from "@/lib/mode";
+import { setNotCounted } from "@/lib/notCounted";
 import { getSupabaseBrowser } from "@/lib/auth/browser";
 import { leaveIfSignedOut } from "@/lib/auth/signedOut";
 import { WonderWorksAIProvider } from "@/services/ai/service";
@@ -71,9 +72,10 @@ function finishBoot() {
       void bootstrapIdentity();
       void fetch("/api/jobs/sources", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d: { available?: Record<string, boolean>; scheduledRuns?: "server" | "browser"; jobsLake?: { search: boolean; streaming: boolean } } | null) => {
+        .then((d: { available?: Record<string, boolean>; scheduledRuns?: "server" | "browser"; jobsLake?: { search: boolean; streaming: boolean }; notCounted?: boolean } | null) => {
           if (d?.available) useJobsStore.getState().setSourceAvailability(d.available);
           if (d?.jobsLake) setJobsLakeCapability(d.jobsLake);
+          if (d?.notCounted) setNotCounted(true);
           if (d?.scheduledRuns) setScheduleOwner(d.scheduledRuns);
         })
         .catch(() => {});

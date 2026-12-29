@@ -10,6 +10,11 @@ export const findOpenToVisitors = (now: Date | number = Date.now()): boolean => 
 
 /** The header Find sends from the public pages, so an expired sign-in inside the app is never quietly served as a visitor. */
 export const VISITOR_HEADER = "x-wj-visitor";
+/** The header's value: counted, or one of our own searches, which no number may include (owner, 2026-12-28). */
+export const VISITOR_COUNTED = "1";
+export const VISITOR_OURS = "ours";
+/** /find?count=off marks the browser it is opened in as ours; ?count=on takes the mark away. */
+export const COUNT_PARAM = "count";
 export const VISITOR_HOME = "/find";
 export const isVisitorPath = (path: string): boolean => path === VISITOR_HOME || path.startsWith(`${VISITOR_HOME}/`);
 /** A module's public Find: Jobs is /find itself. */

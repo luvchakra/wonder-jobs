@@ -75,6 +75,23 @@ describe("a module's search without an account", () => {
   });
 });
 
+it("leaves our own searches out of every number, keeps nothing of them but a total, and still holds the day's limit", async () => {
+  const all = () => rows().find({ module: "ours" });
+  for (const r of await all()) await rows().remove({ day: r.day, module: "ours" });
+  const res = await ask({ query: "nothing", places: ["Pune"] }, { "x-wj-visitor": "ours" });
+  expect(res.status).toBe(200);
+  await settled();
+  expect(await kept()).toEqual([]);
+  expect(await all()).toEqual([{ day: indiaDay(), module: "ours", words: "", places: "", searches: 1, found_nothing: 0 }]);
+  const r = await visitorReport();
+  expect(r.modules.some((m) => m.key === "ours")).toBe(false);
+  expect(r.words.some((w) => w.module === "ours")).toBe(false);
+  resetVisitorFind();
+  await rows().update({ day: indiaDay(), module: "ours" }, { searches: VISITOR_TOTAL_PER_DAY });
+  expect((await ask({ query: "one more", places: [] })).status).toBe(429);
+  await rows().remove({ day: indiaDay(), module: "ours" });
+});
+
 it("reports totals by module and the words searched most", async () => {
   await countVisitorSearch("events", "chess", [], true);
   await countVisitorSearch("events", "chess", [], false);
