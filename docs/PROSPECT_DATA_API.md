@@ -68,9 +68,9 @@
 
 ## How to use this spec
 
-This is the implementation contract for two repos. Part A is built in `luvchakra/wonder-jobs` (WonderWorks) by its shared-layer session. Part B is built in `luvchakra/wonder-ark` (WonderArk). Save this file in both repos before starting:
+This is the implementation contract for two repos. Part A is built in `luvchakra/wonder-works` (WonderWorks) by its shared-layer session. Part B is built in `luvchakra/wonder-ark` (WonderArk). Save this file in both repos before starting:
 
-- `wonder-jobs`: `docs/PROSPECT_DATA_API.md`
+- `wonder-works`: `docs/PROSPECT_DATA_API.md`
 - `wonder-ark`: `docs/plan/17-DISCOVERY-DATA-AND-CONSUMER.md`
 
 Each repo's own `CLAUDE.md` wins over this file wherever they disagree. A session builds only the work package it is given, reads the real code before changing it, and reports anything in this spec that does not match the repo.
@@ -90,7 +90,7 @@ The earlier plan had each WonderArk business bring its own provider keys. That i
 WonderArk asks; WonderWorks finds. WonderArk sends a search, an enrichment request or a contact request to the WorksLake gateway and stores only what comes back, inside the requesting workspace.
 
 ```text
-WonderArk (wonder-ark)                     WonderWorks (wonder-jobs)
+WonderArk (wonder-ark)                     WonderWorks (wonder-works)
 Discovery module                           WorksLake gateway, /v1
 
  Find page ------> gateway client --HTTPS--> POST /v1/prospects/search
@@ -274,7 +274,7 @@ What this key can use right now. WonderArk builds its source picker from this an
 
 Removal requests. Request: `{ "emails": ["a.b@acme.example"], "domains": [] }`. WonderWorks keeps a hashed suppression list and drops matching people from every later `contacts` response for every tenant. Returns `{ "accepted": 1 }`.
 
-## Part A: WonderWorks (repo `wonder-jobs`)
+## Part A: WonderWorks (repo `wonder-works`)
 
 Part A turns the gateway into the prospect data service described in the contract. It is shared-layer work: the gateway (`apps/data-gateway`, `apps/web/src/server/gateway`), WorksLake core and the admin belong to the shared-layer session.
 
@@ -569,7 +569,7 @@ Four pull requests in each repo, run as two parallel tracks. WonderArk builds ag
 
 This is more work than the first plan: all provider work moved into WonderWorks and consumer discovery was added. Expect it to fill every evening through Saturday. The cut order at the end says what to drop first.
 
-| When | WonderWorks (`wonder-jobs`, shared-layer session) | WonderArk (`wonder-ark`) | Checkpoint |
+| When | WonderWorks (`wonder-works`, shared-layer session) | WonderArk (`wonder-ark`) | Checkpoint |
 | --- | --- | --- | --- |
 | Wed night | PR 1: A1 and A2 | PR 1: B1, B2 and B3, tested on fixtures | Gateway serves `businesses` to a `wonderark` key |
 | Thu | PR 2: A3 and A4 | Owner sets the gateway URL and key in WonderArk. PR 2: B4 | First real search, approval and enrichment end to end |
