@@ -1,6 +1,6 @@
 /** Jobs' Find for someone without an account: one WorksLake search, as short cards. Nothing about fit: there's no profile to compare with. */
 import type { VisitorReach } from "@/domain/growth/visitorFind";
-import { toCanonicalJob } from "@/domain/jobslake/wonderjobs";
+import { toCanonicalJob } from "@/domain/jobslake/wonderworks";
 import type { VisitorJob } from "@/modules/jobs/visitor";
 import { publicStatus, search, visiting } from "@/server/jobslake/core";
 
