@@ -10,10 +10,10 @@ import { VISITOR_SEARCH_DAYS } from "@/domain/growth/visitorFind";
  * "reduce the number of acceptance prompts"): a new version is told to them in a small card (`PRIVACY_NOTICE_CHANGE`)
  * that doesn't stop them.
  */
-export const PRIVACY_NOTICE_VERSION = "2026-12-29";
+export const PRIVACY_NOTICE_VERSION = "2026-12-29.2";
 
 /** What the version above changed, in one line, for members who agreed to an earlier one. Rewrite it with every bump. */
-export const PRIVACY_NOTICE_CHANGE = "Our team can now see a private list of members: name, email, company, account details and counts of what you use, never what you write. When someone creates an account, we now save what kind of place they came from, such as a search engine or one of our links; nothing is saved for accounts that already exist. Also this month: everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
+export const PRIVACY_NOTICE_CHANGE = "What you send in Feedback / complaints is now shared, without your name or email, with WonderApps, which runs WonderWorks. Our team can now see a private list of members: name, email, company, account details and counts of what you use, never what you write. When someone creates an account, we now save what kind of place they came from, such as a search engine or one of our links; nothing is saved for accounts that already exist. Also this month: everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
 
 /**
  * The oldest version whose acceptance still counts. Raise it, to the new version, only when a change needs everyone's
@@ -77,6 +77,7 @@ export const SUB_PROCESSORS: { name: string; purpose: string; data: string }[] =
   { name: "Payment provider (India)", purpose: "Payments in India (when you subscribe)", data: "Payment details you enter on the provider's page; your account id as a reference" },
   { name: "Payment provider (international)", purpose: "International payments (when you subscribe)", data: "Payment details you enter on the provider's page; your email and account id as a reference" },
   { name: "Email provider", purpose: "Our email (wonderapps.biz): forwarding contact-form messages and feedback to our team", data: "Name, email and message you send us" },
+  { name: "WonderApps, which runs WonderWorks", purpose: "Dealing with what you send in Feedback / complaints, sometimes with the help of an AI tool", data: "Your message, its kind and when you sent it, without your name or email address. Stored in India and removed after 12 months, or sooner if you delete your account" },
   { name: "Your browser's push service (Google, Apple, Mozilla)", purpose: "Delivering notifications you turned on", data: "An encrypted notification; no profile data" },
   { name: "Job sources (Greenhouse, Lever, Ashby, Adzuna and others)", purpose: "Finding postings", data: "Search terms only — never your identity" },
 ];

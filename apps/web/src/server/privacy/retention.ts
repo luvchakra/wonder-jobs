@@ -16,5 +16,8 @@ export async function purgeExpired(now = new Date()): Promise<{ contactMessages:
   const cutoff = new Date(now.getTime() - CONTACT_MESSAGE_RETENTION_DAYS * 86_400_000).toISOString();
   const { data, error } = await sb.from("contact_messages").delete().lt("created_at", cutoff).select("id");
   if (error) throw new Error(error.message);
+  // The portal drops a ticket's words itself after 12 months, so only our own note of it is left to go.
+  const tickets = await sb.from("customer_tickets").delete().lt("created_at", cutoff).neq("state", "forget");
+  if (tickets.error) throw new Error(tickets.error.message);
   return { contactMessages: data?.length ?? 0 };
 }
