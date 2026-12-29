@@ -6,7 +6,8 @@
  * its pay (kept per year by WorksLake, shown a month) and the subject, grades, board and qualifications its own title
  * and text name (domain.ts::termsFromPosting).
  */
-import { search } from "@/server/jobslake/core";
+import { search, visiting } from "@/server/jobslake/core";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { isTeachingTitle, TEACHING, termsFromPosting, type TeachingListing } from "@/modules/teaching/domain";
 import { openTeachingPosts } from "./listings";
@@ -56,11 +57,11 @@ export function wonderworksTeaching({ posting, org }: Awaited<ReturnType<typeof 
 }
 
 /** Search teaching openings for these words and places. The words are the teacher's own; there is no default. */
-export async function searchTeaching(input: { query: string; places: string[]; refresh?: boolean }): Promise<TeachingSearchResult> {
+export async function searchTeaching(input: { query: string; places: string[]; refresh?: boolean; visitor?: VisitorReach }): Promise<TeachingSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: TEACHING, cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: TEACHING, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", ...visiting(input) }),
     openTeachingPosts(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));

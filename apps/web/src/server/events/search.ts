@@ -2,7 +2,8 @@
  * Events Find: one search of WorksLake's Events dataset (module = 'events'), turned into events with their terms and the
  * seats left, and the per-source provenance the person sees ("searched X across Y").
  */
-import { search } from "@/server/jobslake/core";
+import { search, visiting } from "@/server/jobslake/core";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
 import { EVENTS, seatsLeft, type EventListing } from "@/modules/events/domain";
 import { openEventPosts, seatCounts } from "./listings";
 import { dedupeOutside, isOutsideEvent, toOutsideEvent } from "./outside";
@@ -32,11 +33,11 @@ export function wonderworksEvent({ posting, org }: Awaited<ReturnType<typeof ope
 }
 
 /** Search events for these words and places. They are the person's own; there is no default. */
-export async function searchEvents(input: { query: string; places: string[]; refresh?: boolean }): Promise<EventsSearchResult> {
+export async function searchEvents(input: { query: string; places: string[]; refresh?: boolean; visitor?: VisitorReach }): Promise<EventsSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: EVENTS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: EVENTS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", ...visiting(input) }),
     openEventPosts(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));
