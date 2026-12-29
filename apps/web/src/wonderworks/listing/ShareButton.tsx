@@ -5,7 +5,6 @@ import { Link2, Loader2, Mail, MessageSquarePlus, Share2, Users } from "lucide-r
 import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { toast } from "@/components/feedback/Toast";
-import { sharedLink } from "@/domain/growth/source";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { getClientMode } from "@/lib/mode";
@@ -368,7 +367,7 @@ export function ListingShare({ module, className, noun, title, facts, lines, det
       post={post}
       onShared={(via) => track("listing_shared", { module, via })}
       build={(origin, summary) => {
-        const url = sharedLink(absoluteUrl(origin, input.url), noun);
+        const url = absoluteUrl(origin, input.url);
         // Listings with a public page (`/s/<module>/<id>`) have a share image and a summary; people's profiles don't.
         const page = input.url.startsWith("/s/") ? input.url : undefined;
         return { url, title: input.title, message: listingShareMessage(input, url, { summary, image: !!page }), ...(page ? { image: storyPath(page), page } : {}) };

@@ -68,6 +68,9 @@ export const learnHref = (c: Pick<Course, "slug">) => `${courseHref(c)}?learn=1`
 /** Opens a course already playing where it was left; `path`: as part of the learning path, which goes on to its next course. */
 export const playHref = (c: Pick<Course, "slug">, path = false) => `${courseHref(c)}?play=1${path ? "&path=1" : ""}`;
 
+/** Opens a course on this lesson, already playing, wherever they left the course. */
+export const lessonHref = (c: Pick<Course, "slug">, lesson: string) => `${courseHref(c)}?play=1&lesson=${lesson}`;
+
 /** One course, as a row that opens it, with how far this member has got. */
 export function CourseLink({ course }: { course: Course }) {
   const p = courseProgress(course, useWatched());

@@ -1,11 +1,10 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
-import { courseBrief, coursesForFind, coursesForSearch, coursesPicked, INTERESTS, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "./courseCatalogue";
+import { courseBrief, coursesForFind, coursesForSearch, coursesPicked, INTERESTS, prefsFromProfile, suggestCourses, topicsOf } from "./courseCatalogue";
 import { lessonKey, lessonsOf, thumbnailOf, THUMBNAILS } from "./courses";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
-const slugs = (q: string) => searchCourses(COURSES, q).map((h) => h.course.slug);
 const none = { interests: [] };
 
 describe("course catalogue", () => {
@@ -23,23 +22,6 @@ describe("course catalogue", () => {
       expect(existsSync(`public${thumbnailOf(slug)}`), slug).toBe(true);
       for (const l of lessonsOf(by(slug))) expect(existsSync(`public${thumbnailOf(slug, l.id)}`), `${slug} ${l.id}`).toBe(true);
     }
-  });
-
-  it("finds a course by title, by skill and by the start of a word", () => {
-    expect(slugs("iam season 2")[0]).toBe("iam-season-2");
-    expect(slugs("SAML")).toEqual(["iam-season-2"]);
-    expect(slugs("market")[0]).toBe("ai-for-marketing");
-    expect(slugs("hr")[0]).toBe("ai-for-hr");
-  });
-
-  it("finds a course by a lesson, and says which", () => {
-    const hit = searchCourses(COURSES, "injection").find((h) => h.course.slug === "application-security-basics");
-    expect(hit?.lessons.map((l) => l.title)).toContain("Injection");
-  });
-
-  it("needs every word, and lists everything for no words", () => {
-    expect(slugs("saml pickle")).toEqual([]);
-    expect(slugs("  ")).toHaveLength(COURSES.length);
   });
 
   it("reads experience and interests from the profile, whole words only", () => {

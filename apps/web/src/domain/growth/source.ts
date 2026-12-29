@@ -45,8 +45,17 @@ const KINDS = /^\/(j|c|p|careers|certificate)\/./;
 /** Find without an account, for one module. */
 const MODULE_FIND = /^\/find\/[a-z]{2,20}$/;
 const MODULE_LISTING = /^\/s\/([a-z]{2,20})\/./;
-/** A course or video a member shared. Its link carries no tags (owner, 2026-12-29: "just keep the bare minimum"), and only sharing hands it out. */
-const SHARED_LEARNING = /^\/s\/skillup\/[^/]+?(--\d+-\d+)?\/?$/;
+/**
+ * What a member shared, from its public page's address alone: a video, course, job or listing's link carries no tags
+ * (owner, 2026-12-29: "just keep the bare minimum"), and only sharing hands it out. The same words the tags held.
+ */
+const SHARED_KIND: Record<string, string> = { internships: "internship", teaching: "teaching-job", events: "event", services: "service", therapists: "practitioner", marketplace: "listing", scholarships: "scholarship" };
+function sharedKind(path: string): string {
+  if (/^\/j\/[^/]+\/?$/.test(path)) return "job";
+  const [, module, id] = /^\/s\/([a-z]{2,20})\/([^/]+)\/?$/.exec(path) ?? [];
+  if (module === "skillup") return /--\d+-\d+$/.test(id) ? "video" : "course";
+  return SHARED_KIND[module] ?? "";
+}
 const COURSE = /^\/courses\/([a-z0-9-]{1,80})$/;
 
 /** The first page opened, from the list of public pages; "other" for anything else. A course page keeps its name. */
@@ -92,8 +101,9 @@ export function sourceOf(address: string, referrer: string): MemberSource {
   else if (from && from !== url.hostname && !PASSED_THROUGH.test(from)) source = SITES.find(([re]) => re.test(from))?.[1] ?? "other";
   // Our own site's links carry no tags: there it is our advert or app list, on another of our apps just that app.
   if (!named && source === "wonderapps") return { source, medium: /^(www\.)?wonderapps\.biz$/.test(from) ? "ad" : "", campaign: "", landing: landingOf(url.pathname) };
-  const learning = !named && SHARED_LEARNING.exec(url.pathname);
-  if (learning) return { source: "share", medium: "member", campaign: learning[1] ? "video" : "course", landing: landingOf(url.pathname) };
+  // Opened from another page of ours, it wasn't a shared link.
+  const shared = !named && from !== url.hostname && sharedKind(url.pathname);
+  if (shared) return { source: "share", medium: "member", campaign: shared, landing: landingOf(url.pathname) };
   // Instagram's own tags on a profile link; ours would say profile and bio.
   const bio = tags.get("utm_content") === "link_in_bio";
   return { source, medium: bio ? "profile" : tag(tags.get("utm_medium")), campaign: bio ? "bio" : tag(tags.get("utm_campaign")), landing: landingOf(url.pathname) };
@@ -111,7 +121,7 @@ export function readSource(raw: unknown, isCourse: (slug: string) => boolean): M
   return { source, medium: tag(r.medium), campaign: tag(r.campaign), landing };
 }
 
-/** A link a member shares from inside the app: `what` is the kind of thing ("job", "teaching job"), never which one or whose. */
+/** A link a member shares whose address doesn't say so by itself (a portfolio, a community, a team's invitation; never a job, listing or course): `what` is the kind of thing ("job", "teaching job"), never which one or whose. */
 export function sharedLink(url: string, what: string): string {
   const campaign = what.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
   const [head, hash] = url.split("#", 2);
