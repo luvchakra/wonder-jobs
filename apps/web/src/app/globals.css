@@ -1091,6 +1091,57 @@ html[data-splash] body {
   font-size: 1.25rem;
   line-height: 1.6;
 }
+/* The category's icon left of the name (ModuleMenu.tsx::ModuleMark), and on Find the arrow after it, take their room from
+   the name: where they leave too little, the name is set just small enough to show whole (--wj-title-em is its width in
+   em, TopBar.tsx::emWidth). Smaller phones get a smaller icon and arrow. */
+[data-ui] [data-top-bar] .wj-top-place {
+  container-type: inline-size;
+  --wj-top-mark: 2rem;
+  --wj-top-arrow: 2.25rem;
+}
+[data-ui] [data-top-bar] .wj-top-place .wj-top-title {
+  --cap: 1.75rem;
+  font-size: clamp(0.75rem, calc((100cqw - var(--used, 0px)) / var(--wj-title-em)), var(--cap));
+}
+[data-ui="3"] [data-top-bar] .wj-top-place .wj-top-title {
+  --cap: 1.625rem;
+}
+[data-ui] [data-top-bar] .wj-top-place .wj-top-title-long {
+  --cap: 1.25rem;
+}
+[data-ui] [data-top-bar] .wj-top-mark ~ .wj-top-title {
+  --used: calc(var(--wj-top-mark) + 0.5rem);
+}
+[data-ui] [data-top-bar] .wj-top-title:has(+ .wj-top-chevron) {
+  --used: calc(var(--wj-top-mark) + var(--wj-top-arrow) + 0.75rem);
+}
+[data-ui] [data-top-bar] .wj-top-mark,
+[data-ui] [data-top-bar] .wj-top-module {
+  width: var(--wj-top-mark);
+  height: var(--wj-top-mark);
+  border-radius: 32%;
+}
+[data-ui] [data-top-bar] .wj-top-chevron {
+  width: var(--wj-top-arrow);
+}
+@media (max-width: 374px) {
+  [data-ui] [data-top-bar] .wj-top-place {
+    --wj-top-mark: 1.75rem;
+    --wj-top-arrow: 1.75rem;
+  }
+  [data-ui="3"] [data-top-bar] .wj-top-place .wj-top-chevron::before {
+    inset: 5px 1px;
+  }
+}
+@media (max-width: 343px) {
+  [data-ui] [data-top-bar] .wj-top-place {
+    --wj-top-mark: 1.5rem;
+    --wj-top-arrow: 1.5rem;
+  }
+  [data-ui="3"] [data-top-bar] .wj-top-place .wj-top-chevron::before {
+    inset: 6px 0;
+  }
+}
 [data-ui] [data-top-bar] .wj-top-icon {
   width: 2.25rem;
   height: 2.5rem;

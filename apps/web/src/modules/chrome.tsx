@@ -62,9 +62,9 @@ function useFindMenu() {
   };
 }
 
-function FindMenu({ chevron }: { chevron?: boolean }) {
+function FindMenu({ title }: { title?: ReactNode }) {
   const m = useFindMenu();
-  return <ModuleMenu label="Module" now={m.now} choices={m.choices} live={m.live} upcoming={m.upcoming} onChoice={m.onChoice} onModule={m.onModule} chevron={chevron} />;
+  return <ModuleMenu label="Module" now={m.now} choices={m.choices} live={m.live} upcoming={m.upcoming} onChoice={m.onChoice} onModule={m.onModule} title={title} />;
 }
 
 /** The desktop sidebar's Modules list: the same choices as the top bar's menu (which the sidebar replaces from 1024px). */
