@@ -8,7 +8,8 @@ import { getSupabaseAdmin } from "@/server/supabase";
 import { __resetSuspensionCache } from "@/server/suspensions";
 import { forgetAnalyticsForTests, readAnalytics } from "./analytics";
 import { forgetControl } from "./catalogue";
-import { keepSkillUpTotals, totalsDue } from "./totals";
+import { POST } from "@/app/api/skill-up/totals/route";
+import { forgetTotalsForTests, keepSkillUpTotals, refreshSkillUpTotals, totalsDue } from "./totals";
 
 const COURSE = "quantum-computing-basics";
 type Rows = Record<string, unknown>[];
@@ -62,14 +63,15 @@ const learner = (n: string) => ({
   "wj.coursereviews": { reviews: { [COURSE]: { id: `cr_${n}aaaaaaa`, stars: 4, text: "MY REVIEW", name: "Asha R.", at: "2026-12-28T00:00:00Z" } } },
 });
 const request = (tenant_id: string, field: string | null = "ai", status = "new") => ({ tenant_id, field, status, topic: "MY TOPIC", covers: "MY DETAILS", name: "Asha Rao", email: "asha@made-up.dev" });
-const run = async (hour = 9, at = NOW) => {
-  forgetAnalyticsForTests();
+const run = async () => {
   forgetControl();
   __resetSuspensionCache();
-  return keepSkillUpTotals(hour, at);
+  return refreshSkillUpTotals();
 };
 
 beforeEach(() => {
+  forgetAnalyticsForTests();
+  forgetTotalsForTests();
   db.docs = { "member-one": learner("one"), "member-two": learner("two") };
   db.users = [{ id: "member-one", email: "one@made-up.dev" }, { id: "member-two", email: "two@made-up.dev" }];
   db.requests = [request("member-one"), request("member-two", null, "planned"), request("member-two", "ai", "declined")];
@@ -84,7 +86,7 @@ describe("Skill Up's totals for the dashboard", () => {
   it("are the admin page's own figures, with ratings and requests counted", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     try {
-      expect(await run()).toEqual({ updated: true });
+      expect(await run()).toBe(NOW.toISOString());
       const t = puts.last as SkillUpTotals;
       const v = await readAnalytics(30, false);
       expect(t.periods.find((p) => p.days === 30 && p.span === "now")).toEqual({ days: 30, span: "now", learners: v.now.learners, came_back: v.now.returning, opens: v.now.opens, lessons_finished: v.now.finished, minutes: v.now.minutes, tests: v.now.tests, certificates: v.now.certificates, touch_pct: v.touch! * 100, audio_pct: v.audio! * 100 });
@@ -101,7 +103,7 @@ describe("Skill Up's totals for the dashboard", () => {
 
   it("don't change with our own, test, admin and deleted accounts", async () => {
     await run();
-    const without = puts.last;
+    const without = puts.last as SkillUpTotals;
     for (const id of ["ours", "robot", "boss", "deleted"]) db.docs[id] = learner(id);
     db.users.push({ id: "ours", email: "dev@made-up.dev" }, { id: "robot", email: "wj-e2e-x@example.com" }, { id: "boss", email: "boss@made-up.dev" });
     db.ours.data = ["ours", "boss"];
@@ -109,7 +111,7 @@ describe("Skill Up's totals for the dashboard", () => {
     delete db.docs[PLATFORM_TENANT];
     await run();
     expect(puts.count).toBe(2);
-    expect(puts.last).toEqual(without);
+    expect({ ...(puts.last as SkillUpTotals), updated_at: "" }).toEqual({ ...without, updated_at: "" });
   });
 
   it("hold no account id, name, email or anything a member typed", async () => {
@@ -139,8 +141,66 @@ describe("Skill Up's totals for the dashboard", () => {
     const at = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString();
     expect(totalsDue(3, NOW, undefined)).toBe(true);
     expect([totalsDue(9, NOW, at(4)), totalsDue(10, NOW, at(1)), totalsDue(12, NOW, at(3)), totalsDue(9, NOW, at(0.5)), totalsDue(10, NOW, at(5.1))]).toEqual([true, false, false, false, true]);
-    await run(7);
-    expect(await run(8, new Date(NOW.getTime() + 3_600_000))).toEqual({ updated: false });
+    expect(await keepSkillUpTotals(7, NOW)).toEqual({ updated: true });
+    expect(await keepSkillUpTotals(8, new Date(NOW.getTime() + 3_600_000))).toEqual({ updated: false });
     expect(puts.count).toBe(1);
+  });
+
+  it("count what happened since the last press, but two presses together count once", async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    try {
+      await Promise.all([run(), run()]);
+      expect(puts.count).toBe(1);
+      db.docs["member-three"] = learner("three");
+      db.users.push({ id: "member-three", email: "three@made-up.dev" });
+      vi.setSystemTime(NOW.getTime() + 5_000);
+      expect(await run()).toBe(NOW.toISOString());
+      expect(puts.count).toBe(1);
+      vi.setSystemTime(NOW.getTime() + 20_000);
+      await run();
+      expect((puts.last as SkillUpTotals).funnel[0].members).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("the dashboard's Refresh", () => {
+  const KEY = "ab".repeat(32);
+  const ask = (authorization?: string) => POST(new Request("https://x.test/api/skill-up/totals", { method: "POST", headers: authorization ? { authorization } : {} }));
+  beforeEach(() => {
+    db.docs[PLATFORM_TENANT] = { "wj.skillupask": { key: KEY } };
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  it("works the totals out and answers only when that was", async () => {
+    const r = await ask(`Bearer ${KEY}`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    expect(await r.json()).toEqual({ ok: true, updated_at: (puts.last as SkillUpTotals).updated_at });
+  });
+
+  it("is refused to anyone without the key, and nothing is counted", async () => {
+    for (const a of [undefined, "Bearer ", "Bearer guess", `Bearer ${"cd".repeat(32)}`, `Bearer ${KEY}0`]) expect((await ask(a)).status).toBe(401);
+    // Also once the right key has been seen.
+    await ask(`Bearer ${KEY}`);
+    expect((await ask(`Bearer ${"cd".repeat(32)}`)).status).toBe(401);
+    expect(puts.count).toBe(1);
+  });
+
+  it("is off where the database has no key, whatever is sent", async () => {
+    for (const none of [{}, { "wj.skillupask": {} }, { "wj.skillupask": { key: "" } }]) {
+      db.docs[PLATFORM_TENANT] = none;
+      expect((await ask(`Bearer ${KEY}`)).status).toBe(503);
+    }
+    expect(puts.count).toBe(0);
+  });
+
+  it("says it failed and leaves the last totals as they were", async () => {
+    db.broken = "course_requests";
+    const r = await ask(`Bearer ${KEY}`);
+    expect(r.status).toBe(500);
+    expect(await r.text()).not.toMatch(/down|member-/);
+    expect(puts.count).toBe(0);
   });
 });
