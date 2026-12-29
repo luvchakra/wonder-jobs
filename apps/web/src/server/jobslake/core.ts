@@ -239,7 +239,7 @@ export const LATEST_LIMIT = 100;
  * many of the shown listings came from it.
  */
 /** Hidden by moderation, by its own id or (Jobs) the job id a source record carries. */
-const hiddenOpp = (o: CanonicalOpportunity, hidden: Set<string> | undefined) => !!hidden?.size && (hidden.has(o.id) || o.sourceRecords.some((r) => hidden.has(r.legacyJobId)));
+export const hiddenOpp = (o: CanonicalOpportunity, hidden: Set<string> | undefined) => !!hidden?.size && (hidden.has(o.id) || o.sourceRecords.some((r) => hidden.has(r.legacyJobId)));
 
 const CLOSEST_LIMIT = 60;
 /** How long one more look through our own stores may take, and the whole of finding the closest. */

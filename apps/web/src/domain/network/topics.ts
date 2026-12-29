@@ -13,7 +13,7 @@ const plain = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}&]+/gu, " 
 
 /** The topics some words are about; a word that also means other work ("security guard") names none alone (`fieldsIn`). */
 export function topicsIn(text: string): InterestId[] {
-  const t = plain(text);
+  const t = plain(text.replace(/&/g, " and "));
   const sure = new Set(fieldsIn(text).filter((f) => f.sure).map((f) => f.id));
   return INTERESTS.filter((i) => sure.has(i.id) || t.includes(plain(i.label))).map((i) => i.id);
 }

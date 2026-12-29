@@ -44,6 +44,13 @@ export interface StoreStatus {
   message: string;
 }
 
+export interface ListedTitle {
+  id: string;
+  title: string;
+  country: string;
+  postedAt: string;
+}
+
 export interface JobsLakeStore {
   status(): Promise<StoreStatus>;
   listSources(module?: ModuleId): Promise<SourceRecord[]>;
@@ -62,6 +69,9 @@ export interface JobsLakeStore {
   upsertOpportunities(opps: CanonicalOpportunity[], module?: ModuleId): Promise<void>;
   getOpportunity(id: string, module?: ModuleId): Promise<CanonicalOpportunity | undefined>;
   listOpportunities(opts?: { limit?: number; sinceIso?: string; module?: ModuleId }): Promise<CanonicalOpportunity[]>;
+  /** Only the titles of what `listOpportunities` lists, latest observed first: a small part of the cost of reading them. */
+  listTitles(opts: { limit: number; sinceIso: string; module?: ModuleId }): Promise<ListedTitle[]>;
+  getOpportunities(ids: string[], module?: ModuleId): Promise<CanonicalOpportunity[]>;
   /** How many listings a module holds (observed since `sinceIso`), counted in the database without reading them. */
   countOpportunities(opts?: { sinceIso?: string; module?: ModuleId }): Promise<number>;
   /** The search cache, in the database that holds `module`'s data (dataDb). */
@@ -148,6 +158,13 @@ class MemoryStore implements JobsLakeStore {
       .sort((a, b) => b.freshness.lastObservedAt.localeCompare(a.freshness.lastObservedAt))
       .slice(0, opts.limit ?? 500);
   }
+  async listTitles(opts: { limit: number; sinceIso: string; module?: ModuleId }) {
+    return (await this.listOpportunities(opts)).map((o) => ({ id: o.id, title: o.title, country: o.country, postedAt: o.postedAt }));
+  }
+  async getOpportunities(ids: string[], module: ModuleId = "jobs") {
+    const pool = this.pool(module);
+    return ids.flatMap((id) => pool.get(id) ?? []);
+  }
   async countOpportunities(opts: { sinceIso?: string; module?: ModuleId } = {}) {
     return [...this.pool(opts.module ?? "jobs").values()].filter((o) => !opts.sinceIso || o.freshness.lastObservedAt >= opts.sinceIso).length;
   }
@@ -168,6 +185,9 @@ class MemoryStore implements JobsLakeStore {
   }
 }
 
+const TITLES_PAGE = 1000;
+/** Ids asked for in one call: they go in its address. */
+const IDS_PAGE = 100;
 const MISSING = /42P01|PGRST205|does not exist|schema cache/i;
 
 /** Supabase-backed store that degrades to memory, visibly, when the WorksLake tables are missing. */
@@ -325,6 +345,34 @@ class SupabaseStore implements JobsLakeStore {
     const { data, error } = await q;
     if (error) this.fail("load the warm pool", error);
     return (data ?? []).map((r) => r.data as CanonicalOpportunity);
+  }
+  async listTitles(opts: { limit: number; sinceIso: string; module?: ModuleId }) {
+    const fb = await this.ready();
+    if (fb) return fb.listTitles(opts);
+    const mod = opts.module ?? "jobs";
+    const out: ListedTitle[] = [];
+    // The database answers at most 1,000 rows a call.
+    for (let from = 0; from < opts.limit; from += TITLES_PAGE) {
+      const { data, error } = await this.data("jobslake_opportunities", mod).select("title, posted_at, id:data->>id, country:data->>country").eq("module", mod).gte("last_observed_at", opts.sinceIso).order("last_observed_at", { ascending: false }).order("id").range(from, Math.min(from + TITLES_PAGE, opts.limit) - 1);
+      if (error) this.fail("load the listings' titles", error);
+      const rows = (data ?? []) as unknown as { id: string; title: string; country: string | null; posted_at: string | null }[];
+      out.push(...rows.map((r) => ({ id: r.id, title: r.title, country: r.country ?? "", postedAt: r.posted_at ? new Date(r.posted_at).toISOString() : "" })));
+      if (rows.length < TITLES_PAGE) break;
+    }
+    return out;
+  }
+  async getOpportunities(ids: string[], module: ModuleId = "jobs") {
+    const fb = await this.ready();
+    if (fb) return fb.getOpportunities(ids, module);
+    const parts = Array.from({ length: Math.ceil(ids.length / IDS_PAGE) }, (_, i) => ids.slice(i * IDS_PAGE, (i + 1) * IDS_PAGE));
+    const read = await Promise.all(
+      parts.map(async (part) => {
+        const { data, error } = await this.data("jobslake_opportunities", module).select("data").eq("module", module).in("id", part.map((id) => opportunityRowId(module, id)));
+        if (error) this.fail("load the opportunities", error);
+        return (data ?? []).map((r) => r.data as CanonicalOpportunity);
+      }),
+    );
+    return read.flat();
   }
   async countOpportunities(opts: { sinceIso?: string; module?: ModuleId } = {}) {
     const fb = await this.ready();

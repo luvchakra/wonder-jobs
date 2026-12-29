@@ -16,7 +16,7 @@ import { CLOSEST_LINE } from "@/wonderworks/find/closest";
 import { ClosestNote, ResultsGrid, ResultsLine, ShowMore } from "@/wonderworks/find/parts";
 import { JobCard } from "@/modules/jobs/components/JobCard";
 import { EASY_APPLY_SOURCE, JobFiltersBar, SortMenu, type SourceSearch } from "@/modules/jobs/components/JobFilters";
-import { CourseHints } from "@/components/skillup/CourseHints";
+import { CourseHints, FurtherHints } from "@/components/skillup/CourseHints";
 import { savedTextMatches } from "@/domain/jobs/savedText";
 import { FilteredBreakdown } from "@/modules/jobs/components/FilteredBreakdown";
 import { CLEAR_FILTERS_PATCH, closestJobs } from "@/domain/jobs/closest";
@@ -188,7 +188,9 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
   const asked = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.skills ?? [])), [savedOnly, folding, few, results, jobs]);
   const titles = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.title ?? "")), [savedOnly, folding, few, results, jobs]);
   // On Find only, never on Saved: after the third job, or under what the page says when no job is listed.
-  const hints = !savedOnly && <CourseHints query={effective.query.trim() || searched?.query || ""} skills={asked} titles={titles} noun="jobs" module="jobs" settled={!header && !searching} />;
+  const search = { query: effective.query.trim() || searched?.query || "", skills: asked, titles, noun: "jobs", module: "jobs", settled: !header && !searching };
+  const hints = !savedOnly && <CourseHints {...search} />;
+  const further = savedOnly ? undefined : [1, 2].map((at) => <FurtherHints key={`more-${at}`} at={at} {...search} />);
   // Size and H-1B filings for the companies on screen, one request per page of new ones.
   const alsoShown = useMemo(() => also?.ids.slice(0, ALSO_SHOWN) ?? [], [also]);
   const briefs = useCompanyBriefs(useMemo(() => [...visible, ...alsoShown].flatMap((id) => (jobs[id] ? [jobs[id]] : [])), [visible, alsoShown, jobs]));
@@ -337,7 +339,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
           )}
           {/* How many, from where — and the order they're in. */}
           {(summary || !savedOnly) && <ResultsLine summary={summary} sort={!savedOnly && <SortMenu />} pinned={!savedOnly} />}
-          <ResultsGrid label="Job results" between={hints}>
+          <ResultsGrid label="Job results" between={hints} further={further}>
             {visible.map((id) => (
               <li key={id}>
                 <JobResult
