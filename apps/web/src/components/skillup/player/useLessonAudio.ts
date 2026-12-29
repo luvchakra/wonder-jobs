@@ -44,16 +44,19 @@ export function useLessonAudio(course: string, lesson: string, next: string | un
         made.current.delete(u);
       }
   }, [files]);
-  const here = files[lesson] ?? null;
+  // One player goes from course to course, and each has a lesson 1.1.
+  const own = `${course}/${lesson}`;
+  const here = files[own] ?? null;
   // The next lesson's waits for this one's.
-  const ask = !want ? undefined : !here ? lesson : next && !files[next] ? next : undefined;
+  const ask = !want ? undefined : !here ? lesson : next && !files[`${course}/${next}`] ? next : undefined;
   useEffect(() => {
     if (!ask) return;
     const off = new AbortController();
+    const asked = `${course}/${ask}`;
     const put = (value: string) =>
       setFiles((f) => {
-        const all = Object.entries({ ...f, [ask]: value });
-        const old = all.filter(([id]) => id !== lesson && id !== ask).slice(0, Math.max(0, all.length - KEEP));
+        const all = Object.entries({ ...f, [asked]: value });
+        const old = all.filter(([id]) => id !== own && id !== asked).slice(0, Math.max(0, all.length - KEEP));
         return Object.fromEntries(all.filter((x) => !old.includes(x)));
       });
     fetch(`/api/skill-up/courses/audio?course=${encodeURIComponent(course)}&lesson=${encodeURIComponent(ask)}`, { signal: off.signal })
@@ -67,6 +70,6 @@ export function useLessonAudio(course: string, lesson: string, next: string | un
       // The next lesson's is asked for again when it's that lesson's turn.
       .catch(() => !off.signal.aborted && ask === lesson && put("failed"));
     return () => off.abort();
-  }, [course, lesson, ask]);
+  }, [course, lesson, own, ask]);
   return here;
 }

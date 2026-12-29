@@ -1,20 +1,21 @@
 "use client";
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BookOpen, CircleCheck, GraduationCap, Lock, PlayCircle, Share2 } from "lucide-react";
 import { clock, courseProgress, isWritten, lessonKey, lessonsOf, thumbnailOf, type Course, type CourseLesson } from "@/domain/skills/courses";
-import { pathProgress, placeIn, resumeLesson } from "@/domain/skills/learningPath";
+import { pathProgress, resumeLesson } from "@/domain/skills/learningPath";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { courseHref, useCourses, useLastLessons, useWatched } from "@/components/skillup/Courses";
 import { CourseLanding } from "@/components/skillup/landing/CourseLanding";
 import { SeriesHeader } from "@/components/skillup/landing/SeriesHeader";
-import { UNDER_BAR, WITH_TABS } from "@/components/skillup/pinned";
+import { WITH_TABS } from "@/components/skillup/pinned";
 import { courseSeries } from "@/domain/skills/courseSeries";
 import { BuyCourse } from "@/components/skillup/BuyCourse";
 import { CourseCard, CourseCover, CourseRail } from "@/components/skillup/CourseCard";
 import { PathStrip } from "@/components/skillup/PathStrip";
-import { LessonPlayer } from "@/components/skillup/LessonPlayer";
+import { VideoPlace } from "@/components/skillup/watch/VideoPlace";
+import { player, useWatch, type Place } from "@/components/skillup/watch/store";
 import { CourseAids, CourseResources, FinishStudy, ModuleStudy } from "@/components/skillup/study/CourseStudy";
 import { CourseHandsOn } from "@/components/skillup/handson/CourseHandsOn";
 import { finishedLearning } from "@/components/skillup/learnTime";
@@ -23,12 +24,10 @@ import { CourseCommunity } from "@/components/network/related";
 import { LessonReading } from "@/components/skillup/LessonReading";
 import { courseShare, SKILL_UP_SHARE } from "@/components/skillup/share";
 import { ShareCourse } from "@/components/skillup/ShareCourse";
-import type { PlayerControl } from "@/components/skillup/player/VideoPlayer";
 import { readShareCode, startOf } from "@/domain/skills/sharing";
 import { Button } from "@/components/common/Button";
 import { usePostAbout } from "@/wonderworks/chrome/postTarget";
 import { useCareerStore } from "@/store/career";
-import { flushRemote } from "@/store/remoteStorage";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { cn } from "@/lib/cn";
 
@@ -114,16 +113,20 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
   // Opened by a play button, it stays on the lesson that started.
   const [chosen, setChosen] = useState<CourseLesson | undefined>(() => lessonsOf(course).find((l) => l.id === shared && !closed(l)) ?? (play && resume && !closed(resume) ? resume : undefined));
   const lessons = lessonsOf(course).filter((l) => !closed(l));
-  const [playing, setPlaying] = useState(play && lessons.length > 0);
-  const [ending, setEnding] = useState(false);
-  const [replay, setReplay] = useState(0);
-  const [wide, setWide] = useState(false);
+  /** This course's video, started: here, or in the small window. The app's own player plays it (skillup/watch). */
+  const watching = useWatch((s) => (s.now?.course.slug === course.slug ? s.now : null));
+  const small = useWatch((s) => s.small);
+  const wide = useWatch((s) => s.wide);
+  const { play: playVideo, close: closeVideo } = useWatch.getState();
+  const playing = !!watching && !small;
   /** This page on its lessons, without the lesson or the play it was opened with. */
   const here = `${courseHref(course)}?learn=1${onPath ? "&path=1" : ""}`;
-  const player = useRef<Pick<PlayerControl, "hold">>(null);
   const [sharing, setSharing] = useState<{ lesson?: CourseLesson; at: number; resume?: () => void }>();
   // The video waits while the sheet is open, and goes on after if it was playing.
-  const share = (lesson?: CourseLesson) => setSharing({ lesson, ...(player.current?.hold() ?? { at: 0 }) });
+  const share = (lesson?: CourseLesson) => {
+    const held = player.control?.hold();
+    setSharing({ lesson, at: watching ? (held?.at ?? 0) : 0, resume: held?.resume });
+  };
   const [start, setStart] = useState(() => {
     const lesson = lessonsOf(course).find((l) => l.id === shared);
     const at = startOf(from, lesson);
@@ -132,10 +135,26 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
   const { study: loaded } = useStudy(course.locked ? null : course.slug);
   // The lessons never wait for the quizzes, or fail with them.
   const study = loaded && typeof loaded === "object" ? loaded : null;
-  const current = chosen ?? (resume && !closed(resume) ? resume : undefined) ?? lessons[0] ?? lessonsOf(course)[0];
+  const current = watching?.lesson ?? chosen ?? (resume && !closed(resume) ? resume : undefined) ?? lessons[0] ?? lessonsOf(course)[0];
+  /** The course's last lesson, one to read, has just been finished. */
+  const [readOut, setReadOut] = useState(false);
+  /** Plays a video, or opens a lesson to read, which ends one of this course's that was playing. */
+  const begin = (l: CourseLesson) => {
+    setReadOut(false);
+    opened(course.slug, l.id);
+    if (!l.written) {
+      setChosen(undefined);
+      return playVideo(course, l, { path: onPath, start: start?.lesson === l.id ? start : undefined });
+    }
+    if (watching) closeVideo();
+    setChosen(l);
+  };
   useEffect(() => {
+    // A link to another of its lessons takes over from the one in the small window.
+    if (shared && watching && watching.lesson.id !== shared) closeVideo();
     if (!play || !lessons.length) return;
     opened(course.slug, current.id);
+    if (!current.written) playVideo(course, current, { path: onPath, start: start?.lesson === current.id ? start : undefined });
     // Reloading the page mustn't start the video again.
     window.history.replaceState(window.history.state, "", here);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the lesson it opened with
@@ -146,25 +165,18 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
     // Someone's link: kept under Shared with you, and counted for whoever sent it without saying who opened it.
     void fetch("/api/skill-up/shares", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "open", code, course: course.slug, lesson: shared }), keepalive: true }).catch(() => {});
   }, [code, course.slug, shared]);
-  const moved = playing || chosen?.id !== shared;
+  const moved = !!watching || chosen?.id !== shared;
   useEffect(() => {
     if ((shared || code) && moved) window.history.replaceState(window.history.state, "", here);
   }, [shared, code, moved, here]);
   usePostAbout(course.limited ? null : { page: courseShare(course).url, title: course.title, module: SKILL_UP_SHARE });
   const open = (l: CourseLesson) => {
-    setEnding(false);
-    if (playing && l.id === current.id) setReplay((n) => n + 1);
-    setChosen(l);
-    opened(course.slug, l.id);
-    setPlaying(true);
-    document.getElementById("lesson")?.scrollIntoView({ block: "start" });
+    begin(l);
+    (useWatch.getState().place?.el ?? document.getElementById("lesson"))?.scrollIntoView({ block: "start" });
   };
   /** From the course's page to a lesson, playing. Back comes back here. */
   const enter = (l: CourseLesson) => {
-    setEnding(false);
-    setChosen(l);
-    opened(course.slug, l.id);
-    setPlaying(true);
+    begin(l);
     window.history.pushState(null, "", here);
   };
   const top = useRef<HTMLDivElement>(null);
@@ -174,27 +186,25 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
     was.current = learning;
     top.current?.scrollIntoView({ block: "start" });
   }, [learning]);
-  const place = lessons.findIndex((l) => l.id === current.id);
-  const previous = lessons[place - 1];
-  const next = lessons[place + 1];
+  const next = lessons[lessons.findIndex((l) => l.id === current.id) + 1];
+  /** A lesson read to its end. */
   const ended = (advance: boolean) => {
     markWatched(lessonKey(course, current));
     left(course.slug, current.id, 0);
     finishedLearning(course.slug, current.id);
-    const then = advance && next ? next : current;
-    setChosen(then);
-    opened(course.slug, then.id);
+    if (advance && next) return begin(next);
+    // Finished, it stays here, though it's no longer the next one to do.
+    setChosen(current);
+    opened(course.slug, current.id);
     // The learning path's next course follows only when the learner lets lessons follow on.
-    setEnding(advance && !next);
+    setReadOut(advance);
   };
-  const go = (l: CourseLesson | undefined) =>
-    l &&
-    (() => {
-      setEnding(false);
-      setChosen(l);
-      opened(course.slug, l.id);
-      setPlaying(true);
-    });
+  /** What the player asks of this page. */
+  const forPlayer = useRef<Place["page"]["current"]>({ read: () => {}, began: () => {} });
+  useLayoutEffect(() => {
+    forPlayer.current = { share: course.limited ? undefined : share, read: begin, began: () => setStart(undefined) };
+  });
+  const row = useRef<HTMLDivElement>(null);
   const note = course.note && (
     <p className="rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">
       Who sees this: {course.note.startsWith("Hidden") ? "only admins" : course.note}. Change it in{" "}
@@ -232,7 +242,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
   const buy = course.offer && !course.bought && <BuyCourse course={course} offer={course.offer} code={coupon} />;
   const progressBar = !course.locked && <YourProgress course={course} className="mb-4 max-w-xl" />;
   const adminNote = note && <div className="mb-4">{note}</div>;
-  const strip = onPath && <PathStrip course={course} courses={courses} ended={ending} hold={!!sharing} />;
+  const strip = onPath && <PathStrip course={course} courses={courses} ended={!!watching?.ending || readOut} hold={!!sharing} />;
   const lessonHead = (
     <div className="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
       <div className="min-w-0">
@@ -299,50 +309,14 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
     return (
       <div ref={top} className={page}>
         {/* From 1024px the lessons sit beside the player; on a phone everything follows it, edge to edge at the top. */}
-        <div className={cn("flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6", playing && UNDER_PLAYER)}>
+        <div ref={row} className={cn("flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6", playing && UNDER_PLAYER)}>
           {/*
             Once it plays, it stays in view on an upright phone or tablet while the rest scrolls under it, as on YouTube.
             On its side, or on a computer, it would take the whole screen: there it scrolls away and plays on.
           */}
-          <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("relative min-w-0 scroll-mt-40 max-lg:-mx-4 max-lg:-mt-5 max-lg:md:-mx-6", wide && "lg:col-span-2", playing && cn("z-20 has-[[role=menu]]:z-[85] max-lg:portrait:sticky", UNDER_BAR))}>
-            <LessonPlayer
-              course={course.slug}
-              lesson={current}
-              autoPlay={playing}
-              replay={replay}
-              wide={wide}
-              onWide={() => setWide((w) => !w)}
-              onPrevious={go(previous)}
-              onNext={go(next)}
-              next={next}
-              onPlay={() => {
-                setEnding(false);
-                setChosen(current);
-                opened(course.slug, current.id);
-                setPlaying(true);
-              }}
-              onPlaying={() => {
-                setEnding(false);
-                // A shared link's moment is for its first play; from then on it's where they left it.
-                setStart(undefined);
-              }}
-              onEnded={ended}
-              start={start}
-              place={placeIn(current, last)}
-              onLeft={(at) => {
-                left(course.slug, current.id, at);
-                // Locked or in another app, the page may be stopped before its next save.
-                if (document.hidden) void flushRemote();
-              }}
-              control={player}
-              onShare={course.limited ? undefined : () => share(current)}
-            />
-            {/* Where the video ends and the page goes under it: a pale video has the page's own colour (owner, 2026-12-29: "create a nice divider"). */}
-            <span aria-hidden data-testid="video-edge" className="pointer-events-none absolute inset-x-0 top-full lg:hidden">
-              <span className="block h-[3px] bg-[image:var(--wj-gradient-brand)]" />
-              <span className="block h-3 bg-gradient-to-b from-ink/20 to-transparent" />
-            </span>
-          </section>
+          <div className={cn("min-w-0 max-lg:-mx-4 max-lg:-mt-5 max-lg:md:-mx-6", wide && "lg:col-span-2")}>
+            <VideoPlace course={course} lesson={current} path={onPath} start={start} page={forPlayer} within={row} onPlay={() => begin(current)} />
+          </div>
           <div className="min-w-0 max-lg:pt-2 lg:col-start-1">
             {strip}
             {lessonHead}

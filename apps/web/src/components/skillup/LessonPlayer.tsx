@@ -1,14 +1,16 @@
 "use client";
-import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useRef, useState, useSyncExternalStore, type Ref } from "react";
+import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { Loader2, Play } from "lucide-react";
 import { clock, thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
 import { silence, useLessonAudio } from "./player/useLessonAudio";
 import { usePlayerPrefs } from "./player/usePlayerPrefs";
 import { useLearnTime } from "./learnTime";
+import type { Still } from "./watch/store";
 import { VideoPlayer, type PlayerControl } from "./player/VideoPlayer";
 
 interface Media {
+  /** `<course>/<lesson>`. */
   lesson: string;
   url: string;
   /** The captions as a local file, made from the text the server read; null when there are none. */
@@ -49,6 +51,10 @@ export function LessonPlayer({
   onLeft,
   control,
   onShare,
+  small,
+  onSmall,
+  onStill,
+  children,
 }: {
   course: string;
   lesson: CourseLesson;
@@ -72,10 +78,18 @@ export function LessonPlayer({
   place: number;
   /** The second it's at now, when the learner pauses or leaves. */
   onLeft: (at: number) => void;
-  control?: Ref<Pick<PlayerControl, "hold">>;
+  control?: Ref<PlayerControl>;
   /** Absent where the lesson can't be shared. */
   onShare?: () => void;
+  /** In the small window: only the picture, and what `children` puts over it. */
+  small: boolean;
+  /** Shrinks it to the small window. */
+  onSmall: () => void;
+  /** Whether it's moving, waiting for the learner, or at its end; and whether it couldn't be had. */
+  onStill: (still: Still, stuck: boolean) => void;
+  children?: ReactNode;
 }) {
+  const key = `${course}/${lesson.id}`;
   const [media, setMedia] = useState<Media | null>(null);
   const picture = thumbnailOf(course, lesson.id);
   const [failure, setFailure] = useState<{ lesson: string; text: string } | null>(null);
@@ -96,13 +110,22 @@ export function LessonPlayer({
     void a.play().catch(() => {});
   };
   const resumeAt = useRef(0);
-  const first = useRef(start);
   const renewed = useRef(false);
-  const error = failure?.lesson === lesson.id ? failure.text : "";
-  const ready = media?.lesson === lesson.id;
+  const error = failure?.lesson === key ? failure.text : "";
+  const ready = media?.lesson === key;
   const restAt = start?.lesson === lesson.id ? start.at : place;
   const player = useRef<PlayerControl>(null);
-  useImperativeHandle(control, () => ({ hold: () => player.current?.hold() ?? { at: 0, resume: () => {} } }));
+  useImperativeHandle(control, () => ({
+    hold: () => player.current?.hold() ?? { at: 0, resume: () => {} },
+    start: () => player.current?.start(),
+    toggle: () => player.current?.toggle(),
+    save: () => player.current?.save(),
+  }));
+  const [still, setStill] = useState<Still>("paused");
+  const tellStill = useEffectEvent((to: Still, stuck: boolean) => onStill(to, stuck));
+  // The next lesson being opened counts as playing.
+  const moving = autoPlay && !error && !ready ? "playing" : still;
+  useEffect(() => tellStill(moving, !!error), [moving, error]);
 
   // Fetches the link and hands back what to show; the callers set it.
   const ask = useCallback(async (): Promise<Media | string> => {
@@ -110,26 +133,26 @@ export function LessonPlayer({
       const r = await fetch(`/api/skill-up/courses/video?course=${encodeURIComponent(course)}&lesson=${encodeURIComponent(lesson.id)}`);
       const d = (await r.json().catch(() => ({}))) as { url?: string; captions?: string | null; error?: string };
       if (!r.ok || !d.url) return d.error ?? "The video couldn't be opened. Try again.";
-      return { lesson: lesson.id, url: d.url, captions: d.captions ? URL.createObjectURL(new Blob([d.captions], { type: "text/vtt" })) : null, words: d.captions ?? null };
+      return { lesson: `${course}/${lesson.id}`, url: d.url, captions: d.captions ? URL.createObjectURL(new Blob([d.captions], { type: "text/vtt" })) : null, words: d.captions ?? null };
     } catch {
       return "Check your connection and try again.";
     }
   }, [course, lesson.id]);
   // An answer for a lesson the learner has since left is dropped.
-  const wanted = useRef(lesson.id);
+  const wanted = useRef(key);
   const show = useCallback(
     (m: Media | string) => {
-      if (wanted.current !== lesson.id) return;
-      if (typeof m === "string") return setFailure({ lesson: lesson.id, text: m });
+      if (wanted.current !== key) return;
+      if (typeof m === "string") return setFailure({ lesson: key, text: m });
       setFailure(null);
       setMedia(m);
     },
-    [lesson.id],
+    [key],
   );
 
   const rested = useRef(!autoPlay);
   const begin = useEffectEvent(() => {
-    resumeAt.current = first.current?.lesson === lesson.id ? first.current.at : place;
+    resumeAt.current = restAt;
     return ready;
   });
   // The account's newer copy may say it was left elsewhere, while it waits.
@@ -137,7 +160,7 @@ export function LessonPlayer({
     if (!autoPlay) resumeAt.current = restAt;
   }, [autoPlay, restAt]);
   useEffect(() => {
-    wanted.current = lesson.id;
+    wanted.current = key;
     renewed.current = false;
     const waited = rested.current;
     rested.current = !autoPlay;
@@ -159,7 +182,7 @@ export function LessonPlayer({
       off = true;
       document.removeEventListener("visibilitychange", open);
     };
-  }, [autoPlay, ask, show, lesson.id]);
+  }, [autoPlay, ask, show, key]);
   useEffect(() => {
     const url = media?.captions;
     return () => {
@@ -171,7 +194,7 @@ export function LessonPlayer({
     // The last lesson's link failing while the next one opens isn't this lesson's trouble.
     if (!ready) return;
     if (!autoPlay) return setMedia(null);
-    if (renewed.current) return setFailure({ lesson: lesson.id, text: "The video stopped loading. Try again." });
+    if (renewed.current) return setFailure({ lesson: key, text: "The video stopped loading. Try again." });
     renewed.current = true;
     resumeAt.current = at;
     void ask().then(show);
@@ -184,7 +207,7 @@ export function LessonPlayer({
   };
 
   return (
-    <div ref={shell} onClickCapture={allow} className={cn("relative aspect-video w-full overflow-hidden bg-ink lg:rounded-[16px] lg:shadow-sm lg:ring-1 lg:ring-line-strong [&:has([role=menu])>button]:invisible [&:fullscreen]:rounded-none [&:fullscreen]:ring-0", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
+    <div ref={shell} onClickCapture={allow} tabIndex={-1} data-shell className={cn("relative size-full overflow-hidden bg-ink outline-none [&:has([role=menu])>button]:invisible [&:fullscreen]:rounded-none [&:fullscreen]:ring-0", small ? "rounded-[14px] shadow-xl ring-1 ring-black/15" : "lg:rounded-[16px] lg:shadow-sm lg:ring-1 lg:ring-line-strong")}>
       <audio ref={audio} preload="auto" className="hidden" />
       {media && (
         <VideoPlayer
@@ -196,7 +219,11 @@ export function LessonPlayer({
           words={media.words}
           src={media.url}
           captions={media.captions}
+          id={key}
           title={`${lesson.id} ${lesson.title}`}
+          small={small}
+          onSmall={onSmall}
+          onStill={setStill}
           picture={picture}
           busy={!ready || !!error}
           replay={replay}
@@ -210,7 +237,6 @@ export function LessonPlayer({
           onPlaying={() => {
             renewed.current = false;
             resumeAt.current = 0;
-            first.current = undefined;
             onPlaying();
           }}
           onRunning={setRunning}
@@ -225,7 +251,11 @@ export function LessonPlayer({
           onShare={onShare}
         />
       )}
-      {error ? (
+      {error && small ? (
+        <p role="alert" className="absolute inset-0 flex items-end bg-ink p-2 text-[12px] leading-tight text-white">
+          The video stopped. Open the course to try again.
+        </p>
+      ) : error ? (
         <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-ink px-6 text-center text-white">
           <p className="text-[14px]">{error}</p>
           <button type="button" onClick={retry} className="min-h-[44px] rounded-full bg-white px-5 text-[14px] font-semibold text-ink">
@@ -234,7 +264,7 @@ export function LessonPlayer({
         </div>
       ) : ready && autoPlay ? null : autoPlay ? (
         <p role="status" className="absolute inset-0 flex items-center justify-center gap-2 bg-ink text-[14px] text-white">
-          <Loader2 className="size-5 animate-spin" aria-hidden /> Opening the lesson…
+          <Loader2 className="size-5 animate-spin" aria-hidden /> <span className={cn(small && "sr-only")}>Opening the lesson…</span>
         </p>
       ) : (
         <button
@@ -263,6 +293,7 @@ export function LessonPlayer({
           </span>
         </button>
       )}
+      {children}
     </div>
   );
 }

@@ -177,12 +177,12 @@ export function MobileNav() {
           Feedback / complaints are in the account menu (owner, 2026-12-29). It stays under the header (z-30), whose open
           account menu reaches down to it on a short screen. */}
       {!barShown && !boxAtFoot(pathname) && floating && (
-        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-20 md:hidden">
+        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem+var(--wj-small-video,0px))] right-4 z-20 transition-[bottom] duration-200 motion-reduce:transition-none md:hidden">
           <ToTop />
         </div>
       )}
       {!barShown && !boxAtFoot(pathname) && !floating && (
-        <div ref={dial} className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-40 flex flex-col items-end gap-3 md:hidden">
+        <div ref={dial} className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem+var(--wj-small-video,0px))] right-4 z-40 flex flex-col items-end gap-3 md:hidden">
           <div inert={!open} aria-hidden={!open} className="flex flex-col items-end gap-3">
             {actions.map((a, i) => (
               <div
@@ -339,8 +339,9 @@ function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string })
   );
 }
 
+/** `--wj-small-video`: the room a course's video takes at the bottom right in its small window (skillup/watch/Watch.tsx). */
 /** Ask Wonder and a conversation keep the box you type in at the screen's foot: no round button may cover its Send. */
-const boxAtFoot = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`);
+export const boxAtFoot = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`);
 
 /** How close to the end of the page the round arrow steps aside: its own height and the gap under it. */
 const ARROW_ROOM = 64;
