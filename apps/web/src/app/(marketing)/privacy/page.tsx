@@ -43,7 +43,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy notice"
       intro="What WonderWorks collects, why, who else processes it, how long it is kept, and how to exercise your rights under the EU/UK GDPR and India's Digital Personal Data Protection Act, 2023. It describes how the product actually works today."
-      updated={`27 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
+      updated={`29 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
       sections={[
         {
           id: "who",
@@ -106,6 +106,7 @@ export default function PrivacyPage() {
                 <li>Keeping out people our team suspended for misuse, including after they delete the account — legitimate interests (GDPR Art. 6(1)(f)). You can object by writing to us.</li>
                 <li>Showing your basic Network profile to other members, so people can find and connect with each other — legitimate interests (GDPR Art. 6(1)(f)). You can leave the Network at any time.</li>
                 <li>Seeing which of our posts and pages help people find us, from where new members came from — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who.</li>
+                <li>Running WonderWorks: our team can see a private list of members with your name, email, company, account details and counts of what you use, never what you write &mdash; legitimate interests (GDPR Art. 6(1)(f)).</li>
                 <li>Seeing which Skill Up courses work and which need improving — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who did what.</li>
                 <li>Notifications on a device — only after you turn them on, and you can turn them off at any time.</li>
               </ul>
