@@ -46,6 +46,17 @@ describe("Skill Up shares", () => {
     expect(sharing).toMatchObject({ shared: 1, opened: 2, top: [{ count: 1 }] });
   });
 
+  it("without a code: kept for both, once, with no count to show", async () => {
+    expect(await post({ do: "share", code: undefined })).toBe(200);
+    expect(await post({ do: "open", code: "link" })).toBe(200); // their own link
+    expect(await mine()).toEqual({ received: [], sent: [{ item: `${COURSE}/1.1` }] });
+    as("m2");
+    expect(await post({ do: "open", code: "link" })).toBe(200);
+    expect(await post({ do: "open", code: "link" })).toBe(200);
+    expect(await mine()).toEqual({ received: [`${COURSE}/1.1`], sent: [] });
+    expect((await readAnalytics(30, false)).sharing).toMatchObject({ shared: 1, opened: 1 });
+  });
+
   it("take only a course and lesson that exist and are open, and a proper code", async () => {
     expect(await post({ do: "share", code: "x" })).toBe(400);
     expect(await post({ do: "delete" })).toBe(400);

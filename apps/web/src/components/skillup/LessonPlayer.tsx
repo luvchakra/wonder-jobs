@@ -3,6 +3,7 @@ import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useRef, us
 import { Loader2, Play } from "lucide-react";
 import { clock, thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
+import type { PlayerPrefs } from "@/domain/skills/player";
 import { silence, useLessonAudio } from "./player/useLessonAudio";
 import { usePlayerPrefs } from "./player/usePlayerPrefs";
 import { useLearnTime } from "./learnTime";
@@ -51,7 +52,8 @@ export function LessonPlayer({
   onLeft,
   control,
   onShare,
-  small,
+  onNeedsAccount,
+  small = false,
   onSmall,
   onStill,
   children,
@@ -81,12 +83,14 @@ export function LessonPlayer({
   control?: Ref<PlayerControl>;
   /** Absent where the lesson can't be shared. */
   onShare?: () => void;
+  /** Set for someone without an account: the video plays with its own controls, what needs one asks here, and no time is counted. */
+  onNeedsAccount?: () => void;
   /** In the small window: only the picture, and what `children` puts over it. */
-  small: boolean;
-  /** Shrinks it to the small window. */
-  onSmall: () => void;
+  small?: boolean;
+  /** Shrinks it to the small window; absent where there's no app around it. */
+  onSmall?: () => void;
   /** Whether it's moving, waiting for the learner, or at its end; and whether it couldn't be had. */
-  onStill: (still: Still, stuck: boolean) => void;
+  onStill?: (still: Still, stuck: boolean) => void;
   children?: ReactNode;
 }) {
   const key = `${course}/${lesson.id}`;
@@ -96,11 +100,15 @@ export function LessonPlayer({
   const [running, setRunning] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
-  const [prefs, change] = usePlayerPrefs();
-  useLearnTime(course, lesson.id, running, prefs.audioOnly);
+  const [chosen, setPrefs] = usePlayerPrefs();
+  const visitor = !!onNeedsAccount;
+  const prefs = visitor ? { ...chosen, audioOnly: false, autoplay: false } : chosen;
+  // The sound on its own and the lessons after this one are for members.
+  const change = (c: Partial<PlayerPrefs>) => (onNeedsAccount && (c.audioOnly || c.autoplay) ? onNeedsAccount() : setPrefs(c));
+  useLearnTime(course, lesson.id, running && !visitor, prefs.audioOnly);
   const touch = useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false);
   // A computer plays video in the background by itself; a phone needs the sound as a file of its own.
-  const wantsSound = touch || prefs.audioOnly;
+  const wantsSound = !visitor && (touch || prefs.audioOnly);
   const sound = useLessonAudio(course, lesson.id, next && !next.written && prefs.autoplay ? next.id : undefined, autoPlay && wantsSound);
   // Started once by the learner's own tap, the sound may start by itself from then on (iPhone).
   const allow = () => {
@@ -122,7 +130,7 @@ export function LessonPlayer({
     save: () => player.current?.save(),
   }));
   const [still, setStill] = useState<Still>("paused");
-  const tellStill = useEffectEvent((to: Still, stuck: boolean) => onStill(to, stuck));
+  const tellStill = useEffectEvent((to: Still, stuck: boolean) => onStill?.(to, stuck));
   // The next lesson being opened counts as playing.
   const moving = autoPlay && !error && !ready ? "playing" : still;
   useEffect(() => tellStill(moving, !!error), [moving, error]);

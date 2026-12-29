@@ -12,9 +12,9 @@ export function readShareId(id: string): { slug: string; lesson?: string } {
   return m ? { slug: m[1], lesson: `${m[2]}.${m[3]}` } : { slug: id };
 }
 
-/** The course in the app, at the shared lesson and moment when there are any, with the link's code. */
-export const sharedHref = (course: Pick<Course, "slug">, lesson?: Pick<CourseLesson, "id">, start = 0, code?: string) => {
-  const q = new URLSearchParams({ ...(lesson && { lesson: lesson.id }), ...(start && { t: String(start) }), ...(code && { r: code }) });
+/** The course in the app, at the shared lesson and moment when there are any; `mark` says it came by a shared link, `play` starts it. */
+export const sharedHref = (course: Pick<Course, "slug">, lesson?: Pick<CourseLesson, "id">, start = 0, mark?: string, play = false) => {
+  const q = new URLSearchParams({ ...(lesson && { lesson: lesson.id }), ...(start && { t: String(start) }), ...(mark && { r: mark }), ...(play && { play: "1" }) });
   return `/app/skill-up/courses/${encodeURIComponent(course.slug)}${q.size ? `?${q}` : ""}`;
 };
 

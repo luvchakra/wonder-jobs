@@ -6,7 +6,7 @@ vi.mock("@/server/session", () => ({ readStoredSession: () => null, isExpired: (
 import { config } from "./proxy";
 
 const HOST = "works.example";
-const runs = (path: string, headers: Record<string, string> = {}) => matches({ config, url: `https://${HOST}${path}`, headers, nextConfig: {} });
+const runs = (path: string, headers: Record<string, string> = {}, cookies: Record<string, string> = {}) => matches({ config, url: `https://${HOST}${path}`, headers, cookies, nextConfig: {} });
 
 describe("where the proxy runs on the API (WJ-1749)", () => {
   it("runs wherever the cross-site check would refuse", () => {
@@ -30,6 +30,12 @@ describe("where the proxy runs on the API (WJ-1749)", () => {
     expect(runs("/api/health")).toBe(false);
     expect(runs("/api/cron/hourly/4", { authorization: "Bearer secret" })).toBe(false);
     expect(runs("/api/company-logo", { origin: "https://evil.example" })).toBe(false);
+  });
+
+  it("recognises a member on a shared video, and isn't run for a visitor there", () => {
+    expect(runs("/s/skillup/iam-season-1--1-2", {}, { wj_user: "u1" })).toBe(true);
+    expect(runs("/s/skillup/iam-season-1--1-2")).toBe(false);
+    expect(runs("/s/skillup/iam-season-1--1-2/opengraph-image", {}, { wj_user: "u1" })).toBe(false);
   });
 
   it("still guards every page that needs an account", () => {

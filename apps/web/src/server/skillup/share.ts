@@ -1,6 +1,7 @@
 import { cache } from "react";
-import { readShareId } from "@/components/skillup/share";
+import { readShareId, shareId } from "@/components/skillup/share";
 import { lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { playsForAnyone } from "@/domain/skills/sharing";
 import { siteUrl } from "@/lib/siteUrl";
 import { coursesOpenToAll } from "./catalogue";
 
@@ -16,6 +17,16 @@ export const sharedCourse = cache(async (rawId: string): Promise<{ course: Cours
   const lesson = lessonsOf(course).find((l) => l.id === id);
   return lesson ? { course, lesson } : null;
 });
+
+/**
+ * The one video a visitor without an account may play (owner, 2026-12-29: "the user should not be required to log in"):
+ * exactly what that lesson's own shared page shows, so never one of a closed course or one that has to be paid for.
+ */
+export async function videoForAnyone(slug: unknown, id: unknown): Promise<{ course: Course; lesson: CourseLesson } | null> {
+  if (typeof slug !== "string" || typeof id !== "string" || !/^[a-z0-9-]{1,120}$/.test(slug) || !/^\d{1,3}\.\d{1,3}$/.test(id)) return null;
+  const { course, lesson } = (await sharedCourse(shareId({ slug }, { id }))) ?? {};
+  return course && playsForAnyone(course, lesson) ? { course, lesson } : null;
+}
 
 /**
  * A thumbnail (`/courses/….webp`) at the size asked, as PNG: link previews and the share image's renderer don't all

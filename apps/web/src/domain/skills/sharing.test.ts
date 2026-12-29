@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Course } from "./courses";
-import { addShare, KEEP_SHARES, mySharing, newShareCode, previewText, readShareCode, readShareLog, SHARE_CODE, shareMessage, shareQuery, startOf } from "./sharing";
+import { addPlainShare, addShare, KEEP_SHARES, mySharing, newShareCode, playsForAnyone, previewText, readShareCode, readShareMark, readShareLog, SHARE_CODE, shareMessage, shareQuery, startOf } from "./sharing";
 
 const lesson = { id: "1.2", title: "Identities and accounts", goal: "Tell an identity from an account.", seconds: 115, file: "x" };
 const course: Course = { slug: "iam", title: "IAM Season 1", area: "A", summary: "The basics.", level: "beginner", interests: ["ai"], skills: [], status: "live", modules: [{ title: "M", lessons: [lesson] }] };
@@ -21,7 +21,7 @@ describe("sharing a course or a video", () => {
     for (const bad of ["3", "114", "999", "-5", "4e1", "x", undefined, null, {}]) expect(startOf(bad, lesson)).toBe(0);
     expect(startOf("42", { ...lesson, written: true })).toBe(0);
     expect(startOf("42", undefined)).toBe(0);
-    expect(shareQuery(42, "abcd1234")).toBe("?t=42&r=abcd1234");
+    expect(shareQuery(42)).toBe("?t=42");
     expect(shareQuery(0)).toBe("");
   });
 
@@ -47,6 +47,45 @@ describe("sharing a course or a video", () => {
     const log = { sent: [entry("aaaaaaaa"), entry("bbbbbbbb"), entry("cccccccc", "iam")], got: [entry("dddddddd"), entry("eeeeeeee")] };
     const mine = mySharing(log, new Map([["aaaaaaaa", ["p", "q"]], ["bbbbbbbb", ["p"]]]));
     expect(mine).toEqual({ received: ["iam/1.2"], sent: [{ item: "iam/1.2", opened: 2 }, { item: "iam", opened: 0 }] });
+  });
+});
+
+describe("a link that carries no code", () => {
+  const plain = (item = "iam/1.2") => ({ item, at });
+  it("is kept with what they sent, without claiming how many opened it", () => {
+    let log = addPlainShare(readShareLog(undefined), "sent", plain());
+    expect(readShareLog(JSON.parse(JSON.stringify(log)))).toEqual(log);
+    expect(mySharing(log, new Map())).toEqual({ received: [], sent: [{ item: "iam/1.2" }] });
+    // An older link to the same video still counts.
+    log = addShare(log, "sent", entry("aaaaaaaa"));
+    expect(mySharing(log, new Map([["aaaaaaaa", ["p"]]])).sent).toEqual([{ item: "iam/1.2", opened: 1 }]);
+    expect(mySharing(log, new Map()).sent).toEqual([{ item: "iam/1.2" }]);
+  });
+  it("is noted once by whoever opens it, and never by the one who sent it", () => {
+    const got = addPlainShare(readShareLog(undefined), "got", plain());
+    expect(got.got).toHaveLength(1);
+    expect(addPlainShare(got, "got", plain())).toBe(got);
+    const sent = addPlainShare(readShareLog(undefined), "sent", plain());
+    expect(addPlainShare(sent, "got", plain())).toBe(sent);
+  });
+  it("is told apart from a code inside the app", () => {
+    expect(readShareMark("link")).toBe("link");
+    expect(readShareMark("abcd1234")).toBe("abcd1234");
+    expect(readShareMark("else")).toBeUndefined();
+    expect(readShareCode("link")).toBeUndefined();
+  });
+});
+
+describe("a shared video plays without an account", () => {
+  it("when its course is open, or it is one of a course's free lessons; never one to pay for, or to read", () => {
+    expect(playsForAnyone(course, lesson)).toBe(true);
+    const forSale = { locked: true as const, offer: { free: ["1.1"] } as unknown as Course["offer"] };
+    expect(playsForAnyone(forSale, lesson)).toBe(false);
+    expect(playsForAnyone(forSale, { ...lesson, id: "1.1" })).toBe(true);
+    expect(playsForAnyone({ locked: true }, lesson)).toBe(false);
+    expect(playsForAnyone(course, { ...lesson, written: true })).toBe(false);
+    expect(playsForAnyone(course, { ...lesson, file: undefined })).toBe(false);
+    expect(playsForAnyone(course, undefined)).toBe(false);
   });
 });
 

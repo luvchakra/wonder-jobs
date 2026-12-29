@@ -145,7 +145,7 @@ export function VideoPlayer({
   id: string;
   /** In the small window its controls, captions and keys are away: the window has its own. */
   small: boolean;
-  onSmall: () => void;
+  onSmall?: () => void;
   onStill: (still: Still) => void;
 }) {
   const [time, setTime] = useState(0);
@@ -174,6 +174,8 @@ export function VideoPlayer({
   const [loaded, setLoaded] = useState("");
   /** On a TV the video plays with its own sound. */
   const [casting, setCasting] = useState(false);
+  /** Started without its sound, at this second, because the browser allows sound only after a tap. */
+  const [hushed, setHushed] = useState<number | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const track = useRef<HTMLTrackElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -199,7 +201,7 @@ export function VideoPlayer({
   const cues = useMemo(() => parseCues(words), [words]);
   const cue = cueAt(cues, time);
   // On touch a tap may hide the controls while paused; with a mouse they stay until it plays.
-  const visible = !small && !locked && (resting || awake || menu || scrubbing || (paused && !touch));
+  const visible = !small && !locked && hushed === null && (resting || awake || menu || scrubbing || (paused && !touch));
 
   /** Brings the muted video to where the sound is. */
   const follow = () => {
@@ -271,6 +273,14 @@ export function VideoPlayer({
     }
   };
 
+  /** The tap that gives it its sound; one that has only just begun begins again, so none of it is missed. */
+  const unhush = () => {
+    const v = video.current;
+    put(v, { muted: prefs.muted, ...(v && hushed !== null && v.currentTime - hushed < 20 ? { currentTime: hushed } : {}) });
+    setHushed(null);
+    void v?.play().catch(() => {});
+    wake();
+  };
   const toggle = () => {
     const v = main();
     if (!v) return;
@@ -360,6 +370,7 @@ export function VideoPlayer({
       case "wide":
         return full ? undefined : onWide();
       case "mini":
+        if (!onSmall) return canFloat ? void floatOver() : undefined;
         return resting ? undefined : full ? void document.exitFullscreen().then(onSmall, () => {}) : onSmall();
       case "next":
         return onNext?.();
@@ -405,12 +416,28 @@ export function VideoPlayer({
   // ---- keep the video in step with the choices ----
   useEffect(() => {
     const same = { volume: prefs.volume, defaultPlaybackRate: prefs.speed, playbackRate: fast ? FAST : prefs.speed };
-    put(video.current, { ...same, muted: leading || prefs.muted });
+    put(video.current, { ...same, muted: leading || prefs.muted || hushed !== null });
     put(audio.current, { ...same, muted: prefs.muted });
-  }, [audio, soundUrl, leading, film, prefs.volume, prefs.muted, prefs.speed, fast]);
+  }, [audio, soundUrl, leading, film, prefs.volume, prefs.muted, prefs.speed, fast, hushed]);
   useEffect(() => {
     if (busy) video.current?.pause();
   }, [busy]);
+
+  // Opened by a link from another app, with nothing tapped yet, a browser may refuse sound: it starts without, and says so.
+  // Refused even then (a phone saving power), it waits with its Play button.
+  const cold = useEffectEvent(async () => {
+    const v = video.current;
+    if (!v || leading || !v.paused || navigator.userActivation?.hasBeenActive !== false) return;
+    const refused = await v.play().then(() => false, (e: unknown) => (e as DOMException)?.name === "NotAllowedError");
+    if (!refused || !v.paused) return;
+    // Said before it plays, so nothing else gives the sound back while it opens.
+    setHushed(startAt());
+    put(v, { muted: true });
+    await v.play().catch(() => setHushed(null));
+  });
+  useEffect(() => {
+    if (!resting && !busy && film) void cold();
+  }, [resting, busy, film]);
 
   // Captions are drawn here, so they rise above the controls; the iPhone's own full screen draws them itself.
   useEffect(() => {
@@ -750,6 +777,8 @@ export function VideoPlayer({
     setMenu(false);
     setLocked(false);
     setFast(false);
+    // They've pressed or pulled something, so the browser lets it have its sound.
+    setHushed(null);
   }
   const PlayIcon = over ? RotateCcw : paused ? Play : Pause;
   const playLabel = over ? "Watch again" : paused ? "Play" : "Pause";
@@ -934,7 +963,7 @@ export function VideoPlayer({
           <>
             <div className={cn("absolute inset-x-2 top-1 flex items-center justify-end", live)}>
               {full && !audioOnly && <p className="min-w-0 flex-1 truncate pl-2 text-[14px] font-semibold text-white">{title}</p>}
-              {!full && !resting && (
+              {onSmall && !full && !resting && (
                 <Press label="Small window" onClick={onSmall} className="mr-auto">
                   <ChevronDown aria-hidden />
                 </Press>
@@ -1000,7 +1029,7 @@ export function VideoPlayer({
                   <Cast aria-hidden />
                 </Press>
               )}
-              {!resting && (
+              {onSmall && !resting && (
                 <Press label="Small window" keys="i" onClick={() => act({ do: "mini" })}>
                   <PictureInPicture2 aria-hidden />
                 </Press>
@@ -1022,7 +1051,15 @@ export function VideoPlayer({
         </button>
       )}
 
-      {prefs.captions && cue && !small && !resting && !scrubbing && !over && (
+      {hushed !== null && !small && !leading && !over && (
+        <button type="button" onClick={unhush} aria-label="Tap for sound" className="absolute inset-0 outline-none [&:focus-visible>span]:ring-2">
+          <span className="absolute left-3 top-3 flex min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-ink shadow-lg ring-brand-500">
+            <VolumeX className="size-5" aria-hidden /> Tap for sound
+          </span>
+        </button>
+      )}
+
+      {(prefs.captions || hushed !== null) && cue && !small && !resting && !scrubbing && !over && (
         <p className={cn("pointer-events-none absolute inset-x-4 text-center transition-[bottom]", visible ? (compact ? full ? "bottom-[72px]" : "bottom-[58px]" : "bottom-20") : "bottom-[max(5%,16px)]")}>
           <span className={cn("whitespace-pre-line rounded-[4px] bg-black/75 box-decoration-clone px-2 py-0.5 leading-[1.5] text-white", CAPTION_TEXT[prefs.captionSize])}>{cue}</span>
         </p>

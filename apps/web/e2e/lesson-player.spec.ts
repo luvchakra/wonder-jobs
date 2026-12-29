@@ -292,7 +292,7 @@ test.describe("Lesson player", () => {
     });
   });
 
-  test("PLAYER-002 on a phone: settings, gestures, full screen, mini player and lock", async ({ page, context }, info) => {
+  test("PLAYER-002 on a phone: settings, gestures, full screen, floating and lock", async ({ page, context }, info) => {
     info.skip(info.project.name !== "Mobile Chrome", "Android phone");
     await playing(page);
     await everySetting(page, true);
@@ -370,7 +370,7 @@ test.describe("Lesson player", () => {
       // Out of full screen the phone turns back.
       await page.setViewportSize(upright);
     });
-    await test.step("Mini player from full screen", async () => {
+    await test.step("Floating over other apps, from full screen", async () => {
       await press(page, true, "Full screen");
       await becomes(page, { full: true });
       await gear(page, true, /Float over other apps/);
@@ -448,12 +448,12 @@ test.describe("Lesson player", () => {
       const shown = sheet.getByText(/\/s\/skillup\//);
       await expect(shown).not.toHaveText(/[?&]t=/);
       await sheet.getByRole("checkbox", { name: /^Start at 0:\d\d$/ }).check();
-      // The tags say it was shared by a member, never by whom (`sharedLink`, WORKS-99).
-      await expect(shown).toHaveText(/\/s\/skillup\/ai-for-hr--1-1\?t=\d+&r=\w{8}&utm_source=share&utm_medium=member&utm_campaign=video$/);
+      // Only what opens it there (owner, 2026-12-29: "just keep the bare minimum").
+      await expect(shown).toHaveText(/\/s\/skillup\/ai-for-hr--1-1\?t=\d+$/);
       return new URL((await shown.textContent())!);
     });
     await test.step("It opens on that lesson, at that moment, and leaves the address clean", async () => {
-      await page.goto(`/app/skill-up/courses/${SLUG}?lesson=1.1&${link.searchParams}`);
+      await page.goto(`/app/skill-up/courses/${SLUG}?lesson=1.1&${link.searchParams}&r=link`);
       await page.getByRole("button", { name: /^Play lesson 1\.1/ }).first().click();
       await expect.poll(async () => (await state(page)).time, { timeout: 30_000 }).toBeGreaterThan(Number(link.searchParams.get("t")) - 1);
       expect(new URL(page.url()).search).toBe("?learn=1");

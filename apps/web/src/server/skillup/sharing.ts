@@ -1,14 +1,15 @@
-import { addShare, mySharing, readShareLog, type MySharing } from "@/domain/skills/sharing";
+import { addPlainShare, addShare, mySharing, readShareLog, type MySharing } from "@/domain/skills/sharing";
 import { stateStore } from "../state";
 import { parts } from "./across";
 
 const STORE = "wj.courseshares" as const;
 const read = async (tenantId: string) => readShareLog((await stateStore.get(tenantId, STORE))?.state);
 
-/** Notes, in this member's own log, a link they made ("sent") or one from someone else that they opened ("got"). Nothing is written about anyone else. */
-export async function recordShare(tenantId: string, way: "sent" | "got", code: string, item: string, now = new Date()): Promise<void> {
+/** Notes, in this member's own log, a link they made ("sent") or one from someone else that they opened ("got"); `code` only when the link has one. Nothing is written about anyone else. */
+export async function recordShare(tenantId: string, way: "sent" | "got", code: string | undefined, item: string, now = new Date()): Promise<void> {
   const log = await read(tenantId);
-  const next = addShare(log, way, { code, item, at: now.toISOString() });
+  const entry = { item, at: now.toISOString() };
+  const next = code ? addShare(log, way, { code, ...entry }) : addPlainShare(log, way, entry);
   if (next !== log) await stateStore.put(tenantId, STORE, next);
 }
 

@@ -5,6 +5,7 @@ import { toast } from "@/components/feedback/Toast";
 import { TINTS } from "@/wonderworks/brand/tiles";
 import type { ModuleTint } from "@/wonderworks/manifest";
 import { cn } from "@/lib/cn";
+import { useCloseMenu } from "./useCloseMenu";
 
 /** One entry in the menu: the active module's own choices (Jobs: Full Time Jobs, Part Time Jobs), or a module. */
 export interface MenuItem {
@@ -45,14 +46,10 @@ export function ModuleMenu({ label, now, choices, live, upcoming, onChoice, onMo
     const out = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", out);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("mousedown", out);
-      document.removeEventListener("keydown", esc);
-    };
+    return () => document.removeEventListener("mousedown", out);
   }, [open]);
+  useCloseMenu(open, () => setOpen(false));
 
   return (
     <div ref={ref} className={cn("min-w-0", chevron ? "static flex items-center gap-1" : "relative w-full md:max-w-[22rem]")}>

@@ -45,6 +45,8 @@ const KINDS = /^\/(j|c|p|careers|certificate)\/./;
 /** Find without an account, for one module. */
 const MODULE_FIND = /^\/find\/[a-z]{2,20}$/;
 const MODULE_LISTING = /^\/s\/([a-z]{2,20})\/./;
+/** A course or video a member shared. Its link carries no tags (owner, 2026-12-29: "just keep the bare minimum"), and only sharing hands it out. */
+const SHARED_LEARNING = /^\/s\/skillup\/[^/]+?(--\d+-\d+)?\/?$/;
 const COURSE = /^\/courses\/([a-z0-9-]{1,80})$/;
 
 /** The first page opened, from the list of public pages; "other" for anything else. A course page keeps its name. */
@@ -90,6 +92,8 @@ export function sourceOf(address: string, referrer: string): MemberSource {
   else if (from && from !== url.hostname && !PASSED_THROUGH.test(from)) source = SITES.find(([re]) => re.test(from))?.[1] ?? "other";
   // Our own site's links carry no tags: there it is our advert or app list, on another of our apps just that app.
   if (!named && source === "wonderapps") return { source, medium: /^(www\.)?wonderapps\.biz$/.test(from) ? "ad" : "", campaign: "", landing: landingOf(url.pathname) };
+  const learning = !named && SHARED_LEARNING.exec(url.pathname);
+  if (learning) return { source: "share", medium: "member", campaign: learning[1] ? "video" : "course", landing: landingOf(url.pathname) };
   // Instagram's own tags on a profile link; ours would say profile and bio.
   const bio = tags.get("utm_content") === "link_in_bio";
   return { source, medium: bio ? "profile" : tag(tags.get("utm_medium")), campaign: bio ? "bio" : tag(tags.get("utm_campaign")), landing: landingOf(url.pathname) };

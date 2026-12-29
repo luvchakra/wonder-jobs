@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bell, MessagesSquare } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toast } from "@/components/feedback/Toast";
+import { useCloseMenu } from "@/wonderworks/chrome/useCloseMenu";
 import { useNetworkInbox } from "./inbox";
 import { MemberAvatar, memberHref, mutualLine } from "./parts";
 
@@ -47,6 +48,7 @@ function NetworkBell({ compact }: { compact?: boolean }) {
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, [open]);
+  useCloseMenu(open, () => setOpen(false));
   const n = invitations?.length ?? 0;
   const reply = async (m: NonNullable<typeof invitations>[number], action: "accept" | "ignore") => {
     try {
@@ -57,13 +59,14 @@ function NetworkBell({ compact }: { compact?: boolean }) {
     }
   };
   return (
-    <div ref={ref} className="relative">
+    // On a phone the panel is placed by the whole bar, not by the bell (the avatar is right of it), so it always fits the screen.
+    <div ref={ref} className="md:relative">
       <button type="button" aria-expanded={open} aria-haspopup="dialog" aria-label={`Network notifications${n ? `, ${n} invitation${n === 1 ? "" : "s"}` : ""}`} title="Invitations" onClick={() => setOpen((o) => !o)} className={cn("wj-top-icon relative flex shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-bg-soft", compact ? "size-9" : "size-10")}>
         <Bell className="size-5" aria-hidden />
         {n > 0 && <span className="wj-count absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold leading-4 text-white" aria-hidden>{n > 9 ? "9+" : n}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label="Invitations" className="absolute right-0 top-full z-50 mt-2 w-[min(92vw,360px)] overflow-hidden rounded-[16px] border border-line bg-surface shadow-xl">
+        <div role="dialog" aria-label="Invitations" className="absolute right-3 top-full z-50 mt-2 w-[min(calc(100vw-1.5rem),360px)] md:right-0 overflow-hidden rounded-[16px] border border-line bg-surface shadow-xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <p className="text-[14px] font-semibold text-ink">Invitations{n ? ` · ${n}` : ""}</p>
             <Link href="/app/notifications" onClick={() => setOpen(false)} className="text-[12.5px] font-semibold text-brand-600 hover:underline">
