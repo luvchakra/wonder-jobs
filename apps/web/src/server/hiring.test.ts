@@ -256,7 +256,7 @@ describe("messages", () => {
 
 describe("talent profile", () => {
   it("shows a first name and last initial only, from the Career Profile", () => {
-    expect(displayName("Kunal Chakraborty")).toBe("Kunal C.");
+    expect(displayName("Kabir Chatterjee")).toBe("Kabir C.");
     expect(displayName("  ")).toBe("Candidate");
     const p = talentProfileFrom({ ...EMPTY_DNA, name: "Asha Rao", headline: "IAM lead", skills: [{ name: "Okta", level: 4 }], yearsExperience: 9.4 }, "");
     expect(p).toMatchObject({ displayName: "Asha R.", headline: "IAM lead", skills: ["Okta"], yearsExperience: 9 });

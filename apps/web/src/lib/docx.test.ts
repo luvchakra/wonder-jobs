@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDocxBytes } from "./docx";
 import { extractDocxText, readZipEntries } from "@/server/resume/extractText";
 
-const RESUME_MD = ["# Kunal Chakraborty", "Senior Staff Software Engineer", "", "## Summary", "", "21+ years building **fintech and platform** products.", "", "## Core strengths", "", "- Platform strategy", "- Stakeholder alignment", "", "---", "", "## Experience", "", "[Add your recent roles here.]"].join("\n");
+const RESUME_MD = ["# Kabir Chatterjee", "Senior Staff Software Engineer", "", "## Summary", "", "21+ years building **fintech and platform** products.", "", "## Core strengths", "", "- Platform strategy", "- Stakeholder alignment", "", "---", "", "## Experience", "", "[Add your recent roles here.]"].join("\n");
 
 describe("buildDocxBytes", () => {
   it("produces a ZIP with the required OOXML parts", () => {
@@ -14,7 +14,7 @@ describe("buildDocxBytes", () => {
   it("carries the heading text, bold run and bullets through to a real extraction of the file", () => {
     const bytes = buildDocxBytes(RESUME_MD);
     const extracted = extractDocxText(Buffer.from(bytes));
-    expect(extracted).toContain("Kunal Chakraborty");
+    expect(extracted).toContain("Kabir Chatterjee");
     expect(extracted).toContain("Senior Staff Software Engineer");
     expect(extracted).toContain("fintech and platform");
     expect(extracted).toContain("Platform strategy");

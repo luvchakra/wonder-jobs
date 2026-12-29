@@ -24,7 +24,7 @@ import { suggestFor } from "./suggest";
 
 const person = (id: string): Session => ({ userId: id, tenantId: id, email: `${id}@example.com` });
 const asha = person("u-asha");
-const kunal = person("u-kunal");
+const kabir = person("u-kabir");
 const join = async (s: Session, name: string) => (await N.saveMyProfile(s, { name, headline: "", location: "", about: "", skills: [], experience: [], education: [], tiers: DEFAULT_TIERS, findBy: "everyone", requestsFrom: "everyone", statuses: [], shareUpdates: true })).publicId;
 const search = { query: "reinsurance", module: "jobs", listings: [{ title: "Treaty underwriter", skills: ["Accounting"] }] };
 const good = (id: string) => ({ id, use: "Underwriting", fit: "direct" });
@@ -60,17 +60,17 @@ describe("courses and a community picked by a model", () => {
 
   it("sends the search and the listings, never the member, a private community, an admin's course or one they're banned from", async () => {
     await join(asha, "Asha Rao");
-    const kunalId = await join(kunal, "Kunal Chakraborty");
-    await C.createCommunity(kunal, { name: "Private circle", visibility: "private" }, true);
+    const kabirId = await join(kabir, "Kabir Chatterjee");
+    await C.createCommunity(kabir, { name: "Private circle", visibility: "private" }, true);
     const pub = await C.createCommunity(asha, { name: "Insurance people" }, true);
     answer({ courses: [] });
-    await suggestFor(kunal, search);
+    await suggestFor(kabir, search);
     expect(prompts[0]).toContain("Treaty underwriter");
     expect(prompts[0]).toContain("Insurance people");
-    for (const no of ["Private circle", "Kunal", "u-kunal", "hidden-one"]) expect(prompts[0]).not.toContain(no);
-    await C.joinCommunity(kunal, pub.id);
-    await C.actOnMember(asha, pub.id, kunalId, "ban");
-    await suggestFor(kunal, { ...search, query: "claims" });
+    for (const no of ["Private circle", "Kabir", "u-kabir", "hidden-one"]) expect(prompts[0]).not.toContain(no);
+    await C.joinCommunity(kabir, pub.id);
+    await C.actOnMember(asha, pub.id, kabirId, "ban");
+    await suggestFor(kabir, { ...search, query: "claims" });
     expect(prompts[1]).not.toContain("Insurance people");
   });
 

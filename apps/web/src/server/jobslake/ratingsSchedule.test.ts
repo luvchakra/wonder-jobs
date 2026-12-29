@@ -12,7 +12,7 @@ const day = (n: number) => new Date(Date.parse("2026-10-26T01:50:00Z") + n * 86_
 
 describe("when the scheduled ratings job is due", () => {
   it("runs weekly by default: the first time, then a week after it began (a few minutes early still counts), and carries on while a run has more to do", () => {
-    expect(SCHEDULER_DEFAULTS.ratings).toEqual({ enabled: true, frequency: "weekly", notifyEmail: "kunalc.iit@gmail.com" });
+    expect(SCHEDULER_DEFAULTS.ratings).toEqual({ enabled: true, frequency: "weekly", notifyEmail: "connect@wonderapps.biz" });
     const last = { startedAt: day(0).toISOString(), status: "complete" };
     expect(ratingsDue("weekly", undefined, day(0))).toBe(true);
     expect(ratingsDue("weekly", last, day(1))).toBe(false);
@@ -63,7 +63,7 @@ describe("the scheduled ratings run", () => {
     sent.length = 0;
     const needs = async () => report({ status: "needs_key", keysLeft: 0, left: 37, retired: [{ masked: "••••••••d8ac", label: "", reason: "out of credits", creditsLeft: 0 }], message: "37 companies are still left. Add a new API key to continue." });
     const r = await runScheduledRatings({ now: day(0), run: needs, send });
-    expect(r.email).toEqual({ to: "kunalc.iit@gmail.com", sent: true });
+    expect(r.email).toEqual({ to: "connect@wonderapps.biz", sent: true });
     expect(sent.length).toBe(1);
     expect(sent[0].subject).toBe("WonderWorks: company ratings need a new Explorium API key");
     expect(sent[0].text).toContain("37 companies are still waiting for a rating");
@@ -78,7 +78,7 @@ describe("the scheduled ratings run", () => {
 
   it("says plainly when the email couldn't go out, and honours Off", async () => {
     const r = await runScheduledRatings({ now: day(0), run: async () => report({ status: "needs_key", keysLeft: 0, left: 5 }), send: async () => ({ sent: false, reason: "no email provider configured" }) });
-    expect(r.email).toEqual({ to: "kunalc.iit@gmail.com", sent: false, reason: "no email provider configured" });
+    expect(r.email).toEqual({ to: "connect@wonderapps.biz", sent: false, reason: "no email provider configured" });
     expect((await listRatingRuns())[0].email?.sent).toBe(false);
     await saveScheduler({ ...SCHEDULER_DEFAULTS, ratings: { ...SCHEDULER_DEFAULTS.ratings, enabled: false } }, "test");
     expect(await runScheduledRatings({ now: day(30), run: async () => report(), send })).toMatchObject({ outcome: "skipped", reason: "Turned off in Company ratings" });
@@ -86,9 +86,9 @@ describe("the scheduled ratings run", () => {
 
   it("sends a test email to the address set, and reports a mailbox that isn't set up", async () => {
     const got: string[] = [];
-    expect(await sendRatingsTestEmail("kunalc.iit@gmail.com", async (m) => (got.push(m.to + "|" + m.subject), { sent: true }))).toEqual({ to: "kunalc.iit@gmail.com", sent: true });
-    expect(got).toEqual(["kunalc.iit@gmail.com|WonderWorks: test email from Company ratings"]);
-    expect(await sendRatingsTestEmail("kunalc.iit@gmail.com", async () => ({ sent: false, reason: "no email provider configured" }))).toEqual({ to: "kunalc.iit@gmail.com", sent: false, reason: "no email provider configured" });
+    expect(await sendRatingsTestEmail("connect@wonderapps.biz", async (m) => (got.push(m.to + "|" + m.subject), { sent: true }))).toEqual({ to: "connect@wonderapps.biz", sent: true });
+    expect(got).toEqual(["connect@wonderapps.biz|WonderWorks: test email from Company ratings"]);
+    expect(await sendRatingsTestEmail("connect@wonderapps.biz", async () => ({ sent: false, reason: "no email provider configured" }))).toEqual({ to: "connect@wonderapps.biz", sent: false, reason: "no email provider configured" });
     expect(renderTestEmail("https://jobs.example").text).toContain("platform mailbox reaches this address");
   });
 

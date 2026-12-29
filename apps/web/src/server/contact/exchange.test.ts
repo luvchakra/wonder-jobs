@@ -12,14 +12,14 @@ describe("masking and checks", () => {
   it("masks enough to recognise, not to use", () => {
     expect(maskPhone("+91 98765 43210")).toBe("+9198•••••210");
     expect(maskPhone("020 7946 0958")).toBe("02••••••958");
-    expect(maskEmail("kunal@gmail.com")).toBe("ku•••@gmail.com");
+    expect(maskEmail("kabir@gmail.com")).toBe("ka•••@gmail.com");
     expect(maskEmail("a@b.co")).toBe("a•••@b.co");
   });
   it("accepts phone numbers and emails as people write them, nothing else", () => {
     expect(cleanPhone("+91 (98765) 43-210")).toBe("+91 (98765) 43-210");
     for (const bad of ["12345", "call me", "+91 98765 43210 ext 9 9 9 9", "<script>"]) expect(cleanPhone(bad)).toBeNull();
-    expect(cleanEmail(" Kunal@Gmail.com ")).toBe("kunal@gmail.com");
-    for (const bad of ["kunal", "a@b", "a b@c.com"]) expect(cleanEmail(bad)).toBeNull();
+    expect(cleanEmail(" Kabir@Gmail.com ")).toBe("kabir@gmail.com");
+    for (const bad of ["kabir", "a@b", "a b@c.com"]) expect(cleanEmail(bad)).toBeNull();
   });
 });
 

@@ -179,15 +179,15 @@ describe("renaming a résumé file", () => {
   it("changes only the name, only in the owner's account", async () => {
     const store = new MemoryResumeFileStore();
     const bytes = Buffer.from("%PDF-1.4 rename me");
-    const a = await store.save("tenant-a", { filename: "Kunal_Chakraborty_CV (1).pdf", mime: RESUME_MIME.pdf, bytes });
+    const a = await store.save("tenant-a", { filename: "Kabir_Chatterjee_CV (1).pdf", mime: RESUME_MIME.pdf, bytes });
     expect(await store.rename("tenant-b", a.id, "Hijack.pdf")).toBeUndefined();
-    const renamed = await store.rename("tenant-a", a.id, "Kunal Chakraborty - Resume.pdf");
-    expect(renamed).toMatchObject({ id: a.id, filename: "Kunal Chakraborty - Resume.pdf", sha256: a.sha256 });
+    const renamed = await store.rename("tenant-a", a.id, "Kabir Chatterjee - Resume.pdf");
+    expect(renamed).toMatchObject({ id: a.id, filename: "Kabir Chatterjee - Resume.pdf", sha256: a.sha256 });
     expect((await store.read("tenant-a", a.id))?.bytes.equals(bytes)).toBe(true);
   });
 
   it("cleans what the candidate types and keeps the real extension", () => {
-    expect(cleanResumeFilename("  Kunal Chakraborty - Resume  ", "pdf")).toBe("Kunal Chakraborty - Resume.pdf");
+    expect(cleanResumeFilename("  Kabir Chatterjee - Resume  ", "pdf")).toBe("Kabir Chatterjee - Resume.pdf");
     expect(cleanResumeFilename("CV.docx", "pdf")).toBe("CV.pdf");
     expect(cleanResumeFilename("../../etc/passwd", "pdf")).toBe("etc passwd.pdf");
     expect(cleanResumeFilename("a<b>:c|d?", "docx")).toBe("a b c d.docx");
@@ -196,10 +196,10 @@ describe("renaming a résumé file", () => {
   });
 
   it("keeps a template résumé's name to what an Application Pack accepts, so employers get the name shown", () => {
-    expect(cleanGeneratedResumeName("  Kunal Chakraborty - Resume.pdf ")).toBe("Kunal Chakraborty - Resume");
-    expect(cleanGeneratedResumeName("Kunal & Co, CV (IAM)")).toBe("Kunal Co CV (IAM)");
+    expect(cleanGeneratedResumeName("  Kabir Chatterjee - Resume.pdf ")).toBe("Kabir Chatterjee - Resume");
+    expect(cleanGeneratedResumeName("Kabir & Co, CV (IAM)")).toBe("Kabir Co CV (IAM)");
     expect(cleanGeneratedResumeName("../x")).toBe("x");
     expect(cleanGeneratedResumeName("&&&")).toBeNull();
-    expect(`${cleanGeneratedResumeName("Kunal & Co, CV (IAM)")}.pdf`).toMatch(/^[\w .()\-–—À-ž]+\.(pdf|docx)$/i);
+    expect(`${cleanGeneratedResumeName("Kabir & Co, CV (IAM)")}.pdf`).toMatch(/^[\w .()\-–—À-ž]+\.(pdf|docx)$/i);
   });
 });

@@ -1,6 +1,6 @@
 # Discovery build spec for Claude Code
 
-2026-11-11 · @Kunal
+2026-11-11 · the owner
 
 ## Build notes (kept by the sessions that build it)
 
