@@ -6,7 +6,8 @@
 import type { Session } from "@/server/auth";
 import { HiringError } from "@/server/hiring";
 import { table } from "@/server/db/table";
-import { FEEDBACK_MAX, FEEDBACK_MIN, feedbackKind, feedbackPage, feedbackTopic, type FeedbackKind, type InboxMessage, type MyFeedback } from "@/domain/feedback/feedback";
+import { ticketWords } from "@/domain/feedback/ticket";
+import { FEEDBACK_MAX, FEEDBACK_MIN, FEEDBACK_PER_HOUR, feedbackKind, feedbackPage, feedbackTopic, type FeedbackKind, type InboxMessage, type MyFeedback } from "@/domain/feedback/feedback";
 
 export type ContactRow = {
   id: string;
@@ -35,6 +36,8 @@ export async function sendFeedback(s: Session, input: { id: string; kind: Feedba
   if (message.length > FEEDBACK_MAX) throw new HiringError(`Keep it under ${FEEDBACK_MAX.toLocaleString("en-IN")} characters.`);
   const had = await contactMessages().one({ id: input.id, tenant_id: s.tenantId });
   if (had) return { row: had, repeated: true };
+  const latest = await contactMessages().find({ tenant_id: s.tenantId }, { order: "created_at", desc: true, limit: FEEDBACK_PER_HOUR });
+  if (latest.length === FEEDBACK_PER_HOUR && Date.now() - Date.parse(latest[FEEDBACK_PER_HOUR - 1].created_at) < 3_600_000) throw new HiringError("That's a lot in one hour. Try again a little later.", 429);
   const row: ContactRow = {
     id: input.id,
     created_at: new Date().toISOString(),
@@ -60,9 +63,13 @@ export async function myFeedback(s: Session): Promise<MyFeedback[]> {
   });
 }
 
-/** Every member's feedback and every contact-form message. Platform admins only: the route checks. */
-export async function feedbackInbox(): Promise<InboxMessage[]> {
-  const rows = await contactMessages().all({ order: "created_at", desc: true, limit: INBOX_LIMIT });
+/** Every member's feedback and every contact-form message, or the one a ticket links to. Platform admins only: the route checks. */
+export async function feedbackInbox(only?: string): Promise<InboxMessage[]> {
+  const { customerTickets } = await import("./tickets");
+  const [rows, tickets] = await Promise.all(
+    only ? [contactMessages().find({ id: only }), customerTickets().find({ ref: only })] : [contactMessages().all({ order: "created_at", desc: true, limit: INBOX_LIMIT }), customerTickets().all({ order: "created_at", desc: true, limit: INBOX_LIMIT })],
+  );
+  const ticketOf = new Map(tickets.map((t) => [t.ref, ticketWords({ state: t.state, ticket: t.ticket ?? undefined })]));
   return rows.map((r) => ({
     id: r.id,
     kind: feedbackKind(r.topic),
@@ -74,6 +81,7 @@ export async function feedbackInbox(): Promise<InboxMessage[]> {
     device: r.user_agent ?? undefined,
     at: r.created_at,
     handledAt: r.handled_at ?? undefined,
+    ticket: ticketOf.get(r.id),
   }));
 }
 

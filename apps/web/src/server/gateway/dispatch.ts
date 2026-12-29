@@ -5,6 +5,8 @@
  * on the site as before. The token never leaves the server.
  */
 export const DEFAULT_DISPATCH_REPO = "luvchakra/wonder-jobs";
+/** The repository's name once the owner renames it (WJ-1761). Asked only when GitHub doesn't know the first one. */
+export const RENAMED_DISPATCH_REPO = "luvchakra/wonder-works";
 const WORKFLOW_FILE = "gateway-collect.yml";
 
 import { withPlatformKeys } from "@/server/jobslake/platformKeys";
@@ -27,17 +29,21 @@ export interface DispatchInputs {
 export async function dispatchCollection(inputs: DispatchInputs, fetcher: typeof fetch = fetch, env: Env = withPlatformKeys()): Promise<{ ok: true } | { ok: false; message: string }> {
   const token = env.GITHUB_DISPATCH_TOKEN?.trim();
   if (!token) return { ok: false, message: "The collection runner isn't set up on this deployment (GITHUB_DISPATCH_TOKEN)." };
-  const repo = env.GITHUB_DISPATCH_REPO?.trim() || DEFAULT_DISPATCH_REPO;
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return { ok: false, message: "GITHUB_DISPATCH_REPO must be owner/repo." };
+  const chosen = env.GITHUB_DISPATCH_REPO?.trim();
+  if (chosen && !/^[\w.-]+\/[\w.-]+$/.test(chosen)) return { ok: false, message: "GITHUB_DISPATCH_REPO must be owner/repo." };
   const ref = env.GITHUB_DISPATCH_REF?.trim() || "main";
-  try {
-    const res = await fetcher(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
+  const start = (repo: string) =>
+    fetcher(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "x-github-api-version": "2022-11-28" },
       body: JSON.stringify({ ref, inputs: { mode: inputs.mode, module: inputs.module ?? "", by: inputs.by.slice(0, 120) } }),
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });
+  try {
+    let res = await start(chosen || DEFAULT_DISPATCH_REPO);
+    // A 404 started nothing, so asking again under the new name can't start the collection twice.
+    if (res.status === 404 && !chosen) res = await start(RENAMED_DISPATCH_REPO);
     if (res.status === 204) return { ok: true };
     console.error(`[gateway] workflow dispatch → ${res.status}`);
     return { ok: false, message: `GitHub refused to start the collection (${res.status}). Check GITHUB_DISPATCH_TOKEN's permissions.` };

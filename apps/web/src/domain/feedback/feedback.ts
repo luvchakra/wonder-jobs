@@ -19,6 +19,8 @@ export type FeedbackKind = (typeof FEEDBACK_KINDS)[number]["id"];
 export const FEEDBACK_KIND_IDS = FEEDBACK_KINDS.map((k) => k.id) as [FeedbackKind, ...FeedbackKind[]];
 export const FEEDBACK_MIN = 10;
 export const FEEDBACK_MAX = 4000;
+/** How many a member can send in an hour. */
+export const FEEDBACK_PER_HOUR = 5;
 
 const PREFIX = "feedback:";
 export const feedbackTopic = (kind: FeedbackKind) => `${PREFIX}${kind}`;
@@ -59,4 +61,6 @@ export interface InboxMessage {
   device?: string;
   at: string;
   handledAt?: string;
+  /** Its customer ticket in the WonderApps portal, in words. */
+  ticket?: string;
 }

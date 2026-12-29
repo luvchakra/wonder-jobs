@@ -32,11 +32,12 @@ export function FeedbackLink({ as }: { as: "side" | "icon" | "pill" }) {
       aria-label={as === "icon" ? FEEDBACK_NAME : undefined}
       title={as === "icon" ? FEEDBACK_NAME : undefined}
       className={cn(
-        "flex shrink-0 items-center border font-semibold transition-colors duration-200",
+        "flex shrink-0 items-center border font-semibold",
         here ? tint.active : cn("text-ink", tint.rest),
+        as !== "pill" && "transition-colors duration-200",
         as === "side" && "h-9 justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-2 text-[13px] [@media(max-height:760px)]:w-10 [@media(max-height:760px)]:px-0",
         as === "icon" && "mb-4 mt-auto size-11 justify-center self-center rounded-[12px]",
-        as === "pill" && "fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] left-4 z-20 h-11 gap-1.5 rounded-full pl-3 pr-3.5 text-[14px] shadow-md active:scale-95 md:hidden",
+        as === "pill" && "wj-float fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] left-4 z-20 h-11 gap-1.5 rounded-full pl-3 pr-3.5 text-[14px] shadow-md active:scale-95 md:hidden",
       )}
     >
       <MessageSquarePlus className={cn(as === "side" ? "size-[18px]" : "size-5", tint.icon)} aria-hidden />
