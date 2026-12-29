@@ -49,3 +49,46 @@ for (const look of ["1", "2", "3"] as const) {
     await expect(page).toHaveURL(/\/app\/jobs$/);
   });
 }
+
+/**
+ * TOPROW-003 the category in use shows as its icon left of the page's name, from Find to Saved, Skill Up, Pipeline and You,
+ * and after a reload (owner, 2026-12-29: "that icon should stay there so that it keeps telling the user that which category
+ * he is in right now"). It changes with the category, and no name is cut short on a small phone.
+ */
+for (const look of ["2", "3"] as const) {
+  test(`TOPROW-003 the category's icon stays left of the page's name, look ${look}`, async ({ page }, info) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [UI_PREVIEW_KEY, look]);
+    await openApp(page, "/app/jobs");
+    const top = page.locator("[data-top-bar]");
+    const bottom = page.getByRole("navigation", { name: "Primary" });
+    const title = top.locator(".wj-top-title");
+    const icon = top.locator(".wj-top-module svg");
+    const fits = async () => {
+      expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      const [a, b] = [(await icon.boundingBox())!, (await title.boundingBox())!];
+      expect(a.x + a.width).toBeLessThan(b.x);
+    };
+    await expect(icon).toHaveClass(/lucide-briefcase/);
+    // On Find a tap on the icon opens the same menu as the arrow.
+    await icon.click();
+    await page.getByRole("menuitemradio", { name: /^Internships/ }).click();
+    await expect(page).toHaveURL(/\/app\/m\/internships$/);
+    await expect(icon).toHaveClass(/lucide-graduation-cap/);
+    await fits();
+    for (const place of ["Saved", "Skill Up", "Applications", "You"]) {
+      await bottom.getByRole("link", { name: place, exact: true }).click();
+      await expect(title).toHaveText(place);
+      await expect(top.getByRole("img", { name: "Internships", exact: true })).toBeVisible();
+      await expect(icon).toHaveClass(/lucide-graduation-cap/);
+      await fits();
+      await info.attach(`${place}, look ${look}`, { body: await top.screenshot(), contentType: "image/png" });
+    }
+    await page.reload();
+    await expect(top.getByRole("img", { name: "Internships", exact: true })).toBeVisible();
+    // Network belongs to no category: its bar has none.
+    await top.getByRole("link", { name: "Open my network" }).click();
+    await expect(page).toHaveURL(/\/app\/network$/);
+    await expect(icon).toHaveCount(0);
+  });
+}

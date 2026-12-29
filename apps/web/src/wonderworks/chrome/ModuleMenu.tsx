@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import { toast } from "@/components/feedback/Toast";
 import { TINTS } from "@/wonderworks/brand/tiles";
@@ -18,13 +18,27 @@ export interface MenuItem {
 }
 
 /**
+ * The category in use, as the menu shows the one picked: its own icon, white on the accent. In the second and third UI's
+ * top bar it sits left of the place's name (owner, 2026-12-29: "that icon should stay there so that it keeps telling the
+ * user that which category he is in right now").
+ */
+export function ModuleMark({ icon: I }: { icon: LucideIcon }) {
+  return (
+    <span aria-hidden className="wj-top-module wj-gradient-bg grid size-8 shrink-0 place-items-center rounded-[10px] text-white">
+      <I className="size-[55%]" />
+    </span>
+  );
+}
+
+/**
  * WonderWorks' module menu, in the centre of the top bar on every page (owner, 2026-10-29): the current value as text
  * with a chevron ("Full Time Jobs ▾", "Internships ▾"), opening a menu of the active module's own choices, then the
  * live modules and "Coming soon". A soft pulse invites the first tap, then stops for good. What a pick does is the
  * composition root's (`modules/chrome.tsx`): each tile is in its module's tint (§9 "Icons").
  */
-export function ModuleMenu({ label, now, choices, live, upcoming, onChoice, onModule, chevron = false }: { /** The second UI on Find (owner, 2026-12-06): only a down arrow, beside the page's title; the menu opens under the header's left edge. */ chevron?: boolean; /** The menu's name, e.g. "Module". */ label: string; /** The current value, shown as its own row. */ now: Pick<MenuItem, "label" | "icon" | "tint">; choices: MenuItem[]; /** Modules that are open, picked like a choice. */ live: MenuItem[]; /** Modules still to come, shown under "Coming soon". */ upcoming: Omit<MenuItem, "on">[]; onChoice: (id: string, on: boolean) => void; onModule: (id: string, on: boolean) => void }) {
+export function ModuleMenu({ label, now, choices, live, upcoming, onChoice, onModule, title }: { /** The second UI on Find: the place's name, with the category's icon before it and only a down arrow after it (owner, 2026-12-06 and 2026-12-29); the menu opens under the header's left edge. */ title?: ReactNode; /** The menu's name, e.g. "Module". */ label: string; /** The current value, shown as its own row. */ now: Pick<MenuItem, "label" | "icon" | "tint">; choices: MenuItem[]; /** Modules that are open, picked like a choice. */ live: MenuItem[]; /** Modules still to come, shown under "Coming soon". */ upcoming: Omit<MenuItem, "on">[]; onChoice: (id: string, on: boolean) => void; onModule: (id: string, on: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  const chevron = title !== undefined;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -41,11 +55,18 @@ export function ModuleMenu({ label, now, choices, live, upcoming, onChoice, onMo
   }, [open]);
 
   return (
-    <div ref={ref} className={cn("min-w-0", chevron ? "static shrink-0" : "relative w-full md:max-w-[22rem]")}>
+    <div ref={ref} className={cn("min-w-0", chevron ? "static flex items-center gap-1" : "relative w-full md:max-w-[22rem]")}>
       {chevron ? (
-        <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${now.label}`} title={now.label} onClick={() => setOpen((v) => !v)} className="wj-top-chevron grid size-9 place-items-center rounded-full text-ink hover:bg-bg-soft">
+        <>
+        {/* A second place to tap for the same menu; the arrow is the one the keyboard and a screen reader get. */}
+        <button type="button" tabIndex={-1} aria-hidden onClick={() => setOpen((v) => !v)} className="wj-top-mark mr-1 shrink-0 rounded-[10px] active:scale-95">
+          <ModuleMark icon={now.icon} />
+        </button>
+        {title}
+        <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${now.label}`} title={now.label} onClick={() => setOpen((v) => !v)} className="wj-top-chevron grid size-9 shrink-0 place-items-center rounded-full text-ink hover:bg-bg-soft">
           <ChevronDown className={cn("size-6 transition-transform duration-150", open && "rotate-180")} strokeWidth={2.4} aria-hidden />
         </button>
+        </>
       ) : (
       <button
         type="button"

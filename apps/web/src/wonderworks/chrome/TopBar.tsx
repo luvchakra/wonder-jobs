@@ -19,7 +19,8 @@ import dynamic from "next/dynamic";
 // Ask Wonder's palette (and the intent parser behind it) loads the first time it's opened, not with every page.
 const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), { ssr: false });
 import { useSelectedModule } from "./useModuleNav";
-import { useChromeSlots } from "./slots";
+import { useChromeSlots, type ChromeSlots } from "./slots";
+import { ModuleMark } from "./ModuleMenu";
 import { useNetworkMode } from "./networkMode";
 import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
 import { NetworkIcon } from "@/wonderworks/brand/NetworkMark";
@@ -87,6 +88,9 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   const place2 = onAsk ? ASK_TAB : nav2.find((item) => isActivePath(pathname, item));
   // Find is every module's first place; only there does its title carry the module menu's down arrow (owner, 2026-12-06).
   const onFind = !!place2 && place2 === nav2[0];
+
+  const name2 = place2?.label ?? "WonderWorks";
+  const title2 = <p style={{ "--wj-title-em": emWidth(name2) } as React.CSSProperties} className={cn("wj-top-title truncate text-ink", name2.length > 9 && "wj-top-title-long")}>{name2}</p>;
 
   const menuConfig = useMenu("account");
   // Platform admins get an Admin link (the WorksLake portal); everyone else never sees it.
@@ -246,12 +250,18 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
             </NetworkTitle>
           ) : (
             // The page keeps its own <h1>; this names the place it belongs to.
-            // A long name ("Applications", "Connections") is set smaller, so it fits beside the icons on a phone.
-            // On Find the module menu is a down arrow beside the title (owner, 2026-12-06: no module row under it); the
-            // menu opens from the header's left edge.
-            <div className="relative flex min-w-0 items-center gap-1">
-              <p className={cn("wj-top-title truncate text-ink", (place2?.label ?? "WonderWorks").length > 9 && "wj-top-title-long")}>{place2?.label ?? "WonderWorks"}</p>
-              {onFind && hydrated && slots.FindMenu && <slots.FindMenu chevron />}
+            // A long name ("Applications", "Connections") is set smaller, so it fits beside the icons on a phone (globals.css, wj-top-place).
+            // Before it, the category's icon, on every place of the bottom bar and the pages under them (owner, 2026-12-29);
+            // on Find it opens the module menu, as the down arrow after the title does (owner, 2026-12-06).
+            <div className="wj-top-place relative flex min-w-0 items-center gap-1">
+              {onFind && hydrated && slots.FindMenu ? (
+                <slots.FindMenu title={title2} />
+              ) : (
+                <>
+                  {!onAsk && <CurrentModule ready={hydrated} />}
+                  {title2}
+                </>
+              )}
             </div>
           )}
         </div>
@@ -357,6 +367,27 @@ function HelperLink({ onPick }: { onPick: () => void }) {
     </Link>
   );
 }
+
+/** About how wide a name is in the bar's bold type, in em: wide letters, narrow ones, the rest. */
+const emWidth = (name: string) => Math.round([...name].reduce((w, c) => w + (/[MWmw]/.test(c) ? 0.95 : /[fijlrtI \-]/.test(c) ? 0.38 : 0.66), 0) * 100) / 100;
+
+/**
+ * The category in use, left of the place's name: a label, not a button (Find, where it is changed, has the menu). It keeps
+ * its room until the stored choice is read, so the name never moves. Not in Network or Ask Wonder, which are outside the
+ * bottom bar and belong to no category.
+ */
+function CurrentModule({ ready }: { ready: boolean }) {
+  const { useSidebarModules = noModules } = useChromeSlots();
+  const now = useSidebarModules().items.find((m) => m.on);
+  if (!ready) return <span aria-hidden className="wj-top-mark mr-1 shrink-0" />;
+  if (!now) return null;
+  return (
+    <span role="img" aria-label={now.label} title={now.label} className="wj-top-mark mr-1 shrink-0">
+      <ModuleMark icon={now.icon} />
+    </span>
+  );
+}
+const noModules: NonNullable<ChromeSlots["useSidebarModules"]> = () => ({ items: [], soon: 0 });
 
 /** Opens network mode from the top bar, right of the avatar. Phones only; from 768px the sidebar lists Network. */
 function OpenNetwork({ second = false }: { /** The second UI: one of the bar's plain icons. */ second?: boolean }) {

@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, type ComponentType } from "react";
+import { createContext, useContext, type ComponentType, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { ModuleTint } from "@/wonderworks/manifest";
 import type { NavItem } from "./nav";
@@ -28,9 +28,9 @@ export interface ChromeSlots {
   moduleFromPath: (pathname: string) => string | null;
   /** Each place's own pages, as tabs at its top. */
   sections: { title: string; items: NavItem[] }[];
-  /** The menu in the middle of the top bar; in the second UI, only a down arrow beside Find's title (`chevron`). */
-  FindMenu?: ComponentType<{ chevron?: boolean }>;
-  /** The same choices as the desktop sidebar's Modules list (from 1024px), and how many modules are still to come. */
+  /** The menu in the middle of the top bar; in the second UI, around Find's title (`title`): the category's icon before it, a down arrow after it. */
+  FindMenu?: ComponentType<{ title?: ReactNode }>;
+  /** The same choices as the desktop sidebar's Modules list (from 1024px) and the icon left of the title below it, and how many modules are still to come. */
   useSidebarModules?: () => { items: SidebarModule[]; soon: number };
   /** How many things need the person in the module selected (Needs attention, the bell's badge), and their status line in the account menu. */
   useStatus: (hydrated: boolean, module: string) => { tasks: number; careerStatus: string };
