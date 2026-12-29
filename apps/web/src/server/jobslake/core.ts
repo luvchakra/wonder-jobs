@@ -31,7 +31,7 @@ import { boardRef, closedRefs } from "@/server/jobs/origin";
 import { postingTooOld } from "@/domain/jobs/age";
 import { loadPlatformKeys } from "./platformKeys";
 import { homeFirst, placeWithCountry } from "@/domain/jobslake/country";
-import { closestTo, reallyIn, type Closest } from "@/domain/jobslake/closest";
+import { closestTo, reallyIn, wordsApart, type Closest } from "@/domain/jobslake/closest";
 import type { VisitorReach } from "@/domain/growth/visitorFind";
 import { gatewayRefreshStamp, isGatewayFed } from "./warm";
 import { loadState, waitingText } from "./loading";
@@ -242,6 +242,9 @@ export const LATEST_LIMIT = 100;
 const hiddenOpp = (o: CanonicalOpportunity, hidden: Set<string> | undefined) => !!hidden?.size && (hidden.has(o.id) || o.sourceRecords.some((r) => hidden.has(r.legacyJobId)));
 
 const CLOSEST_LIMIT = 60;
+/** How long one more look through our own stores may take, and the whole of finding the closest. */
+const CLOSEST_BUDGET_MS = 4_000;
+const CLOSEST_WAIT_MS = 10_000;
 type Banned = { domains: Set<string>; names: Set<string>; hidden?: Set<string> };
 
 /** The closest listings for a search nothing answered, under every rule a search's own results are held to. */
@@ -606,7 +609,16 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   let closest: Closest | undefined;
   if (opts.closest && !results.some(opts.closest)) {
     const stored = async () => (flags.jobsLakeWarmPoolEnabled && plan.useWarmPool ? (await warmPool(store, dataset)).filter((o) => !allowed || o.sourceRecords.some((r) => allowed.includes(r.sourceId))) : []);
-    const near = await within(bookkeeping("find the closest listings", async () => closestListings([...valid, ...(await stored())], req, banned, opts.closest!)), Math.max(1_500, settleBy - Date.now()));
+    // The sources were asked for these words in this place, so what they hold elsewhere never got here: our own stores and
+    // kept answers are read again without the place, then for the words one at a time. No outside source is asked.
+    const again = async (text: string) => (await search({ ...req, query: { ...req.query, text, titles: undefined, variants: undefined, locations: [] }, cache: "use" }, { trigger: opts.trigger, onlySources: opts.onlySources, visitor: "stored", budgetMs: CLOSEST_BUDGET_MS })).response.results;
+    const nearest = async () => {
+      const found = [...valid, ...(await stored()), ...(req.query.locations.length ? await again(req.query.text) : [])];
+      const first = await closestListings(found, req, banned, opts.closest!);
+      const apart = first.closest === "place" ? [] : wordsApart(req.query.text);
+      return apart.length ? closestListings([...found, ...(await Promise.all(apart.map(again))).flat()], req, banned, opts.closest!) : first;
+    };
+    const near = await within(bookkeeping("find the closest listings", nearest), Math.max(1_500, Math.min(CLOSEST_WAIT_MS, settleBy - Date.now())));
     if (near?.closest) ({ results, closest } = near);
   } else if (opts.closest && !results.some((o) => reallyIn(o, req.query.locations))) closest = "place";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closestTo, partOf, reallyIn } from "./closest";
+import { closestTo, partOf, reallyIn, wordsApart } from "./closest";
 
 const l = (id: string, title: string, location: string, over: Record<string, unknown> = {}) => ({ id, title, description: "", skills: [] as string[], locations: [location], workplaceType: "onsite" as const, enrichment: { tags: [] as string[] }, ...over }) as never as Parameters<typeof partOf>[0] & { id: string };
 const ids = (r: ReturnType<typeof closestTo<ReturnType<typeof l>>>) => r?.list.map((x) => x.id);
@@ -26,8 +26,17 @@ describe("the closest listings when nothing answers a search", () => {
     expect(closestTo(words, "pottery wheel glazing firing", ["Pune"])).toMatchObject({ closest: "words" });
     expect(closestTo(words, "pottery wheel glazing firing", ["Goa"])).toMatchObject({ closest: "words_place" });
   });
-  it("reads the description only when it has all the words, and never offers an unrelated listing", () => {
-    expect(partOf(l("m", "Music tutor", "Pune", { description: "Lessons on the flute and piano" }), "flute")).toBe(5);
+  it("takes a role's own word only from the title, and the field's word from tags too", () => {
+    const wix = l("w", "Wix landing page", "Remote", { enrichment: { tags: ["Engineering", "Engineer"] } });
+    expect(partOf(wix, "marine engineer")).toBe(0);
+    expect(partOf(l("c", "Civil engineer", "Pune"), "marine engineer")).toBeGreaterThan(0);
+    expect(partOf(l("s", "Deck hand", "Goa", { enrichment: { tags: ["marine"] } }), "marine engineer")).toBeGreaterThan(0);
+    expect(wordsApart("marine robotics engineer")).toEqual(["marine", "robotics"]);
+    expect(wordsApart("robotics")).toEqual([]);
+  });
+  it("reads the description only when it has all of two words or more, and never offers an unrelated listing", () => {
+    expect(partOf(l("m", "Music tutor", "Pune", { description: "Lessons on the flute and piano" }), "flute piano")).toBe(5);
+    expect(partOf(l("j", "Embroidered shoes", "Jaipur", { description: "Goes with any bag" }), "bag")).toBe(0);
     expect(closestTo([l("d", "Graphic designer", "Pune")], "flute", [])).toBeNull();
     // Words like "part time" alone don't relate two listings.
     expect(partOf(l("p", "Part time driver", "Pune"), "part time baker")).toBe(0);

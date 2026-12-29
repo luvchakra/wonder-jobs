@@ -4,7 +4,7 @@
  * words in the places asked, some of the words anywhere. Nothing related stays nothing: an unrelated listing is never
  * offered as close.
  */
-import { corePhrase, hasTermOrSynonym, inPlaces, matchesLocations, matchesQuery, queryTerms } from "@/services/jobs/normalize";
+import { corePhrase, hasTermOrSynonym, inPlaces, matchesLocations, matchesQuery, queryTerms, TITLE_WORDS } from "@/services/jobs/normalize";
 import { homeFirst } from "./country";
 import type { CanonicalOpportunity } from "./protocol";
 
@@ -18,15 +18,27 @@ type Listing = Pick<CanonicalOpportunity, "title" | "description" | "skills" | "
 
 const project = (o: Listing) => ({ title: o.title, description: o.description, tags: o.enrichment.tags, skills: o.skills, location: o.locations[0] ?? "", workMode: o.workplaceType, country: o.country });
 
-/** How much of the words a listing carries: its title, tags or skills name some of them, or its description all of them. 0 is unrelated. */
+const strong = (list: string[]) => list.filter((t) => t.length > 2 && !WEAK.has(t));
+const coreOf = (text: string) => strong(queryTerms(corePhrase(text)));
+
+/**
+ * How much of the words a listing carries. A word that names a field ("marine") counts in its title, tags or skills; one
+ * that only names a kind of role ("engineer") counts in the title alone, where it is what the listing is. Else every one of
+ * two or more words in its description. 0 is unrelated.
+ */
 export function partOf(o: Listing, text: string): number {
-  const strong = (list: string[]) => list.filter((t) => t.length > 2 && !WEAK.has(t));
-  const core = strong(queryTerms(corePhrase(text)));
-  if (!core.length) return 0;
+  const core = coreOf(text);
   const head = `${o.title} ${o.enrichment.tags.join(" ")} ${o.skills.join(" ")}`;
-  const coreHits = core.filter((t) => hasTermOrSynonym(head, t)).length;
-  if (coreHits) return coreHits * 10 + strong(queryTerms(text)).filter((t) => hasTermOrSynonym(head, t)).length;
-  return core.every((t) => hasTermOrSynonym(o.description, t)) ? 5 : 0;
+  const score = core.reduce((n, t) => n + (hasTermOrSynonym(o.title, t) ? 20 : !TITLE_WORDS.has(t) && hasTermOrSynonym(head, t) ? 10 : 0), 0);
+  if (score) return score + strong(queryTerms(text)).filter((t) => hasTermOrSynonym(head, t)).length;
+  return core.length > 1 && core.every((t) => hasTermOrSynonym(o.description, t)) ? 5 : 0;
+}
+
+/** The words worth looking up one at a time when nothing has them all: the field's, at most two. None for a single word. */
+export function wordsApart(text: string): string[] {
+  const core = coreOf(text);
+  const field = core.filter((t) => !TITLE_WORDS.has(t));
+  return core.length > 1 ? (field.length ? field : core).slice(0, 2) : [];
 }
 
 /**
@@ -55,5 +67,5 @@ export function closestTo<T extends Listing>(list: T[], text: string, places: st
   const best = (l: typeof parts) => l.sort((a, b) => b.n - a.n).map((x) => x.o);
   const partHere = parts.filter((x) => inPlace(x.o));
   if (partHere.length) return { list: best(partHere), closest: "words" };
-  return parts.length ? { list: best(parts), closest: "words_place" } : null;
+  return parts.length ? { list: near(best(parts)), closest: places.length ? "words_place" : "words" } : null;
 }
