@@ -3,10 +3,9 @@ import { useEffect, useId, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Ellipsis, Link2, Mail, Pencil, Users } from "lucide-react";
 import { clock, type Course, type CourseLesson } from "@/domain/skills/courses";
-import { MESSAGE_MAX, newShareCode, shareMessage, shareQuery, startOf } from "@/domain/skills/sharing";
+import { MESSAGE_MAX, shareMessage, shareQuery, startOf } from "@/domain/skills/sharing";
 import { Modal } from "@/components/common/Modal";
 import { courseShare } from "@/components/skillup/share";
-import { sharedLink } from "@/domain/growth/source";
 import { track } from "@/lib/analytics";
 import { getClientMode } from "@/lib/mode";
 import { cn } from "@/lib/cn";
@@ -20,18 +19,17 @@ const DISC = "flex size-14 items-center justify-center rounded-full text-white";
 /**
  * Sharing a course or one lesson, laid out as The Ways Of Wise shares an episode (owner, 2026-12-23): a message to
  * change, the link apart under it, where the video starts, then WhatsApp first. The link names what is shared and
- * carries a random code; nothing on it says who sent it.
+ * nothing else (owner, 2026-12-29: "just keep the bare minimum").
  */
 export function ShareCourse({ course, lesson, at = 0, onClose }: { course: Course; lesson?: CourseLesson; /** The second the video is at. */ at?: number; onClose: () => void }) {
   const messageId = useId();
   const about = courseShare(course, lesson);
-  const [code] = useState(newShareCode);
   const [text, setText] = useState(() => shareMessage(course, lesson));
   const [fromHere, setFromHere] = useState(false);
   const [copied, setCopied] = useState<"yes" | "no">();
   const [posting, setPosting] = useState(false);
   const moment = startOf(at, lesson);
-  const link = sharedLink(`${window.location.origin}${about.url}${shareQuery(fromHere ? moment : 0, code)}`, about.noun);
+  const link = `${window.location.origin}${about.url}${shareQuery(fromHere ? moment : 0)}`;
   const whole = `${text.trim()}\n\n${link}`.trim();
   const subject = `${lesson ? `${lesson.title} · ` : ""}${course.title}`;
   const native = typeof navigator.share === "function";
@@ -40,8 +38,8 @@ export function ShareCourse({ course, lesson, at = 0, onClose }: { course: Cours
   const slug = course.slug;
   const part = lesson?.id;
   useEffect(() => {
-    void fetch("/api/skill-up/shares", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "share", code, course: slug, lesson: part }), keepalive: true }).catch(() => {});
-  }, [code, slug, part]);
+    void fetch("/api/skill-up/shares", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "share", course: slug, lesson: part }), keepalive: true }).catch(() => {});
+  }, [slug, part]);
   const sent = (via: string) => track("listing_shared", { module: about.module, via });
 
   if (posting) return <PostSheet attach={{ page: about.url, title: about.title, module: about.module }} onClose={onClose} />;

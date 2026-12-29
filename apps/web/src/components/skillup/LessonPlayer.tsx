@@ -3,6 +3,7 @@ import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useRef, us
 import { Loader2, Play } from "lucide-react";
 import { clock, thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
+import type { PlayerPrefs } from "@/domain/skills/player";
 import { silence, useLessonAudio } from "./player/useLessonAudio";
 import { usePlayerPrefs } from "./player/usePlayerPrefs";
 import { useLearnTime } from "./learnTime";
@@ -49,6 +50,7 @@ export function LessonPlayer({
   onLeft,
   control,
   onShare,
+  onNeedsAccount,
 }: {
   course: string;
   lesson: CourseLesson;
@@ -75,6 +77,8 @@ export function LessonPlayer({
   control?: Ref<Pick<PlayerControl, "hold">>;
   /** Absent where the lesson can't be shared. */
   onShare?: () => void;
+  /** Set for someone without an account: the video plays with its own controls, what needs one asks here, and no time is counted. */
+  onNeedsAccount?: () => void;
 }) {
   const [media, setMedia] = useState<Media | null>(null);
   const picture = thumbnailOf(course, lesson.id);
@@ -82,11 +86,15 @@ export function LessonPlayer({
   const [running, setRunning] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
-  const [prefs, change] = usePlayerPrefs();
-  useLearnTime(course, lesson.id, running, prefs.audioOnly);
+  const [chosen, setPrefs] = usePlayerPrefs();
+  const visitor = !!onNeedsAccount;
+  const prefs = visitor ? { ...chosen, audioOnly: false, autoplay: false } : chosen;
+  // The sound on its own and the lessons after this one are for members.
+  const change = (c: Partial<PlayerPrefs>) => (onNeedsAccount && (c.audioOnly || c.autoplay) ? onNeedsAccount() : setPrefs(c));
+  useLearnTime(course, lesson.id, running && !visitor, prefs.audioOnly);
   const touch = useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false);
   // A computer plays video in the background by itself; a phone needs the sound as a file of its own.
-  const wantsSound = touch || prefs.audioOnly;
+  const wantsSound = !visitor && (touch || prefs.audioOnly);
   const sound = useLessonAudio(course, lesson.id, next && !next.written && prefs.autoplay ? next.id : undefined, autoPlay && wantsSound);
   // Started once by the learner's own tap, the sound may start by itself from then on (iPhone).
   const allow = () => {

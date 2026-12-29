@@ -70,4 +70,12 @@ describe("a shared link", () => {
     expect(link).toBe(`${site}/s/skillup/x?t=4&r=ab&utm_source=share&utm_medium=member&utm_campaign=course#top`);
     expect(sourceOf(link, "https://wa.me/")).toEqual({ source: "share", medium: "member", campaign: "course", landing: "/s/skillup" });
   });
+
+  it("to a course or its video needs no tags to be counted the same way", () => {
+    const from = (path: string) => sourceOf(`${site}${path}`, "https://wa.me/");
+    expect(from("/s/skillup/iam-season-1--1-2?t=42")).toEqual({ source: "share", medium: "member", campaign: "video", landing: "/s/skillup" });
+    expect(from("/s/skillup/iam-season-1")).toEqual({ source: "share", medium: "member", campaign: "course", landing: "/s/skillup" });
+    expect(from("/s/skillup/iam-season-1?utm_source=youtube")).toMatchObject({ source: "youtube" });
+    expect(from("/s/events/1")).toMatchObject({ source: "whatsapp" });
+  });
 });

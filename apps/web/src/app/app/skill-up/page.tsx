@@ -56,7 +56,7 @@ function SkillUp() {
       <MyCertificates />
       {sharing && sharing.sent.length > 0 && (
         <div className="mt-5 md:mt-8">
-          <SharedList title="Your shares" courses={courses} rows={sharing.sent.map((s) => ({ item: s.item, note: s.opened ? `Opened by ${s.opened} ${s.opened === 1 ? "friend" : "friends"}` : "Not opened yet" }))} />
+          <SharedList title="Your shares" courses={courses} rows={sharing.sent.map((s) => ({ item: s.item, note: s.opened === undefined ? undefined : s.opened ? `Opened by ${s.opened} ${s.opened === 1 ? "friend" : "friends"}` : "Not opened yet" }))} />
         </div>
       )}
       <Link href="/app/skill-up/skills" className="mt-5 flex min-h-14 items-center gap-3 rounded-[16px] border border-line bg-surface px-3 py-2 hover:bg-bg-soft md:mt-8 md:min-h-16 md:px-4 md:py-3">

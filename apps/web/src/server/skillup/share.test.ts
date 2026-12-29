@@ -17,7 +17,7 @@ import { shareSummary } from "@/server/share/summary";
 import { stateStore } from "@/server/state";
 import { coursesOpenTo, forgetControl, saveCourse } from "./catalogue";
 import { COURSES } from "./courses";
-import { sharedCourse } from "./share";
+import { sharedCourse, videoForAnyone } from "./share";
 
 const video = COURSES.find((c) => c.status === "live" && !isWritten(c))!;
 const written = COURSES.find((c) => c.status === "live" && isWritten(c))!;
@@ -37,6 +37,7 @@ describe("a shared course or video", () => {
       for (const l of lessonsOf(c)) expect(readShareId(shareId(c, l))).toEqual({ slug: c.slug, lesson: l.id });
     }
     expect(sharedHref(video, lesson)).toBe(`/app/skill-up/courses/${video.slug}?lesson=${lesson.id}`);
+    expect(sharedHref(video, lesson, 42, "link", true)).toBe(`/app/skill-up/courses/${video.slug}?lesson=${lesson.id}&t=42&r=link&play=1`);
   });
 
   it("says what the course or that video is, in the catalogue's words", async () => {
@@ -57,6 +58,13 @@ describe("a shared course or video", () => {
     expect(m.assist).not.toHaveBeenCalled();
   });
 
+  it("gives a visitor that video, and nothing for a lesson to read or an address that isn't one", async () => {
+    expect((await videoForAnyone(video.slug, lesson.id))?.lesson.file).toBe(lesson.file);
+    const read = lessonsOf(written).find((l) => l.written)!;
+    expect(await videoForAnyone(written.slug, read.id)).toBeNull();
+    for (const [slug, id] of [[video.slug, "99.1"], [video.slug, null], ["no-such-course", "1.1"], ["%", "1.1"], [`${video.slug}--1-1`, "1.1"], ["../x", "1.1"]]) expect(await videoForAnyone(slug, id)).toBeNull();
+  });
+
   it.each([
     ["hidden", { access: "hidden" }],
     ["on a paid plan", { access: "plan", plan: "pro" }],
@@ -66,6 +74,7 @@ describe("a shared course or video", () => {
     await saveCourse(video.slug, set as never);
     expect(await sharedCourse(shareId(video))).toBeNull();
     expect(await sharedCourse(shareId(video, lesson))).toBeNull();
+    expect(await videoForAnyone(video.slug, lesson.id)).toBeNull();
     const seen = (await coursesOpenTo(member))!;
     expect(seen.find((c) => c.slug === video.slug)?.limited ?? true).toBe(true);
     expect(seen.find((c) => c.slug === written.slug)?.limited).toBeUndefined();
@@ -74,6 +83,7 @@ describe("a shared course or video", () => {
   it("doesn't show a lesson the admin turned off, nor a video course while its videos can't play", async () => {
     await saveCourse(video.slug, { lessonsOff: [lesson.id] });
     expect(await sharedCourse(shareId(video, lesson))).toBeNull();
+    expect(await videoForAnyone(video.slug, lesson.id)).toBeNull();
     expect((await sharedCourse(shareId(video)))!.course.slug).toBe(video.slug);
     m.keys.mockResolvedValue(null);
     expect(await sharedCourse(shareId(video))).toBeNull();
