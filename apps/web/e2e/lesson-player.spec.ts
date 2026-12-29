@@ -536,6 +536,12 @@ test.describe("Lesson player", () => {
     await expect(page.getByRole("slider", { name: "Seek" })).toBeInViewport();
     expect(sounds).toBe(0);
     await info.attach("ready", { body: await page.screenshot(), contentType: "image/png" });
+    // The page's edge under the video, on a phone.
+    if (info.project.name !== "chromium") expect((await page.getByTestId("video-edge").boundingBox())!.y).toBeCloseTo(box.y + box.height, 0);
+    // A phone's own captions, turned on by its settings, give way to the player's.
+    const own = () => lesson(page).evaluate((b) => b.querySelector("video")!.textTracks[0]?.mode);
+    await lesson(page).evaluate((b) => void (b.querySelector("video")!.textTracks[0].mode = "showing"));
+    await expect.poll(own).toBe("hidden");
     // The gear isn't under the big play button.
     await button(page, "Settings").click();
     await expect(page.getByRole("menu")).toBeVisible();
