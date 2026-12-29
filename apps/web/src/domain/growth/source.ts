@@ -39,9 +39,11 @@ const PASSED_THROUGH = /^accounts\.(google|youtube)\.|(^|\.)supabase\.co$|(^|\.)
 const TAG = /^[a-z0-9-]{1,40}$/;
 const tag = (v: unknown) => (typeof v === "string" && TAG.test(v) ? v : "");
 
-const PAGES = new Set(["/", "/courses", "/features", "/extension", "/api-reference", "/about", "/contact", "/careers", "/security", "/privacy", "/terms", "/cookies", "/sign-in", "/sign-up"]);
+const PAGES = new Set(["/", "/find", "/courses", "/features", "/extension", "/api-reference", "/about", "/contact", "/careers", "/security", "/privacy", "/terms", "/cookies", "/sign-in", "/sign-up"]);
 /** Shared listings, jobs, communities, portfolios, careers pages and certificates: the kind of page, never which one. */
 const KINDS = /^\/(j|c|p|careers|certificate)\/./;
+/** Find without an account, for one module. */
+const MODULE_FIND = /^\/find\/[a-z]{2,20}$/;
 const MODULE_LISTING = /^\/s\/([a-z]{2,20})\/./;
 const COURSE = /^\/courses\/([a-z0-9-]{1,80})$/;
 
@@ -49,6 +51,7 @@ const COURSE = /^\/courses\/([a-z0-9-]{1,80})$/;
 export function landingOf(path: string): string {
   const p = path.length > 1 ? path.replace(/\/+$/, "") : path;
   if (PAGES.has(p) || COURSE.test(p)) return p;
+  if (MODULE_FIND.test(p)) return "/find";
   const listing = MODULE_LISTING.exec(p);
   if (listing) return `/s/${listing[1]}`;
   const kind = KINDS.exec(p);

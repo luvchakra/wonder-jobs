@@ -1,8 +1,8 @@
 # WorksLake — architecture and operations
 
-WorksLake is WonderJobs' platform job-acquisition layer: the source registry, connectors, the
+WorksLake is WonderWorks' platform job-acquisition layer: the source registry, connectors, the
 canonical opportunity model, dedupe and provenance, source health and runs, credentials, the admin
-portal, and the Protocol v1 APIs (REST, stream, MCP). WonderJobs owns the candidate — Career
+portal, and the Protocol v1 APIs (REST, stream, MCP). WonderWorks owns the candidate — Career
 Profile, matching, ranking, applications — and receives only `CanonicalOpportunity`s.
 
 It lives in this repo (not a separate service) so it shares auth, the secret store and the deploy,
@@ -10,16 +10,16 @@ but its code is layered so it could be split out behind the same protocol:
 
 | Layer | Path | What it owns |
 |---|---|---|
-| Protocol + pure logic | `apps/web/src/domain/jobslake/` | `protocol.ts` (v1 types, validator, error codes), `canonical.ts` (normalization, dedupe, provenance), `planner.ts` (search modes, waves, depth), `health.ts` (health + alerts from runs), `detect.ts` (URL → ATS / partnership / custom), `mapping.ts` (response mapping), `ssrf.ts`, `wonderjobs.ts` (WonderJobs mapping + evidence) |
+| Protocol + pure logic | `apps/web/src/domain/jobslake/` | `protocol.ts` (v1 types, validator, error codes), `canonical.ts` (normalization, dedupe, provenance), `planner.ts` (search modes, waves, depth), `health.ts` (health + alerts from runs), `detect.ts` (URL → ATS / partnership / custom), `mapping.ts` (response mapping), `ssrf.ts`, `wonderjobs.ts` (WonderWorks mapping + evidence) |
 | Server | `apps/web/src/server/jobslake/` | `registry.ts` (sources, connectors), `ats.ts`, `custom.ts` (JSON API / feed / structured page / MCP), `safeFetch.ts`, `store.ts` (Supabase or memory), `credentials.ts`, `core.ts` (the one search/test/refresh implementation), `service.ts` (adapter-neutral operations), `admin.ts`, `views.ts`, `mcp.ts`, `access.ts`, `flags.ts` |
 | REST v1 | `apps/web/src/app/api/jobs-lake/v1/` | `search`, `search/stream`, `opportunities/:id` (+`refresh`), `sources` (+`:id`, `:id/test`), `health`, `coverage`, `protocol`, `telemetry` |
 | MCP | `apps/web/src/app/api/jobs-lake/mcp/` | `search_jobs`, `get_job`, `refresh_job`, `search_sources`, `get_source_health`, `get_coverage` — each calls the same `service.ts` function as its REST endpoint |
 | Admin API + portal | `apps/web/src/app/api/jobs-lake/admin/`, `apps/web/src/app/platform/jobs-lake/` | Overview, Sources, source detail, Add Source wizard, Playground, Jobs, Data Quality, Coverage, Health, Runs, Alerts, Protocols, Credentials, Settings |
-| WonderJobs client | `apps/web/src/services/jobs/jobsLakeClient.ts`, `jobsLakeMode.ts` | `searchJobs`, `searchJobsStream`, `getJob`, `refreshJob`, `reportContribution` |
+| WonderWorks client | `apps/web/src/services/jobs/jobsLakeClient.ts`, `jobsLakeMode.ts` | `searchJobs`, `searchJobsStream`, `getJob`, `refreshJob`, `reportContribution` |
 
 ## Sources
 
-- **Built in** (defined in code, `registry.ts`): Greenhouse, Lever, Ashby (the career boards WonderJobs
+- **Built in** (defined in code, `registry.ts`): Greenhouse, Lever, Ashby (the career boards WonderWorks
   already searched, split out of the combined "careers" source), Remotive, Jobicy, Remote OK,
   Himalayas, Arbeitnow, Adzuna India (credentials from `ADZUNA_APP_ID`/`ADZUNA_APP_KEY`). They wrap
   the existing fetchers in `server/jobs/providers.ts`, so job ids (`careers_…`, `remotive_…`) never
@@ -30,7 +30,7 @@ but its code is layered so it could be split out behind the same protocol:
   response mapping, an RSS/Atom feed, a page with schema.org `JobPosting` data, or an MCP tool.
   Scrapers can be *recorded* with their governance answers but are always Do not use — no scraper
   engine runs.
-- Candidates keep choosing sources by their WonderJobs ids: "careers" maps to every ATS source
+- Candidates keep choosing sources by their WonderWorks ids: "careers" maps to every ATS source
   (built in and admin-added boards); admin-added non-ATS sources are platform-managed and included
   whenever they're active.
 
@@ -53,7 +53,7 @@ source is reported and recorded; it never fails the search.
 Candidates see category-level source messages only ("Temporarily unavailable"); admins and the service
 token see the upstream message.
 
-## WonderJobs integration
+## WonderWorks integration
 
 - **Browser search stage** (`services/workflow/executors.ts`): signed-in runs call
   `POST /api/jobs-lake/v1/search/stream` once with the candidate's search terms, locations and
@@ -76,7 +76,7 @@ token see the upstream message.
   Everyone else gets a 404 from the portal and 401/403 from the admin API. `JOBSLAKE_LOCAL_ADMIN=1`
   works only when Supabase Auth isn't configured (local development) and is ignored otherwise.
 - **Service / MCP**: `Authorization: Bearer $JOBSLAKE_MCP_TOKEN` (≥ 24 characters, constant-time compare).
-- **Candidates**: any WonderJobs session may call search, stream, opportunities and telemetry;
+- **Candidates**: any WonderWorks session may call search, stream, opportunities and telemetry;
   per-tenant rate limits.
 - **SSRF**: every URL an admin enters is checked before it's stored (https only, port 443, no IP
   literals, no private/metadata hosts); `safeFetch` checks again at request time, including every DNS

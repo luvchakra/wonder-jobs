@@ -6,7 +6,9 @@
  * or full time). An outside posting carries only what it states: its pay (kept per year by WorksLake, shown a month)
  * and a duration its own title or opening says; its start date stays "not stated".
  */
-import { search } from "@/server/jobslake/core";
+import { search, visiting } from "@/server/jobslake/core";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { durationFromText, INTERNSHIPS, monthlyFromYearly, stillOpen, type InternshipListing } from "@/modules/internships/domain";
 import { openInternships } from "./applications";
@@ -25,6 +27,8 @@ export interface InternshipSourceLine {
 export interface InternshipSearchResult {
   searched: { query: string; places: string[] };
   results: InternshipListing[];
+  /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */
+  closest?: Closest;
   sources: InternshipSourceLine[];
 }
 
@@ -57,11 +61,11 @@ export function wonderworksInternship({ posting, org }: Awaited<ReturnType<typeo
 }
 
 /** Search internships for these words and places. The words are the student's own; there is no default. */
-export async function searchInternships(input: { query: string; places: string[]; refresh?: boolean }): Promise<InternshipSearchResult> {
+export async function searchInternships(input: { query: string; places: string[]; refresh?: boolean; visitor?: VisitorReach }): Promise<InternshipSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places, jobTypes: ["internship"] }, filters: { jobTypes: ["internship"] }, searchMode: "balanced", limit: MAX_RESULTS, module: INTERNSHIPS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
+    search({ query: { text: query, locations: places, jobTypes: ["internship"] }, filters: { jobTypes: ["internship"] }, searchMode: "balanced", limit: MAX_RESULTS, module: INTERNSHIPS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: () => true, ...visiting(input) }),
     openInternships(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));
@@ -85,5 +89,5 @@ export async function searchInternships(input: { query: string; places: string[]
     ...(s.message ? { message: s.message } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }

@@ -632,7 +632,7 @@ test.describe("Golden journey — application preparation", () => {
     const generateChoice = page.getByRole("radio", { name: /Generate a résumé for this role/ });
     await generateChoice.check();
     await page.getByRole("button", { name: "Generate résumé" }).click();
-    // WonderJobsAI is a deterministic local template (no network, no billing) — real generation, fast.
+    // WonderWorksAI is a deterministic local template (no network, no billing) — real generation, fast.
     await expect(generateChoice).toHaveCount(0, { timeout: 10_000 });
     // Exact: the pack summary above also says "AI-generated draft" for the same version.
     await expect(page.getByText("AI-generated", { exact: true })).toBeVisible();

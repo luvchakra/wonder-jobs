@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { requireSession, type Session } from "./auth";
 import { HiringError } from "./hiring";
 import { rateLimit } from "./rateLimit";
+import { asksAsVisitor, visitorSearch, type VisitorSearch } from "./visitorFind";
 import { cleanPath } from "@/domain/platform/crash";
 import { routeFailed } from "@/server/platform/crash";
 
@@ -11,7 +12,8 @@ import { routeFailed } from "@/server/platform/crash";
  * body, and the hiring module's own errors as their status. The permission checks themselves live in
  * `server/hiring.ts`, never here.
  */
-export async function hiringRoute<T>(req: Request, run: (s: Session, body: T) => Promise<unknown>, opts: { schema?: z.ZodType<T>; write?: boolean } = {}) {
+export async function hiringRoute<T>(req: Request, run: (s: Session, body: T) => Promise<unknown>, opts: { schema?: z.ZodType<T>; write?: boolean; /** Also answers people without an account, as a visitor (server/visitorFind.ts): only a module's search. */ visitor?: VisitorSearch<T> } = {}) {
+  if (opts.visitor && opts.schema && asksAsVisitor(req)) return visitorSearch(req, opts.schema, opts.visitor);
   const session = await requireSession();
   if (session instanceof NextResponse) return session;
   if (opts.write) {

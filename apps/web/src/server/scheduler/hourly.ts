@@ -6,6 +6,7 @@
  */
 import { TRIGGER_EVERY_HOURS } from "@/domain/gateway/budget";
 import { failedStepsOf, type CronRun } from "@/domain/scheduler/settings";
+import { handOverTickets } from "@/server/feedback/tickets";
 import { startScheduledCollection } from "@/server/gateway/collectionTimer";
 import { routeFailed } from "@/server/platform/crash";
 import { listTeamEmails } from "@/server/platform/teamEmails";
@@ -99,7 +100,9 @@ export async function runHourly(hour: number): Promise<{ ok: boolean } & Record<
   };
   // Reminders first: they are the ones someone is waiting for. The searches take whatever time is left.
   const reminders = await part("reminders", reminderCheck);
+  // Messages from Feedback / complaints the WonderApps portal hasn't taken yet; asks it nothing when none wait.
+  const tickets = await part("customer tickets", async () => ({ ok: true, ...(await handOverTickets()) }));
   const collection = hour % TRIGGER_EVERY_HOURS === 0 ? await part("collection timer", collectionCheck) : undefined;
   const dueSearches = await part("due searches", () => dueSearchCheck(deadline));
-  return { ok: [reminders, collection, dueSearches].every((p) => p?.ok !== false), reminders, ...(collection ? { collection } : {}), dueSearches };
+  return { ok: [reminders, tickets, collection, dueSearches].every((p) => p?.ok !== false), reminders, tickets, ...(collection ? { collection } : {}), dueSearches };
 }

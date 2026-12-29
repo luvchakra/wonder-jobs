@@ -1,6 +1,7 @@
 "use client";
 export { shortSourceNames } from "./sourceName";
 import { shortSourceNames } from "./sourceName";
+import { useVisitor } from "./visitor";
 import { ListingShare, type ListingShareProps } from "@/wonderworks/listing/ShareButton";
 import { Children, Fragment, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUp, Bookmark, CheckCircle2, ChevronDown, History, Search, SlidersHorizontal, X } from "lucide-react";
@@ -379,6 +380,29 @@ export function ResultsLine({ summary, sort, pinned = true }: { summary: React.R
 }
 
 /**
+ * Above the closest results, when nothing met the search or Refine in full (./closest.ts): what they are and why they may
+ * not be an ideal fit, with the way to change what was asked right after it.
+ */
+export function ClosestNote({ title, body, action }: { title: string; body: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div role="status" className="mb-3 max-w-4xl rounded-[14px] border border-line bg-bg-soft px-3.5 py-2.5 text-[13px] text-ink-2">
+      <p className="font-semibold text-ink">{title}</p>
+      <p>
+        {body}
+        {action && (
+          <>
+            {" "}
+            <button type="button" onClick={action.onClick} className="-my-1 inline-block py-1 font-medium text-brand-600 hover:underline">
+              {action.label}
+            </button>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/**
  * The results, one column on a phone and up to three on a wide screen. `between`: a full-width list item after the
  * first result, so it's on a phone's first screen; in two or three columns the next results move up beside the first, so it sits under the first row.
  */
@@ -489,6 +513,7 @@ export function FitRing({ score, color, bottom, title, srText }: { score: number
 
 /** Save at a card's corner. */
 export function SaveButton({ saved, onToggle, noun }: { saved: boolean; onToggle: () => void; noun: string }) {
+  const visitor = useVisitor();
   return (
     <button
       type="button"
@@ -497,6 +522,7 @@ export function SaveButton({ saved, onToggle, noun }: { saved: boolean; onToggle
         onToggle();
       }}
       aria-pressed={saved}
+      data-needs-account={visitor ? `save this ${noun}` : undefined}
       aria-label={saved ? "Remove from saved" : `Save ${noun}`}
       className={cn("flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-bg-soft", saved ? "text-brand-600" : "text-ink-2")}
     >
@@ -514,12 +540,15 @@ export function SaveButton({ saved, onToggle, noun }: { saved: boolean; onToggle
 export function ResultCard({ className, premium = true, cover, aside, title, facts, tags = [], reasons = [], summary, summaryTitle, trailing, status, footnote, share, actions, children }: { className?: string; /** The roomier, bolder look (owner, 2026-11-12: Jobs first, then every module); false for the old flat card. */ premium?: boolean; /** Share, in the footer beside Save: what to share, or null where the module draws its own (Jobs). */ share: ListingShareProps | null; aside: React.ReactNode; title: React.ReactNode; facts: React.ReactNode[]; tags?: string[]; reasons?: string[]; summary?: string; summaryTitle?: string; trailing?: React.ReactNode; status?: React.ReactNode; footnote: React.ReactNode; actions?: React.ReactNode; /** A picture across the top of the card (Events' cover), full width; none for most modules. */ cover?: React.ReactNode; children?: React.ReactNode }) {
   const shown = facts.filter((f) => f !== null && f !== undefined && f !== false && f !== "");
   const second = useSecondLayout();
+  // Someone without an account (./visitor.tsx): the card opens the listing's public page, and isn't offered to post it.
+  const visitor = useVisitor();
+  const visitorPage = visitor ? (share?.originalUrl && !share.url.startsWith("/s/") ? share.originalUrl : share?.url) : undefined;
   // The second UI's info card (domain/platform/ui.ts): flat, white and bordered. The same slots in the same order:
   // the title, a grey line of facts, skills as pills, why it fits as one highlighted line, then the footer.
   // wj-result: the third UI gives the card its own radius and shadow (globals.css); it changes nothing in the second.
   if (second) {
     return (
-      <article className={cn("wj-result relative flex flex-col rounded-[12px] border border-line bg-surface p-4 transition-colors duration-150 hover:border-line-strong", className)}>
+      <article data-visitor-page={visitorPage} className={cn("wj-result relative flex flex-col rounded-[12px] border border-line bg-surface p-4 transition-colors duration-150 hover:border-line-strong", className)}>
         {cover}
         <div className="flex flex-1 items-stretch gap-3">
           <div className="flex shrink-0 flex-col items-center gap-1.5">{aside}</div>
@@ -568,7 +597,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
           </span>
           {(share || actions) && (
             <div className="relative z-10 -my-1 -mr-1.5 flex shrink-0 items-center">
-              {share && <ListingShare {...share} post={share.url.startsWith("/s/")} />}
+              {share && <ListingShare {...share} post={share.url.startsWith("/s/") && !visitor} />}
               {actions}
             </div>
           )}
@@ -578,7 +607,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
     );
   }
   return (
-    <article className={cn("relative flex flex-col", premium ? "wj-card-premium p-4 sm:p-5" : "wj-card wj-elevate px-4 py-3", className)}>
+    <article data-visitor-page={visitorPage} className={cn("relative flex flex-col", premium ? "wj-card-premium p-4 sm:p-5" : "wj-card wj-elevate px-4 py-3", className)}>
       {cover}
       {/* Cards in a row share its height: the body takes the spare room, so every footer sits on the same line. */}
       <div className="flex flex-1 items-stretch gap-3">
@@ -631,7 +660,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
         </span>
         {(share || actions) && (
           <div className="relative z-10 -my-1 -mr-1.5 flex shrink-0 items-center">
-            {share && <ListingShare {...share} post={share.url.startsWith("/s/")} />}
+            {share && <ListingShare {...share} post={share.url.startsWith("/s/") && !visitor} />}
             {actions}
           </div>
         )}

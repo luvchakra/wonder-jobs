@@ -79,7 +79,7 @@ export interface EmailLayoutInput {
   links?: EmailLink[];
   /**
    * Sent for a company (career-site applications): its name heads the email in place of the WonderWorks name,
-   * and the footer says WonderJobs handles the application for it.
+   * and the footer says WonderWorks handles the application for it.
    */
   brand?: { name: string; home: string };
 }

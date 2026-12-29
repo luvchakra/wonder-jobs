@@ -41,7 +41,7 @@ import { GET as exportData } from "@/app/api/privacy/export/route";
 
 const person = (id: string): Session => ({ userId: id, tenantId: id, email: `${id}@example.com` });
 const asha = person("u-asha-001");
-const kunal = person("u-kunal-01");
+const kabir = person("u-kabir-01");
 const ADMIN = "admin@example.com";
 const join = async (s: Session, name: string) =>
   (await N.saveMyProfile(s, { name, headline: "IAM lead", location: "", about: "", skills: [], experience: [], education: [], tiers: DEFAULT_TIERS, findBy: "everyone", requestsFrom: "everyone", statuses: [], shareUpdates: true })).publicId;
@@ -69,7 +69,7 @@ beforeEach(async () => {
   pushed.mockClear();
   admin.mockResolvedValue({ actor: ADMIN });
   await agree(asha);
-  await agree(kunal);
+  await agree(kabir);
 });
 
 describe("a suspended account", () => {
@@ -85,7 +85,7 @@ describe("a suspended account", () => {
     const mine = await exportData();
     expect(mine.status).toBe(200);
     expect(JSON.stringify(await mine.json())).toContain("Asked members for money");
-    expect(await statusOf(kunal)).toBe(200);
+    expect(await statusOf(kabir)).toBe(200);
     expect(await (await readConsent()).json()).not.toHaveProperty("suspended");
     await lift(suspension.id);
     expect(await statusOf(asha)).toBe(200);
@@ -98,26 +98,26 @@ describe("a suspended account", () => {
     const t = Date.now();
     vi.spyOn(Date, "now").mockReturnValue(t + 60_000);
     expect((await suspensionOf(asha.tenantId))?.reason).toBeTruthy();
-    expect(await suspensionOf(kunal.tenantId)).toBeNull();
+    expect(await suspensionOf(kabir.tenantId)).toBeNull();
     vi.spyOn(Date, "now").mockReturnValue(t + 10 * 60_000);
-    await expect(suspensionOf(kunal.tenantId)).rejects.toThrow("down");
-    expect(await statusOf(kunal)).toBe(503);
+    await expect(suspensionOf(kabir.tenantId)).rejects.toThrow("down");
+    expect(await statusOf(kabir)).toBe(503);
     read.mockRestore();
   });
 
   it("disappears from the network with its posts, and comes back whole when lifted", async () => {
     const ashaId = await join(asha, "Asha Rao");
-    await join(kunal, "Kunal C");
+    await join(kabir, "Kabir C");
     await S.publishPost(asha, { text: "Buy my miracle course", audience: "everyone" }, true);
-    const seen = async () => ({ feed: (await S.feedFor(kunal)).length, people: (await N.people(kunal, "Asha")).people.length });
+    const seen = async () => ({ feed: (await S.feedFor(kabir)).length, people: (await N.people(kabir, "Asha")).people.length });
     expect(await seen()).toEqual({ feed: 1, people: 1 });
     const { suspension } = await stop(asha);
     expect(await seen()).toEqual({ feed: 0, people: 0 });
-    await expect(N.viewMember(kunal, ashaId)).rejects.toMatchObject({ status: 404 });
+    await expect(N.viewMember(kabir, ashaId)).rejects.toMatchObject({ status: 404 });
     expect(await suspendedIds(asha.tenantId)).toEqual(new Set()); // never hidden from itself
     await lift(suspension.id);
     expect(await seen()).toEqual({ feed: 1, people: 1 });
-    expect((await N.viewMember(kunal, ashaId)).name).toBe("Asha Rao");
+    expect((await N.viewMember(kabir, ashaId)).name).toBe("Asha Rao");
   });
 
   it("is left out of Buy & Sell, Co-founders and public portfolios, signed in or not", async () => {
@@ -129,17 +129,17 @@ describe("a suspended account", () => {
     await table<Record<string, unknown>>("portfolios").insert({ id: "pf_1", tenant_id: asha.tenantId, slug: "asha-rao", open_to: "anyone", indexable: true, published: { name: "Asha Rao", headline: "", sections: [], connect: false }, published_at: at });
     const counts = async () => [
       (await openMarketListings(null)).length,
-      (await openMarketListings(kunal.tenantId)).length,
-      (await openListing(kunal.tenantId, "l1")) ? 1 : 0,
+      (await openMarketListings(kabir.tenantId)).length,
+      (await openListing(kabir.tenantId, "l1")) ? 1 : 0,
       (await openProfiles()).length,
       (await openTeams()).length,
-      (await cofounders.hiddenFor(kunal.tenantId)).teams.size ? 0 : 1,
+      (await cofounders.hiddenFor(kabir.tenantId)).teams.size ? 0 : 1,
       (await viewPortfolio("asha-rao", null)).state === "none" ? 0 : 1,
     ];
     expect(await counts()).toEqual([1, 1, 1, 1, 1, 1, 1]);
     const { suspension } = await stop(asha);
     expect(await counts()).toEqual([0, 0, 0, 0, 0, 0, 0]);
-    expect((await cofounders.hiddenFor(kunal.tenantId)).people.has((await openProfile("cfp_asha0001"))!.tenant)).toBe(true);
+    expect((await cofounders.hiddenFor(kabir.tenantId)).people.has((await openProfile("cfp_asha0001"))!.tenant)).toBe(true);
     await lift(suspension.id);
     expect(await counts()).toEqual([1, 1, 1, 1, 1, 1, 1]);
   });
@@ -153,14 +153,14 @@ describe("a suspended account", () => {
 
   it("goes from the list when the account is deleted, and only it", async () => {
     await stop(asha);
-    await suspend(kunal.tenantId, { name: "K", reason: "r", by: ADMIN });
+    await suspend(kabir.tenantId, { name: "K", reason: "r", by: ADMIN });
     await ACCOUNT_DATA.find((d) => d.key === "suspension")!.erase(asha.tenantId);
-    expect(Object.keys(await suspensions(true))).toEqual([kunal.tenantId]);
+    expect(Object.keys(await suspensions(true))).toEqual([kabir.tenantId]);
   });
 
   it("two admins at once both count", async () => {
-    await Promise.all([stop(asha), suspend(kunal.tenantId, { name: "K", reason: "r", by: ADMIN })]);
-    expect(Object.keys(await suspensions(true)).sort()).toEqual([asha.tenantId, kunal.tenantId].sort());
+    await Promise.all([stop(asha), suspend(kabir.tenantId, { name: "K", reason: "r", by: ADMIN })]);
+    expect(Object.keys(await suspensions(true)).sort()).toEqual([asha.tenantId, kabir.tenantId].sort());
   });
 });
 
@@ -189,10 +189,10 @@ describe("an account deleted while suspended", () => {
     jar.set("wj_e2e_email", "wj-e2e-asha@example.com");
     const { suspension } = await suspend(asha.tenantId, { name: "A", reason: "r", by: ADMIN, email: "wj-e2e-asha@example.com" });
     await eraseSuspension(asha.tenantId);
-    expect(await statusOf(kunal)).toBe(423);
+    expect(await statusOf(kabir)).toBe(423);
     expect((await (await readConsent()).json()).suspended.reason).toContain("suspended and then deleted");
     await lift(suspension.id);
-    expect(await statusOf(kunal)).toBe(200);
+    expect(await statusOf(kabir)).toBe(200);
     jar.delete("wj_e2e_email");
   });
 
@@ -208,9 +208,9 @@ describe("an account deleted while suspended", () => {
   });
 
   it("keeps nothing of an account that wasn't suspended", async () => {
-    auth.email = { email: "kunal@example.com" };
-    await eraseSuspension(kunal.tenantId);
-    expect(await suspensionOf("u-new", "kunal@example.com")).toBeNull();
+    auth.email = { email: "kabir@example.com" };
+    await eraseSuspension(kabir.tenantId);
+    expect(await suspensionOf("u-new", "kabir@example.com")).toBeNull();
   });
 
   it("the admins' list never carries an email's code", async () => {
@@ -223,8 +223,8 @@ describe("an account deleted while suspended", () => {
 describe("suspending from a report", () => {
   const reported = async () => {
     const ashaId = await join(asha, "Asha Rao");
-    await join(kunal, "Kunal C");
-    await N.reportMember(kunal, ashaId, "Asked me for money");
+    await join(kabir, "Kabir C");
+    await N.reportMember(kabir, ashaId, "Asked me for money");
     return (await memberQueue())[0];
   };
 
@@ -237,7 +237,7 @@ describe("suspending from a report", () => {
     expect(data.members[0]).toMatchObject({ name: "Asha Rao", open: false, suspended: true, canSuspend: false });
     expect(data.members[0].href).toBeUndefined();
     expect(data.suspended).toMatchObject([{ name: "Asha Rao", reason: "Asked members for money", by: ADMIN }]);
-    expect(JSON.stringify(data)).not.toMatch(/u-asha|u-kunal|Kunal/);
+    expect(JSON.stringify(data)).not.toMatch(/u-asha|u-kabir|Kabir/);
     expect(audited.at(-1)?.[1]).toBe("member.suspended");
     expect(JSON.stringify(audited)).not.toMatch(/Asha|money|u-/);
     expect((await post({ action: "suspend", key: row.key, reason: "again" })).status).toBe(409);
@@ -249,7 +249,7 @@ describe("suspending from a report", () => {
   it("reaches the writer of a reported post", async () => {
     await reported();
     const { id } = await S.publishPost(asha, { text: "Spam", audience: "everyone" }, true);
-    await S.reportUpdate(kunal, id, "Spam");
+    await S.reportUpdate(kabir, id, "Spam");
     const row = (await memberQueue()).find((r) => r.kind === "post")!;
     expect(row).toMatchObject({ name: "Asha Rao", canSuspend: true });
     await suspendReported(ADMIN, row.key, "Spam");
@@ -258,8 +258,8 @@ describe("suspending from a report", () => {
 
   it("isn't offered for a conversation or a team: those are several people", async () => {
     const at = new Date().toISOString();
-    await table<Record<string, unknown>>("module_reports").insert({ id: "r1", module: "marketplace", reporter_tenant: kunal.tenantId, subject_kind: "thread", subject_id: "t1", subject_tenant: asha.tenantId, reason: "x", created_at: at });
-    await cofounders.reports().insert({ id: "r2", reporter_tenant: kunal.tenantId, subject_kind: "team", subject_id: "cft_1", reason: "x", created_at: at });
+    await table<Record<string, unknown>>("module_reports").insert({ id: "r1", module: "marketplace", reporter_tenant: kabir.tenantId, subject_kind: "thread", subject_id: "t1", subject_tenant: asha.tenantId, reason: "x", created_at: at });
+    await cofounders.reports().insert({ id: "r2", reporter_tenant: kabir.tenantId, subject_kind: "team", subject_id: "cft_1", reason: "x", created_at: at });
     for (const row of await memberQueue()) {
       expect(row.canSuspend).toBe(false);
       await expect(suspendReported(ADMIN, row.key, "x")).rejects.toMatchObject({ status: 400 });

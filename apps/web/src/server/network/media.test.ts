@@ -14,7 +14,7 @@ import { DEFAULT_TIERS, type NetworkProfileInput } from "@/domain/network/networ
 
 const person = (id: string): Session => ({ userId: id, tenantId: id, email: `${id}@example.com` });
 const asha = person("u-asha");
-const kunal = person("u-kunal");
+const kabir = person("u-kabir");
 const rahul = person("u-rahul");
 const join = async (s: Session, name: string, more: Partial<NetworkProfileInput> = {}) =>
   (await N.saveMyProfile(s, { name, headline: "IAM lead", location: "", about: "", skills: ["Okta"], experience: [], education: [], tiers: DEFAULT_TIERS, findBy: "everyone", requestsFrom: "everyone", statuses: [], shareUpdates: true, ...more })).publicId;
@@ -30,20 +30,20 @@ beforeEach(() => resetTablesForTests());
 describe("photos on posts", () => {
   it("a photo is the member's alone until posted, then seen by exactly who sees the post, without its metadata", async () => {
     const ashaId = await join(asha, "Asha Rao");
-    await join(kunal, "Kunal Chakraborty");
+    await join(kabir, "Kabir Chatterjee");
     await join(rahul, "Rahul Sen");
-    await connect(kunal, asha, ashaId);
+    await connect(kabir, asha, ashaId);
     const { id } = await uploadMedia(asha, jpeg(), "image/jpeg");
     expect((await readMedia(asha, id))?.bytes.includes(Buffer.from("GPS!!!"))).toBe(false);
-    expect(await readMedia(kunal, id)).toBeNull(); // not posted yet
+    expect(await readMedia(kabir, id)).toBeNull(); // not posted yet
     await S.publishPost(asha, { text: "", media: [id] }, true);
-    const p = (await S.feedFor(kunal))[0];
+    const p = (await S.feedFor(kabir))[0];
     expect(p.media).toEqual([id]);
-    expect((await readMedia(kunal, id))?.mime).toBe("image/jpeg");
+    expect((await readMedia(kabir, id))?.mime).toBe("image/jpeg");
     expect(await readMedia(rahul, id)).toBeNull(); // the post is for Asha's connections
     // A photo can't go with a second post, nor someone else's.
     await expect(S.publishPost(asha, { text: "Again", media: [id] }, true)).rejects.toThrow(/can't go with this post/);
-    const k = await uploadMedia(kunal, jpeg(), "image/jpeg");
+    const k = await uploadMedia(kabir, jpeg(), "image/jpeg");
     await expect(S.publishPost(asha, { text: "Stolen", media: [k.id] }, true)).rejects.toThrow(/can't go with this post/);
     // Deleting the post deletes its photos.
     await S.deleteUpdate(asha, p.id);

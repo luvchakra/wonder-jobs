@@ -14,7 +14,7 @@ _2026-09-25._ Audit: [`JOBS_APPLY_IMPLEMENTATION_AUDIT.md`](./JOBS_APPLY_IMPLEME
 - **The browser helper:** the real MV3 extension is loaded into Chromium. The test build changes only two things:
   - its server origin;
   - host access to the mock employer hosts, standing in for the candidate's "Allow on this site" permission prompt, which automation can't click.
-- **Employer pages:** WonderJobs' own mock portals, served by request interception. No real employer site was contacted and nothing was submitted anywhere (§150).
+- **Employer pages:** WonderWorks' own mock portals, served by request interception. No real employer site was contacted and nothing was submitted anywhere (§150).
 
 ## Totals
 
@@ -36,7 +36,7 @@ The runs were repeated: the chromium suite ran 3 times (24/24 twice, and the ful
 | # | Journey | Result | Where |
 |---|---|---|---|
 | 1 | Job → Apply with Wonder → form → fill safe fields → résumé attached → 2 questions → candidate answers → submits on the employer's site → confirmation → Applications | PASS | `GJ1` |
-| 2 | Sign-in required → candidate signs in → verification challenge pauses → candidate completes → fill. Password never reaches WonderJobs | PASS | `GJ2` |
+| 2 | Sign-in required → candidate signs in → verification challenge pauses → candidate completes → fill. Password never reaches WonderWorks | PASS | `GJ2` |
 | 3 | Unknown ATS → generic reader → part filled, part guided | PASS | `GJ3` |
 | 4 | Automation fails → guided mode → copy, download, open → mark submitted | PASS | `APPLY-063/071` + web `GJ4` |
 | 5 | Existing application → duplicate warning → View application | PASS | web `GJ5` |
@@ -49,7 +49,7 @@ The runs were repeated: the chromium suite ran 3 times (24/24 twice, and the ful
 ## Defects found by these tests and fixed
 
 1. **The helper counted a sign-in button as submitting the application.** A submit event from a form containing a password field is now ignored.
-2. **An unexpected redirect wasn't detected.** A tab on an unrelated host no longer matched any session, so the helper fell back to legacy mode. Sessions are now bound to the tab. The move is reported, WonderJobs pauses with DOMAIN_CHANGED, and nothing on that page is read.
+2. **An unexpected redirect wasn't detected.** A tab on an unrelated host no longer matched any session, so the helper fell back to legacy mode. Sessions are now bound to the tab. The move is reported, WonderWorks pauses with DOMAIN_CHANGED, and nothing on that page is read.
 3. **A page re-read could lift a pause only the candidate may lift** (unexpected domain, payment, stop). `recordInspection` now leaves those untouched.
 4. **"Signed in" wasn't recorded when a verification challenge came between the sign-in and the form.** Fixed.
 5. **A file field in a hidden, later form step was treated as visible and filled early.** File inputs inside a hidden section are no longer read.

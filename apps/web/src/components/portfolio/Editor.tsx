@@ -242,7 +242,7 @@ export function PortfolioEditor() {
   return (
     <div className="mx-auto max-w-2xl pb-24 lg:max-w-none lg:pb-0">
       <PageHeader title="My portfolio" back={{ href: "/app/network/profile", label: "My network profile" }} description="A page about you, to share with anyone." />
-      {status?.takenDown && <p className="mb-4 rounded-[12px] border border-line bg-surface p-3 text-[14px] text-danger-600">Your page was taken down after reports, so only you can open it. Write to us from Send feedback if that&apos;s a mistake.</p>}
+      {status?.takenDown && <p className="mb-4 rounded-[12px] border border-line bg-surface p-3 text-[14px] text-danger-600">Your page was taken down after reports, so only you can open it. Write to us from Feedback / complaints if that&apos;s a mistake.</p>}
       <div className="mb-4 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink-2">
         {live ? (
           <>

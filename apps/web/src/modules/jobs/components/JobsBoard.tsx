@@ -11,12 +11,14 @@ import { useApplicationsStore } from "@/store/applications";
 import { useDebounced } from "@/lib/useDebounce";
 import { useNow } from "@/lib/motion";
 import { Button } from "@/components/common/Button";
-import { ResultsGrid, ResultsLine, ShowMore } from "@/wonderworks/find/parts";
+import { useUIStore } from "@/store/ui";
+import { ClosestNote, ResultsGrid, ResultsLine, ShowMore } from "@/wonderworks/find/parts";
 import { JobCard } from "@/modules/jobs/components/JobCard";
 import { EASY_APPLY_SOURCE, JobFiltersBar, SortMenu, type SourceSearch } from "@/modules/jobs/components/JobFilters";
 import { CourseHints } from "@/components/skillup/CourseHints";
 import { savedTextMatches } from "@/domain/jobs/savedText";
-import { FilteredBreakdown, CLEAR_FILTERS_PATCH } from "@/modules/jobs/components/FilteredBreakdown";
+import { FilteredBreakdown } from "@/modules/jobs/components/FilteredBreakdown";
+import { CLEAR_FILTERS_PATCH, closestJobs, closestReasons } from "@/domain/jobs/closest";
 import { applyJobFilters } from "@/domain/jobs/filterExplain";
 import { findModeOf } from "@/domain/jobs/findMode";
 import { JOB_TYPE_LABEL, jobTypeOf } from "@/domain/jobs/jobType";
@@ -115,7 +117,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
     const f = JSON.parse(filtersKey) as typeof filters;
     // Saved's words are its own plain look-up (savedTextMatches below), not Find's search. Saved keeps only
     // its own controls (job types, Hide Pipeline): Find's Refine — work mode, salary, level, places… — never
-    // hides a job the candidate saved. Its own Easy Apply only narrows to the jobs posted on WonderJobs.
+    // hides a job the candidate saved. Its own Easy Apply only narrows to the jobs posted on WonderWorks.
     if (savedOnly) return { ...f, query: "", onlySaved: true, minFit: null, exactFit: false, workModes: [], sourceIds: f.savedEasyApply ? [EASY_APPLY_SOURCE] : [], freshnessDays: null, minSalary: undefined, salaryListed: false, levels: [], company: "", locations: undefined, strictProfile: false };
     // Full Time with no places picked: the Career Profile's places.
     // Remote is a work mode (Work mode filters it), never a place: "Remote" alone would hide every other job.
@@ -142,27 +144,43 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
     const there = applyJobFilters(listed, jobs, matches, rejected, kept, { ...f, onlySaved: false, locations: places?.length ? places : undefined }, hour, field, inPipeline);
     return alsoInOtherMode(findModeOf(effective), there, jobs);
   }, [savedOnly, query, filtersKey, refine, sourceSearch?.places, listed, jobs, matches, rejected, kept, hour, field, inPipeline, effective]);
+  // What the catalog on screen was searched for ("" = the Career Profile's own search).
+  const searchedFor = useJobsStore((s) => s.searchedFor);
+  // Refine would leave the list empty: the closest jobs are listed instead, under a line that says so (domain/jobs/closest.ts).
+  const near = useMemo(() => {
+    if (savedOnly) return null;
+    // The words alone, or with the places typed among them ("barista in Pune" searches "barista").
+    const was = (wordsQuery(searchedFor) ?? "").trim().toLowerCase();
+    const wordsSearched = !!was && [query, deriveSearchIntent(query).query].some((q) => q.trim().toLowerCase() === was);
+    return closestJobs({ hidden: filterResult, order: listed, jobs, matches, rejected, saved: kept, filters: effective, now: hour, inPipeline, wordsSearched });
+  }, [savedOnly, searchedFor, query, filterResult, listed, jobs, matches, rejected, kept, effective, hour, inPipeline]);
+  const shownResult = near ?? filterResult;
   const results = useMemo(() => {
-    const list = savedOnly && query.trim() ? filterResult.visibleIds.filter((id) => savedTextMatches(jobs[id], query)) : [...filterResult.visibleIds];
+    const list = savedOnly && query.trim() ? shownResult.visibleIds.filter((id) => savedTextMatches(jobs[id], query)) : [...shownResult.visibleIds];
+    // Among the closest, the ones too old to trust come last whatever the order.
+    const old = (id: string) => (near && filterResult.hiddenReason[id] === "too_old" ? 1 : 0);
     // A job just taken out of the Pipeline (the last day) leads Find, so the candidate sees where it went.
     const back = (id: string) => (!savedOnly && removedFromPipeline[id] && hour - Date.parse(removedFromPipeline[id]) < 86_400_000 ? removedFromPipeline[id] : "");
     list.sort((a, b) => {
+      if (old(a) !== old(b)) return old(a) - old(b);
       if (back(a) || back(b)) return back(b).localeCompare(back(a));
       if (sort === "date") return jobs[b].postedAt.localeCompare(jobs[a].postedAt);
       if (sort === "salary") return (jobs[b].salaryMax ?? 0) - (jobs[a].salaryMax ?? 0);
       // With words in the box, best match is how well a job answers them first, then how well it fits the profile.
-      const rel = filterResult.relevance;
+      const rel = shownResult.relevance;
       const score = (id: string) => (rel ? 0.55 * (rel[id] ?? 0) * 100 + 0.45 * (matches[id]?.score ?? 0) : (matches[id]?.score ?? 0));
       return score(b) - score(a) || jobs[b].postedAt.localeCompare(jobs[a].postedAt);
     });
     return list;
-  }, [filterResult, jobs, matches, sort, savedOnly, query, removedFromPipeline, hour]);
+  }, [shownResult, near, filterResult, jobs, matches, sort, savedOnly, query, removedFromPipeline, hour]);
 
   // A role's or typed search with few jobs above a low fit: say so, and fold the low fits (Full Time).
   const [unfoldedFor, setUnfoldedFor] = useState<string | null>(null);
-  const few = useMemo(() => (searched?.focused && !savedOnly && !effective.skipProfile && !effective.minFit ? fewFound(results, (id) => matches[id]?.fit) : null), [searched?.focused, savedOnly, effective.skipProfile, effective.minFit, results, matches]);
+  const few = useMemo(() => (searched?.focused && !savedOnly && !near && !effective.skipProfile && !effective.minFit ? fewFound(results, (id) => matches[id]?.fit) : null), [searched?.focused, savedOnly, near, effective.skipProfile, effective.minFit, results, matches]);
   const foldKey = `${searched?.query ?? ""}|${results.length}`;
-  const folding = !!few && unfoldedFor !== foldKey;
+  // None above a low fit: the low fits are the closest there is, so they show at once, under a line that says so.
+  const lowFitsOnly = !!few && !few.kept.length;
+  const folding = !!few && !lowFitsOnly && unfoldedFor !== foldKey;
   const shownIds = folding ? few!.kept : results;
   const visible = shownIds.slice(0, limit);
   // What the jobs listed ask for, so a course can say how many of them want what it teaches.
@@ -175,14 +193,13 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
   const briefs = useCompanyBriefs(useMemo(() => [...visible, ...alsoShown].flatMap((id) => (jobs[id] ? [jobs[id]] : [])), [visible, alsoShown, jobs]));
   // "Showing 14 jobs for “iam director” in Mumbai from 2 sources" — every number from what's on screen.
   const isSearching = !!searching;
-  // What the catalog on screen was searched for ("" = the Career Profile's own search).
-  const searchedFor = useJobsStore((s) => s.searchedFor);
   const partTime = !savedOnly && !!effective.skipProfile;
   // Part Time before its first search: the profile's results aren't Part Time's, so it asks for words instead.
   const partTimeIdle = partTime && !searchedFor && !searching;
   const summary = useMemo(() => {
     // While a search runs its banner says what's being searched; the jobs arriving under it aren't the last search's.
     if (savedOnly || header || !searched || !results.length || isSearching) return null;
+    if (near) return `Showing the ${results.length.toLocaleString("en-IN")} closest ${results.length === 1 ? "job" : "jobs"}`;
     // Part Time's list is its own words' search: say those words (their places are in them).
     if (partTime && searchedFor) {
       const count = new Set(results.flatMap((id) => (jobs[id]?.lake?.sightings.length ? jobs[id].lake!.sightings.map((x) => x.sourceId) : (jobs[id]?.sourceIds ?? [])))).size;
@@ -197,7 +214,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
     const sourceCount = new Set(results.flatMap((id) => (jobs[id]?.lake?.sightings.length ? jobs[id].lake!.sightings.map((x) => x.sourceId) : (jobs[id]?.sourceIds ?? [])))).size;
     const n = results.length.toLocaleString("en-IN");
     return `Showing ${n} ${results.length === 1 ? "job" : "jobs"}${what ? ` for “${what}”` : ""} from ${sourceCount} ${sourceCount === 1 ? "source" : "sources"}`;
-  }, [savedOnly, header, searched, results, effective.query, jobs, isSearching, partTime, searchedFor, few, sources]);
+  }, [savedOnly, header, searched, results, effective.query, jobs, isSearching, partTime, searchedFor, few, near, sources]);
   // Nothing on screen answers the words typed: the empty list offers to search every source (once — not again under the box).
   const typed = effective.query.trim();
   const searchInEmpty = !!sourceSearch && !!typed && results.length === 0 && !savedOnly && !!filterResult.hiddenByReason.search_text;
@@ -305,6 +322,19 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
       ) : (
         <>
           <h2 className="wj-sr-only">Job results</h2>
+          {(near || lowFitsOnly) && (
+            <ClosestNote
+              title={near ? "No jobs meet everything you picked. These are the closest." : `No strong matches${typed || searched?.query ? ` for “${typed || searched!.query}”` : ""} right now. These are the closest.`}
+              body={`They may not be an ideal fit${near ? `: ${closestReasons(results, filterResult)}` : ""}.`}
+              action={{
+                label: "Change Refine",
+                onClick: () => {
+                  useUIStore.getState().setRefineOpen(true);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                },
+              }}
+            />
+          )}
           {/* How many, from where — and the order they're in. */}
           {(summary || !savedOnly) && <ResultsLine summary={summary} sort={!savedOnly && <SortMenu />} pinned={!savedOnly} />}
           <ResultsGrid label="Job results" between={hints}>
@@ -317,8 +347,8 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
                   brief={briefs.get(jobBriefKey(jobs[id]))}
                   saved={!!saved[id]}
                   onToggleSave={toggleSave}
-                  status={closed[id] ? "posting closed" : appByJob.get(id) ? cardStatus(appByJob.get(id)!).label : removedFromPipeline[id] ? "Removed from Pipeline" : undefined}
-                  statusTone={!closed[id] && appByJob.get(id) ? cardStatus(appByJob.get(id)!).tone : undefined}
+                  status={closed[id] ? "posting closed" : appByJob.get(id) ? cardStatus(appByJob.get(id)!).label : removedFromPipeline[id] ? "Removed from Pipeline" : near && filterResult.hiddenReason[id] ? hiddenTag(filterResult.hiddenReason[id], mode) : undefined}
+                  statusTone={!closed[id] && appByJob.get(id) ? cardStatus(appByJob.get(id)!).tone : near ? "neutral" : undefined}
                   compareSelected={compare.includes(id)}
                   onToggleCompare={compareMode ? toggleCompare : undefined}
                 />
@@ -380,7 +410,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
       )}
       {footer}
       {/* What's hidden and why — below the jobs, so nothing stands between the candidate and the first one. */}
-      {results.length > 0 && !savedOnly && !partTimeIdle && !switchedTo && (
+      {results.length > 0 && !near && !savedOnly && !partTimeIdle && !switchedTo && (
         <FilteredBreakdown
           result={filterResult}
           onShowAnyway={() => {
@@ -391,7 +421,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
         />
       )}
       {/* "Show hidden": the hidden jobs in place, each tagged with why — nothing in Refine or the profile changes. */}
-      {revealOn && results.length > 0 && !savedOnly && !partTimeIdle && !switchedTo && hiddenShown.length > 0 && (
+      {revealOn && !near && results.length > 0 && !savedOnly && !partTimeIdle && !switchedTo && hiddenShown.length > 0 && (
         <section className="mt-4" aria-label="Hidden jobs">
           <ResultsGrid label="Hidden jobs">
             {hiddenShown.slice(0, hiddenLimit).map((id) => (

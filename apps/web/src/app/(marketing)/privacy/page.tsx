@@ -43,7 +43,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy notice"
       intro="What WonderWorks collects, why, who else processes it, how long it is kept, and how to exercise your rights under the EU/UK GDPR and India's Digital Personal Data Protection Act, 2023. It describes how the product actually works today."
-      updated={`27 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
+      updated={`29 December 2026 · version ${PRIVACY_NOTICE_VERSION}`}
       sections={[
         {
           id: "who",
@@ -67,6 +67,7 @@ export default function PrivacyPage() {
               <li>Provider keys: if you bring your own AI key it is encrypted (AES-256-GCM) before storage and decrypted only on the server, for the request that uses it.</li>
               <li>Billing, if you pay for a plan or a course: your subscription status, the courses you bought, any refund you ask for, and a ledger of payment events (amounts, currency, dates, provider reference ids). Card, UPI and bank details are entered on the payment provider&apos;s own page and never reach us.</li>
               <li>When you create an account, we save what kind of place you came from (such as a search engine, a social network or one of our own links), the name of that link and the first page you opened. We use this only to see which of our posts and pages help people find us. Until you join, it stays in your browser tab. We don&apos;t use a cookie for it, we don&apos;t save your IP address with it, and it is deleted with your account.</li>
+              <li>If you search without an account: we count the words and places searched each day, not who searched. We don&apos;t save your IP address, a cookie or anything about your device with them, and we leave out anything that looks like an email or a phone number. For Therapists we count only that a search was made. What you searched stays in your browser tab until you close it.</li>
               <li>Records of this notice being accepted, and of any export or erasure you request.</li>
               <li>If our team suspends your account: when, why, and the name you went by.</li>
               <li>Contact messages: name, email, topic and message when you write to us.</li>
@@ -106,6 +107,7 @@ export default function PrivacyPage() {
                 <li>Keeping out people our team suspended for misuse, including after they delete the account — legitimate interests (GDPR Art. 6(1)(f)). You can object by writing to us.</li>
                 <li>Showing your basic Network profile to other members, so people can find and connect with each other — legitimate interests (GDPR Art. 6(1)(f)). You can leave the Network at any time.</li>
                 <li>Seeing which of our posts and pages help people find us, from where new members came from — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who.</li>
+                <li>Running WonderWorks: our team can see a private list of members with your name, email, company, account details and counts of what you use, never what you write &mdash; legitimate interests (GDPR Art. 6(1)(f)).</li>
                 <li>Seeing which Skill Up courses work and which need improving — legitimate interests (GDPR Art. 6(1)(f)). Our team sees totals, never who did what.</li>
                 <li>Notifications on a device — only after you turn them on, and you can turn them off at any time.</li>
               </ul>

@@ -31,7 +31,7 @@ type Tab = "jobs" | "applications" | "talent" | "shortlist" | "messages" | "team
 type Data = Awaited<ReturnType<typeof hiringApi.workspaces>>;
 
 /**
- * Hiring (owner, 2026-10-20): a company's workspace on WonderJobs. Post jobs that job seekers find in their
+ * Hiring (owner, 2026-10-20): a company's workspace on WonderWorks. Post jobs that job seekers find in their
  * searches, find candidates who are open to recruiters, shortlist and report them to hiring managers, and write to
  * them. The tabs shown follow the person's role; the server checks the role again on every action. One person can
  * belong to, and own, several workspaces. Hiring opens on a table of them (Open, and for Owners Edit and Delete);
@@ -139,7 +139,7 @@ function HiringPage() {
   if (listView)
     return (
       <div className="mx-auto max-w-4xl">
-        {/* Hiring's own colour (teal), so it reads as the employer side of WonderJobs. */}
+        {/* Hiring's own colour (teal), so it reads as the employer side of WonderWorks. */}
         <div className="mb-4 rounded-[18px] bg-gradient-to-br from-teal-600 to-cyan-700 px-4 py-3.5 text-white shadow-sm">
           <p className="text-[11.5px] font-medium uppercase tracking-wide text-teal-100">Hiring</p>
           <h1 className="text-[20px] font-semibold leading-tight">Your companies</h1>

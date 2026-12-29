@@ -5,7 +5,9 @@
  * The client's words are used for this search and the server does not store them: nothing here logs or keeps them. The
  * client's own module store keeps the last search in their own account, as every module's does.
  */
-import { search } from "@/server/jobslake/core";
+import { search, visiting } from "@/server/jobslake/core";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import { practiceKind, readOsmTags, termsFromOsm, THERAPISTS, type TherapistListing } from "@/modules/therapists/domain";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { OSM_ATTRIBUTION } from "@/wonderworks/find/osm";
@@ -26,6 +28,8 @@ export interface TherapistsSourceLine {
 export interface TherapistsSearchResult {
   searched: { query: string; places: string[] };
   results: TherapistListing[];
+  /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */
+  closest?: Closest;
   sources: TherapistsSourceLine[];
 }
 
@@ -86,11 +90,11 @@ export function outside(o: CanonicalOpportunity): TherapistListing {
 }
 
 /** Search practitioners for these words and places. The words are the client's own; there is no default. */
-export async function searchTherapists(input: { query: string; places: string[]; refresh?: boolean; /** The country the person is in, for the order only. */ country?: string }): Promise<TherapistsSearchResult> {
+export async function searchTherapists(input: { query: string; places: string[]; refresh?: boolean; /** The country the person is in, for the order only. */ country?: string; visitor?: VisitorReach }): Promise<TherapistsSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: THERAPISTS, ...(input.country ? { homeCountry: input.country } : {}), cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: THERAPISTS, ...(input.country ? { homeCountry: input.country } : {}), cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: (o) => o.sourceRecords.some((r) => r.sourceId === WONDERWORKS_THERAPISTS || r.sourceId === OPENSTREETMAP_THERAPISTS || !!directoryBySource(r.sourceId)), ...visiting(input) }),
     openTherapistPosts(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));
@@ -114,5 +118,5 @@ export async function searchTherapists(input: { query: string; places: string[];
     ...(s.message ? { message: s.message } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }

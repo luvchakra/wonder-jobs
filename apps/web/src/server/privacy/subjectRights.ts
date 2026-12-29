@@ -12,6 +12,7 @@ import { consentHistory, forgetConsentsInMemory, forgetNoticeAccepted, privacyRe
 import type { Session } from "../auth";
 import { ACCOUNT_DATA } from "./accountData";
 import { contactMessages } from "../feedback/feedback";
+import { forgetTickets } from "../feedback/tickets";
 import { routeFailed } from "@/server/platform/crash";
 
 /**
@@ -19,7 +20,7 @@ import { routeFailed } from "@/server/platform/crash";
  * (GDPR Art. 17; DPDP s.12). Everything is scoped to the session's tenant explicitly.
  */
 
-/** Everything WonderJobs holds about this account, as one machine-readable document. */
+/** Everything WonderWorks holds about this account, as one machine-readable document. */
 export async function buildExport(session: Session) {
   const { tenantId } = session;
   const sb = getSupabaseAdmin();
@@ -48,7 +49,7 @@ export async function buildExport(session: Session) {
     account = { ...(account as object), ...(tenant.data ?? {}) };
   }
   return {
-    format: "wonderjobs-export",
+    format: "wonderworks-export",
     version: 1,
     exportedAt: new Date().toISOString(),
     noticeVersion: PRIVACY_NOTICE_VERSION,
@@ -111,6 +112,8 @@ export async function eraseAccount(session: Session): Promise<EraseResult> {
 
   const sb = getSupabaseAdmin();
   try {
+    // While the messages are still here to be named: the WonderApps portal drops the words of those it was handed.
+    await forgetTickets((await contactMessages().find({ tenant_id: tenantId })).map((m) => m.id));
     // First, what deleting the tenant row doesn't cascade to. A failure here stops the erasure, so it can be retried whole.
     // The entries touch different rows, so they run at the same time; each waits for every other before the tenant row goes.
     await settleAll([

@@ -3,7 +3,9 @@
  * their terms, and the per-source provenance the person sees ("searched X across Y"). Anyone the viewer blocked, or who
  * blocked them, and the viewer's own listings never appear.
  */
-import { search } from "@/server/jobslake/core";
+import { search, visiting } from "@/server/jobslake/core";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import type { Session } from "@/server/auth";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { categoryOfProductType, CONDITIONS, MARKETPLACE, MAX_PRICE, type MarketListing } from "@/modules/marketplace/domain";
@@ -13,7 +15,7 @@ import { proxiedImage } from "@/server/imageProxy";
 
 export type SourceState = "ok" | "empty" | "needs_setup" | "unavailable" | "skipped";
 export interface MarketplaceSourceLine { id: string; name: string; state: SourceState; count: number; message?: string }
-export interface MarketplaceSearchResult { searched: { query: string; places: string[] }; results: MarketListing[]; sources: MarketplaceSourceLine[] }
+export interface MarketplaceSearchResult { searched: { query: string; places: string[] }; results: MarketListing[]; /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */ closest?: Closest; sources: MarketplaceSourceLine[] }
 
 const MAX_RESULTS = 200;
 const str = (v: unknown, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -79,13 +81,16 @@ function conditionOf(text: string): (typeof CONDITIONS)[number] {
   return "Used";
 }
 
+/** A member's listing as someone without an account sees it, as on its public page: never the seller's name or the photos they uploaded. */
+const forVisitor = (l: MarketListing): MarketListing => ({ ...l, seller: "", terms: { ...l.terms, photos: [] } });
+
 /** Search listings for these words and places. They are the person's own; there is no default. */
-export async function searchMarketplace(s: Session, input: { query: string; places: string[]; refresh?: boolean }): Promise<MarketplaceSearchResult> {
+export async function searchMarketplace(s: Session | null, input: { query: string; places: string[]; refresh?: boolean; visitor?: VisitorReach }): Promise<MarketplaceSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, open] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: MARKETPLACE, cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
-    openMarketListings(s.tenantId),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: MARKETPLACE, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: (o) => o.sourceRecords.some((r) => r.sourceId === WONDERWORKS_MARKETPLACE) || !!outsideListing(o), ...visiting(input) }),
+    openMarketListings(s?.tenantId ?? null),
   ]);
   const byId = new Map(open.map((r) => [r.id, r]));
   const results = response.results.flatMap((o) => {
@@ -96,7 +101,7 @@ export async function searchMarketplace(s: Session, input: { query: string; plac
       return outside ? [outside] : [];
     }
     const r = byId.get(ws.sourceJobId);
-    return r ? [toListing(r)] : [];
+    return r ? [s ? toListing(r) : forVisitor(toListing(r))] : [];
   });
   const lines: MarketplaceSourceLine[] = response.sources.map((x) => ({
     id: x.sourceId,
@@ -106,5 +111,5 @@ export async function searchMarketplace(s: Session, input: { query: string; plac
     ...(x.message ? { message: x.message } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }

@@ -1,7 +1,7 @@
 /**
- * Whether every page shows the Send feedback button (owner, 2026-12-26: the feedback option prominent, "with an off
+ * Whether every page shows the Feedback / complaints button (owner, 2026-12-26: the feedback option prominent, "with an off
  * switch"). Kept under the platform tenant like the look (server/platform/ui.ts); only platform admins write it, and it
- * holds no one's data. Off takes the button away; Send feedback stays in the avatar menu.
+ * holds no one's data. Off takes the button away; Feedback / complaints stays in the avatar menu.
  */
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";

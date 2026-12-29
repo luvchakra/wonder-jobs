@@ -5,7 +5,7 @@ import type { ResumeDocument } from "@/domain/resume/document";
 
 /**
  * A role with its own résumé is that résumé's person (owner, 2026-11-26: "for reinsurance the profile picked up
- * should be deepak not Kunal"): what's built for the role (its résumé, cover letters, answers) starts from that file
+ * should be deepak not [the owner]"): what's built for the role (its résumé, cover letters, answers) starts from that file
  * alone — its name, contact, headline, history, education and skills — never mixed with the Career Profile's. The
  * role's own fields go over it as for any role (`draftingProfile`).
  */

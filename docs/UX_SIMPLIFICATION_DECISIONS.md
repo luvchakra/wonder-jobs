@@ -1,4 +1,4 @@
-# WonderJobs — UX Simplification: Experience Architecture & Decisions
+# WonderWorks — UX Simplification: Experience Architecture & Decisions
 
 Companion to `docs/UX_BASELINE_AUDIT.md` (what exists today, verified in code) and `docs/UX_CAPABILITY_MAP.md` (where every capability goes). This document is the target **experience architecture** and the **decisions** made to get there — it is Step 2 of Phase 1 per the source brief; screen migration itself is a later phase and out of scope here.
 

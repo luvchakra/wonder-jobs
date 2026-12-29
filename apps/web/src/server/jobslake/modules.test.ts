@@ -109,3 +109,64 @@ describe("a search without words", () => {
     __setCompanyStore(undefined);
   });
 });
+
+describe("the closest listings, when nothing answers in full", () => {
+  const seed = async () => {
+    connector.mockResolvedValue({ jobs: [job(), job({ id: "careers_2", externalId: "gh:beta:2", company: "Beta Labs", title: "Office chair", description: "A chair for a desk at home, with arm rests, wheels and a back that tilts. Used for a year, in good condition, to be picked up by the buyer.", applyUrl: "https://boards.greenhouse.io/beta/jobs/2" })], warnings: [] });
+    await search(req({ module: "marketplace" }), { trigger: "search" });
+  };
+  const elsewhere = req({ module: "marketplace", query: { text: "identity security", locations: ["Austin"] } });
+
+  it("are given only to a caller that asks, with what was let go, and ask no source again", async () => {
+    await seed();
+    expect((await search(elsewhere, { trigger: "search" })).response).toMatchObject({ results: [] });
+    connector.mockClear();
+    const { response } = await search(elsewhere, { trigger: "search", closest: () => true });
+    expect(response.closest).toBe("place");
+    expect(response.results.map((o) => o.employer.name)).toEqual(["Acme"]);
+    expect(connector.mock.calls.length).toBeLessThanOrEqual(3);
+  });
+
+  it("look again without the place in our own stores, and never at an outside source", async () => {
+    // Nothing stored yet: only the source itself holds it, and it answers by place.
+    connector.mockImplementation(async (_s: unknown, c: { locations: string[] }) => ({ jobs: c.locations.length ? [] : [job()], warnings: [] }));
+    const { response } = await search(elsewhere, { trigger: "search", closest: () => true });
+    expect(response).toMatchObject({ closest: "place", results: [{ employer: { name: "Acme" } }] });
+    const againAsked = connector.mock.calls.filter((c) => !(c[1] as { locations: string[] }).locations.length).map((c) => (c[0] as SourceRecord).id);
+    expect(againAsked).toEqual(["mkt_wonderworks"]);
+  });
+
+  it("name a city's list that holds only the rest of its country for what it is", async () => {
+    await seed();
+    const { response } = await search(req({ module: "marketplace", query: { text: "identity security", locations: ["Pune"] } }), { trigger: "search", closest: () => true });
+    expect(response).toMatchObject({ closest: "place", results: [{ employer: { name: "Acme" } }] });
+  });
+
+  it("are left out of a search that was answered, and say nothing was let go", async () => {
+    await seed();
+    const { response } = await search(req({ module: "marketplace" }), { trigger: "search", closest: () => true });
+    expect(response.results.map((o) => o.employer.name)).toEqual(["Acme"]);
+    expect(response.closest).toBeUndefined();
+  });
+
+  it("never include one the module can't show, a banned company's, or an unrelated one", async () => {
+    await seed();
+    expect((await search(elsewhere, { trigger: "search", closest: (o) => o.employer.name !== "Acme" })).response).toMatchObject({ results: [] });
+    expect((await search(req({ module: "marketplace", query: { text: "flute", locations: [] } }), { trigger: "search", closest: () => true })).response.results).toEqual([]);
+    const { __MemoryCompanies, __setCompanyStore, adminBan } = await import("./companies");
+    __setCompanyStore(new __MemoryCompanies());
+    const { recordCompanies } = await import("./companies");
+    const all = (await search(req({ module: "marketplace" }), { trigger: "search" })).response.results;
+    await recordCompanies(all.map((o) => ({ ...o, employer: { ...o.employer, domain: "acme.com" } })));
+    expect((await adminBan("acme.com", { ban: true, reason: "fake" }, "admin")).ok).toBe(true);
+    expect((await search(elsewhere, { trigger: "search", closest: () => true })).response.results).toEqual([]);
+    __setCompanyStore(undefined);
+  });
+
+  it("without words, the latest in the place, or elsewhere when there are none there", async () => {
+    await seed();
+    const latest = (place: string) => search(req({ module: "marketplace", query: { text: "", locations: [place] } }), { trigger: "search", closest: () => true });
+    expect((await latest("Bengaluru")).response).not.toHaveProperty("closest");
+    expect((await latest("Austin")).response).toMatchObject({ closest: "place" });
+  });
+});

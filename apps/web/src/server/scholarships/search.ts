@@ -8,7 +8,9 @@
  * official link…) and the levels its own text names. Every listing past its deadline is left out, and so is every
  * outside listing that mentions a fee to apply.
  */
-import { search } from "@/server/jobslake/core";
+import { search, visiting } from "@/server/jobslake/core";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { asksForFee, isDate, isProjectText, levelsFromText, LEVELS, officialLink, SCHOLARSHIPS, stillOpen, type Level, type ScholarshipListing, type ScholarshipTerms } from "@/modules/scholarships/domain";
 import { openScholarships } from "./applications";
@@ -27,6 +29,8 @@ export interface ScholarshipSourceLine {
 export interface ScholarshipSearchResult {
   searched: { query: string; places: string[] };
   results: ScholarshipListing[];
+  /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */
+  closest?: Closest;
   sources: ScholarshipSourceLine[];
 }
 
@@ -107,11 +111,11 @@ export function wonderworksScholarship({ posting, org }: Awaited<ReturnType<type
  * Search scholarships and projects for these words, worldwide. Places are never applied (owner, 2026-11-01: "don't put
  * any restriction on location, make it global"): every source is asked without a location. Empty words: the latest.
  */
-export async function searchScholarships(input: { query: string; places?: string[]; refresh?: boolean }): Promise<ScholarshipSearchResult> {
+export async function searchScholarships(input: { query: string; places?: string[]; refresh?: boolean; visitor?: VisitorReach }): Promise<ScholarshipSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places: string[] = [];
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: SCHOLARSHIPS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: SCHOLARSHIPS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: (o) => o.sourceRecords.some((r) => r.sourceId === WONDERSTAR_SCHOLARSHIPS) || !!outside(o), ...visiting(input) }),
     openScholarships(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));
@@ -134,5 +138,5 @@ export async function searchScholarships(input: { query: string; places?: string
     ...(s.message ? { message: s.message } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }

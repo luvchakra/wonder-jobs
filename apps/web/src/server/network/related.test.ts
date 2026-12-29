@@ -15,7 +15,7 @@ import { DEFAULT_TIERS } from "@/domain/network/network";
 
 const person = (id: string): Session => ({ userId: id, tenantId: id, email: `${id}@example.com` });
 const asha = person("u-asha");
-const kunal = person("u-kunal");
+const kabir = person("u-kabir");
 const join = async (s: Session, name: string) => (await N.saveMyProfile(s, { name, headline: "", location: "", about: "", skills: [], experience: [], education: [], tiers: DEFAULT_TIERS, findBy: "everyone", requestsFrom: "everyone", statuses: [], shareUpdates: true })).publicId;
 const COURSE = "quantum-computing-basics";
 const about = (page = `/s/skillup/${COURSE}`) => ({ page, title: "Quantum Computing Basics" });
@@ -29,25 +29,25 @@ describe("communities beside Find and courses", () => {
   it("shows nothing to someone who left the network", async () => {
     await join(asha, "Asha Rao");
     await C.createCommunity(asha, { name: "Quantum learners" }, true);
-    await N.leaveNetwork(kunal);
-    expect(await relatedTo(kunal, { topics: ["quantum"] })).toEqual({ onNetwork: false, communities: [], discussions: [] });
+    await N.leaveNetwork(kabir);
+    expect(await relatedTo(kabir, { topics: ["quantum"] })).toEqual({ onNetwork: false, communities: [], discussions: [] });
   });
 
   it("finds public ones that fit, and the viewer's own private ones, never someone else's or one they're banned from", async () => {
     await join(asha, "Asha Rao");
-    const kunalId = await join(kunal, "Kunal Chakraborty");
+    const kabirId = await join(kabir, "Kabir Chatterjee");
     const pub = await C.createCommunity(asha, { name: "Quantum learners" }, true);
     const priv = await C.createCommunity(asha, { name: "Quantum founders", visibility: "private" }, true);
     await C.createCommunity(asha, { name: "Pastry chefs" }, true);
-    const seen = await relatedTo(kunal, { q: "quantum" });
+    const seen = await relatedTo(kabir, { q: "quantum" });
     expect(seen.communities).toEqual([{ id: pub.id, name: "Quantum learners", members: 1, joined: false }]);
     expect(seen.postIn).toBeUndefined();
     expect(JSON.stringify(seen)).not.toContain("u-asha");
     expect((await relatedTo(asha, { q: "quantum" })).communities.map((c) => c.id).sort()).toEqual([pub.id, priv.id].sort());
-    await C.joinCommunity(kunal, pub.id);
-    expect((await relatedTo(kunal, { q: "quantum" })).postIn).toBe(pub.id);
-    await C.actOnMember(asha, pub.id, kunalId, "ban");
-    expect((await relatedTo(kunal, { q: "quantum" })).communities).toEqual([]);
+    await C.joinCommunity(kabir, pub.id);
+    expect((await relatedTo(kabir, { q: "quantum" })).postIn).toBe(pub.id);
+    await C.actOnMember(asha, pub.id, kabirId, "ban");
+    expect((await relatedTo(kabir, { q: "quantum" })).communities).toEqual([]);
   });
 
   it("offers one under the module being searched, after those on the words", async () => {
@@ -61,7 +61,7 @@ describe("communities beside Find and courses", () => {
 
   it("lists the discussions about a course and its lessons, only those the viewer may read", async () => {
     await join(asha, "Asha Rao");
-    await join(kunal, "Kunal Chakraborty");
+    await join(kabir, "Kabir Chatterjee");
     const pub = await C.createCommunity(asha, { name: "Friday club" }, true);
     const priv = await C.createCommunity(asha, { name: "Bank CISOs", visibility: "private" }, true);
     const a = await C.startDiscussion(asha, pub.id, { title: "Stuck on qubits", body: "", about: about() }, true);
@@ -69,19 +69,19 @@ describe("communities beside Find and courses", () => {
     const c = await C.startDiscussion(asha, priv.id, { title: "In private", body: "", about: about() }, true);
     const d = await C.startDiscussion(asha, pub.id, { title: "Held one", body: "", about: about() }, true);
     await table<{ id: string; state: string }>("network_threads").update({ id: d.id }, { state: "held" });
-    expect((await relatedTo(kunal, { course: COURSE })).discussions.map((x) => x.id).sort()).toEqual([a.id, b.id].sort());
+    expect((await relatedTo(kabir, { course: COURSE })).discussions.map((x) => x.id).sort()).toEqual([a.id, b.id].sort());
     expect((await relatedTo(asha, { course: COURSE })).discussions.map((x) => x.id)).toContain(c.id);
     // A course closed to this person says nothing about itself.
     open.slugs = [];
-    expect((await relatedTo(kunal, { course: COURSE })).discussions).toEqual([]);
+    expect((await relatedTo(kabir, { course: COURSE })).discussions).toEqual([]);
   });
 
   it("leaves out discussions by someone blocked", async () => {
     const ashaId = await join(asha, "Asha Rao");
-    await join(kunal, "Kunal Chakraborty");
+    await join(kabir, "Kabir Chatterjee");
     const pub = await C.createCommunity(asha, { name: "Friday club" }, true);
     await C.startDiscussion(asha, pub.id, { title: "Stuck on qubits", body: "", about: about() }, true);
-    await N.blockMember(kunal, ashaId);
-    expect((await relatedTo(kunal, { course: COURSE })).discussions).toEqual([]);
+    await N.blockMember(kabir, ashaId);
+    expect((await relatedTo(kabir, { course: COURSE })).discussions).toEqual([]);
   });
 });

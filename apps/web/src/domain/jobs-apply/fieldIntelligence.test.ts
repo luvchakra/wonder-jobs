@@ -14,7 +14,7 @@ const T = Date.parse(NOW);
 /** Shaped like the owner's own Career Profile: one B.Tech., ten roles, "Mumbai, India", no street address. */
 const dna: CareerDNA = {
   ...EMPTY_DNA,
-  name: "Kunal Example",
+  name: "Kabir Example",
   history: {
     contact: { email: "k@example.com", phone: "+91 90000 00000", location: "Mumbai, India" },
     experience: [

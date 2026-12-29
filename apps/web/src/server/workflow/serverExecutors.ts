@@ -17,7 +17,7 @@ import { computeMatch, computeQuality, deduplicate } from "@/services/jobs/match
 import { blendAiFit, blendAiQuality, jobForAi, profileForAi, profileKey, type AiFit } from "@/domain/jobs/aiFit";
 import { roleKey, searchWordsOf } from "@/services/jobs/roleScope";
 import { aiRankJobs } from "@/server/ai/rank";
-import { breadthEvidence, phrasingEvidence, searchRequestFor, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderjobs";
+import { breadthEvidence, phrasingEvidence, searchRequestFor, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderworks";
 import { MAX_VARIANTS, ruleVariants } from "@/domain/jobs/variants";
 import type { SearchResponse } from "@/domain/jobslake/protocol";
 import { search as jobsLakeSearch } from "@/server/jobslake/core";

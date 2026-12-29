@@ -6,7 +6,7 @@ import { defaultPolicy } from "@/domain/automation/policy";
 import type { Evidence, RunConfig } from "@/domain/workflow/types";
 import { canonicalize } from "@/domain/jobslake/canonical";
 import { PROTOCOL_VERSION, type SearchEvent, type SearchResponse } from "@/domain/jobslake/protocol";
-import { contributionBySource, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderjobs";
+import { contributionBySource, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderworks";
 
 // The browser search stage runs signed in, against a stubbed network.
 vi.mock("@/lib/mode", () => ({ getClientMode: () => ({ mode: "user", userId: "u1" }), storageKeyFor: (n: string) => n, syncsToServer: () => false }));

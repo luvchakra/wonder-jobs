@@ -32,7 +32,7 @@ describe("owner decisions on Sources → Import", () => {
   });
 
   it("names where a decision's link goes", () => {
-    expect(openLabel("https://github.com/luvchakra/wonder-jobs/settings/secrets/actions")).toBe("Open github.com ↗");
+    expect(openLabel("https://github.com/luvchakra/wonder-works/settings/secrets/actions")).toBe("Open github.com ↗");
     expect(openLabel("/platform/jobs-lake/keys")).toBe("Open Keys");
   });
 

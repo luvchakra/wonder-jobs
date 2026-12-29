@@ -1,13 +1,17 @@
 /**
  * Feedback a member sends about WonderWorks itself (owner, 2026-12-23: "create option for users to provide feedback on
  * the features, functionalities, idea, issues, comments of the application"). It is kept with the contact form's
- * messages (`contact_messages`), told apart by its topic, `feedback:<kind>`.
+ * messages (`contact_messages`), told apart by its topic, `feedback:<kind>`. Complaints come the same way, so members
+ * and admins see it as "Feedback / complaints" (owner, 2026-12-29: "make it feedback/complaints").
  */
+export const FEEDBACK_NAME = "Feedback / complaints";
+
 export const FEEDBACK_KINDS = [
   { id: "feature", label: "Feature", ask: "Which feature, and what do you think of it?" },
   { id: "functionality", label: "Functionality", ask: "What works well, or could work better?" },
   { id: "idea", label: "Idea", ask: "What would you like WonderWorks to do?" },
   { id: "issue", label: "Issue", ask: "What went wrong, and what did you expect?" },
+  { id: "complaint", label: "Complaint", ask: "What are you unhappy with, and what would put it right?" },
   { id: "comment", label: "Comment", ask: "What would you like to tell us?" },
 ] as const;
 
@@ -15,6 +19,8 @@ export type FeedbackKind = (typeof FEEDBACK_KINDS)[number]["id"];
 export const FEEDBACK_KIND_IDS = FEEDBACK_KINDS.map((k) => k.id) as [FeedbackKind, ...FeedbackKind[]];
 export const FEEDBACK_MIN = 10;
 export const FEEDBACK_MAX = 4000;
+/** How many a member can send in an hour. */
+export const FEEDBACK_PER_HOUR = 5;
 
 const PREFIX = "feedback:";
 export const feedbackTopic = (kind: FeedbackKind) => `${PREFIX}${kind}`;
@@ -55,4 +61,6 @@ export interface InboxMessage {
   device?: string;
   at: string;
   handledAt?: string;
+  /** Its customer ticket in the WonderApps portal, in words. */
+  ticket?: string;
 }

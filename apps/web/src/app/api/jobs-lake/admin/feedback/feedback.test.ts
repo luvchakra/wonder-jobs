@@ -22,12 +22,12 @@ beforeEach(async () => {
   await stateStore.remove(PLATFORM_TENANT, "wj.feedbackbutton");
 });
 
-describe("the Send feedback button's switch", () => {
+describe("the Feedback / complaints button's switch", () => {
   it("is on until an admin turns it off, for everyone, and back on; audited", async () => {
     expect(await shown()).toBe(true);
     expect((await put({ button: false })).status).toBe(200);
     expect(await shown()).toBe(false);
-    expect((await (await GET()).json()).button).toBe(false);
+    expect((await (await GET(new Request("http://localhost/api/jobs-lake/admin/feedback"))).json()).button).toBe(false);
     expect((await put({ button: true })).status).toBe(200);
     expect(await shown()).toBe(true);
     const audit = (await jobsLakeStore().listAudit(5)).filter((e) => e.action === "feedback.button");
@@ -39,7 +39,7 @@ describe("the Send feedback button's switch", () => {
     for (const bad of [{}, { button: "false" }, { button: null }]) expect((await put(bad)).status).toBe(400);
     admin = null;
     expect((await put({ button: false })).status).toBe(403);
-    expect((await GET()).status).toBe(403);
+    expect((await GET(new Request("http://localhost/api/jobs-lake/admin/feedback"))).status).toBe(403);
     expect(await shown()).toBe(true);
   });
 });

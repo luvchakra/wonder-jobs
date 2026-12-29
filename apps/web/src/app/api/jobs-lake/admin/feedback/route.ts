@@ -7,11 +7,12 @@ import { feedbackInbox, INBOX_LIMIT, setHandled } from "@/server/feedback/feedba
 
 export const runtime = "nodejs";
 
-/** Admin → Feedback: what members and visitors wrote to us, newest first, and whether pages show the button. */
-export async function GET() {
+/** Admin → Feedback: what members and visitors wrote to us, newest first (or the one `message` names), and whether pages show the button. */
+export async function GET(req: Request) {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;
-  const [rows, button] = await Promise.all([feedbackInbox(), feedbackButtonOn()]);
+  const only = z.string().uuid().safeParse(new URL(req.url).searchParams.get("message"));
+  const [rows, button] = await Promise.all([feedbackInbox(only.data), feedbackButtonOn()]);
   return json({ rows, limit: INBOX_LIMIT, button });
 }
 
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
   return json({ ok: true });
 }
 
-/** Show or hide the Send feedback button for everyone. Platform admins only; audited. */
+/** Show or hide the Feedback / complaints button for everyone. Platform admins only; audited. */
 export async function PUT(req: Request) {
   const a = await requireAdmin();
   if (a instanceof NextResponse) return a;

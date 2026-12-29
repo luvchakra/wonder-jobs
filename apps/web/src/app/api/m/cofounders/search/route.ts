@@ -12,5 +12,5 @@ const Body = z.object({ query: z.string().trim().max(120), places: z.array(z.str
 
 /** Co-founders Find: the searcher's words and places, searched across the Co-founders dataset only (never another module's). */
 export async function POST(req: Request) {
-  return hiringRoute(req, (s, b) => searchCofounders(s, b).then(hideIn("cofounders")), { schema: Body, write: true });
+  return hiringRoute(req, (s, b) => searchCofounders(s, b).then(hideIn("cofounders")), { schema: Body, write: true, visitor: { module: "cofounders", run: (b) => searchCofounders(null, b).then(hideIn("cofounders")) } });
 }

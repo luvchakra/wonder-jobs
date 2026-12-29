@@ -104,7 +104,7 @@ describe("Overture's places and Athena's centres (WJ-981)", () => {
   });
 });
 
-/** Directories whose open question Kunal has answered. Add one only on the owner's own word. */
+/** Directories whose open question the owner has answered. Add one only on their own word. */
 const OWNER_CONFIRMED = new Set(["overture"]);
 
 describe("the NPI Registry (WJ-982)", () => {

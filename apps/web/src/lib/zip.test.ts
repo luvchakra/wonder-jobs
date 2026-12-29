@@ -28,9 +28,9 @@ describe("writeZip — round-trips through this repo's own DOCX/ZIP reader", () 
   });
 
   it("survives the full DOCX text-extraction path, including a non-ASCII character", () => {
-    const documentXml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Kunal Chakraborty — résumé</w:t></w:r></w:p></w:body></w:document>`;
+    const documentXml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Kabir Chatterjee — résumé</w:t></w:r></w:p></w:body></w:document>`;
     const zip = Buffer.from(writeZip([{ name: "word/document.xml", data: new TextEncoder().encode(documentXml) }]));
-    expect(extractDocxText(zip)).toContain("Kunal Chakraborty — résumé");
+    expect(extractDocxText(zip)).toContain("Kabir Chatterjee — résumé");
   });
 
   it("produces a well-formed ZIP for zero entries", () => {

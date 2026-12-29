@@ -24,7 +24,7 @@ export const MENUS = {
       { id: "analytics", label: "Analytics" },
       { id: "helper", label: "Browser helper" },
       { id: "help", label: "Get Help" },
-      { id: "feedback", label: "Send feedback" },
+      { id: "feedback", label: "Feedback / complaints" },
     ],
     alwaysShown: ["account"],
   },

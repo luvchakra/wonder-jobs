@@ -35,8 +35,8 @@ export const RATINGS_FREQUENCIES = {
 } as const;
 export type RatingsFrequency = keyof typeof RATINGS_FREQUENCIES;
 
-/** Who's emailed when the ratings job has no API key left and companies are still waiting (owner, 2026-10-24). */
-export const DEFAULT_RATINGS_NOTIFY_EMAIL = "kunalc.iit@gmail.com";
+/** Who's emailed when the ratings job has no API key left and companies are still waiting (owner, 2026-10-24), until an admin sets an address on Company ratings. Never a personal address: this repository is public. */
+export const DEFAULT_RATINGS_NOTIFY_EMAIL = "connect@wonderapps.biz";
 
 /**
  * Whether the scheduled ratings job should run on this daily tick. `last` is the most recent scheduled run: it began

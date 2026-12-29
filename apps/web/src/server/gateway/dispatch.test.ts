@@ -31,4 +31,11 @@ describe("dispatching the collection workflow from Import now", () => {
     expect(JSON.stringify(r)).not.toContain("ghp_secret");
     expect(JSON.stringify(r)).toContain("401");
   });
+
+  it("asks once, on this repository, when none is set", async () => {
+    const fetcher = vi.fn(async () => new Response(null, { status: 404 }));
+    expect((await dispatchCollection({ mode: "scheduled", by: "a" }, fetcher as never, { GITHUB_DISPATCH_TOKEN: "ghp_secret" })).ok).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(String((fetcher.mock.calls[0] as unknown[])[0])).toContain("/repos/luvchakra/wonder-works/");
+  });
 });

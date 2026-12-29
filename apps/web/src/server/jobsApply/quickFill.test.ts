@@ -9,7 +9,7 @@ import { helperFillMode, quickPlan } from "./quickFill";
 
 const dna: CareerDNA = {
   ...EMPTY_DNA,
-  name: "Kunal Example",
+  name: "Kabir Example",
   history: {
     contact: { email: "k@example.com", phone: "+91 90000 00000", location: "Mumbai, India" },
     experience: [{ id: "x1", employer: "Nomura", title: "Senior Engineering Manager", startDate: "2025-12", current: true, bullets: [], provenance: "RESUME_IMPORTED" }],
@@ -46,17 +46,17 @@ async function seed(tenant: string, over: { policy?: Record<string, string>; lev
 describe("quick plan — Fill on a page with no WonderWorks application", () => {
   it("fills from the Career Profile, CV history, saved answers and latest résumé; leaves the rest to the candidate", async () => {
     await seed("t-quick-1");
-    await resumeFileStore().save("t-quick-1", { filename: "Kunal_CV.pdf", mime: "application/pdf", bytes: Buffer.from("%PDF-1.4 test") });
+    await resumeFileStore().save("t-quick-1", { filename: "Kabir_CV.pdf", mime: "application/pdf", bytes: Buffer.from("%PDF-1.4 test") });
     const plan = await quickPlan("t-quick-1", form, { match: noModel, now: Date.parse("2026-10-09T08:00:00Z") });
     const byId = Object.fromEntries(plan.fills.map((x) => [x.fieldId, x]));
     expect(plan.allowed).toBe(true);
-    expect(byId.fn).toMatchObject({ value: "Kunal" });
+    expect(byId.fn).toMatchObject({ value: "Kabir" });
     expect(byId.uni).toMatchObject({ value: "IIT Kanpur" });
     expect(byId.deg).toMatchObject({ value: "b" });
     expect(byId.state).toMatchObject({ value: "Maharashtra" });
     expect(byId.ctc).toMatchObject({ value: "60" });
     expect(byId.cv).toMatchObject({ file: "resume" });
-    expect(plan.resume).toMatchObject({ filename: "Kunal_CV.pdf", mime: "application/pdf" });
+    expect(plan.resume).toMatchObject({ filename: "Kabir_CV.pdf", mime: "application/pdf" });
     // Never filled: a demographic question, and a value the candidate never gave.
     expect(byId.eeo).toBeUndefined();
     expect(byId.zip).toBeUndefined();

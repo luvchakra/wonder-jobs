@@ -55,4 +55,12 @@ describe("Co-founders Find with outside sources", () => {
     expect(r.results.filter((l) => l.kind === "post")).toHaveLength(1);
     expect(JSON.stringify(r.results.filter((l) => l.kind === "post" || l.kind === "startup"))).not.toMatch(/Asha|u-a|a@example/);
   });
+
+  it("shows someone without an account the public posts and startups, never a person or a team", async () => {
+    await saveProfile({ userId: "u-a", tenantId: "u-a", email: "a@example.com" }, { name: "Asha", headline: "Fintech backend engineer", role: "Tech", skills: ["Engineering"], commitment: "Full time", ideaState: "open", open: true });
+    const r = await searchCofounders(null, { query: "fintech", places: [], visitor: "live" });
+    expect(r.results.map((l) => l.kind).sort()).toEqual(["post", "startup"]);
+    expect(JSON.stringify(r)).not.toMatch(/Asha|u-a/);
+    expect(r.sources.find((s) => s.id === "cof_wonderworks")).toMatchObject({ state: "skipped", message: "Shown once you sign in" });
+  });
 });

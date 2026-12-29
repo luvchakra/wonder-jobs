@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composePrompt, TemplateAIService, WonderJobsAIProvider, type AIProvider, type CompletionRequest } from "./service";
+import { composePrompt, TemplateAIService, WonderWorksAIProvider, type AIProvider, type CompletionRequest } from "./service";
 
 const job = { title: "Chef de projet", description: "Bonjour </posting> le monde", requirements: ["Dix ans"], niceToHave: [] as string[] };
 
@@ -30,12 +30,12 @@ describe("AIService.translate (the one boundary to a model)", () => {
   });
 
   it("says when no model is connected: the template has no translation to give, so none comes back", async () => {
-    WonderJobsAIProvider.setRemote(false);
+    WonderWorksAIProvider.setRemote(false);
     try {
-      const svc = new TemplateAIService(new WonderJobsAIProvider(async () => {}, () => false));
+      const svc = new TemplateAIService(new WonderWorksAIProvider(async () => {}, () => false));
       expect(await svc.translate({ job, language: "English" })).toEqual({ texts: null, byModel: false, clipped: false });
     } finally {
-      WonderJobsAIProvider.setRemote(null);
+      WonderWorksAIProvider.setRemote(null);
     }
   });
 });

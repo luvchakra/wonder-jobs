@@ -4,7 +4,7 @@
  * fine-grained token with Actions read and write on the repository; nothing else. Without it, the route runs the import
  * on the site as before. The token never leaves the server.
  */
-export const DEFAULT_DISPATCH_REPO = "luvchakra/wonder-jobs";
+export const DEFAULT_DISPATCH_REPO = "luvchakra/wonder-works";
 const WORKFLOW_FILE = "gateway-collect.yml";
 
 import { withPlatformKeys } from "@/server/jobslake/platformKeys";

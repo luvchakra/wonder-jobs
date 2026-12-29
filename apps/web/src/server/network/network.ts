@@ -12,7 +12,6 @@
  */
 import { DEFAULT_TIERS, basicProfile, NET_STATUSES, cleanProfile, matchesSearch, mayOpen, pairKey, suggestionReason, suggestionScore, viewOf, type MemberView, type NetExperience, type NetworkProfile, type NetworkProfileInput, type Relation, type Standing } from "@/domain/network/network";
 import type { CareerDNA } from "@/domain/career/types";
-import { NETWORK_NOTICE_VERSION } from "@/content/privacy";
 import type { Capability } from "@/domain/automation/policy";
 import { newId } from "@/lib/ids";
 import type { Session } from "../auth";
@@ -22,7 +21,7 @@ import { HiringError } from "../hiring";
 import { blockPerson, fileReport, hiddenFrom } from "../modules/safety";
 import { capabilityDecision } from "../modules/responses";
 import { tellLater } from "../notifications/later";
-import { consentHistory, isErased, toldOf, type ConsentRecord } from "../privacy/records";
+import { consentHistory, isErased, toldOfNetwork, type ConsentRecord } from "../privacy/records";
 import { stateStore } from "../state";
 import { isFounding } from "./founding";
 import { touchTenant } from "../supabase";
@@ -135,7 +134,7 @@ export async function ensureMember(s: Session, career?: unknown): Promise<Profil
   if (had) return had;
   const [left, erased, history, doc] = await Promise.all([hasLeft(t), isErased(t), consentHistory(t), career === undefined ? stateStore.get(t, "wj.career").then((d) => d?.state) : career]);
   if (left || erased) return undefined;
-  const p = basicsOf(s, doc, isMinor(history) || !toldOf(history, NETWORK_NOTICE_VERSION));
+  const p = basicsOf(s, doc, isMinor(history) || !toldOfNetwork(history));
   await touchTenant(t);
   const at = now();
   const row: ProfileRow = { tenant_id: t, public_id: newId("np"), name: p.name, headline: p.headline, location: p.location, about: p.about, skills: p.skills, experience: p.experience, education: p.education, tiers: p.tiers, find_by: p.findBy, requests_from: p.requestsFrom, statuses: p.statuses, share_updates: p.shareUpdates, has_photo: await hasPhoto(t), auto: true, created_at: at, updated_at: at };
@@ -160,7 +159,9 @@ function isMinor(history: ConsentRecord[]): boolean {
 /** The member has just been told that everyone is on the network: a default profile becomes findable, except under 18. */
 export async function listMember(s: Session): Promise<void> {
   const r = await ensureMember(s);
-  if (!r?.auto || r.find_by === "everyone" || isMinor(await consentHistory(s.tenantId))) return;
+  if (!r?.auto || r.find_by === "everyone") return;
+  const history = await consentHistory(s.tenantId);
+  if (isMinor(history) || !toldOfNetwork(history)) return;
   await profiles().update({ tenant_id: s.tenantId, auto: true }, { find_by: "everyone", requests_from: "everyone", updated_at: now() });
 }
 

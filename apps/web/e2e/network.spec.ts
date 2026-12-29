@@ -100,7 +100,7 @@ async function join(p: Person): Promise<string> {
 
 test.describe("Network — two people connect", () => {
   test.describe.configure({ mode: "serial", timeout: 180_000 });
-  const people: Partial<Record<"asha" | "kunal" | "visitor", Person>> = {};
+  const people: Partial<Record<"asha" | "kabir" | "visitor", Person>> = {};
   const accounts: TestAccount[] = [];
   let conversation = ""; // /app/network/messages/<connection id>
 
@@ -125,64 +125,64 @@ test.describe("Network — two people connect", () => {
     await expect(asha.page.getByText("Your email and phone are never shown.")).toBeVisible();
     await join(asha);
 
-    const kunal = (people.kunal = await person(browser, "/app/network/profile", "kunal", accounts));
-    await join(kunal);
-    expect(kunal.id).not.toBe(asha.id);
+    const kabir = (people.kabir = await person(browser, "/app/network/profile", "kabir", accounts));
+    await join(kabir);
+    expect(kabir.id).not.toBe(asha.id);
   });
 
   test("NET-002 one opens the other's profile and sends a connect request with a note", async () => {
-    const { asha, kunal } = people as Required<typeof people>;
-    await kunal.page.goto(`/app/network/${asha.id}`);
-    await kunal.page.getByRole("button", { name: "Connect" }).click();
-    const sheet = kunal.page.getByRole("dialog");
+    const { asha, kabir } = people as Required<typeof people>;
+    await kabir.page.goto(`/app/network/${asha.id}`);
+    await kabir.page.getByRole("button", { name: "Connect" }).click();
+    const sheet = kabir.page.getByRole("dialog");
     await expect(sheet.getByText("Your email and phone are never shared.")).toBeVisible();
     await sheet.getByRole("button", { name: "Worked together" }).click();
     await sheet.getByLabel("Add a note (optional)").fill(NOTE);
     await sheet.getByRole("button", { name: "Send request" }).click();
-    await expect(kunal.page.getByText(/^Request sent to /)).toBeVisible();
-    await expect(kunal.page.getByText("Requested", { exact: true })).toBeVisible();
-    await expect(kunal.page.getByRole("button", { name: "Withdraw" })).toBeVisible();
+    await expect(kabir.page.getByText(/^Request sent to /)).toBeVisible();
+    await expect(kabir.page.getByText("Requested", { exact: true })).toBeVisible();
+    await expect(kabir.page.getByRole("button", { name: "Withdraw" })).toBeVisible();
 
     // It is listed under what he sent, and he isn't connected yet.
-    await kunal.page.goto("/app/network?tab=invitations");
-    await expect(kunal.page.getByRole("heading", { name: "Sent · 1" })).toBeVisible({ timeout: 20_000 });
-    await kunal.page.goto("/app/network?tab=connections");
-    await expect(kunal.page.getByText("No connections yet.")).toBeVisible({ timeout: 20_000 });
+    await kabir.page.goto("/app/network?tab=invitations");
+    await expect(kabir.page.getByRole("heading", { name: "Sent · 1" })).toBeVisible({ timeout: 20_000 });
+    await kabir.page.goto("/app/network?tab=connections");
+    await expect(kabir.page.getByText("No connections yet.")).toBeVisible({ timeout: 20_000 });
   });
 
   test("NET-003 the other sees the request with its note and accepts; each lists the other as a connection", async () => {
-    const { asha, kunal } = people as Required<typeof people>;
+    const { asha, kabir } = people as Required<typeof people>;
     await asha.page.goto("/app/network?tab=invitations");
     // Invitations live on the bell in the top bar (WJ-836); the invitations view lists them under its heading.
     await expect(asha.page.getByRole("button", { name: "Network notifications, 1 invitation" })).toBeVisible({ timeout: 20_000 });
     await expect(asha.page.getByRole("heading", { name: "Invitations", exact: true })).toBeVisible();
     await expect(asha.page.getByText(`Worked together · “${NOTE}”`)).toBeVisible();
-    await expect(asha.page.locator(`a[href="/app/network/${kunal.id}"]`).first()).toBeVisible();
+    await expect(asha.page.locator(`a[href="/app/network/${kabir.id}"]`).first()).toBeVisible();
     await asha.page.getByRole("button", { name: "Accept" }).click();
     await expect(asha.page.getByText(/^You and .+ are connected$/)).toBeVisible();
 
     await asha.page.goto("/app/network?tab=connections");
     await expect(asha.page.getByRole("heading", { name: "Connections · 1" })).toBeVisible({ timeout: 20_000 });
-    await expect(asha.page.locator(`a[href="/app/network/${kunal.id}"]`).first()).toBeVisible();
+    await expect(asha.page.locator(`a[href="/app/network/${kabir.id}"]`).first()).toBeVisible();
 
-    await kunal.page.goto("/app/network?tab=connections");
-    await expect(kunal.page.getByRole("heading", { name: "Connections · 1" })).toBeVisible({ timeout: 20_000 });
-    await expect(kunal.page.locator(`a[href="/app/network/${asha.id}"]`).first()).toBeVisible();
-    await kunal.page.goto(`/app/network/${asha.id}`);
-    await expect(kunal.page.getByText("Connected", { exact: true })).toBeVisible({ timeout: 20_000 });
-    await expect(kunal.page.getByRole("button", { name: "Connect" })).toHaveCount(0);
+    await kabir.page.goto("/app/network?tab=connections");
+    await expect(kabir.page.getByRole("heading", { name: "Connections · 1" })).toBeVisible({ timeout: 20_000 });
+    await expect(kabir.page.locator(`a[href="/app/network/${asha.id}"]`).first()).toBeVisible();
+    await kabir.page.goto(`/app/network/${asha.id}`);
+    await expect(kabir.page.getByText("Connected", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(kabir.page.getByRole("button", { name: "Connect" })).toHaveCount(0);
   });
 
   test("NET-004 a message to a connection shows in their Messages, and the reply comes back", async () => {
-    const { asha, kunal } = people as Required<typeof people>;
-    await kunal.page.goto(`/app/network/${asha.id}`);
-    await kunal.page.getByRole("link", { name: "Message" }).click();
-    await expect(kunal.page).toHaveURL(/\/app\/network\/messages\/nc_/);
-    conversation = new URL(kunal.page.url()).pathname;
-    await expect(kunal.page.getByText("No messages yet. Say hello.")).toBeVisible({ timeout: 20_000 });
-    await kunal.page.getByRole("textbox", { name: "Message" }).fill(HELLO);
-    await kunal.page.getByRole("button", { name: "Send" }).click();
-    await expect(bubble(kunal.page, HELLO)).toBeVisible();
+    const { asha, kabir } = people as Required<typeof people>;
+    await kabir.page.goto(`/app/network/${asha.id}`);
+    await kabir.page.getByRole("link", { name: "Message" }).click();
+    await expect(kabir.page).toHaveURL(/\/app\/network\/messages\/nc_/);
+    conversation = new URL(kabir.page.url()).pathname;
+    await expect(kabir.page.getByText("No messages yet. Say hello.")).toBeVisible({ timeout: 20_000 });
+    await kabir.page.getByRole("textbox", { name: "Message" }).fill(HELLO);
+    await kabir.page.getByRole("button", { name: "Send" }).click();
+    await expect(bubble(kabir.page, HELLO)).toBeVisible();
 
     // The other person finds it in Messages, marked as from a connection, and opens the conversation.
     await asha.page.goto("/app/network/messages");
@@ -196,14 +196,14 @@ test.describe("Network — two people connect", () => {
     await asha.page.getByRole("button", { name: "Send" }).click();
     await expect(bubble(asha.page, REPLY)).toBeVisible();
 
-    await kunal.page.goto(conversation);
-    await expect(bubble(kunal.page, REPLY)).toBeVisible({ timeout: 20_000 });
-    await kunal.page.goto("/app/network/messages");
-    await expect(kunal.page.locator(`a[href="${conversation}"]`)).toContainText(REPLY, { timeout: 20_000 });
+    await kabir.page.goto(conversation);
+    await expect(bubble(kabir.page, REPLY)).toBeVisible({ timeout: 20_000 });
+    await kabir.page.goto("/app/network/messages");
+    await expect(kabir.page.locator(`a[href="${conversation}"]`)).toContainText(REPLY, { timeout: 20_000 });
   });
 
   test("NET-005 an account that left the network can't read either profile or the conversation, and nothing sent to a browser names an account", async ({ browser }) => {
-    const { asha, kunal } = people as Required<typeof people>;
+    const { asha, kabir } = people as Required<typeof people>;
     const visitor = (people.visitor = await person(browser, "/app/network", "visitor", accounts));
     await expect(visitor.page.getByRole("button", { name: "People" })).toBeVisible({ timeout: 30_000 });
     await visitor.page.goto("/app/network/profile");
@@ -228,7 +228,7 @@ test.describe("Network — two people connect", () => {
     // (Signed out is 401 on every route: src/app/api/network/network.journeys.test.ts. A local build has no sign-in.)
     // What a connected member's browser receives: network ids, never an account id or an email.
     for (const path of ["/api/network/connections", `/api/network/people/${asha.id}`, "/api/network/people?q=product", "/api/network/threads", thread, "/api/network/updates"]) {
-      const res = await kunal.page.request.get(path);
+      const res = await kabir.page.request.get(path);
       expect(res.status(), path).toBe(200);
       const text = await res.text();
       expect(text).not.toMatch(/u-e2e-|wj-e2e-|@example\.com|tenant/i);
@@ -237,23 +237,23 @@ test.describe("Network — two people connect", () => {
   });
 
   test("NET-006 deleting an account takes the person, the connection and the conversation off the network", async () => {
-    const { asha, kunal } = people as Required<typeof people>;
+    const { asha, kabir } = people as Required<typeof people>;
     const thread = `/api/network/threads/${conversation.split("/").pop()}`;
     // She deletes from the dialog: its warning names her one connection, and she sent nothing, so no extra box.
     await deleteThroughDialog(asha, [/^1 connection on the network, with your conversations/]);
     // For the other person she is as if she had never been there, and nothing of the conversation is left to read.
-    expect((await kunal.page.request.get(`/api/network/people/${asha.id}`)).status()).toBe(404);
-    const gone = await kunal.page.request.get(thread);
+    expect((await kabir.page.request.get(`/api/network/people/${asha.id}`)).status()).toBe(404);
+    const gone = await kabir.page.request.get(thread);
     expect(gone.status()).toBe(404);
     expect(await gone.text()).not.toContain(token);
-    expect(await (await kunal.page.request.get("/api/network/connections")).json()).toEqual({ connections: [], invitations: [], sent: [] });
-    expect((await (await kunal.page.request.get("/api/network/threads")).json()).threads).toEqual([]);
-    await kunal.page.goto(conversation);
-    await expect(kunal.page.getByText("Conversation not available")).toBeVisible({ timeout: 20_000 });
-    await kunal.page.goto("/app/network?tab=connections");
-    await expect(kunal.page.getByText("No connections yet.")).toBeVisible({ timeout: 20_000 });
+    expect(await (await kabir.page.request.get("/api/network/connections")).json()).toEqual({ connections: [], invitations: [], sent: [] });
+    expect((await (await kabir.page.request.get("/api/network/threads")).json()).threads).toEqual([]);
+    await kabir.page.goto(conversation);
+    await expect(kabir.page.getByText("Conversation not available")).toBeVisible({ timeout: 20_000 });
+    await kabir.page.goto("/app/network?tab=connections");
+    await expect(kabir.page.getByText("No connections yet.")).toBeVisible({ timeout: 20_000 });
     // He deletes his too: nothing of either is left behind.
-    expect((await deleteOwnAccount(kunal)).status()).toBe(200);
+    expect((await deleteOwnAccount(kabir)).status()).toBe(200);
   });
 
   test("NET-007 the warning asks for the extra \"I understand\" when the account sent applications or requests", async () => {

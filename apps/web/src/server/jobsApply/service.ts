@@ -178,7 +178,7 @@ export async function resolve(tenantId: string, id: string, itemId: string, r: z
   return ok(view(out, await decisionsFor(tenantId)));
 }
 
-/** A helper token for this session — called by the extension's bridge on WonderJobs' own page (cookie auth). */
+/** A helper token for this session — called by the extension's bridge on WonderWorks' own page (cookie auth). */
 async function mintToken(tenantId: string, id: string): Promise<ApiResult> {
   const s = await getSession(tenantId, id);
   if (!s) return err(404, "NOT_FOUND", "Application session not found.");
@@ -239,7 +239,7 @@ function plan(s: JobsApplySession, host: string, decision: FillDecision, clicked
   // every required question is answered with the candidate's own value — the helper re-checks the page itself.
   const filling = new Set(g.mappings.map((m) => m.fieldId));
   // In the cloud browser (a server-hosted page) only a background fill may submit, and only after the candidate
-  // pressed "Submit this application" for this one application in WonderJobs (WJ-311) — never from an account
+  // pressed "Submit this application" for this one application in WonderWorks (WJ-311) — never from an account
   // default. A cloud page someone watches is theirs to submit, as in their own browser.
   const inCloud = !!s.cloud && !s.cloud.endedAt;
   const cloudSubmit = inCloud && !!s.cloud?.headless && s.submitOverride === "on";

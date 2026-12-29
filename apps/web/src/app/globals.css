@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   WonderJobs design tokens — the WonderWorks identity (docs/WONDERWORKS_PLATFORM.md §9,
+   WonderWorks design tokens — the WonderWorks identity (docs/WONDERWORKS_PLATFORM.md §9,
    docs/brand/wonderstar-identity.png): Star Purple brand scale, Indigo/Sky Blue/Magenta
    accents, Deep Navy ink, near-white surfaces, thin borders, soft shadows. Every screen
    (product + marketing) consumes these tokens only.
@@ -1384,5 +1384,22 @@ html[data-ui="3"],
 @media (min-width: 1024px) {
   [data-app-shell] main > .mx-auto {
     margin-inline: 0;
+  }
+}
+
+/* The phone's floating Feedback / complaints and Ask buttons step aside while the page moves (useScrollBars.ts), and let
+   a tap through to what is under them. They stay in the tab order and for screen readers; one with the focus stays. */
+.wj-float {
+  transition:
+    opacity 200ms ease-out,
+    scale 200ms ease-out;
+}
+[data-scrolling] .wj-float:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wj-float {
+    transition: none;
   }
 }

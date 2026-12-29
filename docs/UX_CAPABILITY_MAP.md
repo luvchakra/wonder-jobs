@@ -1,4 +1,4 @@
-# WonderJobs — UX Capability Map
+# WonderWorks — UX Capability Map
 
 Companion to `docs/UX_BASELINE_AUDIT.md` (the inventory this is derived from) and `docs/UX_SIMPLIFICATION_DECISIONS.md` (the target IA this maps against). Every capability the baseline audit found is listed exactly once below, with its disposition against the new experience architecture (Home / Find Jobs / Applications / Career / Wonder, settings kept but demoted out of primary nav).
 

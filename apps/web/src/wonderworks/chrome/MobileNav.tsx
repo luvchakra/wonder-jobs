@@ -184,7 +184,7 @@ export function MobileNav() {
         <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-20 flex flex-col items-end gap-2.5 md:hidden">
           <ToTop />
           {!askHidden(pathname) && (
-            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={branded(ASK_TAB.label)} className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-[#fcd34d] bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-ink shadow-md backdrop-blur transition-transform active:scale-95 motion-reduce:transition-none">
+            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={branded(ASK_TAB.label)} className="wj-float pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-[#fcd34d] bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-ink shadow-md backdrop-blur active:scale-95">
               <ASK_TAB.icon className={cn("size-5", FEATURE_TINTS.ask.icon)} aria-hidden />
               Ask
             </Link>

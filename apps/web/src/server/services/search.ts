@@ -5,7 +5,9 @@
  * A WonderWorks pro's listing carries the terms the pro gave. An outside pro carries only what the source reports: a
  * rate, skills, a rating, reviews and on-time share (domain.ts::termsFromPro).
  */
-import { search } from "@/server/jobslake/core";
+import { search, visiting } from "@/server/jobslake/core";
+import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { OSM_ATTRIBUTION, readProTags, SERVICES, termsFromPro, type ServiceListing } from "@/modules/services/domain";
 import { openServicePosts } from "./listings";
@@ -25,6 +27,8 @@ export interface ServicesSourceLine {
 export interface ServicesSearchResult {
   searched: { query: string; places: string[] };
   results: ServiceListing[];
+  /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */
+  closest?: Closest;
   sources: ServicesSourceLine[];
 }
 
@@ -59,11 +63,11 @@ export function wonderworksService({ posting, org }: Awaited<ReturnType<typeof o
 }
 
 /** Search services for these words and places. The words are the client's own; there is no default. */
-export async function searchServices(input: { query: string; places: string[]; refresh?: boolean }): Promise<ServicesSearchResult> {
+export async function searchServices(input: { query: string; places: string[]; refresh?: boolean; visitor?: VisitorReach }): Promise<ServicesSearchResult> {
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: SERVICES, cache: input.refresh ? "refresh" : "use" }, { trigger: "search" }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: SERVICES, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: () => true, ...visiting(input) }),
     openServicePosts(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));
@@ -92,5 +96,5 @@ export async function searchServices(input: { query: string; places: string[]; r
     ...(s.message ? { message: s.message } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }

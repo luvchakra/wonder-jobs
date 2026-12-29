@@ -1,3 +1,5 @@
+import { VISITOR_SEARCH_DAYS } from "@/domain/growth/visitorFind";
+
 /**
  * Privacy facts shared by the privacy notice (/privacy), the in-app "Your data" card and the server
  * (consent records, retention purge). One source, so what the notice says is what the code does.
@@ -5,13 +7,11 @@
 
 /**
  * Bump when the privacy notice changes materially. Members agree once, when they first sign in (owner, 2026-12-26:
- * "reduce the number of acceptance prompts"): a new version is told to them in a small card (`PRIVACY_NOTICE_CHANGE`)
- * that doesn't stop them.
+ * "reduce the number of acceptance prompts"): a new version is told to them in a small card that doesn't stop them. The
+ * card is one short line with a link, whatever changed (owner, 2026-12-29: "keep it one liner, very short, no need to
+ * elaborate"); the details are in the notice.
  */
-export const PRIVACY_NOTICE_VERSION = "2026-12-27";
-
-/** What the version above changed, in one line, for members who agreed to an earlier one. Rewrite it with every bump. */
-export const PRIVACY_NOTICE_CHANGE = "When someone creates an account, we now save what kind of place they came from, such as a search engine or one of our links; nothing is saved for accounts that already exist. Also this month: everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
+export const PRIVACY_NOTICE_VERSION = "2026-12-29.2";
 
 /**
  * The oldest version whose acceptance still counts. Raise it, to the new version, only when a change needs everyone's
@@ -21,6 +21,8 @@ export const PRIVACY_NOTICE_ACCEPTED_FROM = "2026-10-02";
 
 /** The first version saying every member is on the Network: nobody is findable there before they were told. */
 export const NETWORK_NOTICE_VERSION = "2026-12-26";
+/** From this version on the card only says that the notice changed, so closing it tells nobody about the Network. */
+export const SHORT_CARD_FROM = "2026-12-29.2";
 
 /** The candidate types this exact phrase to delete their account; a stray click or a forged request can't. */
 export const ERASE_PHRASE = "DELETE MY ACCOUNT";
@@ -52,6 +54,7 @@ export const RETENTION: RetentionRule[] = [
   { data: "Résumé files you upload (PDF or Word, encrypted)", period: "Until you delete the file or your account", basis: "Contract — attaching your own résumé when you apply" },
   { data: "Encrypted AI provider keys", period: "Until you remove the key or delete your account", basis: "Contract" },
   { data: "Action audit (what Wonder did on your behalf, and when)", period: "Until you delete your account; rows can't be edited", basis: "Legitimate interest — accountability and security" },
+  { data: "Searches made without an account: the words and places, and how many times they were searched that day, never who searched. For Therapists, only that a search was made", period: "180 days, then deleted automatically", days: VISITOR_SEARCH_DAYS, basis: "Legitimate interest — seeing what people look for, and keeping the free service running" },
   { data: "Contact-form messages and feedback you send", period: "24 months, then deleted automatically", days: 730, basis: "Legitimate interest — answering you and improving the app" },
   { data: "If your account is deleted while suspended for breaking our rules: a one-way code of its email (not the email itself), so it can't be used to sign up again", period: "12 months after deletion, then deleted automatically", days: SUSPENDED_EMAIL_DAYS, basis: "Legitimate interest — keeping members safe from people suspended for misuse" },
   { data: "Notice acknowledgements and consents", period: "Until you delete your account", basis: "Legal obligation — proof of notice and consent" },
@@ -66,7 +69,7 @@ export function grievanceContact(env: Record<string, string | undefined> = { nam
   return { name: env.name?.trim() || undefined, email: env.email?.trim() || undefined };
 }
 
-/** Everyone who processes personal data for WonderJobs, and what for. Shown on /privacy by type of service, not by name (owner, 2026-12-23). */
+/** Everyone who processes personal data for WonderWorks, and what for. Shown on /privacy by type of service, not by name (owner, 2026-12-23). */
 export const SUB_PROCESSORS: { name: string; purpose: string; data: string }[] = [
   { name: "Database and sign-in provider", purpose: "Authentication and database", data: "Account, everything you store in the app, including résumé files you upload (encrypted before they reach it)" },
   { name: "Hosting provider", purpose: "Hosting (Mumbai region)", data: "Requests in transit, short-lived server logs" },
@@ -74,6 +77,7 @@ export const SUB_PROCESSORS: { name: string; purpose: string; data: string }[] =
   { name: "Payment provider (India)", purpose: "Payments in India (when you subscribe)", data: "Payment details you enter on the provider's page; your account id as a reference" },
   { name: "Payment provider (international)", purpose: "International payments (when you subscribe)", data: "Payment details you enter on the provider's page; your email and account id as a reference" },
   { name: "Email provider", purpose: "Our email (wonderapps.biz): forwarding contact-form messages and feedback to our team", data: "Name, email and message you send us" },
+  { name: "WonderApps, which runs WonderWorks", purpose: "Dealing with what you send in Feedback / complaints, sometimes with the help of an AI tool", data: "Your message, its kind and when you sent it, without your name or email address. Stored in India and removed after 12 months, or sooner if you delete your account" },
   { name: "Your browser's push service (Google, Apple, Mozilla)", purpose: "Delivering notifications you turned on", data: "An encrypted notification; no profile data" },
   { name: "Job sources (Greenhouse, Lever, Ashby, Adzuna and others)", purpose: "Finding postings", data: "Search terms only — never your identity" },
 ];
