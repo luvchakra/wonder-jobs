@@ -182,8 +182,8 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
                 <SlidersHorizontal className="size-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-semibold text-ink">Find the right course for you</span>
-                <span className="block text-[13px] text-ink-3">Choose your work experience and interests</span>
+                <span className="block text-[16px] font-semibold text-ink max-md:leading-tight">Find the right course for you</span>
+                <span className="block text-[13px] text-ink-3 max-md:leading-snug">Choose your work experience and interests</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
             </button>

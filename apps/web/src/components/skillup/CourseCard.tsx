@@ -107,7 +107,7 @@ export function CourseCard({ course, why, lessons, compact }: { course: Course; 
               )}
             </span>
           ) : why ? (
-            <span className="truncate pr-9 text-[12px] font-medium text-brand-700">{why}</span>
+            <span className={cn("truncate pr-9 text-[12px] font-medium text-brand-700", compact && "max-md:whitespace-normal")}>{why}</span>
           ) : null}
           {course.note && <span className="self-start rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-600">{course.note}</span>}
         </span>
@@ -130,7 +130,7 @@ export function CourseRail({ title, hint, action, compact, children }: { title: 
           <h2 id={id} className="text-[18px] font-semibold leading-tight tracking-tight text-ink">
             {title}
           </h2>
-          {hint && <p className="mt-0.5 text-[13px] text-ink-3">{hint}</p>}
+          {hint && <p className={cn("mt-0.5 text-[13px] text-ink-3", compact && "max-md:leading-snug")}>{hint}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {action && (

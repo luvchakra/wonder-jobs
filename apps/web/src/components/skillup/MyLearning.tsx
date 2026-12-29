@@ -255,8 +255,8 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
             <Route className="size-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[16px] font-semibold text-ink">Create my learning path</span>
-            <span className="block text-[13px] text-ink-3">Choose courses and put them in your order</span>
+            <span className="block text-[16px] font-semibold text-ink max-md:leading-tight">Create my learning path</span>
+            <span className="block text-[13px] text-ink-3 max-md:leading-snug">Choose courses and put them in your order</span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
         </button>

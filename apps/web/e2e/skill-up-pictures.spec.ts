@@ -77,7 +77,46 @@ for (const s of SHOTS)
         first: all.filter((e) => e.matches("a,button,select,input,p,h2,img,li,section li a > span")).slice(0, 46).map((e) => [e.tagName[0], name(e), ...box(e)]),
       };
     });
-    console.log(`\n::notice title=${s.name}::${JSON.stringify(facts)}`);
+    if (["taking", "none", "all", "ui1"].includes(s.name)) console.log(`\n::notice title=${s.name}::${JSON.stringify(facts)}`);
+    // What is on the first screen and where, to draw it from.
+    if (s.name === "taking") {
+      const rows = await page.evaluate(() => {
+        const out: string[] = [];
+        const hex = (c: string) => c.replace(/rgba?\(([^)]+)\)/, (_, v: string) => v.replace(/ /g, ""));
+        for (const e of document.body.querySelectorAll("*")) {
+          const st = getComputedStyle(e);
+          const r = e.getBoundingClientRect();
+          if (!e.getClientRects().length || st.visibility === "hidden" || st.opacity === "0" || r.width < 2 || r.height < 2 || r.top > 844 || r.bottom < 0 || r.left > 390 || r.right < 0 || e.closest(".sr-only") || e.closest("svg svg, option")) continue;
+          if (e.closest("svg") && e.tagName !== "svg") continue;
+          const at = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10).join();
+          const pin = e.closest("[data-bottom-bar]") ? 1 : 0;
+          if (e.tagName === "svg") out.push(`i|${at}|${pin}|${[...e.classList].find((c) => c.startsWith("lucide-")) ?? "?"}|${hex(st.color)}|${st.strokeWidth}|${st.fill === "none" ? 0 : 1}`);
+          else if (e.tagName === "IMG") out.push(`m|${at}|${pin}|${(e as HTMLImageElement).currentSrc.replace(location.origin, "")}|${st.borderTopLeftRadius}`);
+          else {
+            const edge = st.borderTopWidth !== "0px" ? `${hex(st.borderTopColor)}/${st.borderBottomWidth}` : "";
+            const bg = st.backgroundImage.startsWith("linear") ? st.backgroundImage.replace(/ /g, "") : st.backgroundColor === "rgba(0, 0, 0, 0)" ? "" : hex(st.backgroundColor);
+            if (edge || bg) out.push(`b|${at}|${pin}|${bg}|${edge}|${st.borderTopLeftRadius}`);
+          }
+          for (const n of e.childNodes) {
+            const words = n.nodeType === 3 ? n.textContent!.trim() : "";
+            if (!words || e.tagName === "OPTION" || e.tagName === "SCRIPT" || e.tagName === "STYLE") continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            const lines = range.getClientRects();
+            out.push(`t|${at}|${pin}|${words.slice(0, 110)}|${st.fontSize}|${st.fontWeight}|${hex(st.color)}|${lines.length}|${Math.round(lines[0].left * 10) / 10},${Math.round(lines[0].top * 10) / 10},${lines[0].height}|${st.lineHeight}`);
+          }
+          if (e.tagName === "INPUT") out.push(`t|${at}|${pin}|${(e as HTMLInputElement).placeholder}|${st.fontSize}|400|110,110,140|1|${r.left + parseFloat(st.paddingLeft)},${r.top + r.height / 2 - 12},24|24px`);
+          if (e.tagName === "SELECT") out.push(`t|${at}|${pin}|Any level|${st.fontSize}|500|${hex(st.color)}|1|${r.left + 16},${r.top + r.height / 2 - 10},20|20px`);
+        }
+        return out;
+      });
+      const parts: string[][] = [[]];
+      for (const row of rows) {
+        if (JSON.stringify(parts.at(-1)).length + row.length > 3400) parts.push([]);
+        parts.at(-1)!.push(row);
+      }
+      parts.forEach((p, i) => console.log(`\n::notice title=draw-${i}::${JSON.stringify(p)}`));
+    }
     writeFileSync(info.outputPath("facts.json"), JSON.stringify(facts));
     await page.screenshot({ path: info.outputPath("screen.png") });
     await page.screenshot({ path: info.outputPath("full.png"), fullPage: true });
