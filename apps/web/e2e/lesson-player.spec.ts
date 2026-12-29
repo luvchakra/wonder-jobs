@@ -219,7 +219,7 @@ test.describe("Lesson player", () => {
     await removeAccounts(browser);
   });
 
-  test("PLAYER-001 on a computer: buttons, keys, seek bar, wide view, mini player and full screen", async ({ page }, info) => {
+  test("PLAYER-001 on a computer: buttons, keys, seek bar, wide view, floating and full screen", async ({ page }, info) => {
     info.skip(info.project.name !== "chromium", "Desktop Chromium");
     await playing(page);
     await everySetting(page, false);
@@ -284,15 +284,15 @@ test.describe("Lesson player", () => {
       await page.keyboard.press("f");
       await becomes(page, { full: false });
     });
-    await test.step("Mini player", async () => {
-      await press(page, false, "Mini player");
+    await test.step("The browser's own picture in picture", async () => {
+      await gear(page, false, /Float over other apps/);
       await becomes(page, { mini: true });
-      await press(page, false, "Mini player");
+      await gear(page, false, /Float over other apps/);
       await becomes(page, { mini: false });
     });
   });
 
-  test("PLAYER-002 on a phone: settings, gestures, full screen, mini player and lock", async ({ page, context }, info) => {
+  test("PLAYER-002 on a phone: settings, gestures, full screen, floating and lock", async ({ page, context }, info) => {
     info.skip(info.project.name !== "Mobile Chrome", "Android phone");
     await playing(page);
     await everySetting(page, true);
@@ -370,10 +370,10 @@ test.describe("Lesson player", () => {
       // Out of full screen the phone turns back.
       await page.setViewportSize(upright);
     });
-    await test.step("Mini player from full screen", async () => {
+    await test.step("Floating over other apps, from full screen", async () => {
       await press(page, true, "Full screen");
       await becomes(page, { full: true });
-      await gear(page, true, /Mini player/);
+      await gear(page, true, /Float over other apps/);
       await becomes(page, { mini: true, full: false });
     });
   });
@@ -589,6 +589,10 @@ test.describe("Lesson player", () => {
       // The lesson opened is saved first, then the second it was left at.
       await expect.poll(async () => ((k) => (k?.lesson === "1.2" ? k.seconds : 0))(await kept(page)), { timeout: 15_000 }).toBeGreaterThanOrEqual(Math.floor(time));
       expect((await kept(page))!.seconds).toBeLessThan(time + 8);
+      // It went on in the small window (small-video.spec.ts): closed, it says where it got to.
+      await page.getByRole("button", { name: "Close the video" }).press("Enter");
+      await expect(page.getByTestId("small-window")).toHaveCount(0);
+      await page.waitForTimeout(2500);
     });
     await test.step("On another device", async () => {
       const at = (await kept(page))!;

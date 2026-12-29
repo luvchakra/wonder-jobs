@@ -15,6 +15,7 @@ import { PageLoading } from "@/components/common/States";
 import { useHelperSaves } from "@/components/extension/useHelperSaves";
 import { useScrollBars } from "@/wonderworks/chrome/useScrollBars";
 import { isJobsPage } from "@/modules/jobs/manifest";
+import { WatchHost } from "@/components/skillup/watch/WatchHost";
 import { hasProfile } from "@/domain/career/hasProfile";
 
 /**
@@ -58,7 +59,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <TopBar />
             {/* The second UI's module row, on a module's Find page only (nothing in the first UI). */}
             <ModuleRow />
-            <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 lg:mx-0 px-4 pb-[var(--wj-page-foot)] pt-5 transition-[padding-bottom] duration-200 ease-out motion-reduce:transition-none md:px-6 md:pb-10 lg:px-8">
+            {/* A course's video, on its page or in the small window; ahead of the page, as it is on the screen. */}
+            <WatchHost />
+            <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 lg:mx-0 px-4 pb-[calc(var(--wj-page-foot)+var(--wj-small-video,0px))] pt-5 transition-[padding-bottom] duration-200 ease-out motion-reduce:transition-none md:px-6 md:pb-10 lg:px-8">
               <Gate>
                 <SectionTabs />
                 {children}

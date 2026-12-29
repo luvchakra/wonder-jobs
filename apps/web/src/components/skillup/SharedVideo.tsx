@@ -28,7 +28,7 @@ const go = (href: string) => () => window.location.assign(href);
  * every other press asks, then goes on to what was pressed, or back to this video at the same second.
  */
 export function SharedVideo({ course, lesson, start, mark }: { course: Course; lesson: CourseLesson; /** The second it starts at, when the sender chose one. */ start: number; mark: string }) {
-  const player = useRef<Pick<PlayerControl, "hold">>(null);
+  const player = useRef<PlayerControl>(null);
   const [wide, setWide] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [ask, setAsk] = useState<{ next: string; reason: string; resume: () => void } | null>(null);
@@ -45,7 +45,7 @@ export function SharedVideo({ course, lesson, start, mark }: { course: Course; l
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <VisitorBar className={cn(width, "py-2")} onHome={() => need("go on")} signIn={`/sign-in?next=${encodeURIComponent(hrefOf(lesson, start))}`} signUp={`/sign-up?next=${encodeURIComponent(hrefOf(lesson, start))}`} />
       <main id="main" className={cn(width, "flex-1 pb-8 md:px-6")}>
-        <section id="lesson" aria-label={`Lesson ${lesson.id}`}>
+        <section id="lesson" aria-label={`Lesson ${lesson.id}`} className={cn("aspect-video w-full", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
           <LessonPlayer
             course={course.slug}
             lesson={lesson}
