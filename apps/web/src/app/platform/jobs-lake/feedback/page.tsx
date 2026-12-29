@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { FEEDBACK_KINDS, FEEDBACK_NAME, kindLabel, type FeedbackKind, type InboxMessage } from "@/domain/feedback/feedback";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
@@ -12,10 +14,20 @@ type Kind = "all" | FeedbackKind | "contact";
 
 /**
  * Admin → Feedback / complaints (owner, 2026-12-23): what members sent from there, and what came through the contact form,
- * which is kept in the same place. Each can be answered by email and marked handled; the member sees "Handled".
+ * which is kept in the same place. Each can be answered by email and marked handled; the member sees "Handled". A
+ * customer ticket links to its one message (`?message=`).
  */
 export default function FeedbackInboxPage() {
-  const { data, error, reload } = useAdmin<{ rows: InboxMessage[]; limit: number; button: boolean }>("feedback");
+  return (
+    <Suspense fallback={<Loading />}>
+      <Inbox />
+    </Suspense>
+  );
+}
+
+function Inbox() {
+  const one = useSearchParams().get("message");
+  const { data, error, reload } = useAdmin<{ rows: InboxMessage[]; limit: number; button: boolean }>(one ? `feedback?message=${encodeURIComponent(one)}` : "feedback");
   const [state, setState] = useState<"open" | "handled">("open");
   const [kind, setKind] = useState<Kind>("all");
   const [saving, setSaving] = useState(false);
@@ -24,7 +36,7 @@ export default function FeedbackInboxPage() {
   if (!data) return <Loading />;
   const ofKind = data.rows.filter((r) => kind === "all" || (kind === "contact" ? !r.kind : r.kind === kind));
   const open = ofKind.filter((r) => !r.handledAt);
-  const rows = state === "open" ? open : ofKind.filter((r) => r.handledAt);
+  const rows = one ? data.rows.filter((r) => r.id === one) : state === "open" ? open : ofKind.filter((r) => r.handledAt);
 
   async function mark(r: InboxMessage) {
     setBusy(r.id);
@@ -54,8 +66,13 @@ export default function FeedbackInboxPage() {
         </span>
       </div>
       <Panel
-        title={`${state === "open" ? "Open" : "Handled"} (${num(rows.length)})`}
+        title={one ? "One message" : `${state === "open" ? "Open" : "Handled"} (${num(rows.length)})`}
         action={
+          one ? (
+            <Link href="/platform/jobs-lake/feedback" className="text-[13px] text-brand-600 underline underline-offset-2">
+              All messages
+            </Link>
+          ) : (
           <div className="flex gap-2">
             <Select aria-label="Status" value={state} onChange={(e) => setState(e.target.value as "open" | "handled")} className="w-32">
               <option value="open">Open</option>
@@ -71,17 +88,21 @@ export default function FeedbackInboxPage() {
               <option value="contact">Contact form</option>
             </Select>
           </div>
+          )
         }
       >
         {rows.length === 0 ? (
-          <p className="py-4 text-center text-[13px] text-ink-3">{data.rows.length === 0 ? "Nobody has written yet." : state === "open" ? "Nothing open here." : "Nothing handled here yet."}</p>
+          <p className="py-4 text-center text-[13px] text-ink-3">{one ? "That message is gone." : data.rows.length === 0 ? "Nobody has written yet." : state === "open" ? "Nothing open here." : "Nothing handled here yet."}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-line">
             {rows.map((r) => (
               <li key={r.id} className="flex flex-col gap-1.5 py-3 text-[13px]">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={r.kind === "issue" || r.kind === "complaint" ? "warning" : r.kind ? "brand" : "neutral"}>{r.kind ? kindLabel(r.kind) : `Contact form: ${r.topic}`}</Badge>
-                  <span className="text-ink-3">{relativeTime(r.at)}</span>
+                  <span className="text-ink-3">
+                    {relativeTime(r.at)}
+                    {r.ticket && ` · ${r.ticket}`}
+                  </span>
                 </div>
                 <p className="whitespace-pre-wrap break-words text-[14px] text-ink">{r.message}</p>
                 <p className="break-words text-[12px] text-ink-3">
