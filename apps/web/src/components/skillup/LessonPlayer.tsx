@@ -27,7 +27,7 @@ const watchTouch = (f: () => void) => {
 };
 
 /**
- * The course's video lessons, one at a time in the same player, so full screen and the mini player last from lesson to
+ * The course's video lessons, one at a time in the same player, so full screen and the small window last from lesson to
  * lesson. It waits ready to play, its controls showing, at the moment the learner left it (owner, 2026-12-29: "Show it in
  * a YouTube style with all the controls and everything in place, so that user can just click on the play button"): only
  * the picture there is loaded until Play. The link to a video lasts two hours; if it runs out (a long pause), a new one

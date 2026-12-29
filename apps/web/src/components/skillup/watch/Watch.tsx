@@ -71,22 +71,26 @@ export function Watch() {
   const shown = now ?? place;
 
   // ---- where it's drawn ----
+  /** `move`: it's going somewhere else, and glides there. Otherwise what's around it changed, and a glide or a thumb goes on. */
   const lay = useEffectEvent((move: boolean) => {
     const el = box.current;
     if (!el || !anchor.current || !hold.current) return;
     const from = move && drawn.current ? boxOf(el) : null;
-    el.getAnimations().forEach((a) => a.cancel());
-    el.style.transform = "";
+    if (move) {
+      el.getAnimations().forEach((a) => a.cancel());
+      el.style.transform = "";
+      delete el.dataset.pulled;
+    }
     el.style.visibility = mode ? "" : "hidden";
     const base = boxOf(anchor.current);
     if (mode === "small") Object.assign(el.style, smallAt(corner.current, foot, base.left));
-    else {
-      Object.assign(el.style, ON_PAGE);
-      if (place) {
-        const [at, within] = [boxOf(place.el), boxOf(place.within)];
-        Object.assign(hold.current.style, { top: `${at.top - base.top}px`, left: `${at.left - base.left}px`, width: `${at.width}px`, height: `${Math.max(at.height, within.top + within.height - at.top)}px` });
-        el.style.height = `${at.height}px`;
-      }
+    else Object.assign(el.style, ON_PAGE);
+    // Away from a course's page it takes no room, or the page would go on past its end.
+    hold.current.style.height = "0px";
+    if (mode === "page" && place) {
+      const [at, within] = [boxOf(place.el), boxOf(place.within)];
+      Object.assign(hold.current.style, { top: `${at.top - base.top}px`, left: `${at.left - base.left}px`, width: `${at.width}px`, height: `${Math.max(at.height, within.top + within.height - at.top)}px` });
+      el.style.height = `${at.height}px`;
     }
     if (from) glide(el, from, boxOf(el));
     drawn.current = mode;
@@ -143,6 +147,7 @@ export function Watch() {
       if (!pull?.on) return;
       const [seen, at] = [boxOf(el), pull.from];
       el.style.transform = el.style.zIndex = "";
+      delete el.dataset.pulled;
       glide(el, seen, at);
     };
     const start = (e: TouchEvent) => {
@@ -152,7 +157,7 @@ export function Watch() {
       if (!s.now || s.small || !s.place || e.touches.length !== 1 || document.fullscreenElement) return;
       if ((e.target as Element).closest("[role=slider], [role=menu], [role=alert]") || el.querySelector("[role=menu]")) return;
       const [t] = e.touches;
-      pull = { x: t.clientX, y: t.clientY, on: false, from: boxOf(el), to: boxOf(ghost.current!), dy: 0, trail: [] };
+      pull = { x: t.clientX, y: t.clientY, on: false, from: boxOf(el), to: boxOf(ghost.current!), dy: 0, trail: [{ y: t.clientY, t: e.timeStamp }] };
     };
     const move = (e: TouchEvent) => {
       if (!pull) return;
@@ -173,6 +178,7 @@ export function Watch() {
         if (dy < DRAG_STARTS) return;
         pull.on = true;
         el.style.zIndex = "45";
+        el.dataset.pulled = "";
       }
       // Neither the page nor the browser's pull to refresh moves with it.
       if (e.cancelable) e.preventDefault();
@@ -243,7 +249,7 @@ export function Watch() {
           id={mode === "page" ? "lesson" : undefined}
           aria-label={mode === "small" ? `Small video window: ${lesson.id} ${lesson.title}` : `Lesson ${lesson.id}`}
           inert={floating && small}
-          className={cn(SIZES, "pointer-events-auto relative z-[1] w-full origin-top-left", now && !small && cn("z-20 has-[[role=menu]]:z-[85] max-lg:portrait:sticky", UNDER_BAR), floating && small && "opacity-0")}
+          className={cn(SIZES, "group/watch pointer-events-auto relative z-[1] w-full origin-top-left", now && !small && cn("z-20 has-[[role=menu]]:z-[85] max-lg:portrait:sticky", UNDER_BAR), floating && small && "opacity-0")}
         >
           <LessonPlayer
             key={turn}
@@ -308,7 +314,7 @@ export function Watch() {
           </LessonPlayer>
           {/* Where the video ends and the page goes under it: a pale video has the page's own colour (owner, 2026-12-29: "create a nice divider"). */}
           {mode === "page" && (
-            <span aria-hidden data-testid="video-edge" className="pointer-events-none absolute inset-x-0 top-full lg:hidden">
+            <span aria-hidden data-testid="video-edge" className="pointer-events-none absolute inset-x-0 top-full group-data-[pulled]/watch:hidden lg:hidden">
               <span className="block h-[3px] bg-[image:var(--wj-gradient-brand)]" />
               <span className="block h-3 bg-gradient-to-b from-ink/20 to-transparent" />
             </span>

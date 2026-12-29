@@ -224,7 +224,6 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
   useLayoutEffect(() => {
     forPlayer.current = { share: course.limited ? undefined : share, read: begin, began: () => setStart(undefined) };
   });
-  const row = useRef<HTMLDivElement>(null);
   const note = course.note && (
     <p className="rounded-[12px] bg-warning-100 px-3 py-2 text-[13px] text-warning-600">
       Who sees this: {course.note.startsWith("Hidden") ? "only admins" : course.note}. Change it in{" "}
@@ -340,13 +339,13 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
     return (
       <div ref={top} className={page}>
         {/* From 1024px the lessons sit beside the player; on a phone everything follows it, edge to edge at the top. */}
-        <div ref={row} className={cn("flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6", playing && UNDER_PLAYER)}>
+        <div data-video-row className={cn("flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6", playing && UNDER_PLAYER)}>
           {/*
             Once it plays, it stays in view on an upright phone or tablet while the rest scrolls under it, as on YouTube.
             On its side, or on a computer, it would take the whole screen: there it scrolls away and plays on.
           */}
           <div className={cn("min-w-0 max-lg:-mx-4 max-lg:-mt-5 max-lg:md:-mx-6", wide && "lg:col-span-2")}>
-            <VideoPlace course={course} lesson={current} path={onPath} start={start} page={forPlayer} within={row} onPlay={() => begin(current)} />
+            <VideoPlace course={course} lesson={current} path={onPath} start={start} page={forPlayer} onPlay={() => begin(current)} />
           </div>
           <div className="min-w-0 max-lg:pt-2 lg:col-start-1">
             {strip}

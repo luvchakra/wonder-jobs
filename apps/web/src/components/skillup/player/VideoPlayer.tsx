@@ -323,12 +323,12 @@ export function VideoPlayer({
       // Refused, or this device doesn't turn: the video plays on as it is.
     }
   };
-  const miniPlayer = async () => {
+  const floatOver = async () => {
     try {
       if (document.pictureInPictureElement) await document.exitPictureInPicture();
       else {
         await video.current?.requestPictureInPicture();
-        // The mini player floats over the page, so an empty full screen mustn't stay behind it.
+        // The browser's window floats over the page, so an empty full screen mustn't stay behind it.
         if (document.fullscreenElement) await document.exitFullscreen();
       }
     } catch {
@@ -340,7 +340,7 @@ export function VideoPlayer({
     if (v?.webkitShowPlaybackTargetPicker) v.webkitShowPlaybackTargetPicker();
     else void v?.remote?.prompt().catch(() => {});
   };
-  const canMini = !audioOnly && typeof document !== "undefined" && document.pictureInPictureEnabled;
+  const canFloat = !audioOnly && typeof document !== "undefined" && document.pictureInPictureEnabled;
 
   const act = (a: PlayerAction) => {
     const v = main();
@@ -838,7 +838,7 @@ export function VideoPlayer({
             if ((e.currentTarget as AppleVideo).webkitDisplayingFullscreen) void audio.current?.play().catch(() => {});
             return;
           }
-          // By the browser's own controls: a headset, the mini player.
+          // By the browser's own controls: a headset, its floating window.
           if (resting) onStart();
           setPaused(false);
           setOver(false);
@@ -1037,7 +1037,7 @@ export function VideoPlayer({
           onLoop={() => setLoop((x) => !x)}
           sleep={sleep}
           onSleep={setSleep}
-          onMini={canMini ? () => void miniPlayer() : undefined}
+          onMini={canFloat ? () => void floatOver() : undefined}
           onLock={touch ? () => setLocked(true) : undefined}
           tall={touch}
           onClose={() => {

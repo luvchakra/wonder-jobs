@@ -80,7 +80,10 @@ export const useWatch = create<WatchState>((set, get) => ({
   follow: (lesson) => set((s) => (s.now ? { now: { ...s.now, lesson, start: undefined, ending: false } } : {})),
   setEnding: (ending) => set((s) => (s.now && s.now.ending !== ending ? { now: { ...s.now, ending } } : {})),
   began: () => set((s) => (s.now?.start || s.now?.ending ? { now: { ...s.now, start: undefined, ending: false } } : {})),
-  shrink: () => set((s) => (s.now ? { small: true } : {})),
+  shrink: () => {
+    player.control?.save();
+    set((s) => (s.now ? { small: true } : {}));
+  },
   grow: () => set({ small: false }),
   close: () => {
     player.control?.save();
@@ -90,8 +93,8 @@ export const useWatch = create<WatchState>((set, get) => ({
   update: (place) => set({ place }),
   leave: () => {
     const { now, small } = get();
-    if (now && !small && player.still === "playing") return set({ place: null, wide: false, small: true });
     if (now && !small) player.control?.save();
+    if (now && !small && player.still === "playing") return set({ place: null, wide: false, small: true });
     set((s) => ({ place: null, wide: false, ...(now && !small ? { now: null, turn: s.turn + 1 } : {}) }));
   },
   setWide: (wide) => set({ wide }),

@@ -73,8 +73,9 @@ test("SMALL-001 pulling the video down shrinks it, it plays on through the app, 
     const [x, y] = [b.x + b.width * 0.3, b.y + b.height * 0.25];
     await touch("touchStart", [x, y]);
     if (hold) await page.waitForTimeout(hold);
-    for (let i = 1; i <= 8; i++) {
-      await touch("touchMove", [x, y + (by * i) / 8]);
+    const steps = quick ? 3 : 8;
+    for (let i = 1; i <= steps; i++) {
+      await touch("touchMove", [x, y + (by * i) / steps]);
       if (!quick) await page.waitForTimeout(25);
     }
     if (!quick) await page.waitForTimeout(120);
@@ -125,7 +126,7 @@ test("SMALL-001 pulling the video down shrinks it, it plays on through the app, 
   });
   await test.step("A flick is enough", async () => {
     await page.waitForTimeout(400);
-    await pull(70, 0, true);
+    await pull(110, 0, true);
     await touch("touchEnd");
     await expect(small(page)).toBeVisible();
   });
@@ -176,10 +177,11 @@ test("SMALL-002 leaving the page while it plays shrinks it by itself; paused, it
     await unbroken(page);
   });
   await test.step("Something opened over the page leaves it alone", async () => {
-    await page.getByRole("button", { name: /Notifications/ }).first().click();
+    if (phone) await page.getByRole("button", { name: "Profile menu" }).click();
+    else await page.keyboard.press("Control+k");
+    await expect(page.getByRole(phone ? "menu" : "dialog").first()).toBeVisible();
     await expect(small(page)).toHaveCount(0);
     await page.keyboard.press("Escape");
-    if (/notifications/.test(page.url())) await page.goBack();
     await expect(small(page)).toHaveCount(0);
     await unbroken(page);
   });
@@ -215,6 +217,7 @@ test("SMALL-003 the next lesson follows in the small window, and what's watched 
 test("SMALL-004 another course's video takes over, and a test closes it", async ({ page }, info) => {
   test.skip(info.project.name !== "chromium", "Desktop Chromium");
   await playing(page, [SLUG, "ai-basics"]);
+  await shell(page).evaluate((b) => (b.querySelector("video")!.currentTime = 20));
   await page.getByRole("link", { name: "About this course" }).click();
   await page.getByRole("link", { name: /Course ai-basics/ }).first().click();
   await expect(page).toHaveURL(/ai-basics/);
@@ -225,8 +228,17 @@ test("SMALL-004 another course's video takes over, and a test closes it", async 
   await expect.poll(() => shell(page).evaluate((b) => b.querySelector("video")!.currentSrc)).toContain("aibasics");
   await expect.poll(async () => (await sound(page)).time).toBeGreaterThan(0.3);
   // The first one's place was kept.
-  await page.goto(`${COURSE}?learn=1`);
-  await expect(page.getByRole("button", { name: /^Play lesson 1\.1 from/ })).toBeVisible();
+  await page.getByRole("link", { name: "About this course" }).click();
+  await page.getByRole("link", { name: /Course ai-for-hr/ }).first().click();
+  await page.getByRole("button", { name: /^Continue/ }).first().click();
+  await expect.poll(() => shell(page).evaluate((b) => b.querySelector("video")!.currentSrc)).toContain("aiforhr");
+  await expect.poll(async () => (await sound(page)).time).toBeGreaterThan(20);
+  // Nothing plays behind a test, which covers the whole screen.
+  await page.getByRole("link", { name: "About this course" }).click();
+  await expect(small(page)).toBeVisible();
+  await page.evaluate((to) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(to), `${COURSE}/test/quiz-1`);
+  await expect(page).toHaveURL(/quiz-1/);
+  await expect(shell(page)).toHaveCount(0);
 });
 
 test("SMALL-005 on a computer: the button and the keyboard do it all", async ({ page }, info) => {

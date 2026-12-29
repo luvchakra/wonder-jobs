@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { PictureInPicture2, Play } from "lucide-react";
 import { thumbnailOf } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
@@ -12,7 +12,7 @@ if (typeof window !== "undefined") void import("./Watch");
  * Where a course's video goes on its page. The app's one player lies over it, waiting on this lesson or playing. While the
  * video is in the small window, or another course's is, the lesson's picture is here with the way to play it here.
  */
-export function VideoPlace({ course, lesson, path, start, page, within, onPlay }: Pick<Place, "course" | "lesson" | "path" | "start" | "page"> & { within: RefObject<HTMLElement | null>; onPlay: () => void }) {
+export function VideoPlace({ course, lesson, path, start, page, onPlay }: Pick<Place, "course" | "lesson" | "path" | "start" | "page"> & { onPlay: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const wide = useWatch((s) => s.wide);
   const elsewhere = useWatch((s) => s.small);
@@ -20,13 +20,13 @@ export function VideoPlace({ course, lesson, path, start, page, within, onPlay }
   const grow = useWatch((s) => s.grow);
   const here = useRef(false);
   useLayoutEffect(() => {
-    if (!el.current || !within.current) return;
-    const place: Place = { el: el.current, within: within.current, course, lesson, path, start, page };
+    if (!el.current) return;
+    const place: Place = { el: el.current, within: el.current.closest<HTMLElement>("[data-video-row]") ?? el.current, course, lesson, path, start, page };
     const s = useWatch.getState();
     if (here.current) s.update(place);
     else s.arrive(place);
     here.current = true;
-  }, [course, lesson, path, start, page, within]);
+  }, [course, lesson, path, start, page]);
   useLayoutEffect(
     () => () => {
       here.current = false;
