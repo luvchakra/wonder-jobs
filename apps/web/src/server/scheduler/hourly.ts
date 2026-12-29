@@ -1,6 +1,6 @@
 /**
- * What happens every hour with nobody looking: reminders, members' due searches and, every third hour, starting the
- * collection on GitHub. One call does all three (`/api/cron/hourly/<hour>`): each call after a quiet spell starts the
+ * What happens every hour with nobody looking: reminders, members' due searches, every third hour starting the
+ * collection on GitHub, and every fourth Skill Up's totals. One call does them all (`/api/cron/hourly/<hour>`): each call after a quiet spell starts the
  * server afresh, which costs far more CPU than the checks themselves (WJ-1749). Each part is recorded and fails on its
  * own, so one that breaks never stops the others.
  */
@@ -10,6 +10,7 @@ import { handOverTickets } from "@/server/feedback/tickets";
 import { startScheduledCollection } from "@/server/gateway/collectionTimer";
 import { routeFailed } from "@/server/platform/crash";
 import { listTeamEmails } from "@/server/platform/teamEmails";
+import { keepSkillUpTotals } from "@/server/skillup/totals";
 import { runDuePass } from "@/server/workflow/duePass";
 import { runReminderPass } from "@/server/workflow/reminderPass";
 import { loadScheduler, recordCronRun } from "./store";
@@ -104,5 +105,7 @@ export async function runHourly(hour: number): Promise<{ ok: boolean } & Record<
   const tickets = await part("customer tickets", async () => ({ ok: true, ...(await handOverTickets()) }));
   const collection = hour % TRIGGER_EVERY_HOURS === 0 ? await part("collection timer", collectionCheck) : undefined;
   const dueSearches = await part("due searches", () => dueSearchCheck(deadline));
-  return { ok: [reminders, tickets, collection, dueSearches].every((p) => p?.ok !== false), reminders, tickets, ...(collection ? { collection } : {}), dueSearches };
+  // Last: nobody is waiting for it, and the next hour makes up for one that didn't get its turn.
+  const skillUp = await part("Skill Up totals", async () => ({ ok: true, ...(await keepSkillUpTotals(hour)) }));
+  return { ok: [reminders, tickets, collection, dueSearches, skillUp].every((p) => p?.ok !== false), reminders, tickets, ...(collection ? { collection } : {}), dueSearches, skillUp };
 }

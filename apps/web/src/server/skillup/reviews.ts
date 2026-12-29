@@ -51,6 +51,23 @@ async function reporters(): Promise<Map<string, Set<string>>> {
   return out;
 }
 
+/** Which reviews nobody sees: hidden by an admin, or by enough reporters until an admin decides. */
+async function hiddenReviews(told: Map<string, Set<string>>): Promise<(id: string) => boolean> {
+  const decided = await memberDecisions();
+  return (id) => {
+    const shown = decided[`${SKILL_UP}:message:${id}`]?.shown;
+    return shown === false || (shown !== true && (told.get(id)?.size ?? 0) >= HIDE_AT);
+  };
+}
+
+/** Each course's ratings as members see them, from the accounts that count: how many and their average, nothing else. */
+export async function ratingTotals(counts: (tenant: string) => boolean): Promise<Map<string, { count: number; average: number | null }>> {
+  const [all, hidden, suspended] = await Promise.all([written(), reporters().then(hiddenReviews), suspendedIds()]);
+  const by = new Map<string, Written[]>();
+  for (const r of all) if (counts(r.tenant) && !suspended.has(r.tenant) && !hidden(r.id)) by.set(r.slug, [...(by.get(r.slug) ?? []), r]);
+  return new Map([...by].map(([slug, list]) => [slug, { count: list.length, average: totalsOf(list).average }]));
+}
+
 const own = async (tenantId: string) => readReviewLog((await stateStore.get(tenantId, STORE))?.state);
 async function standing(tenantId: string, course: Course) {
   const state = ((await stateStore.get(tenantId, "wj.career"))?.state as Doc | undefined)?.state as Doc | undefined;
@@ -60,12 +77,9 @@ async function standing(tenantId: string, course: Course) {
 
 /** A course's ratings and reviews as this member sees them. The route checks they may see the course. */
 export async function reviewsFor(s: Session, course: Course): Promise<CourseReviews> {
-  const [all, log, me, told, decided, suspended] = await Promise.all([everyone(), own(s.tenantId), standing(s.tenantId, course), reporters(), memberDecisions(), suspendedIds(s.tenantId)]);
+  const reported = reporters();
+  const [all, log, me, told, hidden, suspended] = await Promise.all([everyone(), own(s.tenantId), standing(s.tenantId, course), reported, reported.then(hiddenReviews), suspendedIds(s.tenantId)]);
   const mine = log.reviews[course.slug] ?? null;
-  const hidden = (id: string) => {
-    const shown = decided[`${SKILL_UP}:message:${id}`]?.shown;
-    return shown === false || (shown !== true && (told.get(id)?.size ?? 0) >= HIDE_AT);
-  };
   const others = all.written.filter((r) => r.slug === course.slug && r.tenant !== s.tenantId && !suspended.has(r.tenant) && !hidden(r.id));
   const learners = all.learners.get(course.slug) ?? 0;
   return {

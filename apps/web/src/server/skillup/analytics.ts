@@ -20,6 +20,8 @@ interface Everyone {
   members: { learning: MemberLearning; staff: boolean }[];
   accounts: number;
   staff: number;
+  /** Whether an account is in the figures without admins: not ours, not a test one, not an admin's. */
+  counts: (tenant: string) => boolean;
 }
 let kept: { at: number; everyone: Everyone } | null = null;
 export const forgetAnalyticsForTests = () => {
@@ -84,7 +86,7 @@ async function everyone(): Promise<Everyone> {
     };
     return { learning, staff: !!who?.staff.has(id) };
   });
-  const result = { members, accounts: who?.all.size ?? ids.length, staff: who?.staff.size ?? 0 };
+  const result = { members, accounts: who?.all.size ?? ids.length, staff: who?.staff.size ?? 0, counts: (t: string) => !who || (who.all.has(t) && !who.staff.has(t)) };
   kept = { at: Date.now(), everyone: result };
   return result;
 }
@@ -100,6 +102,12 @@ const counted = (e: Everyone, withStaff: boolean) => e.members.filter((m) => wit
 export async function readAnalytics(days: Period, withStaff: boolean): Promise<SkillUpAnalytics> {
   const [e, courses] = await Promise.all([everyone(), listed()]);
   return skillUpAnalytics(courses, counted(e, withStaff), e.accounts - (withStaff ? 0 : e.staff), days);
+}
+
+/** What the totals for the WonderApps dashboard are worked out from (totals.ts), admins left out. Server only: it lets nothing out itself. */
+export async function countedLearning() {
+  const [e, courses] = await Promise.all([everyone(), listed()]);
+  return { courses, members: counted(e, false), accounts: e.accounts - e.staff, counts: e.counts };
 }
 
 /** One course's; null when there is no such course. */
