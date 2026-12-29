@@ -4,7 +4,7 @@
  * words in the places asked, some of the words anywhere. Nothing related stays nothing: an unrelated listing is never
  * offered as close.
  */
-import { corePhrase, hasTermOrSynonym, inPlaces, matchesLocations, matchesQuery, queryTerms, TITLE_WORDS } from "@/services/jobs/normalize";
+import { corePhrase, hasTerm, hasTermOrSynonym, inPlaces, matchesLocations, matchesQuery, queryTerms, TITLE_WORDS } from "@/services/jobs/normalize";
 import { homeFirst } from "./country";
 import type { CanonicalOpportunity } from "./protocol";
 
@@ -23,13 +23,14 @@ const coreOf = (text: string) => strong(queryTerms(corePhrase(text)));
 
 /**
  * How much of the words a listing carries. A word that names a field ("marine") counts in its title, tags or skills; one
- * that only names a kind of role ("engineer") counts in the title alone, where it is what the listing is. Else every one of
+ * that only names a kind of role ("engineer") counts in the title alone, where it is what the listing is, and only as
+ * itself: its synonyms ("developer") would bring in website and business development. Else every one of
  * two or more words in its description. 0 is unrelated.
  */
 export function partOf(o: Listing, text: string): number {
   const core = coreOf(text);
   const head = `${o.title} ${o.enrichment.tags.join(" ")} ${o.skills.join(" ")}`;
-  const score = core.reduce((n, t) => n + (hasTermOrSynonym(o.title, t) ? 20 : !TITLE_WORDS.has(t) && hasTermOrSynonym(head, t) ? 10 : 0), 0);
+  const score = core.reduce((n, t) => n + (TITLE_WORDS.has(t) ? (hasTerm(o.title, t) ? 20 : 0) : hasTermOrSynonym(o.title, t) ? 20 : hasTermOrSynonym(head, t) ? 10 : 0), 0);
   if (score) return score + strong(queryTerms(text)).filter((t) => hasTermOrSynonym(head, t)).length;
   return core.length > 1 && core.every((t) => hasTermOrSynonym(o.description, t)) ? 5 : 0;
 }
