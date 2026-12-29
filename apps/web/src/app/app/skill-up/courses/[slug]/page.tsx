@@ -304,7 +304,7 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
             Once it plays, it stays in view on an upright phone or tablet while the rest scrolls under it, as on YouTube.
             On its side, or on a computer, it would take the whole screen: there it scrolls away and plays on.
           */}
-          <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("min-w-0 scroll-mt-40 max-lg:-mx-4 max-lg:-mt-5 max-lg:md:-mx-6", wide && "lg:col-span-2", playing && cn("z-20 has-[[role=menu]]:z-[85] max-lg:portrait:sticky", UNDER_BAR))}>
+          <section id="lesson" aria-label={`Lesson ${current.id}`} className={cn("relative min-w-0 scroll-mt-40 max-lg:-mx-4 max-lg:-mt-5 max-lg:md:-mx-6", wide && "lg:col-span-2", playing && cn("z-20 has-[[role=menu]]:z-[85] max-lg:portrait:sticky", UNDER_BAR))}>
             <LessonPlayer
               course={course.slug}
               lesson={current}
@@ -337,8 +337,13 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
               control={player}
               onShare={course.limited ? undefined : () => share(current)}
             />
+            {/* Where the video ends and the page goes under it: a pale video has the page's own colour (owner, 2026-12-29: "create a nice divider"). */}
+            <span aria-hidden data-testid="video-edge" className="pointer-events-none absolute inset-x-0 top-full lg:hidden">
+              <span className="block h-[3px] bg-[image:var(--wj-gradient-brand)]" />
+              <span className="block h-3 bg-gradient-to-b from-ink/20 to-transparent" />
+            </span>
           </section>
-          <div className="min-w-0 lg:col-start-1">
+          <div className="min-w-0 max-lg:pt-2 lg:col-start-1">
             {strip}
             {lessonHead}
             <div className="mt-5">
