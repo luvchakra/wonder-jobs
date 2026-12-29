@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/server/skillup/courses";
 import { lessonKey, lessonsOf } from "./courses";
-import { MAX_PATH, moveInPath, myLearning, nextOnPath, pathProgress, resumeLesson, togglePath } from "./learningPath";
+import { MAX_PATH, moveInPath, myLearning, nextOnPath, pathProgress, placeIn, resumeLesson, togglePath } from "./learningPath";
 
 const by = (slug: string) => COURSES.find((c) => c.slug === slug)!;
 const [a, b, c] = [by("iam-season-1"), by("ai-for-hr"), by("cloud-security-foundations")];
@@ -54,6 +54,23 @@ describe("learning path", () => {
     expect(resumeLesson(a, at(l[2].id), [all(a)[2]])).toBe(l[3]);
     expect(resumeLesson(a, at(l[l.length - 1].id), all(a).slice(1))).toBe(l[0]);
     expect(resumeLesson(a, at(l[0].id), all(a))).toBeUndefined();
+  });
+
+  it("carries on inside the video left part-way, also one watched before", () => {
+    const l = lessonsOf(a);
+    const left = (lesson: string, seconds?: number) => ({ lesson, at: "2026-12-29T10:00:00Z", seconds });
+    expect(placeIn(l[2], left(l[2].id, 42))).toBe(42);
+    expect(resumeLesson(a, left(l[2].id, 42), [])).toBe(l[2]);
+    expect(resumeLesson(a, left(l[2].id, 42), all(a))).toBe(l[2]);
+    // Another lesson, its first seconds, its very end, or a video shorter than that now: from the beginning.
+    expect(placeIn(l[1], left(l[2].id, 42))).toBe(0);
+    expect(placeIn(l[2], left(l[2].id, 3))).toBe(0);
+    expect(placeIn(l[2], left(l[2].id, l[2].seconds))).toBe(0);
+    expect(placeIn({ ...l[2], seconds: 30 }, left(l[2].id, 42))).toBe(0);
+    expect(placeIn(l[2], undefined)).toBe(0);
+    // Watched to its end, the next one follows; a lesson that's gone starts the course's first unfinished one.
+    expect(resumeLesson(a, left(l[2].id), [all(a)[2]])).toBe(l[3]);
+    expect(resumeLesson(a, left("9.9", 42), [])).toBe(l[0]);
   });
 
   it("adds at the end, takes off, and stops at the cap", () => {

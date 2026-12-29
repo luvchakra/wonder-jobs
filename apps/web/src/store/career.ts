@@ -116,6 +116,8 @@ interface CareerState {
   /** The lesson last opened in each course, so it's there to continue before one is finished. */
   courseLastLessons: LastLessons;
   openedLesson: (course: string, lesson: string) => void;
+  /** The second the course's last video was left at; 0 once it's watched to its end. */
+  leftLesson: (course: string, lesson: string, seconds: number) => void;
   /** Courses on the path set aside for now: not played by the path, until resumed or opened. */
   coursesPaused: string[];
   pauseCourse: (slug: string, on: boolean) => void;
@@ -188,9 +190,19 @@ export const useCareerStore = create<CareerState>()(
           return { courseLessonsWatched: [...(s.courseLessonsWatched ?? []).filter((k) => !k.startsWith(`${slug}/`)), ...watched].slice(-1000), courseLastLessons };
         }),
       courseLastLessons: {},
+      leftLesson: (course, lesson, seconds) =>
+        set((s) => {
+          const last = s.courseLastLessons?.[course];
+          const second = Math.max(0, Math.floor(seconds));
+          // Moved on to another lesson since, perhaps in another tab: that one stands.
+          if (last?.lesson !== lesson || (last.seconds ?? 0) === second) return {};
+          return { courseLastLessons: { ...s.courseLastLessons, [course]: { lesson, at: new Date().toISOString(), ...(second ? { seconds: second } : {}) } } };
+        }),
       openedLesson: (course, lesson) =>
         set((s) => {
-          const last = Object.entries({ ...s.courseLastLessons, [course]: { lesson, at: new Date().toISOString() } });
+          const was = s.courseLastLessons?.[course];
+          // The same lesson again keeps the moment it was left at.
+          const last = Object.entries({ ...s.courseLastLessons, [course]: { lesson, at: new Date().toISOString(), ...(was?.lesson === lesson && was.seconds ? { seconds: was.seconds } : {}) } });
           return { courseLastLessons: Object.fromEntries(last.sort(([, a], [, b]) => b.at.localeCompare(a.at)).slice(0, 100)), coursesPaused: (s.coursesPaused ?? []).filter((x) => x !== course) };
         }),
       skillUpSaved: [],

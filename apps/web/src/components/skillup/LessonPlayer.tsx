@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Ref } from "react";
+import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import { Loader2, Play } from "lucide-react";
-import { thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
+import { clock, thumbnailOf, type CourseLesson } from "@/domain/skills/courses";
 import { cn } from "@/lib/cn";
 import { silence, useLessonAudio } from "./player/useLessonAudio";
 import { usePlayerPrefs } from "./player/usePlayerPrefs";
@@ -26,8 +26,10 @@ const watchTouch = (f: () => void) => {
 
 /**
  * The course's video lessons, one at a time in the same player, so full screen and the mini player last from lesson to
- * lesson. The link to a video is asked for only when the learner presses Play, and lasts two hours; if it runs out
- * part-way (a long pause), a new one is asked for once and the video carries on from the same place.
+ * lesson. It waits ready to play, its controls showing, at the moment the learner left it (owner, 2026-12-29: "Show it in
+ * a YouTube style with all the controls and everything in place, so that user can just click on the play button"): only
+ * the picture there is loaded until Play. The link to a video lasts two hours; if it runs out (a long pause), a new one
+ * is asked for once and the video carries on from the same place.
  */
 export function LessonPlayer({
   course,
@@ -43,6 +45,8 @@ export function LessonPlayer({
   onPlaying,
   onEnded,
   start,
+  place,
+  onLeft,
   control,
   onShare,
 }: {
@@ -64,7 +68,11 @@ export function LessonPlayer({
   onEnded: (advance: boolean) => void;
   /** Where a shared link starts its lesson, the first time it plays. */
   start?: { lesson: string; at: number };
-  control?: Ref<PlayerControl>;
+  /** The second this lesson was left at. */
+  place: number;
+  /** The second it's at now, when the learner pauses or leaves. */
+  onLeft: (at: number) => void;
+  control?: Ref<Pick<PlayerControl, "hold">>;
   /** Absent where the lesson can't be shared. */
   onShare?: () => void;
 }) {
@@ -92,6 +100,9 @@ export function LessonPlayer({
   const renewed = useRef(false);
   const error = failure?.lesson === lesson.id ? failure.text : "";
   const ready = media?.lesson === lesson.id;
+  const restAt = start?.lesson === lesson.id ? start.at : place;
+  const player = useRef<PlayerControl>(null);
+  useImperativeHandle(control, () => ({ hold: () => player.current?.hold() ?? { at: 0, resume: () => {} } }));
 
   // Fetches the link and hands back what to show; the callers set it.
   const ask = useCallback(async (): Promise<Media | string> => {
@@ -116,19 +127,31 @@ export function LessonPlayer({
     [lesson.id],
   );
 
+  const rested = useRef(!autoPlay);
+  const begin = useEffectEvent(() => {
+    resumeAt.current = first.current?.lesson === lesson.id ? first.current.at : place;
+    return ready;
+  });
+  // The account's newer copy may say it was left elsewhere, while it waits.
+  useEffect(() => {
+    if (!autoPlay) resumeAt.current = restAt;
+  }, [autoPlay, restAt]);
   useEffect(() => {
     wanted.current = lesson.id;
     renewed.current = false;
-    resumeAt.current = first.current?.lesson === lesson.id ? first.current.at : 0;
-    if (!autoPlay) return;
+    const waited = rested.current;
+    rested.current = !autoPlay;
+    // Already here, waiting: Play needs nothing more.
+    if (begin() && waited) return;
     let off = false;
     const open = () => {
       document.removeEventListener("visibilitychange", open);
       void ask().then((m) => {
         if (off) return;
         // On a locked phone the network may be asleep while the sound plays on: ask again once it's opened.
-        if (typeof m === "string" && document.hidden) return document.addEventListener("visibilitychange", open);
-        show(m);
+        if (autoPlay && typeof m === "string" && document.hidden) return document.addEventListener("visibilitychange", open);
+        // Nobody has pressed Play yet: it's asked for again when they do, and says so then if it can't be had.
+        if (autoPlay || typeof m !== "string") show(m);
       });
     };
     open();
@@ -147,6 +170,7 @@ export function LessonPlayer({
   const failed = (at: number) => {
     // The last lesson's link failing while the next one opens isn't this lesson's trouble.
     if (!ready) return;
+    if (!autoPlay) return setMedia(null);
     if (renewed.current) return setFailure({ lesson: lesson.id, text: "The video stopped loading. Try again." });
     renewed.current = true;
     resumeAt.current = at;
@@ -160,7 +184,7 @@ export function LessonPlayer({
   };
 
   return (
-    <div ref={shell} onClickCapture={allow} className={cn("relative aspect-video w-full overflow-hidden rounded-[16px] bg-ink [&:fullscreen]:rounded-none", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
+    <div ref={shell} onClickCapture={allow} className={cn("relative aspect-video w-full overflow-hidden bg-ink lg:rounded-[16px] [&:has([role=menu])>button]:invisible [&:fullscreen]:rounded-none", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
       <audio ref={audio} preload="auto" className="hidden" />
       {media && (
         <VideoPlayer
@@ -193,7 +217,11 @@ export function LessonPlayer({
           onError={failed}
           onEnded={onEnded}
           startAt={() => resumeAt.current}
-          control={control}
+          resting={!autoPlay}
+          restAt={restAt}
+          onStart={onPlay}
+          onLeft={onLeft}
+          control={player}
           onShare={onShare}
         />
       )}
@@ -209,19 +237,30 @@ export function LessonPlayer({
           <Loader2 className="size-5 animate-spin" aria-hidden /> Opening the lesson…
         </p>
       ) : (
-        <button type="button" onClick={onPlay} className="group absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
-          {picture && (
+        <button
+          type="button"
+          onClick={() => {
+            player.current?.start();
+            onPlay();
+          }}
+          className={cn("group absolute flex flex-col items-center justify-center gap-2 rounded-full text-white outline-none", ready ? "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" : "inset-0")}
+        >
+          {/* Its own controls are here once the video is; until then, its thumbnail. */}
+          {picture && !ready && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={picture} alt="" className="absolute inset-0 size-full object-cover" />
               <span className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-transparent" aria-hidden />
             </>
           )}
-          <span className="relative flex size-16 items-center justify-center rounded-full bg-brand-600 shadow-lg ring-4 ring-white/30 transition-transform group-hover:scale-105">
+          <span className="relative flex size-16 items-center justify-center rounded-full bg-brand-600 shadow-lg ring-4 ring-white/30 transition-transform group-hover:scale-105 group-focus-visible:ring-white motion-reduce:transition-none">
             <Play className="size-7 translate-x-0.5" fill="currentColor" aria-hidden />
           </span>
           {/* The thumbnail already names the lesson. */}
-          <span className={cn("relative text-[15px] font-semibold", picture && "sr-only")}>Play lesson {lesson.id}</span>
+          <span className={cn("relative text-[15px] font-semibold", (picture || ready) && "sr-only")}>
+            Play lesson {lesson.id}
+            {restAt > 0 && ` from ${clock(restAt)}`}
+          </span>
         </button>
       )}
     </div>
