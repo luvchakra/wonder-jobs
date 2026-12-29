@@ -22,7 +22,7 @@ import { useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
 import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
-import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
+import { NetworkIcon } from "@/wonderworks/brand/NetworkMark";
 import { LeaveNetwork } from "./LeaveNetwork";
 import { CreateButton } from "./CreateButton";
 import { FeedbackLink, feedbackHref } from "./FeedbackLink";
@@ -360,17 +360,17 @@ function HelperLink({ onPick }: { onPick: () => void }) {
 }
 
 /** Opens network mode from the top bar, right of the avatar. Phones only; from 768px the sidebar lists Network. */
-function OpenNetwork({ second = false }: { /** The second UI: one of the bar's plain icons, the mark in its own two colours. */ second?: boolean }) {
+function OpenNetwork({ second = false }: { /** The second UI: one of the bar's plain icons. */ second?: boolean }) {
   if (second)
     return (
-      <Link href={NETWORK_HREF} aria-label="Open my network" title="My network" className="wj-top-icon grid size-10 shrink-0 place-items-center rounded-full md:hidden">
-        <NetworkMark className="size-6" />
+      <Link href={NETWORK_HREF} aria-label="Open my network" title="My network" className="wj-top-icon grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-bg-soft md:hidden">
+        <NetworkIcon className="size-6" />
       </Link>
     );
   return (
     <Link href={NETWORK_HREF} aria-label="Open my network" title="My network" className="order-[-2] grid size-10 shrink-0 place-items-center rounded-full hover:bg-bg-soft md:hidden">
-      <span aria-hidden className="grid size-8 place-items-center rounded-full border border-line bg-surface shadow-sm">
-        <NetworkMark className="size-[22px]" />
+      <span aria-hidden className="grid size-8 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-sm">
+        <NetworkIcon className="size-5" />
       </span>
     </Link>
   );
