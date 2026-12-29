@@ -140,9 +140,84 @@ test("SKILL-UP-004 with no earlier searches a tap in the search box shows no lis
   await expect(page.getByRole("list", { name: "Recent searches" })).toHaveCount(0);
 });
 
+// Owner, 2026-12-29: "Make these clickable so the user can directly go to these courses." (the headings over the rows)
+for (const ui of [1, 3])
+  test(`SKILL-UP-005 a row's heading opens that subject's courses, and Back returns to the row (UI ${ui})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript((v) => localStorage.setItem("wj.look.preview", v), String(ui));
+    await openApp(page, "/app/skill-up", { learning });
+    const heading = (name: string) => page.getByRole("heading", { name, exact: true }).getByRole("link");
+    const found = page.getByRole("region", { name: "Courses found" });
+    const top = async (l: Locator) => (await l.boundingBox())!.y;
+
+    // Every subject's heading is a link a thumb can't miss; those that aren't a subject stay as they were.
+    const links = page.locator("main h2").getByRole("link");
+    await expect(links.first()).toBeVisible();
+    for (const l of await links.all()) {
+      const b = (await l.boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.width).toBeGreaterThanOrEqual(300);
+    }
+    await expect(page.getByRole("heading", { name: "Courses I'm taking" }).getByRole("link")).toHaveCount(0);
+
+    // Leadership has no topic of its own; Design's courses are exactly one topic's.
+    for (const [name, topic] of [["Leadership", null], ["Design", "UX and product design"]] as const) {
+      const row = page.getByRole("region", { name, exact: true });
+      await heading(name).scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollBy(0, 120));
+      const cards = await row.getByRole("listitem").count();
+      const was = await top(heading(name));
+      await heading(name).click();
+      await expect(page).toHaveURL(new RegExp(`subject=${name}$`));
+      const line = found.getByRole("status");
+      await expect(line).toHaveText(`${cards} courses in ${name}`);
+      await expect(line).toBeInViewport();
+      await expect(line).toBeFocused();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await expect(found.getByRole("listitem")).toHaveCount(cards);
+      await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "false");
+      if (topic) await expect(page.getByRole("button", { name: topic })).toHaveAttribute("aria-pressed", "true");
+      if (topic) await expect(page.getByRole("button", { name: topic })).toBeInViewport({ ratio: 1 });
+
+      // A refresh keeps it, and so does coming back from one of its courses.
+      await page.reload();
+      await expect(line).toHaveText(`${cards} courses in ${name}`);
+      await page.goBack();
+      await expect(heading(name)).toBeInViewport();
+      await expect.poll(async () => Math.abs((await top(heading(name))) - was)).toBeLessThanOrEqual(4);
+      await heading(name).click();
+      await expect(line).toHaveText(`${cards} courses in ${name}`);
+      await found.getByRole("link").filter({ hasText: "lessons" }).first().click();
+      await page.waitForURL(/skill-up\/courses\//);
+      await page.goBack();
+      await expect(line).toHaveText(`${cards} courses in ${name}`);
+      // What was chosen within the subject goes with it.
+      await page.getByRole("combobox", { name: "Level" }).filter({ visible: true }).selectOption("beginner");
+      await expect(page).toHaveURL(/level=beginner/);
+      await page.goBack();
+      await expect(heading(name)).toBeInViewport();
+      await expect(page).toHaveURL(/skill-up$/);
+      await expect.poll(async () => Math.abs((await top(heading(name))) - was)).toBeLessThanOrEqual(4);
+    }
+
+    // Another topic, or all of them, leaves the subject.
+    await heading("Leadership").click();
+    await page.getByRole("button", { name: "Cloud", exact: true }).click();
+    await expect(page).toHaveURL(/skill-up\?topic=cloud$/);
+    await expect(found.getByRole("status")).not.toContainText("Leadership");
+    await page.getByRole("button", { name: "Show all courses" }).click();
+    await expect(page).toHaveURL(/skill-up$/);
+    // By keyboard.
+    await heading("Design").focus();
+    await page.keyboard.press("Enter");
+    await expect(found.getByRole("status")).toHaveText(/courses in Design$/);
+    await page.goBack();
+    await expect(heading("Design")).toBeFocused();
+  });
+
 // Owner, 2026-12-29: "I can't find the video even if I search with the full name."
 for (const [ui, width] of [[1, 390], [3, 390], [3, 1280]] as const)
-  test(`SKILL-UP-005 a video is found by its name, and a tap opens that lesson playing (UI ${ui}, ${width} wide)`, async ({ page }) => {
+  test(`SKILL-UP-006 a video is found by its name, and a tap opens that lesson playing (UI ${ui}, ${width} wide)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript((v) => localStorage.setItem("wj.look.preview", v), String(ui));
     // They left this course on another lesson: the search still opens the one that was tapped.
@@ -173,7 +248,7 @@ for (const [ui, width] of [[1, 390], [3, 390], [3, 1280]] as const)
     await expect(page.getByRole("list", { name: "Recent searches" }).getByRole("button").first()).toHaveText("the phase gate");
   });
 
-test("SKILL-UP-006 a lesson to read says so, courses lead for a subject, and a search with no exact match offers the closest", async ({ page }) => {
+test("SKILL-UP-007 a lesson to read says so, courses lead for a subject, and a search with no exact match offers the closest", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page, "/app/skill-up", { learning });
   const box = page.getByRole("searchbox", { name: "Search courses and lessons" });

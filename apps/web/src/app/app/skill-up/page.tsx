@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Fragment, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, GraduationCap, Search, SlidersHorizontal, Target } from "lucide-react";
@@ -75,28 +75,70 @@ function SkillUp() {
   );
 }
 
+const topicIn = (t: string | null, topics: { id: InterestId }[]): Topic => (t === "mine" || topics.some((x) => x.id === t) ? (t as Topic) : null);
+const levelIn = (l: string | null): CourseLevel | "" => LEVELS.find((x) => x.id === l)?.id ?? "";
+
+/** What is shown, in the address, without a step of its own for Back. */
+function keepAddress(o: { subject: string | null; q: string; topic: Topic; level: CourseLevel | "" }) {
+  const p = new URLSearchParams();
+  if (o.subject) p.set("subject", o.subject);
+  if (o.q.trim()) p.set("q", o.q.trim());
+  if (o.topic) p.set("topic", o.topic);
+  if (o.level) p.set("level", o.level);
+  const next = `${window.location.pathname}${p.size ? `?${p}` : ""}`;
+  // Next hears of an address only when it's given no state of its own; useSearchParams has to know that a subject is left.
+  const leaves = !o.subject && new URLSearchParams(window.location.search).has("subject");
+  if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(leaves ? null : window.history.state, "", next);
+}
+
 function Catalogue({ courses, received = [] }: { courses: Course[]; /** What others sent this member. */ received?: string[] }) {
   const params = useSearchParams();
   const topics = useMemo(() => topicsOf(courses), [courses]);
   const [query, setQuery] = useState(params.get("q") ?? "");
-  const [topic, setTopic] = useState<Topic>(() => {
-    const t = params.get("topic");
-    return t === "mine" || topics.some((x) => x.id === t) ? (t as Topic) : null;
-  });
-  const [level, setLevel] = useState<CourseLevel | "">(() => LEVELS.find((l) => l.id === params.get("level"))?.id ?? "");
+  const [topic, setTopic] = useState<Topic>(() => topicIn(params.get("topic"), topics));
+  const [level, setLevel] = useState<CourseLevel | "">(() => levelIn(params.get("level")));
   const [choosing, setChoosing] = useState(false);
   const typed = useDeferredValue(query);
   const text = useFindText();
+  const areas = useMemo(() => [...new Set(courses.map((c) => c.area))], [courses]);
+  // A row's heading opens all of that row's courses (owner, 2026-12-29). It is a step of its own, so the browser's Back
+  // returns to the rows: the address says which subject is open, and what was chosen in between goes with it.
+  const subject = areas.find((a) => a === params.get("subject")) ?? null;
+  const [wasSubject, setWasSubject] = useState(subject);
+  if (subject !== wasSubject) {
+    setWasSubject(subject);
+    setQuery(params.get("q") ?? "");
+    setTopic(topicIn(params.get("topic"), topics));
+    setLevel(levelIn(params.get("level")));
+  }
 
-  // Coming back from a course finds the page as it was left.
+  // Coming back from a course finds the page as it was left. The subject is read from the address, not from `subject`:
+  // choosing a topic has just taken it out.
   useEffect(() => {
-    const p = new URLSearchParams();
-    if (typed.trim()) p.set("q", typed.trim());
-    if (topic) p.set("topic", topic);
-    if (level) p.set("level", level);
-    const next = `${window.location.pathname}${p.size ? `?${p}` : ""}`;
-    if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", next);
+    keepAddress({ subject: new URLSearchParams(window.location.search).get("subject"), q: typed, topic, level });
   }, [typed, topic, level]);
+
+  const pills = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLParagraphElement>(null);
+  const was = useRef(subject);
+  useEffect(() => {
+    const before = was.current;
+    was.current = subject;
+    if (!subject && !before) return;
+    // Its topic's button may be far along the row on a phone.
+    const row = pills.current;
+    const on = row?.querySelector<HTMLElement>("button[aria-pressed=true]");
+    if (row && on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: "instant" });
+    if (subject === before) return;
+    if (subject) {
+      // Its courses from the top of the page, with the keyboard and a screen reader at the line that says what they are.
+      window.scrollTo({ top: 0, behavior: "instant" });
+      line.current?.focus({ preventScroll: true });
+    } else if (document.activeElement === document.body) {
+      // Back: the browser returns to the place on the page, and the keyboard to the heading.
+      [...document.querySelectorAll<HTMLElement>("main h2 a")].find((a) => a.textContent === before)?.focus({ preventScroll: true });
+    }
+  }, [subject]);
 
   const watched = useWatched();
   const dna = useCareerStore((s) => s.dna);
@@ -112,7 +154,6 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
   /** Taking, on the path, then finished: what My courses lists. */
   const mine = useMemo(() => [...new Set([...learning.taking, ...learning.path, ...learning.done])], [learning]);
   const suggested = useMemo(() => suggestCourses(courses, { prefs, gaps: report.gaps.map((g) => g.skill), watched, skip: mine.map((c) => c.slug) }), [courses, prefs, report, watched, mine]);
-  const areas = useMemo(() => [...new Set(courses.map((c) => c.area))], [courses]);
   // The jobs a subject leads to, under some of the course rows, Recommended for you first (owner, 2026-12-29: "category
   // wise … few and far in between").
   const jobsOn = useRelatedJobs();
@@ -122,20 +163,29 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
   }, [suggested, areas, courses, jobsOn]);
   const jobRow = (at: number) => jobRows.has(at) && <RelatedRow topic={jobRows.get(at)!} className="-mt-2.5 md:-mt-4" />;
 
-  const browsing = !typed.trim() && !topic && !level;
+  const browsing = !typed.trim() && !topic && !level && !subject;
+  const inSubject = useMemo(() => (subject ? courses.filter((c) => c.area === subject) : []), [courses, subject]);
+  /** The topic that lists the very same courses as the subject open, if there is one: its button shows as chosen. */
+  const sameTopic = topics.find((t) => t.count === inSubject.length && inSubject.every((c) => c.interests.includes(t.id)))?.id;
+  const shownTopic = subject ? sameTopic : topic;
+  const linksTopic = subject ? (sameTopic ?? topicOfCourses(inSubject)) : topic === "mine" ? null : topic;
   const hits = useMemo(() => {
-    const found = searchSkillUp(courses, typed, (c) => (!topic || (topic === "mine" ? mine.includes(c) : c.interests.includes(topic))) && (!level || c.level === level));
+    const found = searchSkillUp(courses, typed, (c) => (!subject || c.area === subject) && (!topic || (topic === "mine" ? mine.includes(c) : c.interests.includes(topic))) && (!level || c.level === level));
     // My courses keep their own order until something is typed.
     return topic === "mine" && !typed.trim() ? { ...found, courses: mine.flatMap((c) => found.courses.filter((h) => h.course === c)) } : found;
-  }, [courses, mine, typed, topic, level]);
+  }, [courses, mine, subject, typed, topic, level]);
   const listed = useMemo(() => new Set(hits.lessons.map((h) => h.lesson)), [hits]);
   const lessonsFound = hits.lessons.length > 0 && <LessonsFound key={typed} hits={hits.lessons} heading={!hits.lessonsLead && hits.courses.length > 0} />;
   const request = { label: "Request this course", href: `/app/skill-up/request?topic=${encodeURIComponent(typed.trim().slice(0, TOPIC_MAX))}` };
-  const clear = () => {
-    setQuery("");
-    setTopic(null);
-    setLevel("");
+  const show = (q: string, t: Topic, l: CourseLevel | "") => {
+    // All of it at once, so the address never says half of the choice.
+    keepAddress({ subject: null, q, topic: t, level: l });
+    setQuery(q);
+    setTopic(t);
+    setLevel(l);
   };
+  const choose = (t: Topic) => show(query, t, level);
+  const clear = () => show("", null, "");
   // What leads is counted first.
   const courseCount: [number, string] = [hits.courses.length, hits.courses.length === 1 ? "course" : "courses"];
   const lessonCount: [number, string] = [hits.lessons.length, lessonWord(hits.lessons)];
@@ -157,7 +207,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
             ))}
           </select>
         </div>
-        <div role="group" aria-label="Topics" className="wj-scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0 md:pb-1">
+        <div ref={pills} role="group" aria-label="Topics" className="relative wj-scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0 md:pb-1">
           {/* On a phone the level is the first choice in the row, so the search box keeps the full width. */}
           <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("min-h-9 shrink-0 rounded-full border bg-surface px-3 sm:hidden", text.pill, text.pillTone, level ? "border-brand-600 text-brand-700" : "border-line")}>
             <option value="">Any level</option>
@@ -167,16 +217,16 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
               </option>
             ))}
           </select>
-          <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)} className={chip(!topic)}>
+          <button type="button" aria-pressed={!topic && !subject} onClick={() => choose(null)} className={chip(!topic && !subject)}>
             All
           </button>
           {mine.length > 0 && (
-            <button type="button" aria-pressed={topic === "mine"} onClick={() => setTopic(topic === "mine" ? null : "mine")} className={chip(topic === "mine")}>
+            <button type="button" aria-pressed={topic === "mine"} onClick={() => choose(topic === "mine" ? null : "mine")} className={chip(topic === "mine")}>
               My courses
             </button>
           )}
           {topics.map((t) => (
-            <button key={t.id} type="button" aria-pressed={topic === t.id} onClick={() => setTopic(topic === t.id ? null : t.id)} className={chip(topic === t.id)}>
+            <button key={t.id} type="button" aria-pressed={shownTopic === t.id} onClick={() => choose(shownTopic === t.id ? null : t.id)} className={chip(shownTopic === t.id)}>
               {t.label}
             </button>
           ))}
@@ -208,7 +258,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
           {jobRow(0)}
           {areas.map((a, i) => (
             <Fragment key={a}>
-              <CourseRail compact title={a}>
+              <CourseRail compact title={a} href={`/app/skill-up?subject=${encodeURIComponent(a)}`}>
                 {courses
                   .filter((c) => c.area === a)
                   .map((c) => (
@@ -222,7 +272,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
       ) : (
         <section aria-label="Courses found" className="mt-1.5 md:mt-5">
           <div className="mb-1 flex min-h-11 items-center justify-between lg:justify-start gap-3 md:mb-3">
-            <p role="status" className={text.line}>
+            <p ref={line} role="status" tabIndex={-1} className={cn(text.line, "outline-none")}>
               {hits.closest ? (
                 <>Nothing matches all of “{typed.trim()}”. The closest:</>
               ) : (
@@ -233,6 +283,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
                       <span className="font-semibold text-ink">{n}</span> {word}
                     </Fragment>
                   ))}
+                  {subject && <> in <span className="font-semibold text-ink">{subject}</span></>}
                   {typed.trim() && <> for “{typed.trim()}”</>}
                 </>
               )}
@@ -241,7 +292,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
               Show all courses
             </button>
           </div>
-          {topic && topic !== "mine" && <TopicLinks topic={topic} />}
+          {linksTopic && <TopicLinks topic={linksTopic} />}
           {hits.courses.length || hits.lessons.length ? (
             // A course or lesson opened from a search: its words are kept, as Enter in the box keeps them.
             <div onClick={(e) => (e.target as HTMLElement).closest("a") && rememberSearch(query)} className="flex flex-col gap-3 md:gap-4">
