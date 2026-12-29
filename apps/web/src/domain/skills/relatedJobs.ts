@@ -35,8 +35,11 @@ const FIELDS: Record<InterestId, Field> = {
   operations: { search: "business operations", titles: ["business operations", "operations manager", "operations analyst", "operations executive", "operations associate", "operations coordinator", "operations specialist", "process improvement", "continuous improvement", "lean six sigma", "process analyst", "business process"] },
 };
 const SELLS = ["sales", "presales", "pre sales", "account executive", "account manager", "business development", "recruiter", "recruitment", "talent acquisition"];
+/** Working for such a team in another trade: its lawyer, its publicist, its product's marketer. */
+const BESIDE = ["marketing", "public relations", "counsel", "lawyer"];
+const BESIDE_FITS = new Set<InterestId>(["marketing", "communication", "privacy"]);
 /** Titles that hold a field's words and mean other work. */
-const OTHER = ["social security", "food security", "security guard", "security officer", "soil", "account based"];
+const OTHER = ["cv rewrite", "resume writing", "social security", "food security", "security guard", "security officer", "soil", "account based"];
 
 const plain = (s: string) => ` ${s.toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 const holds = (text: string, list: readonly string[]) => list.some((w) => text.includes(` ${w} `));
@@ -45,11 +48,13 @@ export const topicJobSearch = (t: InterestId) => FIELDS[t].search;
 
 /** The subjects a job's title is about; none for most titles. */
 export function topicsOfTitle(title: string): InterestId[] {
-  const t = plain(title);
+  // "$20/hr" is pay, not human resources.
+  const t = plain(title.replace(/\d\s*\/?\s*hr\b/gi, " "));
   if (holds(t, OTHER)) return [];
   // "SAP SD (sales and distribution) consultant" is SAP work, so SAP keeps such titles.
   const sells = holds(t, SELLS);
-  return (Object.keys(FIELDS) as InterestId[]).filter((id) => (!sells || FIELDS[id].sells || id === "sap") && holds(t, FIELDS[id].titles));
+  const beside = holds(t, BESIDE);
+  return (Object.keys(FIELDS) as InterestId[]).filter((id) => (!beside || BESIDE_FITS.has(id)) && (!sells || FIELDS[id].sells || id === "sap") && holds(t, FIELDS[id].titles));
 }
 
 /** A job as the rows show it: enough for one card, the same for everyone. */

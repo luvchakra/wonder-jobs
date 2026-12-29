@@ -19,9 +19,11 @@ import { hiddenListingIds } from "@/server/moderation";
 const SEEN_DAYS = 7;
 const TITLES = 6000;
 /** Per subject: read in full, then kept once what may not be shown is out. */
-const READ = 36;
+const READ = 40;
 const KEEP = 24;
 const EMPLOYERS = "employers";
+/** One-off projects people post there ("rewrite my CV"), not jobs a course leads to. */
+const GIGS = "freelancer";
 
 const text = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
 
@@ -32,7 +34,7 @@ export async function relatedJobs(now = Date.now()): Promise<RelatedJobs> {
   const ids = [...new Set([...picked.values()].flat().map((j) => j.id))];
   if (!ids.length) return {};
   const [found, banned, hidden] = await Promise.all([store.getOpportunities(ids, "jobs"), bannedCompanies(), hiddenListingIds("jobs")]);
-  const valid = found.filter((o) => validateOpportunity(o).length === 0 && !isBannedListing(o, banned) && !hiddenOpp(o, hidden));
+  const valid = found.filter((o) => validateOpportunity(o).length === 0 && !isBannedListing(o, banned) && !hiddenOpp(o, hidden) && !o.sourceRecords.some((r) => r.legacySourceId === GIGS));
   const refs = valid.map((o) => boardRef(o.canonicalApplyUrl) ?? o.sourceRecords.map((r) => boardRef(r.url)).find(Boolean) ?? null);
   const [closed, open] = await Promise.all([closedRefs(refs.filter((r): r is string => !!r)), openHere(valid)]);
   const cards = new Map<string, RelatedJob>();
