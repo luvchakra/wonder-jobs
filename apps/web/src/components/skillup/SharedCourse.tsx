@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
-import { clock, isWritten, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { clock, courseKind, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { CourseCover } from "@/components/skillup/CourseCard";
 import { Price } from "@/components/skillup/Price";
 import { courseShare, sharedHref, sharedPicture } from "@/components/skillup/share";
@@ -18,7 +18,7 @@ export function SharedCourse({ course, lesson, start, code }: { course: Course; 
   const paid = course.offer;
   /** Something of it plays without paying: this lesson, or for the course any lesson. */
   const free = !paid || (lesson ? paid.free.includes(lesson.id) : paid.free.length > 0);
-  const verb = (lesson ? lesson.written : isWritten(course)) ? "Read" : "Watch";
+  const verb = { read: "Read", watch: "Watch", both: "Start" }[lesson ? (lesson.written ? "read" : "watch") : courseKind(course)];
   return (
     <article className="overflow-hidden rounded-[20px] border border-line bg-surface">
       <Link href={`/sign-up?next=${next}`} aria-label={`${verb} ${share.title}`} className="group relative block">

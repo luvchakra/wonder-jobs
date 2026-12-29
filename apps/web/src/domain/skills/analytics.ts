@@ -1,5 +1,5 @@
 import type { InterestId, Course } from "./courses";
-import { courseFor, isWritten, lessonKey, lessonsOf } from "./courses";
+import { courseFor, courseKind, lessonKey, lessonsOf } from "./courses";
 import { INTERESTS, levelLabel } from "./courseCatalogue";
 import type { LastLessons } from "./learningPath";
 import { addDays, dayOf, type LearnDay } from "./learnLog";
@@ -411,7 +411,7 @@ export function skillUpAnalytics(courses: readonly ListedCourse[], members: read
     groups: {
       topic: grouped(rows, (r) => r.area),
       level: grouped(rows, (r) => levelLabel(bySlug.get(r.slug)!.level)),
-      format: grouped(rows, (r) => (isWritten(bySlug.get(r.slug)!) ? "To read" : "Video")),
+      format: grouped(rows, (r) => (courseKind(bySlug.get(r.slug)!) === "watch" ? "Video" : "To read")),
     },
     ...findings(courses, rows, members, { now, before, wanted, at }),
     wanted: wanted.slice(0, 15),
