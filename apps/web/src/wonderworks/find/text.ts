@@ -19,7 +19,7 @@ export const findText = (/** The second or third UI (`useSecondLayout`). */ seco
   /** A link among the page's text. */
   link: "text-[12px] font-medium text-brand-600 hover:underline sm:text-[13px]",
   /** A listing's title. wj-find-title: the third UI sets headings a little tighter, whatever the tag (globals.css). */
-  title: `wj-find-title font-semibold leading-snug text-ink ${second ? "text-[15px]" : "text-[16px] tracking-tight"}`,
+  title: `wj-find-title font-semibold text-ink ${second ? "text-[15px] leading-snug" : "text-[16px] tracking-tight"}`,
   /** The facts under a title. */
   facts: `text-ink-3 ${second ? "text-[12.5px]" : "text-[13px]"}`,
   /** A fact that stands out: the company, the pay. */

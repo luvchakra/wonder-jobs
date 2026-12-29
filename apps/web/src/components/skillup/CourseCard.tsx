@@ -133,7 +133,7 @@ export function CourseRail({ title, hint, action, compact, children }: { title: 
           <h2 id={id} className={cn("text-[18px] font-semibold leading-tight tracking-tight text-ink", compact && text.title)}>
             {title}
           </h2>
-          {hint && <p className={cn("mt-0.5 text-[13px] text-ink-3", compact && [text.line, "max-md:leading-snug"])}>{hint}</p>}
+          {hint && <p className={cn("mt-0.5 text-[13px] text-ink-3", compact && text.line)}>{hint}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {action && (

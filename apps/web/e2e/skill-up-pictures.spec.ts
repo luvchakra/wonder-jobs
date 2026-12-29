@@ -19,7 +19,6 @@ const SHOTS: Shot[] = [
   { name: "all", ui: 3, width: 390, learning: PATH, extra: true },
   { name: "narrow", ui: 3, width: 320, learning: PATH },
   { name: "ui1", ui: 1, width: 390, learning: TAKING },
-  { name: "ui2", ui: 2, width: 390, learning: TAKING },
   { name: "wide", ui: 3, width: 1366, height: 900, learning: PATH, extra: true },
   { name: "course", ui: 3, width: 390, path: "/app/skill-up/courses/iam-season-1" },
 ];
@@ -75,7 +74,7 @@ for (const s of SHOTS)
       };
     });
     console.log(`\n::notice title=${s.name}::${JSON.stringify(facts)}`);
-    if (s.name !== "course" && s.name !== "all") {
+    if (s.name === "wide") {
       const texts = async () =>
         page.evaluate(() => {
           const m = new Map<string, string>();

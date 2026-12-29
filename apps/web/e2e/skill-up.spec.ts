@@ -36,8 +36,8 @@ for (const ui of [1, 3])
 const look = (l: Locator) =>
   l.first().evaluate((e) => {
     const c = getComputedStyle(e);
-    const { fontFamily, fontSize, fontWeight, letterSpacing, color } = c;
-    return { fontFamily, fontSize, fontWeight, letterSpacing, color };
+    const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, color } = c;
+    return { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, color };
   });
 
 // Owner, 2026-12-29: "The fonts for the skill up page should actually match with what you have in the find page."
