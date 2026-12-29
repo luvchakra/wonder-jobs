@@ -1,9 +1,10 @@
 "use client";
-import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Fragment, Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, GraduationCap, Search, SlidersHorizontal, Target, X } from "lucide-react";
 import { EXPERIENCE, LEVELS, interestLabel, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "@/domain/skills/courseCatalogue";
+import { placeRows, topicOfCourses } from "@/domain/skills/relatedJobs";
 import { TOPIC_MAX } from "@/domain/skills/courseRequests";
 import { myLearning } from "@/domain/skills/learningPath";
 import type { Course, CourseLevel, InterestId } from "@/domain/skills/courses";
@@ -11,6 +12,7 @@ import { EmptyState, ErrorState, PageLoading } from "@/components/common/States"
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
 import { MyLearning } from "@/components/skillup/MyLearning";
+import { RelatedRow, useRelatedJobs } from "@/components/skillup/RelatedRow";
 import { MyCertificates } from "@/components/skillup/study/MyCertificates";
 import { TopicLinks } from "@/components/network/related";
 import { useCourses, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
@@ -107,6 +109,12 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
   const mine = useMemo(() => [...new Set([...learning.taking, ...learning.path, ...learning.done])], [learning]);
   const suggested = useMemo(() => suggestCourses(courses, { prefs, gaps: report.gaps.map((g) => g.skill), watched, skip: mine.map((c) => c.slug) }), [courses, prefs, report, watched, mine]);
   const areas = useMemo(() => [...new Set(courses.map((c) => c.area))], [courses]);
+  // The jobs a subject leads to, under some of the course rows (owner, 2026-12-29: "category wise … few and far in between").
+  const jobsOn = useRelatedJobs();
+  const jobRows = useMemo(() => {
+    const subjects = areas.map((a) => topicOfCourses(courses.filter((c) => c.area === a)));
+    return placeRows(subjects.map((t) => (t ? [t] : [])), { has: (t) => jobsOn(t).length > 0, gaps: [1, 2, 3, 2, 4], max: 5, own: true });
+  }, [areas, courses, jobsOn]);
 
   const browsing = !typed.trim() && !topic && !level;
   const hits = useMemo(() => {
@@ -191,14 +199,17 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
               <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
             </button>
           )}
-          {areas.map((a) => (
-            <CourseRail key={a} compact title={a}>
-              {courses
-                .filter((c) => c.area === a)
-                .map((c) => (
-                  <CourseCard key={c.slug} compact course={c} />
-                ))}
-            </CourseRail>
+          {areas.map((a, i) => (
+            <Fragment key={a}>
+              <CourseRail compact title={a}>
+                {courses
+                  .filter((c) => c.area === a)
+                  .map((c) => (
+                    <CourseCard key={c.slug} compact course={c} />
+                  ))}
+              </CourseRail>
+              {jobRows.has(i) && <RelatedRow topic={jobRows.get(i)!} className="-mt-2.5 md:-mt-4" />}
+            </Fragment>
           ))}
         </div>
       ) : (

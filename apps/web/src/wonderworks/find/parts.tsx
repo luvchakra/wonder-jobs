@@ -400,12 +400,14 @@ export function ClosestNote({ text, action }: { text: string; action?: { label: 
 
 /** How many results come before `between` (owner, 2026-12-29: "at least after three entries, not just below the first one"). */
 const BEFORE_BETWEEN = 3;
+/** And before each of `further`: uneven, and few (owner, 2026-12-29: "few and far in between"). */
+const BEFORE_FURTHER = [10, 18];
 
 /**
  * The results, one column on a phone and up to three on a wide screen. `between`: a full-width list item after the
- * third result, and left out when there are fewer. In two columns the fourth result moves up beside the third, so no gap is left above it.
+ * third result, and left out when there are fewer; `further`: more of them down a long list, never as its last line. In two columns the fourth result moves up beside the third, so no gap is left above it.
  */
-export function ResultsGrid({ label, children, between }: { label: string; children: React.ReactNode; between?: React.ReactNode }) {
+export function ResultsGrid({ label, children, between, further }: { label: string; children: React.ReactNode; between?: React.ReactNode; further?: React.ReactNode[] }) {
   const items = between ? Children.toArray(children) : null;
   const room = !!items && items.length >= BEFORE_BETWEEN;
   return (
@@ -414,7 +416,10 @@ export function ResultsGrid({ label, children, between }: { label: string; child
         <>
           {items.slice(0, BEFORE_BETWEEN)}
           {between}
-          {items.slice(BEFORE_BETWEEN)}
+          {items.slice(BEFORE_BETWEEN).flatMap((item, i) => {
+            const next = further?.[BEFORE_FURTHER.indexOf(BEFORE_BETWEEN + i)];
+            return next ? [next, item] : [item];
+          })}
         </>
       ) : (
         children

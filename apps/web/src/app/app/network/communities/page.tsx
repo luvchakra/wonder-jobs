@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search, UsersRound } from "lucide-react";
 import type { Community } from "@/domain/network/communities";
-import { isTopic } from "@/domain/network/topics";
+import { communityTopics, isTopic } from "@/domain/network/topics";
+import type { InterestId } from "@/domain/skills/courses";
+import { placeRows } from "@/domain/skills/relatedJobs";
 import { communityApi } from "@/services/network/client";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { Button } from "@/components/common/Button";
@@ -12,6 +14,7 @@ import { Input } from "@/components/common/Input";
 import { EmptyState, PageLoading } from "@/components/common/States";
 import { toast } from "@/components/feedback/Toast";
 import { CommunityAvatar, CommunitySheet, ModuleChip, PrivacyChip } from "@/components/network/community";
+import { RelatedRow, useMyCourses, useOpenCourses, useRelatedJobs } from "@/components/skillup/RelatedRow";
 import { useSelectedModule } from "@/wonderworks/chrome/useModuleNav";
 
 /**
@@ -44,6 +47,20 @@ export default function CommunitiesPage() {
   }, [selected]);
   useEffect(() => load(), [load]);
 
+  // Jobs and courses on a community's subject, under some of them (owner, 2026-12-29: "after every 2, 3, 4 … don't make it
+  // look too cluttered"). The subject is worked out here, in the browser; nothing about a community is sent or kept.
+  const jobsOn = useRelatedJobs();
+  const courses = useOpenCourses();
+  const mine = useMyCourses();
+  const coursesOn = useCallback((t: InterestId) => (courses ?? []).filter((c) => c.interests[0] === t && !mine.includes(c.slug)).slice(0, 2), [courses, mine]);
+  const rows = useMemo(() => {
+    const used = new Set<InterestId>();
+    const has = (t: InterestId) => jobsOn(t).length > 0 || coursesOn(t).length > 0;
+    const place = (list: Community[], gaps: number[]) => placeRows(list.map(communityTopics), { has, gaps, max: 2, used });
+    return { mine: place(data?.mine ?? [], [3, 4]), discover: place(data?.discover ?? [], [4, 3]) };
+  }, [data, jobsOn, coursesOn]);
+  const row = (t: InterestId) => <RelatedRow topic={t} courses={coursesOn(t)} />;
+
   if (failed) return <EmptyState page icon={<UsersRound className="size-6" aria-hidden />} title="Communities are unavailable" body={failed} action={{ label: "My network", href: "/app/network" }} />;
   return (
     <div className="mx-auto max-w-3xl">
@@ -75,19 +92,27 @@ export default function CommunitiesPage() {
           {data.mine.length > 0 && (
             <section className="mb-6">
               <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-ink-3">Yours</h2>
-              <ul className="overflow-hidden rounded-[16px] border border-line bg-surface">
-                {data.mine.map((c) => (
-                  <Row key={c.id} c={c} />
+              <div className="flex flex-col gap-3">
+                {cut(data.mine, rows.mine).map(({ list, topic }) => (
+                  <Fragment key={list[0].id}>
+                    <ul className="overflow-hidden rounded-[16px] border border-line bg-surface">
+                      {list.map((c) => (
+                        <Row key={c.id} c={c} />
+                      ))}
+                    </ul>
+                    {topic && row(topic)}
+                  </Fragment>
                 ))}
-              </ul>
+              </div>
             </section>
           )}
           <section>
             <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-ink-3">{q.trim() ? "Found" : "Discover"}</h2>
             {data.discover.length ? (
-              <ul className="grid gap-2.5 sm:grid-cols-2">
-                {data.discover.map((c) => (
-                  <li key={c.id}>
+              <ul className="grid grid-flow-row-dense gap-2.5 sm:grid-cols-2">
+                {data.discover.map((c, i) => (
+                  <Fragment key={c.id}>
+                    <li>
                     <Link href={`/app/network/communities/${c.id}`} className="flex h-full flex-col gap-2 rounded-[16px] border border-line bg-surface p-3.5 transition-colors hover:border-brand-200 hover:bg-bg-soft">
                       <span className="flex items-center gap-3">
                         <CommunityAvatar c={c} size={40} />
@@ -105,6 +130,8 @@ export default function CommunitiesPage() {
                       </span>
                     </Link>
                   </li>
+                  {rows.discover.has(i) && <li className="min-w-0 py-0.5 sm:col-span-2">{row(rows.discover.get(i)!)}</li>}
+                  </Fragment>
                 ))}
               </ul>
             ) : (
@@ -126,6 +153,18 @@ export default function CommunitiesPage() {
       )}
     </div>
   );
+}
+
+/** The list in parts, each ending where a row goes. */
+function cut(list: Community[], rows: Map<number, InterestId>): { list: Community[]; topic?: InterestId }[] {
+  const parts: { list: Community[]; topic?: InterestId }[] = [];
+  let from = 0;
+  list.forEach((_, i) => {
+    if (!rows.has(i) && i < list.length - 1) return;
+    parts.push({ list: list.slice(from, i + 1), topic: rows.get(i) });
+    from = i + 1;
+  });
+  return parts;
 }
 
 function Row({ c }: { c: Community }) {

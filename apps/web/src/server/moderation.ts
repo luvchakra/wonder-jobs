@@ -13,6 +13,7 @@
  * ids and reasons, and the ids of reported people, posts and messages an admin decided on (server/memberReports.ts); never
  * a reporter.
  */
+import { revalidatePath } from "next/cache";
 import { PLATFORM_TENANT } from "@/server/billing/plansConfig";
 import { stateStore } from "@/server/state";
 import { table } from "@/server/db/table";
@@ -22,6 +23,7 @@ import { hashKey } from "@/lib/ids";
 import { fileReport, reports, type ReportRow } from "@/server/modules/safety";
 
 const KEY = "wj.moderation" as const;
+const RELATED_JOBS_PATH = "/api/skill-up/related/jobs";
 export const DEFAULT_THRESHOLD = 3;
 export const MAX_THRESHOLD = 100;
 
@@ -69,6 +71,12 @@ export async function moderationState(now = Date.now()): Promise<ModerationState
 async function save(state: ModerationState) {
   await stateStore.put(PLATFORM_TENANT, KEY, state);
   cache = { at: Date.now(), state };
+  try {
+    // The related jobs every member shares are kept for hours: a job hidden here goes from them at once.
+    revalidatePath(RELATED_JOBS_PATH);
+  } catch {
+    // Outside a request (a script, a unit test) Next keeps nothing.
+  }
 }
 
 /** Decisions on reported people, posts and messages, by `<module>:<kind>:<id>`. `fresh` skips the cache. */

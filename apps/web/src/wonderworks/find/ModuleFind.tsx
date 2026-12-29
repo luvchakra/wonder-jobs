@@ -12,7 +12,7 @@ import { useDictation } from "@/lib/dictation";
 import { useUIStore } from "@/store/ui";
 import { moduleStore } from "@/wonderworks/store";
 import type { ModuleId } from "@/wonderworks/manifest";
-import { CourseHints } from "@/components/skillup/CourseHints";
+import { CourseHints, FurtherHints } from "@/components/skillup/CourseHints";
 import { cn } from "@/lib/cn";
 import { useSecondLayout } from "@/lib/ui";
 import { useModuleNav } from "@/wonderworks/chrome/useModuleNav";
@@ -253,7 +253,9 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
   const visible = kept.slice(0, limit);
   const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
   const titles = useMemo(() => (aiReads === "search" ? kept.map((l) => (l as { title?: string }).title ?? "") : NONE), [kept, aiReads]);
-  const hints = visitor ? null : <CourseHints query={run?.searched.query ?? ""} skills={asked} titles={titles} noun={noun.many} module={module} about={coursesAbout} settled={!busy} ai={aiReads !== "nothing"} />;
+  const hinted = { query: run?.searched.query ?? "", skills: asked, titles, noun: noun.many, module, about: coursesAbout, settled: !busy, ai: aiReads !== "nothing" };
+  const hints = visitor ? null : <CourseHints {...hinted} />;
+  const further = visitor ? undefined : [1, 2].map((at) => <FurtherHints key={`more-${at}`} at={at} {...hinted} />);
   const pills = facets.filter((f): f is Extract<FacetSpec, { kind: "chips" }> => f.kind === "chips" && !!f.pill).slice(0, 2);
   const corner = facets.find((f): f is Extract<FacetSpec, { kind: "check" }> => f.kind === "check" && !!f.corner);
   const shownValues = more ? editing : values;
@@ -458,7 +460,7 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
             summary={closest ? `Showing the ${kept.length.toLocaleString("en-IN")} closest from ${answered} ${answered === 1 ? "source" : "sources"}` : `Showing ${kept.length.toLocaleString("en-IN")} ${kept.length === 1 ? noun.one : noun.many} ${forWhat(run.searched.query)}${where === " anywhere" ? "" : where} from ${answered} ${answered === 1 ? "source" : "sources"}${hidden ? ` · ${hidden} hidden by Refine` : ""}`}
             sort={Object.keys(sorts).length > 1 && <SortSelect value={sort} labels={sorts} onChange={setSort} />}
           />
-          <ResultsGrid label={`${noun.one[0].toUpperCase()}${noun.one.slice(1)} results`} between={hints}>
+          <ResultsGrid label={`${noun.one[0].toUpperCase()}${noun.one.slice(1)} results`} between={hints} further={further}>
             {visible.map((l) => (
               <Item key={l.id} item={l} Card={Card} onOpen={setOpen} />
             ))}
