@@ -19,7 +19,8 @@ import { useModuleNav } from "@/wonderworks/chrome/useModuleNav";
 import { CardRail, ChipRow, Section, SectionHeader, Sections } from "@/wonderworks/ui2/parts";
 import { SkeletonCard, SkeletonRegion } from "@/wonderworks/ui2/Skeleton";
 import { useVisitor } from "./visitor";
-import { ChoiceChips, DictationNotes, FIND_AREA, FIND_FORM, FIND_PILL_WIDE, FIND_REFINE, FIND_ROW, FIND_SUBMIT, FIND_TOP_BOX, PillButton, closeKeyboard, RefineCheck, RefinePanel, RefinePlaces, RefineSelect, RefineToggle, ResultsGrid, ResultsLine, SearchBox, SearchSubmit, SearchingBanner, ShowMore, SortSelect, historyFor, refineSectionClass } from "./parts";
+import { closestLine, closestToRefine, type Closest } from "./closest";
+import { ChoiceChips, ClosestNote, DictationNotes, FIND_AREA, FIND_FORM, FIND_PILL_WIDE, FIND_REFINE, FIND_ROW, FIND_SUBMIT, FIND_TOP_BOX, PillButton, closeKeyboard, RefineCheck, RefinePanel, RefinePlaces, RefineSelect, RefineToggle, ResultsGrid, ResultsLine, SearchBox, SearchSubmit, SearchingBanner, ShowMore, SortSelect, historyFor, refineSectionClass } from "./parts";
 
 /**
  * A WonderWorks module's Find (docs/WONDERWORKS_PLATFORM.md §4.1), with the jobs portal's structure and parts: the
@@ -41,6 +42,8 @@ export type SourceState = "ok" | "empty" | "needs_setup" | "unavailable" | "skip
 export interface FindRun<L> {
   searched: { query: string; places: string[] };
   results: L[];
+  /** Nothing answered the search in full: `results` are the closest ones, and this is what was let go. */
+  closest?: Closest;
   sources: { id: string; name: string; state: SourceState; count: number; message?: string }[];
 }
 
@@ -234,12 +237,20 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
   }, []);
 
   // "WonderWorks only" (owner, 2026-11-03): only what was posted here, in every module where Find mixes in outside sources.
-  const { kept, hidden } = useMemo(() => {
-    const r = refine(run?.results ?? [], values, sort);
-    if (values[OWN_KEY] !== "1") return r;
-    const own = r.kept.filter(isOwn);
-    return { kept: own, hidden: r.hidden + (r.kept.length - own.length) };
+  // When Refine would hide every result, the closest ones are listed instead, under a line that says so (./closest.ts).
+  const { kept, hidden, missed } = useMemo(() => {
+    const keep = (list: L[], v: FacetValues) => {
+      const r = refine(list, v, sort).kept;
+      return v[OWN_KEY] === "1" ? r.filter(isOwn) : r;
+    };
+    const all = run?.results ?? [];
+    const met = keep(all, values);
+    if (met.length || !all.length) return { kept: met, hidden: all.length - met.length, missed: null };
+    const near = closestToRefine(all, values, keep);
+    return { kept: near.list, hidden: all.length - near.list.length, missed: near.missed };
   }, [refine, run, values, sort, isOwn]);
+  const closest = !!run && kept.length > 0 && (!!missed || !!run.closest);
+  const labelOf = (key: string) => (key === OWN_KEY ? "WonderWorks only" : (facets.find((f) => f.key === key)?.label ?? key));
   const visible = kept.slice(0, limit);
   const asked = useMemo(() => (skillsOf ? kept.map(skillsOf) : undefined), [kept, skillsOf]);
   const titles = useMemo(() => (aiReads === "search" ? kept.map((l) => (l as { title?: string }).title ?? "") : NONE), [kept, aiReads]);
@@ -420,19 +431,32 @@ export function ModuleFind<L extends { id: string }>({ module, noun, placeholder
           icon={<Search className="size-5" aria-hidden />}
           title={run.searched.query ? `Nothing found for “${run.searched.query}”` : `No ${noun.many} yet`}
           body={
-            hidden
-              ? `${hidden} found, all hidden by Refine. Loosen it to see them.`
-              : run.sources.some((s) => s.state === "needs_setup" || s.state === "unavailable")
+            run.sources.some((s) => s.state === "needs_setup" || s.state === "unavailable")
                 ? `None of the sources that answered list that${where}; some couldn't be asked (see the sources below). Try other words, or fewer of them.`
                 : `No source lists that${where} right now. Try other words, or fewer of them.`
           }
-          action={hidden ? { label: "Clear refinements", onClick: clear } : undefined}
         />
       ) : (
         <>
           <h2 className="wj-sr-only">Results</h2>
+          {closest && (
+            <ClosestNote
+              {...closestLine({ noun: noun.many, query: run.searched.query, places: run.searched.places, closest: run.closest, missed: missed?.map((m) => ({ label: labelOf(m.key), count: m.count })) })}
+              action={
+                missed || run.closest !== "words"
+                  ? {
+                      label: "Change Refine",
+                      onClick: () => {
+                        openRefine();
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      },
+                    }
+                  : undefined
+              }
+            />
+          )}
           <ResultsLine
-            summary={`Showing ${kept.length.toLocaleString("en-IN")} ${kept.length === 1 ? noun.one : noun.many} ${forWhat(run.searched.query)}${where === " anywhere" ? "" : where} from ${answered} ${answered === 1 ? "source" : "sources"}${hidden ? ` · ${hidden} hidden by Refine` : ""}`}
+            summary={closest ? `Showing the ${kept.length.toLocaleString("en-IN")} closest from ${answered} ${answered === 1 ? "source" : "sources"}` : `Showing ${kept.length.toLocaleString("en-IN")} ${kept.length === 1 ? noun.one : noun.many} ${forWhat(run.searched.query)}${where === " anywhere" ? "" : where} from ${answered} ${answered === 1 ? "source" : "sources"}${hidden ? ` · ${hidden} hidden by Refine` : ""}`}
             sort={Object.keys(sorts).length > 1 && <SortSelect value={sort} labels={sorts} onChange={setSort} />}
           />
           <ResultsGrid label={`${noun.one[0].toUpperCase()}${noun.one.slice(1)} results`} between={hints}>

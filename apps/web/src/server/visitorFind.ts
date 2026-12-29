@@ -18,9 +18,13 @@ type Row = { day: string; module: string; words: string; places: string; searche
 type Totals = Pick<Row, "day" | "module" | "searches" | "found_nothing">;
 const rows = () => table<Row>("visitor_searches");
 
+type Answer = { results: unknown[]; closest?: unknown };
+/** Whether a search was answered: the closest listings, shown when nothing did, are not an answer. */
+const answered = (a: Answer) => a.results.length > 0 && !a.closest;
+
 export interface VisitorSearch<T> {
   module: string;
-  run: (body: T & { visitor: VisitorReach }) => Promise<{ results: unknown[] }>;
+  run: (body: T & { visitor: VisitorReach }) => Promise<Answer>;
 }
 
 const said = (req: Request) => req.headers.get(VISITOR_HEADER);
@@ -69,7 +73,7 @@ export async function countVisitorSearch(module: string, query: string, places: 
 }
 
 /** The same search gets the same answer for a few minutes: every visitor may see exactly the same, so it can be shared. */
-const answers = new Map<string, { at: number; value: { results: unknown[] } }>();
+const answers = new Map<string, { at: number; value: Answer }>();
 const ANSWER_MS = 5 * 60_000;
 const ANSWERS_MAX = 40;
 
@@ -95,7 +99,7 @@ export async function visitorSearch<T>(req: Request, schema: z.ZodType<T>, searc
   const key = JSON.stringify([search.module, asked]);
   const kept = answers.get(key);
   if (kept && Date.now() - kept.at < ANSWER_MS) {
-    later(() => count(kept.value.results.length > 0));
+    later(() => count(answered(kept.value)));
     return NextResponse.json(kept.value, { headers: NO_STORE });
   }
   try {
@@ -105,7 +109,7 @@ export async function visitorSearch<T>(req: Request, schema: z.ZodType<T>, searc
     answers.delete(key);
     answers.set(key, { at: Date.now(), value });
     if (answers.size > ANSWERS_MAX) answers.delete(answers.keys().next().value!);
-    later(() => count(value.results.length > 0));
+    later(() => count(answered(value)));
     return NextResponse.json(value, { headers: NO_STORE });
   } catch (e) {
     routeFailed(`visitor search (${search.module})`, e);

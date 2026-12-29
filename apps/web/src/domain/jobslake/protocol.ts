@@ -5,6 +5,7 @@
  *
  * Pure types and validation only: nothing here fetches, stores or knows about a candidate.
  */
+import type { Closest } from "./closest";
 import type { ModuleId } from "@/modules/registry";
 import type { JobType, JobTypeFrom } from "@/domain/jobs/jobType";
 import type { WorkMode } from "@/domain/jobs/types";
@@ -261,6 +262,8 @@ export interface SearchResponse {
   protocolVersion: ProtocolVersion;
   searchMode: SearchMode;
   results: CanonicalOpportunity[];
+  /** Nothing answered in full: `results` are the closest listings, and this is what was let go. Only for callers that ask for it. */
+  closest?: Closest;
   sources: SourceSearchStatus[];
   metadata: SearchMetadata;
 }

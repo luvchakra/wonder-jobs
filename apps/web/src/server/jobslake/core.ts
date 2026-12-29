@@ -31,6 +31,7 @@ import { boardRef, closedRefs } from "@/server/jobs/origin";
 import { postingTooOld } from "@/domain/jobs/age";
 import { loadPlatformKeys } from "./platformKeys";
 import { homeFirst, placeWithCountry } from "@/domain/jobslake/country";
+import { closestTo, reallyIn, type Closest } from "@/domain/jobslake/closest";
 import type { VisitorReach } from "@/domain/growth/visitorFind";
 import { gatewayRefreshStamp, isGatewayFed } from "./warm";
 import { loadState, waitingText } from "./loading";
@@ -199,6 +200,12 @@ export interface SearchOptions {
    * outside source at all. The words aren't written to the run history.
    */
   visitor?: VisitorReach;
+  /**
+   * Nothing answers the search in full: answer with the closest listings instead, and say what was let go
+   * (`response.closest`, domain/jobslake/closest.ts; owner, 2026-12-29). Says which listings the caller can show, so one
+   * it would drop doesn't count as an answer. Costs no source call: only what this search and the stored listings hold.
+   */
+  closest?: (o: CanonicalOpportunity) => boolean;
 }
 
 /** A candidate's search: sources are asked for this long, then its writes and stored-listing read get this much more. */
@@ -234,7 +241,24 @@ export const LATEST_LIMIT = 100;
 /** Hidden by moderation, by its own id or (Jobs) the job id a source record carries. */
 const hiddenOpp = (o: CanonicalOpportunity, hidden: Set<string> | undefined) => !!hidden?.size && (hidden.has(o.id) || o.sourceRecords.some((r) => hidden.has(r.legacyJobId)));
 
-async function latestListings(req: SearchRequest, dataset: ModuleId, sources: SourceRecord[], banned: { domains: Set<string>; names: Set<string>; hidden?: Set<string> }, requestId: string, emit: (e: SearchEvent) => void): Promise<{ response: SearchResponse; plan: SearchPlan }> {
+const CLOSEST_LIMIT = 60;
+type Banned = { domains: Set<string>; names: Set<string>; hidden?: Set<string> };
+
+/** The closest listings for a search nothing answered, under every rule a search's own results are held to. */
+async function closestListings(found: CanonicalOpportunity[], req: SearchRequest, banned: Banned, shows: (o: CanonicalOpportunity) => boolean): Promise<{ results: CanonicalOpportunity[]; closest?: Closest }> {
+  const now = Date.now();
+  const byId = new Map(found.map((o) => [o.id, o]));
+  const fit = applyFilters([...byId.values()], req).filter((o) => validateOpportunity(o).length === 0 && !postingTooOld(o.freshness.postedAt, now) && !isBannedListing(o, banned) && !hiddenOpp(o, banned.hidden) && shows(o));
+  const near = closestTo(fit, req.query.text, req.query.locations);
+  if (!near) return { results: [] };
+  const list = near.list.slice(0, CLOSEST_LIMIT * 2);
+  const refs = list.map((o) => boardRef(o.canonicalApplyUrl) ?? o.sourceRecords.map((r) => boardRef(r.url)).find(Boolean) ?? null);
+  const gone = await closedRefs(refs.filter((r): r is string => !!r)).catch(() => new Set<string>());
+  const results = list.filter((_, i) => !refs[i] || !gone.has(refs[i]!)).slice(0, Math.min(req.limit, CLOSEST_LIMIT));
+  return results.length ? { results, closest: near.closest } : { results };
+}
+
+async function latestListings(req: SearchRequest, dataset: ModuleId, sources: SourceRecord[], banned: { domains: Set<string>; names: Set<string>; hidden?: Set<string> }, requestId: string, emit: (e: SearchEvent) => void, shows?: (o: CanonicalOpportunity) => boolean): Promise<{ response: SearchResponse; plan: SearchPlan }> {
   // Streamed like any search: started (no source is asked) and completed, so a stream never ends without its answer.
   emit({ type: "search_started", requestId, plannedSources: [], searchMode: req.searchMode });
   const now = Date.now();
@@ -244,7 +268,15 @@ async function latestListings(req: SearchRequest, dataset: ModuleId, sources: So
   const boardRefs = results.map((o) => boardRef(o.canonicalApplyUrl) ?? o.sourceRecords.map((r) => boardRef(r.url)).find(Boolean) ?? null);
   const gone = await closedRefs(boardRefs.filter((r): r is string => !!r)).catch(() => new Set<string>());
   if (gone.size) results = results.filter((_, i) => !boardRefs[i] || !gone.has(boardRefs[i]!));
-  results = nearestFirst(applyFilters(results, req), req).slice(0, Math.min(req.limit, LATEST_LIMIT));
+  results = nearestFirst(applyFilters(results, req), req);
+  // With a place, the latest there; none there, the latest elsewhere, and the answer says so.
+  let closest: Closest | undefined;
+  if (shows && req.query.locations.length) {
+    const near = closestTo(results.filter(shows), "", req.query.locations);
+    results = near?.list ?? [];
+    closest = near?.closest;
+  }
+  results = results.slice(0, Math.min(req.limit, LATEST_LIMIT));
   const count = (id: string) => results.filter((o) => o.sourceRecords.some((r) => r.sourceId === id)).length;
   const live = sources.filter((s) => s.status === "active" || s.status === "degraded");
   const statuses: SourceSearchStatus[] = live.map((s) => ({ sourceId: s.id, sourceName: s.name, outcome: count(s.id) ? "ok" : "empty", retrieved: count(s.id), durationMs: 0, message: "Latest stored listings" }));
@@ -253,6 +285,7 @@ async function latestListings(req: SearchRequest, dataset: ModuleId, sources: So
     protocolVersion: PROTOCOL_VERSION,
     searchMode: req.searchMode,
     results,
+    ...(closest ? { closest } : {}),
     sources: statuses,
     metadata: { retrieved: 0, normalized: 0, duplicates: 0, unique: results.length, sourcesPlanned: 0, sourcesSucceeded: statuses.length, sourcesFailed: 0, warm: results.length, live: 0 },
   };
@@ -294,7 +327,7 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   const banned = { ...bannedCos, hidden };
   // No words (owner, 2026-11-01: "just show top 100 entries if no search term is entered"): the module's latest stored
   // listings, newest first. Nothing is fetched and nothing guessed; the place filter and every exclusion still apply.
-  if (!req.query.text?.trim() && !req.query.titles?.length) return latestListings(req, dataset, sources, banned, requestId, emit);
+  if (!req.query.text?.trim() && !req.query.titles?.length) return latestListings(req, dataset, sources, banned, requestId, emit, opts.closest);
   // Restricted: the planner only ever sees the allowed sources, so an empty list plans nothing.
   const plannable = await Promise.all(sources.filter((s) => (!only || allowed!.includes(s.id)) && !(opts.visitor && s.paid)).map(async (s) => ({ id: s.id, name: s.name, status: s.status, available: await isAvailable(s), geography: s.geography, paid: s.paid, jobTypes: s.jobTypes })));
   const plan = planSearch({ ...req, sourceIds: allowed }, plannable, health);
@@ -570,12 +603,19 @@ export async function search(req: SearchRequest, opts: SearchOptions): Promise<{
   results = results.filter((o) => !postingTooOld(o.freshness.postedAt, searchedAt));
   const tooOld = beforeAge - results.length;
   results = nearestFirst(applyFilters(results, req), req).slice(0, req.limit);
+  let closest: Closest | undefined;
+  if (opts.closest && !results.some(opts.closest)) {
+    const stored = async () => (flags.jobsLakeWarmPoolEnabled && plan.useWarmPool ? (await warmPool(store, dataset)).filter((o) => !allowed || o.sourceRecords.some((r) => allowed.includes(r.sourceId))) : []);
+    const near = await within(bookkeeping("find the closest listings", async () => closestListings([...valid, ...(await stored())], req, banned, opts.closest!)), Math.max(1_500, settleBy - Date.now()));
+    if (near?.closest) ({ results, closest } = near);
+  } else if (opts.closest && !results.some((o) => reallyIn(o, req.query.locations))) closest = "place";
 
   const response: SearchResponse = {
     requestId,
     protocolVersion: PROTOCOL_VERSION,
     searchMode: req.searchMode,
     results,
+    ...(closest ? { closest } : {}),
     sources: statuses,
     metadata: {
       retrieved,
