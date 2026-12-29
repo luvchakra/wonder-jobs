@@ -187,7 +187,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
   // What the jobs listed ask for, so a course can say how many of them want what it teaches.
   const asked = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.skills ?? [])), [savedOnly, folding, few, results, jobs]);
   const titles = useMemo(() => (savedOnly ? [] : (folding ? few!.kept : results).map((id) => jobs[id]?.title ?? "")), [savedOnly, folding, few, results, jobs]);
-  // On Find in every state, a running search included; never on Saved.
+  // On Find only, never on Saved: after the third job, or under what the page says when no job is listed.
   const hints = !savedOnly && <CourseHints query={effective.query.trim() || searched?.query || ""} skills={asked} titles={titles} noun="jobs" module="jobs" settled={!header && !searching} />;
   // Size and H-1B filings for the companies on screen, one request per page of new ones.
   const alsoShown = useMemo(() => also?.ids.slice(0, ALSO_SHOWN) ?? [], [also]);
@@ -383,15 +383,15 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
           )}
         </>
       )}
-      {/* No jobs to sit among: the same row under what the page says. */}
-      {hints && (results.length === 0 || partTimeIdle || !!switchedTo) && <ul className="mt-4">{hints}</ul>}
+      {/* No jobs to sit among: the same row under what the page says. Never above jobs still arriving, or the other mode's below. */}
+      {hints && !isSearching && (switchedTo || partTimeIdle || (results.length === 0 && !showAlso)) && <ul className="mt-4">{hints}</ul>}
       {showAlso && !switchedTo && (
         <section className="mt-6" aria-label={alsoCopy!.divider}>
           <div className="mb-3 flex items-center gap-3">
             <h2 className="shrink-0 text-[13px] font-semibold text-ink-2">{alsoCopy!.divider}</h2>
             <span className="h-px flex-1 bg-line" aria-hidden />
           </div>
-          <ResultsGrid label={alsoCopy!.divider}>
+          <ResultsGrid label={alsoCopy!.divider} between={results.length === 0 && hints}>
             {alsoShown.map((id) => {
               const t = jobTypeOf(jobs[id]);
               return (
