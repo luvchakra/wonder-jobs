@@ -63,6 +63,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Next.js packs the picture library sharp (47 MB) into every page's function, and every kept release stores them all;
+  // the free plan stores 10 GB. Only a shared link's picture calls it (server/skillup/share.ts): a new route that does
+  // must be added to the includes. next/image doesn't need it, Vercel resizes those itself. npm hoists both folders to
+  // the repository's root (WJ-1758).
+  outputFileTracingExcludes: { "/**": ["../../node_modules/sharp/**/*", "../../node_modules/@img/**/*"] },
+  outputFileTracingIncludes: {
+    "/s/*/*/opengraph-image*": ["../../node_modules/sharp/**/*", "../../node_modules/detect-libc/**/*", "../../node_modules/semver/**/*", "../../node_modules/@img/{colour,sharp-linux-x64,sharp-libvips-linux-x64}/**/*"],
+  },
   // Auto-memoizes components and hooks so re-renders stay cheap without hand-written memo.
   reactCompiler: true,
   // Don't advertise the framework in every response.
