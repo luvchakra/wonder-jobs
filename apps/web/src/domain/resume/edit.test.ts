@@ -14,7 +14,7 @@ describe("editing a generated résumé", () => {
   it("on Save trims words, drops empty lines, chips and sections, regroups skills and stamps the edit", () => {
     const doc: ResumeDocument = {
       version: 1,
-      header: { name: " Kunal ", phone: "  " },
+      header: { name: " Kabir ", phone: "  " },
       sections: [
         { type: "summary", text: "  " },
         { type: "skills", groups: [], ordered: ["IAM", " ", "Python "] },
@@ -24,7 +24,7 @@ describe("editing a generated résumé", () => {
       metadata: { builtAt: "a", careerProfileUpdatedAt: "b" },
     };
     const out = finishEdit(doc, "2026-10-25T00:00:00Z");
-    expect(out.header).toEqual({ name: "Kunal", phone: undefined });
+    expect(out.header).toEqual({ name: "Kabir", phone: undefined });
     expect(out.sections.map((s) => s.type)).toEqual(["skills", "experience"]);
     expect(out.sections[0]).toMatchObject({ ordered: ["IAM", "Python"] });
     expect((out.sections[1] as { items: { bullets: { text: string }[] }[] }).items[0].bullets.map((x) => x.text)).toEqual(["Led IAM"]);

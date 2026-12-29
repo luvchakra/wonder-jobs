@@ -87,7 +87,7 @@ function smtpSink(opts: { rejectAuth?: boolean } = {}) {
   );
 }
 
-const payload = { name: "Kunal", email: "visitor@example.com", topic: "general", message: "test message from the landing page", page: "/" };
+const payload = { name: "Kabir", email: "visitor@example.com", topic: "general", message: "test message from the landing page", page: "/" };
 
 describe("contact notifications over the operator's own mailbox (SMTP)", () => {
   afterEach(() => vi.restoreAllMocks());

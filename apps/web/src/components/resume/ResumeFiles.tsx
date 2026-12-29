@@ -199,7 +199,7 @@ export function ResumeFiles() {
             }}
           >
             <Field label="File name" htmlFor="rename-resume-name" hint={`Saved as ${cleanResumeFilename(renaming.name, isPdf(renaming.file) ? "pdf" : "docx") ?? "…"}`}>
-              <Input id="rename-resume-name" value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} autoFocus maxLength={120} placeholder="e.g. Kunal Chakraborty - Resume" />
+              <Input id="rename-resume-name" value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} autoFocus maxLength={120} placeholder="e.g. Asha Rao - Resume" />
             </Field>
           </form>
         )}

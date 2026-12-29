@@ -12,7 +12,7 @@ import { ResumeButton } from "@/wonderworks/listing/ResumeButton";
  * Jobs' Generate Customized Resume: WonderWorks' ResumeButton for the job, built from the profile whose search found
  * it (owner, 2026-11-26: "when it generated the custom resume, it still picked the other profile"), else My profile.
  * A role with its own résumé file is that file's person (owner: "for reinsurance the profile picked up should be
- * deepak not Kunal"): the résumé is built from that file alone, with the role's fields over it. With roles, one line
+ * deepak not [the owner]"): the résumé is built from that file alone, with the role's fields over it. With roles, one line
  * names the profile and picks another for the next Re-generate, with the file it's built from under it. Making one
  * puts the job in Pipeline → Preparing.
  */
