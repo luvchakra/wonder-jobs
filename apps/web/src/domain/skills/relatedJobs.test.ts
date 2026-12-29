@@ -18,8 +18,12 @@ describe("a job's subjects, by its title", () => {
     ["Quantum Algorithms Scientist", ["quantum"]],
     ["Project Manager", ["management"]],
   ] as [string, InterestId[]][])("%s", (title, topics) => expect(topicsOfTitle(title)).toEqual(topics));
-  it.each(["Senior Manager, Global Access", "Graphic Designer, Creative Services", "SoC Design Engineer", "Brand Identity Designer", "Security Guard", "Social Security Analyst", "Staff Nurse", "Senior Strategic Account Manager, Cloud Security"])("%s leads from none of the technical ones", (title) => {
-    expect(topicsOfTitle(title).filter((t) => !["sales", "marketing", "support", "hr"].includes(t))).toEqual([]);
+  it.each(["Senior Manager, Global Access", "Graphic Designer, Creative Services", "SoC Design Engineer", "Brand Identity Designer", "Security Guard", "Social Security Analyst", "Staff Nurse", "Senior Strategic Account Manager, Cloud Security", "Public Relations Director, Cybersecurity & Threat Intel", "Senior Counsel, Incident Management and Cybersecurity", "Product Marketing, Cybersecurity (Contract)", "Executive Cybersecurity CV Rewrite"])("%s leads from none of the technical ones", (title) => {
+    expect(topicsOfTitle(title).filter((t) => !["sales", "marketing", "support", "hr", "communication"].includes(t))).toEqual([]);
+  });
+  it("an hourly rate isn't human resources", () => {
+    expect(topicsOfTitle("Bilingual Content Analyst - Fully Remote | Upto $20/hr Part-time")).toEqual([]);
+    expect(topicsOfTitle("HR Manager")).toEqual(["hr"]);
   });
 });
 

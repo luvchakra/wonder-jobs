@@ -109,12 +109,14 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
   const mine = useMemo(() => [...new Set([...learning.taking, ...learning.path, ...learning.done])], [learning]);
   const suggested = useMemo(() => suggestCourses(courses, { prefs, gaps: report.gaps.map((g) => g.skill), watched, skip: mine.map((c) => c.slug) }), [courses, prefs, report, watched, mine]);
   const areas = useMemo(() => [...new Set(courses.map((c) => c.area))], [courses]);
-  // The jobs a subject leads to, under some of the course rows (owner, 2026-12-29: "category wise … few and far in between").
+  // The jobs a subject leads to, under some of the course rows, Recommended for you first (owner, 2026-12-29: "category
+  // wise … few and far in between").
   const jobsOn = useRelatedJobs();
   const jobRows = useMemo(() => {
-    const subjects = areas.map((a) => topicOfCourses(courses.filter((c) => c.area === a)));
-    return placeRows(subjects.map((t) => (t ? [t] : [])), { has: (t) => jobsOn(t).length > 0, gaps: [1, 2, 3, 2, 4], max: 5, own: true });
-  }, [areas, courses, jobsOn]);
+    const subjects = [topicOfCourses(suggested.map((s) => s.course)), ...areas.map((a) => topicOfCourses(courses.filter((c) => c.area === a)))];
+    return placeRows(subjects.map((t) => (t ? [t] : [])), { has: (t) => jobsOn(t).length > 0, gaps: [1, 1, 2, 3, 3], max: 5, own: true });
+  }, [suggested, areas, courses, jobsOn]);
+  const jobRow = (at: number) => jobRows.has(at) && <RelatedRow topic={jobRows.get(at)!} className="-mt-2.5 md:-mt-4" />;
 
   const browsing = !typed.trim() && !topic && !level;
   const hits = useMemo(() => {
@@ -199,6 +201,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
               <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
             </button>
           )}
+          {jobRow(0)}
           {areas.map((a, i) => (
             <Fragment key={a}>
               <CourseRail compact title={a}>
@@ -208,7 +211,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
                     <CourseCard key={c.slug} compact course={c} />
                   ))}
               </CourseRail>
-              {jobRows.has(i) && <RelatedRow topic={jobRows.get(i)!} className="-mt-2.5 md:-mt-4" />}
+              {jobRow(i + 1)}
             </Fragment>
           ))}
         </div>

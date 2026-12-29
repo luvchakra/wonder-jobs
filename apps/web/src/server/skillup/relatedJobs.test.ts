@@ -62,6 +62,11 @@ it("leaves out what Find never shows: closed, hidden, too old, not seen this wee
   expect((await relatedJobs(NOW)).data?.map((j) => j.id)).toEqual(["job_ok"]);
 });
 
+it("leaves out one-off freelance projects", async () => {
+  await jobsLakeStore().upsertOpportunities([opp("gig", "Data Analyst", { source: "freelancer" }), opp("job", "Data Analyst")]);
+  expect((await relatedJobs(NOW)).data?.map((j) => j.id)).toEqual(["job_job"]);
+});
+
 it("a job posted on WonderWorks shows only while its company keeps it open", async () => {
   await jobsLakeStore().upsertOpportunities([opp("x", "Data Analyst", { source: "employers" }), opp("y", "Data Analyst", { source: "employers" })]);
   open = [{ id: "job_y" }];
