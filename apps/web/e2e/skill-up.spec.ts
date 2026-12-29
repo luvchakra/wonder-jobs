@@ -50,12 +50,14 @@ for (const [ui, width] of [[1, 390], [3, 390], [3, 1280]] as const)
     const card = main.getByRole("article").first();
     await expect(card.getByRole("heading")).toBeVisible();
     const find = {
-      box: await look(main.locator("input[enterkeyhint=search]")),
       pill: await look(main.locator("button.wj-pill:not([title=Refine])").filter({ visible: true })),
       line: await look(main.locator("p").filter({ hasText: /^Showing / })),
       title: await look(card.getByRole("heading")),
       facts: await look(card.locator("h3 + p")),
     };
+    // Full-time jobs have a line to press where every other kind of Find has the search box.
+    await page.goto("/app/m/teaching");
+    const box = await look(main.locator("input[enterkeyhint=search]"));
 
     await page.goto("/app/skill-up");
     const taking = page.getByRole("region", { name: "Courses I'm taking" });
@@ -67,7 +69,7 @@ for (const [ui, width] of [[1, 390], [3, 390], [3, 1280]] as const)
       title: await look(taking.getByText("Cloud Security Foundations")),
       facts: await look(taking.getByText(/^Lesson 1\.2/)),
     };
-    expect(skillUp).toEqual(find);
+    expect(skillUp).toEqual({ box, ...find });
     // Every heading and course title down the page is set as a listing's title, and every card's words as a listing's.
     for (const h of await main.locator("h2").filter({ visible: true }).all()) expect(await look(h), (await h.textContent()) ?? "").toEqual(find.title);
     const rail = page.getByRole("region", { name: "Identity" }).getByRole("listitem").first();
