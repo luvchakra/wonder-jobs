@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { WonderLogo } from "@/components/brand/WonderLogo";
-import { Button } from "@/components/common/Button";
+import { VisitorBar } from "@/components/brand/VisitorBar";
 import { Toaster } from "@/components/feedback/Toast";
 import { findOpenToVisitors, visitorFindHref } from "@/domain/growth/visitorFind";
 import { readUserCookie } from "@/lib/auth/browser";
@@ -36,25 +35,10 @@ export function VisitorShell({ module, children }: { module: ModuleId; children:
     const on = row.current?.querySelector<HTMLElement>("[aria-current]");
     if (on && row.current) row.current.scrollLeft = on.offsetLeft - 16;
   }, [find]);
-  // Leaving is always a full page load, so nothing kept for this visit follows into an account.
-  const leave = (href: string) => () => window.location.assign(href);
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
-      <header className="flex items-center justify-between gap-3 px-4 pt-3 md:px-6 lg:justify-start lg:gap-8 lg:px-8">
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose (above) */}
-        <a href="/" aria-label="WonderWorks home" className="min-w-0">
-          <WonderLogo href={null} size={24} />
-        </a>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button variant="ghost" size="sm" onClick={leave(`/sign-in?next=${encodeURIComponent(find)}`)}>
-            Sign in
-          </Button>
-          <Button variant="outline" size="sm" className="max-[360px]:hidden" onClick={leave(`/sign-up?next=${encodeURIComponent(`/onboarding?next=${encodeURIComponent(find)}`)}`)}>
-            Create account
-          </Button>
-        </div>
-      </header>
-      <nav ref={row} aria-label="What to find" className="relative mt-2 overflow-x-auto px-4 [scrollbar-width:none] md:px-6 lg:px-8">
+      <VisitorBar className="pt-2 lg:justify-start lg:gap-x-8 lg:px-8" signIn={`/sign-in?next=${encodeURIComponent(find)}`} signUp={`/sign-up?next=${encodeURIComponent(`/onboarding?next=${encodeURIComponent(find)}`)}`} />
+      <nav ref={row} aria-label="What to find" className="relative mt-1 overflow-x-auto px-4 [scrollbar-width:none] md:px-6 lg:px-8">
         <ul className="flex w-max gap-1.5 py-1">
           {PLACES.map((m) => (
             <li key={m.id}>

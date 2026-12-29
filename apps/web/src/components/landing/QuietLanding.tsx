@@ -26,9 +26,9 @@ const WAYS = [
 export function QuietLanding({ gift = null, freeUntil = null }: { gift?: string | null; /** The last free day, while everything is free for everyone. */ freeUntil?: string | null }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white text-ink">
-      <header className="mx-auto flex w-full max-w-[640px] items-center justify-between px-6 pt-6">
-        <WonderLogo size={26} />
-        <Link href="/sign-in" className="text-[14px] text-ink-3 transition-colors hover:text-ink">
+      <header className="mx-auto flex w-full max-w-[640px] items-center justify-between gap-3 px-6 pt-6">
+        <WonderLogo size={26} className="min-w-0 shrink" />
+        <Link href="/sign-in" className="shrink-0 whitespace-nowrap text-[14px] text-ink-3 transition-colors hover:text-ink">
           Sign in
         </Link>
       </header>

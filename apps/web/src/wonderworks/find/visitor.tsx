@@ -79,7 +79,7 @@ export function VisitorFind({ find, children }: { /** This module's Find in the 
             <Button full onClick={go(`/sign-up?next=${encodeURIComponent(`/onboarding?next=${encodeURIComponent(next)}`)}`)}>
               Create account
             </Button>
-            <Button full variant="outline" onClick={go(`/sign-in?next=${encodeURIComponent(next)}`)}>
+            <Button full variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={go(`/sign-in?next=${encodeURIComponent(next)}`)}>
               I already have an account — sign in
             </Button>
           </div>
