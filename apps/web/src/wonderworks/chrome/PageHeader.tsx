@@ -25,7 +25,7 @@ function useSaidByHeader(title: string) {
  * aside (lg:contents) and everything flows from the left, the description on its own line below. Phones and tablets keep
  * the actions at the end of the row, where the thumb is.
  */
-export function PageHeader({ title, description, actions, back, eyebrow, className }: { title: string; description?: string; actions?: React.ReactNode; back?: { href: string; label?: string }; eyebrow?: string; className?: string }) {
+export function PageHeader({ title, description, actions, back, eyebrow, className, descriptionClassName }: { title: string; description?: string; /** The description's own text, for a page that reads like Find. */ descriptionClassName?: string; actions?: React.ReactNode; back?: { href: string; label?: string }; eyebrow?: string; className?: string }) {
   const said = useSaidByHeader(title);
   // Only the title, and the header says it: nothing to show below 1024px, so the block takes no room there.
   const bare = said && !description && !actions && !back && !eyebrow;
@@ -34,7 +34,7 @@ export function PageHeader({ title, description, actions, back, eyebrow, classNa
       {eyebrow && <p className="wj-eyebrow mb-1 lg:w-full">{eyebrow}</p>}
       <h1 className={cn("text-[22px] font-semibold leading-tight tracking-tight text-ink md:text-[30px]", said && "max-lg:sr-only")}>{title}</h1>
       {description && (
-        <p className="mt-1 text-[13px] text-ink-3 md:text-[15px] lg:order-2 lg:w-full">
+        <p className={cn("mt-1 text-[13px] text-ink-3 md:text-[15px] lg:order-2 lg:w-full", descriptionClassName)}>
           <span className="block max-w-2xl">{description}</span>
         </p>
       )}
