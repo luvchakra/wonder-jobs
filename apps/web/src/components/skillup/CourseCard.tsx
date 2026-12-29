@@ -120,7 +120,7 @@ export function CourseCard({ course, why, lessons, compact }: { course: Course; 
 }
 
 /** A heading over a row of cards that scrolls sideways: by touch on a phone (the next card peeks in), with arrows from 768px. */
-export function CourseRail({ title, hint, action, compact, children }: { title: string; /** For Skill Up's own page: Find's text, and closer together on a phone. */ compact?: boolean; hint?: string; action?: { label: string; onClick: () => void }; children: React.ReactNode[] }) {
+export function CourseRail({ title, href, hint, action, compact, children }: { title: string; /** Where all of them are listed: the heading opens it. */ href?: string; /** For Skill Up's own page: Find's text, and closer together on a phone. */ compact?: boolean; hint?: string; action?: { label: string; onClick: () => void }; children: React.ReactNode[] }) {
   const id = useId();
   const text = useFindText();
   const row = useRef<HTMLUListElement>(null);
@@ -129,9 +129,17 @@ export function CourseRail({ title, hint, action, compact, children }: { title: 
   return (
     <section aria-labelledby={id}>
       <div className={cn("mb-3 flex items-end justify-between gap-3 lg:justify-start lg:gap-5", compact && "max-md:mb-2 max-md:items-center")}>
-        <div className="min-w-0">
+        <div className={cn("min-w-0", href && "max-lg:flex-1")}>
           <h2 id={id} className={cn("text-[18px] font-semibold leading-tight tracking-tight text-ink", compact && text.title)}>
-            {title}
+            {href ? (
+              // The whole line is the target on a phone, a thumb high, without pushing the cards down.
+              <Link href={href} className="-my-3 flex min-h-11 items-center gap-1 rounded-[8px] hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500">
+                {title}
+                <ChevronRight className="size-4 shrink-0 text-brand-600" aria-hidden />
+              </Link>
+            ) : (
+              title
+            )}
           </h2>
           {hint && <p className={cn("mt-0.5 text-[13px] text-ink-3", compact && text.line)}>{hint}</p>}
         </div>
