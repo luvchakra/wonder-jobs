@@ -17,7 +17,7 @@ async function accountEmail(tenantId: string): Promise<string | undefined> {
 /**
  * POST /api/extension/quick-plan — bearer token from `/api/extension/token`.
  *
- * The helper's Fill on a page with no WonderJobs application: it sends the form's *structure* (the same
+ * The helper's Fill on a page with no WonderWorks application: it sends the form's *structure* (the same
  * strict schema as a JobsApply session — no values, cookies or tokens) and gets back what the
  * candidate's own data fills, and what's left for them. `?auto=1` marks a fill the helper started itself on finding
  * a form: it is answered only when the candidate's "Fill forms" setting resolves to run (quickFill.ts).

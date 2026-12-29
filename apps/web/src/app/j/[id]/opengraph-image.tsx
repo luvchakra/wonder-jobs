@@ -14,7 +14,7 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trim
 
 /**
  * The big card WhatsApp (and Slack, iMessage, X) shows for a shared job: the role, the company, the facts
- * the posting gives, and the WonderJobs mark. Flat colours keep it far under WhatsApp's image-size limit.
+ * the posting gives, and the WonderWorks mark. Flat colours keep it far under WhatsApp's image-size limit.
  */
 export default async function SharedJobImage({ params }: { params: Promise<{ id: string }> }) {
   const job = await sharedJob((await params).id);

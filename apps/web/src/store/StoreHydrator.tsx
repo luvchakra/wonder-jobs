@@ -16,7 +16,7 @@ import { getWorkflowService } from "@/services/workflow/service";
 import { getClientMode } from "@/lib/mode";
 import { getSupabaseBrowser } from "@/lib/auth/browser";
 import { leaveIfSignedOut } from "@/lib/auth/signedOut";
-import { WonderJobsAIProvider } from "@/services/ai/service";
+import { WonderWorksAIProvider } from "@/services/ai/service";
 import { PrivacyNoticeGate } from "@/components/privacy/PrivacyNoticeGate";
 import { SchedulerRunner } from "@/components/automation/SchedulerRunner";
 import { setJobsLakeCapability } from "@/services/jobs/jobsLakeMode";
@@ -66,7 +66,7 @@ function finishBoot() {
   afterPaint(() => {
     getWorkflowService().hydrate();
     void useAIStore.getState().refreshKeys();
-    WonderJobsAIProvider.setRemote(mode.mode === "user" ? null : false);
+    WonderWorksAIProvider.setRemote(mode.mode === "user" ? null : false);
     if (mode.mode === "user") {
       void bootstrapIdentity();
       void fetch("/api/jobs/sources", { cache: "no-store" })

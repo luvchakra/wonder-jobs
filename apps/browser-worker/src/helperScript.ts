@@ -1,8 +1,8 @@
 /**
- * The script run in every page of a cloud session: the WonderJobs helper — the very same
+ * The script run in every page of a cloud session: the WonderWorks helper — the very same
  * `extension/content/autofill.js` the Chrome extension ships — behind a small `chrome.runtime` shim.
  *
- * The helper reads the form's structure, asks WonderJobs what may be filled, fills exactly that, and
+ * The helper reads the form's structure, asks WonderWorks what may be filled, fills exactly that, and
  * never submits (the app's own unit test scans it for anything that clicks or submits). The shim only
  * routes its messages: `chrome.runtime.sendMessage` → the worker (`__wonderAsk`, exposed by Playwright),
  * and messages to the page (`fillNow`, `jobsApplyPaired`) → the helper's listeners (`__wonderDeliver`).
@@ -17,7 +17,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export function helperSourcePath(): string {
   const candidates = [process.env.WONDER_HELPER_SCRIPT, path.resolve(here, "../helper/autofill.js"), path.resolve(here, "../../../extension/content/autofill.js")].filter((p): p is string => !!p);
   const found = candidates.find((p) => existsSync(p));
-  if (!found) throw new Error(`WonderJobs helper script not found (looked in ${candidates.join(", ")})`);
+  if (!found) throw new Error(`WonderWorks helper script not found (looked in ${candidates.join(", ")})`);
   return found;
 }
 

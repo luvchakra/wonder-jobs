@@ -12,7 +12,7 @@ type Options = Awaited<ReturnType<typeof hiringApi.verification>>;
 
 /**
  * How an Owner verifies the company. Instantly, when their sign-in email is on the company website's domain;
- * otherwise by asking the WonderJobs team to review it. What each path needs is said up front, and the result
+ * otherwise by asking the WonderWorks team to review it. What each path needs is said up front, and the result
  * shown is what actually happened (verified, request sent, or not sent).
  */
 export function VerifyCompany({ org, onClose, onVerified, onEditWorkspace }: { org: Organization; onClose: () => void; onVerified: () => void; onEditWorkspace: () => void }) {

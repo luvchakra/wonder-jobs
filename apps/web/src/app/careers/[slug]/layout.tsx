@@ -8,12 +8,12 @@ import { SLUG_PATTERN } from "@/domain/org/careers";
 export const runtime = "nodejs";
 
 /**
- * A company's careers page hosted by WonderJobs (owner, 2026-10-21): for companies that can't add an
- * integration to their own website. The company's name heads it; WonderJobs runs the applications behind it.
+ * A company's careers page hosted by WonderWorks (owner, 2026-10-21): for companies that can't add an
+ * integration to their own website. The company's name heads it; WonderWorks runs the applications behind it.
  */
 export default async function HostedCareersLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  // Not a short name (job ids carry an underscore): one of WonderJobs' own jobs, which frames itself.
+  // Not a short name (job ids carry an underscore): one of WonderWorks' own jobs, which frames itself.
   if (!SLUG_PATTERN.test(slug)) return children;
   const site = await hostedSite(slug);
   if (!site) notFound();

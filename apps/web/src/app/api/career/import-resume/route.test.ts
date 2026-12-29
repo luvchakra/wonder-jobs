@@ -27,12 +27,12 @@ const RESUME = [
   "Wrote PRDs, ran prioritization, and drove go-to-market with marketing and stakeholder management.",
 ];
 
-const json = (body: unknown) => new Request("https://wonderjobs.test/api/career/import-resume", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const json = (body: unknown) => new Request("https://wonderworks.test/api/career/import-resume", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 function multipart(bytes: Buffer, filename: string, type: string) {
   const form = new FormData();
   form.append("file", new File([new Uint8Array(bytes)], filename, { type }));
-  return new Request("https://wonderjobs.test/api/career/import-resume", { method: "POST", body: form });
+  return new Request("https://wonderworks.test/api/career/import-resume", { method: "POST", body: form });
 }
 
 describe("POST /api/career/import-resume", () => {

@@ -1,4 +1,4 @@
-# WonderJobs — Intelligence & Usability Requirements: Status
+# WonderWorks — Intelligence & Usability Requirements: Status
 
 **Source documents:**
 `WONDERJOBS_UPDATED_REQUIREMENTS_V3_RESUME_LINKEDIN.md` (43 sections + a Resume Import deep-dive + a
@@ -119,7 +119,7 @@ default, not an oversight.
 
 ## Required deliverables (§42) — this file's own checklist
 
-- [x] `docs/WONDERJOBS_INTELLIGENCE_REQUIREMENTS.md` — this file
+- [x] `docs/WONDERWORKS_INTELLIGENCE_REQUIREMENTS.md` — this file
 - [x] `docs/IMPLEMENTATION_TRACKER.md` — updated (WJ-098, WJ-099)
 - [x] `docs/TEST_EXECUTION_REPORT.md` — produced, covering the real `auth.spec.ts` and `golden-journeys.spec.ts` executions
 - [x] `docs/AI_GROUNDING_REPORT.md` — produced

@@ -1,4 +1,4 @@
-# WonderJobs — Learning Evaluation Report
+# WonderWorks — Learning Evaluation Report
 
 **Date:** 2026-09-19
 **Scope:** Critical Gap #4 ("Make 'Not for me' actually influence future ranking/search, or remove any

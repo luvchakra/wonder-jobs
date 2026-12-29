@@ -31,7 +31,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 }
 
 /**
- * Easy Apply on a job a company posted on WonderJobs (owner, 2026-10-28): one press sends the application — the name,
+ * Easy Apply on a job a company posted on WonderWorks (owner, 2026-10-28): one press sends the application — the name,
  * contact details, skills and headline from the candidate's Career Profile, their résumé (one made for this job, else
  * their uploaded file, else one made from the Career Profile) and their saved answers to the job's screening
  * questions. When something the company needs is missing, only that is asked. Automation → "Send Easy Apply in one

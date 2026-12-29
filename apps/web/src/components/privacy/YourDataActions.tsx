@@ -42,7 +42,7 @@ export function YourDataActions() {
     try {
       const res = await fetch("/api/privacy/export", { cache: "no-store" });
       if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error);
-      const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "wonderjobs-data.json";
+      const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "wonderworks-data.json";
       downloadBlob(await res.blob(), name);
       toast.success("Your data is downloading", "One JSON file with everything stored for this account.");
     } catch (e) {

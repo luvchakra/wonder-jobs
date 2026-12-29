@@ -8,7 +8,7 @@ import { Field, Input, Textarea } from "@/components/common/Input";
 
 /**
  * The standard application form on a hosted careers page. It is checked here for quick feedback and again on
- * the server; "submitted" shows only once WonderJobs has stored the application.
+ * the server; "submitted" shows only once WonderWorks has stored the application.
  */
 export function HostedApplyForm({ slug, jobId, company, retentionMonths }: { slug: string; jobId: string; company: string; retentionMonths?: number }) {
   const [v, setV] = useState({ name: "", email: "", phone: "", location: "", resumeUrl: "", linkedinUrl: "", coverNote: "", consent: false, website: "" });

@@ -35,7 +35,7 @@ export interface SourceFetcher {
   delta?: boolean;
 }
 
-const UA = "WonderWorks/1.0 (+https://wonderjobs-wonder-team4.vercel.app; job search agent)";
+const UA = "WonderWorks/1.0 (+https://works.wonderapps.biz; job search agent)";
 const MAX_PER_SOURCE = 150;
 
 /** Identical GETs started within a few seconds share one request — a smart search asks a feed-style source several phrasings at once. */
@@ -816,10 +816,10 @@ const themuse: SourceFetcher = {
   },
 };
 
-/* ---------- WonderJobs employers ---------- */
+/* ---------- WonderWorks employers ---------- */
 /**
- * Jobs companies post in their WonderJobs hiring workspace (owner, 2026-10-20). Only open listings, each with the
- * company that posted it; a company WonderJobs hasn't checked yet says so in the posting.
+ * Jobs companies post in their WonderWorks hiring workspace (owner, 2026-10-20). Only open listings, each with the
+ * company that posted it; a company WonderWorks hasn't checked yet says so in the posting.
  */
 const employers: SourceFetcher = {
   id: "employers",

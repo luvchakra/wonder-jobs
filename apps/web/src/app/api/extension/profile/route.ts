@@ -19,7 +19,7 @@ interface AutofillProfile {
   phone: string;
   linkedinUrl: string;
   location: string;
-  /** Fields an employer's form commonly asks for that WonderJobs genuinely doesn't hold yet — the extension tells the candidate to fill these by hand rather than guessing. */
+  /** Fields an employer's form commonly asks for that WonderWorks genuinely doesn't hold yet — the extension tells the candidate to fill these by hand rather than guessing. */
   missing: string[];
   /** The candidate's "Fill forms" setting as the gate resolves it: "run" fills a form the helper finds, "ask" waits for their press, "skip" is off. */
   fill: "run" | "ask" | "skip";

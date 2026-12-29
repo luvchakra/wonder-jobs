@@ -50,7 +50,7 @@ function job(sourceId: string, over: Partial<Job> = {}): Job {
 }
 
 const TOKEN = "t".repeat(32);
-const url = (p: string) => `https://wonderjobs.test/api/jobs-lake${p}`;
+const url = (p: string) => `https://wonderworks.test/api/jobs-lake${p}`;
 const post = (p: string, body?: unknown, headers: Record<string, string> = {}) => new Request(url(p), { method: "POST", headers: { "content-type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
 const get = (p: string, headers: Record<string, string> = {}) => new Request(url(p), { headers });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });

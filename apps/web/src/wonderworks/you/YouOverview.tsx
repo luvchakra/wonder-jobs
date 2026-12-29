@@ -34,7 +34,7 @@ export function YouRows({ rows }: { rows: YouRow[] }) {
 }
 
 /** You, the same in every module: who Wonder works for (the Career Profile, at the top), then the module's own rows. Account, plan, data and Automation are in the avatar menu. */
-export function YouOverview({ rows = [], module }: { /** The module's rows, under the Career Profile (WonderJobs: Ask Wonder, Skill Up, My Resume…). */ rows?: YouRow[]; /** A module's own section (its persona), shown under the Career Profile, in the same style. */ module?: { label: string; rows: YouRow[] } } = {}) {
+export function YouOverview({ rows = [], module }: { /** The module's rows, under the Career Profile (Jobs: Ask Wonder, Skill Up, My Resume…). */ rows?: YouRow[]; /** A module's own section (its persona), shown under the Career Profile, in the same style. */ module?: { label: string; rows: YouRow[] } } = {}) {
   const dna = useCareerStore((s) => s.dna);
   const email = useAuthStore((s) => s.email);
   const name = dna.name || email?.split("@")[0] || "You";

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const META: Metadata = { title: "Careers at WonderWorks", description: "Open positions at WonderWorks. Apply online." };
 export const generateMetadata = () => brandMetadata(META);
 
-/** WonderJobs' own open positions, read from the careers API (never sample or stored jobs). */
+/** WonderWorks' own open positions, read from the careers API (never sample or stored jobs). */
 export default async function CareersPage() {
   const r = await listCareerJobs();
   if (r.state !== "ok") {

@@ -21,7 +21,7 @@ const LOOK = Object.fromEntries(MODULES.flatMap((m) => (m.menuId ? [[m.menuId, {
 const LIVE = Object.fromEntries(MODULES.flatMap((m) => (m.menuId && m.status === "live" ? [[m.menuId, { id: m.id, href: m.routes.find }]] : []))) as Partial<Record<UpcomingKindId, { id: ModuleId; href: string }>>;
 
 /**
- * The menu in the middle of the top bar: WonderJobs' Full Time Jobs and Part Time Jobs, then the other modules in the
+ * The menu in the middle of the top bar: Jobs' Full Time Jobs and Part Time Jobs, then the other modules in the
  * order a platform admin set (Admin → Settings → App menus → Modules). Its value is the module whose pages are open, else
  * Jobs' current kind. A kind of jobs switches Find — in place on Find, or opening Find from anywhere else.
  */

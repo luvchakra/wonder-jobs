@@ -3,7 +3,7 @@
 The existing MV3 extension (`extension/`) was extended, not duplicated (§155).
 
 ```
-WonderJobs page ──(session id only)──▶ bridge content script ──cookie──▶ POST /api/jobs-apply/sessions/:id/token
+WonderWorks page ──(session id only)──▶ bridge content script ──cookie──▶ POST /api/jobs-apply/sessions/:id/token
                                                │ token (tenant+session+nonce, 30 min)
                                                ▼
                                      service worker (only holder of tokens)
@@ -74,4 +74,4 @@ The Chrome Side Panel is the helper's home since 0.3.0 (WJ-304): it reads the jo
 
 ## Legacy mode
 
-Without a session, the original "Fill with WonderJobs" button remains. It fills name, email, phone, LinkedIn, résumé and cover letter, and never overwrites anything the candidate typed.
+Without a session, the original "Fill with WonderWorks" button remains. It fills name, email, phone, LinkedIn, résumé and cover letter, and never overwrites anything the candidate typed.

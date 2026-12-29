@@ -8,7 +8,7 @@ import { useAutomationStore } from "@/store/automation";
 import { useApplicationsStore } from "@/store/applications";
 import { useCareerStore } from "@/store/career";
 import { useAIStore } from "@/store/ai";
-import { TemplateAIService, WonderJobsAIProvider, FallbackProvider } from "@/services/ai/service";
+import { TemplateAIService, WonderWorksAIProvider, FallbackProvider } from "@/services/ai/service";
 import { RemoteBYOKProvider } from "@/services/ai/client";
 import { hashKey } from "@/lib/ids";
 import { auditAction } from "@/lib/audit";
@@ -48,9 +48,9 @@ export function FollowUpAction({ application, job }: { application: Application;
 
   const ai = () => {
     const p = aiConfig.activeProvider;
-    if (p === "wonderjobs") return new TemplateAIService(new WonderJobsAIProvider(), recordUsage, null);
+    if (p === "wonderjobs") return new TemplateAIService(new WonderWorksAIProvider(), recordUsage, null);
     const cost = { anthropic: { input: 5, output: 25 }, openai: { input: 2.5, output: 10 }, gemini: { input: 1.25, output: 10 } } as const;
-    return new TemplateAIService(new FallbackProvider(new RemoteBYOKProvider(p, aiConfig.activeModel), new WonderJobsAIProvider(), () => aiConfig.allowPlatformFallback), recordUsage, cost[p]);
+    return new TemplateAIService(new FallbackProvider(new RemoteBYOKProvider(p, aiConfig.activeModel), new WonderWorksAIProvider(), () => aiConfig.allowPlatformFallback), recordUsage, cost[p]);
   };
 
   const generate = async () => {

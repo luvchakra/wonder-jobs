@@ -43,10 +43,10 @@ function signals(a: ApplicationView) {
 }
 
 /**
- * Applications to the workspace's jobs — from career sites and WonderJobs Easy Apply — as a pipeline (owner,
+ * Applications to the workspace's jobs — from career sites and WonderWorks Easy Apply — as a pipeline (owner,
  * 2026-10-28): stages as tabs with counts, one job or all, the most promising first in each stage (must-haves met,
  * then skills fit). Each one opens its details, answers and the team's scorecards; a hiring manager or owner moves it
- * on, and WonderJobs emails the applicant a message written for that step. The server checks the role again.
+ * on, and WonderWorks emails the applicant a message written for that step. The server checks the role again.
  */
 export function ApplicationsTab({ orgId, canDecide, openId, jobId, onJob }: { orgId: string; canDecide: boolean; openId: string | null; jobId?: string | null; onJob?: (jobId: string | null) => void }) {
   const [list, setList] = useState<ApplicationView[] | null>(null);

@@ -339,7 +339,7 @@ describe("careers pages hosted by WonderWorks", () => {
     expect(site).toMatchObject({ slug: "acme", publicUrl: "http://localhost:3000/careers/acme" });
     await expect(C.createSite(owner, orgId, { ...SITE, slug: "acme", publicUrl: "" })).rejects.toMatchObject({ status: 409 });
     await expect(C.createSite(owner, orgId, { ...SITE, slug: "Not OK!", publicUrl: "" })).rejects.toThrow(/lower-case letters/);
-    // WonderJobs' own careers page uses /careers/status, so no hosted page may take it.
+    // WonderWorks' own careers page uses /careers/status, so no hosted page may take it.
     await expect(C.createSite(owner, orgId, { ...SITE, slug: "status", publicUrl: "" })).rejects.toMatchObject({ status: 409 });
     await C.revokeSite(owner, orgId, site.id);
     expect(await C.hostedSite("acme")).toBeNull();
