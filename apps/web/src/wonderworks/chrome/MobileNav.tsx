@@ -3,10 +3,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { ArrowUp, ChevronUp, MessageSquarePlus, MoreHorizontal, Plus, Undo2, Users } from "lucide-react";
+import { ArrowUp, ChevronUp, MessageSquarePlus, MoreHorizontal, Plus, Users } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { cn } from "@/lib/cn";
-import { ASK_TAB, NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, rememberAppPath, type NavItem } from "./nav";
+import { ASK_TAB, NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
 import { Modal } from "@/components/common/Modal";
 import { getClientMode } from "@/lib/mode";
 import { useHydration } from "@/store/hydration";
@@ -17,7 +17,8 @@ const NewMessageSheet = dynamic(() => import("@/components/network/NewMessageShe
 import { useModuleNav, useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
-import { useLeaveNetwork } from "./LeaveNetwork";
+import { LEAVE_NETWORK_LABEL, useFindHref } from "./LeaveNetwork";
+import { FindJobsIcon } from "@/wonderworks/brand/FindJobsIcon";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { FEATURE_TINTS } from "@/wonderworks/brand/tiles";
 import { useSecondLayout, useUi } from "@/lib/ui";
@@ -60,17 +61,15 @@ export function MobileNav() {
   const [create, setCreate] = useState<"choose" | "post" | "message" | null>(null);
   const signedIn = useHydration((h) => h.hydrated) && getClientMode().mode === "user";
   // Network mode (owner, 2026-11-22: "once the network icon is clicked, hide the bottom bar completely"): on Network's
-  // pages the bar goes, and what sits above it (toasts, action bars) drops to the screen's foot. Elsewhere the page is
-  // remembered, so the top bar's way back returns to it.
+  // pages the bar goes, and what sits above it (toasts, action bars) drops to the screen's foot.
   useEffect(() => {
     const root = document.documentElement;
     if (onNetwork) root.dataset.networkMode = "";
-    else rememberAppPath(`${pathname}${window.location.search}`);
     return () => {
       delete root.dataset.networkMode;
     };
-  }, [onNetwork, pathname]);
-  const away = useLeaveNetwork();
+  }, [onNetwork]);
+  const findHref = useFindHref();
   // The second UI's bar floats: a pill off the screen's edge (domain/platform/ui.ts). Same places, same links.
   const floating = useSecondLayout();
   // The third UI has its own bar (NotchBar).
@@ -133,11 +132,11 @@ export function MobileNav() {
     onNetwork
       ? {
           key: "back",
-          label: away.label,
+          label: LEAVE_NETWORK_LABEL,
           node: (
-            <button type="button" aria-label={away.label} onClick={away.leave} className={cn("border border-line bg-surface text-ink", round)}>
-              <Undo2 className="size-6" strokeWidth={2.2} aria-hidden />
-            </button>
+            <Link href={findHref} aria-label={LEAVE_NETWORK_LABEL} className={cn("border border-line bg-surface text-ink", round)}>
+              <FindJobsIcon className="size-6" />
+            </Link>
           ),
         }
       : {
