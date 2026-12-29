@@ -118,6 +118,11 @@ describe("network profiles", () => {
     await expect(N.viewMember(asha, mine.publicId)).rejects.toThrow(/isn't on the network/);
     await recordConsent("u-rahul", { purpose: "privacy_notice_seen", noticeVersion: PRIVACY_NOTICE_VERSION, granted: true });
     await N.listMember(me);
+    // The one-line card doesn't mention the Network, so closing it doesn't make them findable.
+    expect((await N.people(asha, "rahul")).people).toEqual([]);
+    // The cards before it did.
+    await recordConsent("u-rahul", { purpose: "privacy_notice_seen", noticeVersion: "2026-12-29", granted: true });
+    await N.listMember(me);
     expect((await N.people(asha, "rahul")).people.map((p) => p.id)).toEqual([mine.publicId]);
     // Someone who left, or set their own choice, isn't touched by being told.
     await join(rahul, "Rahul Sen", { findBy: "link" });

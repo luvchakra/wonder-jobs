@@ -14,7 +14,7 @@ The product is WonderWorks; it was called WonderJobs until 2026-10-29. On 2026-1
 | Calendar ids `…@wonderjobs` | Events people already added to their calendar | No: a new id adds every event twice. |
 | Browser helper: its page messages, marks and `wonderjobs-bridge.js` | Helpers already installed | Only when both names have been understood for a few versions. |
 | Browser storage key `wonderjobs:install-banner` | Who has already closed the install banner | Not worth it: everyone would see it again. |
-| Cloud browser app `wonderjobs-browser-worker` on Fly, `WONDERJOBS_ORIGIN` | The retired cloud browser | Fly can't rename an app. Delete it rather than rename it. |
+| Cloud browser app name `wonderjobs-browser-worker`, `WONDERJOBS_ORIGIN` | The retired cloud browser's code. The app itself is gone from Fly ("app not found", 2026-12-29). | Nothing to do unless the cloud browser comes back; it would then get a new name. |
 | `/wonderjobs-extension.zip` | Old links to the helper's download | Kept as a redirect to `/wonderworks-helper.zip`. |
 | Help's search words, the reserved portfolio address `wonderjobs` | People who still use the old name; nobody else may take it | Kept on purpose. |
 | Old migrations, `docs/changes/`, `docs/IMPLEMENTATION_TRACKER.md`, dated reports' branch names | They record what happened then | Kept as history. |

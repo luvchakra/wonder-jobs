@@ -7,13 +7,11 @@ import { VISITOR_SEARCH_DAYS } from "@/domain/growth/visitorFind";
 
 /**
  * Bump when the privacy notice changes materially. Members agree once, when they first sign in (owner, 2026-12-26:
- * "reduce the number of acceptance prompts"): a new version is told to them in a small card (`PRIVACY_NOTICE_CHANGE`)
- * that doesn't stop them.
+ * "reduce the number of acceptance prompts"): a new version is told to them in a small card that doesn't stop them. The
+ * card is one short line with a link, whatever changed (owner, 2026-12-29: "keep it one liner, very short, no need to
+ * elaborate"); the details are in the notice.
  */
 export const PRIVACY_NOTICE_VERSION = "2026-12-29.2";
-
-/** What the version above changed, in one line, for members who agreed to an earlier one. Rewrite it with every bump. */
-export const PRIVACY_NOTICE_CHANGE = "What you send in Feedback / complaints is now shared, without your name or email, with WonderApps, which runs WonderWorks. Our team can now see a private list of members: name, email, company, account details and counts of what you use, never what you write. When someone creates an account, we now save what kind of place they came from, such as a search engine or one of our links; nothing is saved for accounts that already exist. Also this month: everyone is now on the Network. Unless you've chosen otherwise, other members can find you and see your name, photo, headline, city and skills. You can hide parts or leave under Network, My profile.";
 
 /**
  * The oldest version whose acceptance still counts. Raise it, to the new version, only when a change needs everyone's
@@ -23,6 +21,8 @@ export const PRIVACY_NOTICE_ACCEPTED_FROM = "2026-10-02";
 
 /** The first version saying every member is on the Network: nobody is findable there before they were told. */
 export const NETWORK_NOTICE_VERSION = "2026-12-26";
+/** From this version on the card only says that the notice changed, so closing it tells nobody about the Network. */
+export const SHORT_CARD_FROM = "2026-12-29.2";
 
 /** The candidate types this exact phrase to delete their account; a stray click or a forged request can't. */
 export const ERASE_PHRASE = "DELETE MY ACCOUNT";
