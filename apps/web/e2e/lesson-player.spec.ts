@@ -504,6 +504,141 @@ test.describe("Lesson player", () => {
     await becomes(page, { muted: false, paused: false });
   });
 
+  /** What the account holds of the course's last lesson. */
+  const kept = async (page: Page) => {
+    const { docs } = (await (await page.request.get("/api/state", { maxRetries: 1 })).json()) as { docs: Record<string, { state: { state: { courseLastLessons?: Record<string, { lesson: string; seconds?: number }> } } }> };
+    const last = docs["wj.career"]?.state.state.courseLastLessons?.[SLUG];
+    return last && { lesson: last.lesson, seconds: last.seconds ?? 0 };
+  };
+  /** The video waiting to be played: its lesson, its second, and that nothing moves. */
+  const waits = async (page: Page, name: RegExp, seconds: number) => {
+    await expect.poll(async () => (await state(page)).name, { timeout: 15_000 }).toMatch(name);
+    await expect.poll(async () => Math.abs((await state(page)).time - seconds), { timeout: 15_000 }).toBeLessThan(1);
+    await page.waitForTimeout(500);
+    const at = await state(page);
+    expect(at.paused).toBe(true);
+    expect(Math.abs(at.time - seconds)).toBeLessThan(1);
+  };
+
+  test("PLAYER-008 the video is first on the page, its controls ready, and waits for Play", async ({ page }, info) => {
+    info.skip(LIVE || !["chromium", "Mobile Chrome"].includes(info.project.name), "The sample course, in Chromium");
+    await sampleCourse(page);
+    let sounds = 0;
+    page.on("request", (r) => (sounds += r.url().includes("/courses/audio") ? 1 : 0));
+    await openApp(page, `/app/skill-up/courses/${SLUG}?learn=1`);
+    await waits(page, /^1\.1 /, 0);
+    const main = (await page.locator("#main").boundingBox())!;
+    const box = (await lesson(page).boundingBox())!;
+    // Nothing above it but the page's own margin.
+    expect(box.y - main.y).toBeLessThan(40);
+    for (const name of [/^Test course$/, /^1\.1 One$/]) expect((await page.getByRole("heading", { name }).boundingBox())!.y).toBeGreaterThan(box.y + box.height);
+    for (const name of ["Settings", "Captions", "Audio only", "Full screen", "Mute", "Share this lesson", "Next lesson"]) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("slider", { name: "Seek" })).toBeInViewport();
+    expect(sounds).toBe(0);
+    await info.attach("ready", { body: await page.screenshot(), contentType: "image/png" });
+    // The gear isn't under the big play button.
+    await button(page, "Settings").click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Play lesson 1\.1/ })).toBeHidden();
+    await closeGear(page);
+    // Pressing the picture plays it too.
+    await page.getByTestId("video-surface").click({ position: { x: box.width * 0.3, y: box.height * 0.5 } });
+    await becomes(page, { paused: false });
+    await expect.poll(async () => (await state(page)).time).toBeGreaterThan(0.3);
+  });
+
+  test("PLAYER-009 it carries on from the second it was left at: after a pause, after leaving while it plays, and on another device", async ({ page, browser }, info) => {
+    info.skip(LIVE || !["chromium", "Mobile Chrome"].includes(info.project.name), "The sample course, in Chromium");
+    test.slow();
+    const phone = info.project.name === "Mobile Chrome";
+    await playing(page);
+    if (phone) await becomes(page, { lead: "audio" });
+    await test.step("Paused, then opened again", async () => {
+      await jump(page, 0.5);
+      await press(page, phone, "Pause");
+      await becomes(page, { paused: true });
+      const { time } = await state(page);
+      await expect.poll(() => kept(page), { timeout: 15_000 }).toEqual({ lesson: "1.1", seconds: Math.floor(time) });
+      await page.reload();
+      await waits(page, /^1\.1 /, Math.floor(time));
+      await info.attach("left part-way", { body: await page.screenshot(), contentType: "image/png" });
+      const play = page.getByRole("button", { name: /^Play lesson 1\.1 from 0:\d\d$/ });
+      await play.click();
+      await becomes(page, { paused: false });
+      if (phone) await becomes(page, { lead: "audio" });
+      const on = (await state(page)).time;
+      expect(on).toBeGreaterThanOrEqual(Math.floor(time) - 0.5);
+      expect(on).toBeLessThan(time + 8);
+    });
+    await test.step("Left while it plays, on another page of the app", async () => {
+      await press(page, phone, "Next lesson");
+      await expect.poll(async () => (await state(page)).name).toMatch(/^1\.2 /);
+      await becomes(page, { paused: false });
+      await expect.poll(async () => (await state(page)).time).toBeGreaterThan(0.3);
+      await jump(page, 0.3);
+      await expect.poll(async () => (await state(page)).time).toBeGreaterThan(12);
+      const { time } = await state(page);
+      await page.getByRole("link", { name: "About this course" }).click();
+      await expect(page.getByRole("button", { name: "Continue: lesson 1.2" })).toBeVisible();
+      await expect.poll(async () => (await kept(page))?.seconds ?? 0, { timeout: 15_000 }).toBeGreaterThanOrEqual(Math.floor(time));
+      expect((await kept(page))!.seconds).toBeLessThan(time + 8);
+    });
+    await test.step("On another device", async () => {
+      const at = (await kept(page))!;
+      const context = await browser.newContext();
+      await context.addCookies(await page.context().cookies());
+      const other = await context.newPage();
+      await sampleCourse(other);
+      await other.goto(`/app/skill-up/courses/${SLUG}?learn=1`);
+      await waits(other, /^1\.2 /, at.seconds);
+      // Watched to its end there: the next lesson, from its beginning.
+      await other.getByRole("button", { name: /^Play lesson 1\.2/ }).click();
+      await becomes(other, { paused: false });
+      await nearEnd(other);
+      await expect.poll(async () => (await state(other)).name, { timeout: 15_000 }).toMatch(/^1\.3 /);
+      await expect.poll(() => kept(other).then((k) => k?.lesson), { timeout: 15_000 }).toBe("1.3");
+      await context.close();
+      // What it said on closing has landed.
+      await page.waitForTimeout(1500);
+    });
+    await test.step("A page that only waited says nothing over it", async () => {
+      await page.goto(`/app/skill-up/courses/${SLUG}?learn=1`);
+      await waits(page, /^1\.3 /, (await kept(page))!.seconds);
+      const before = await kept(page);
+      await away(page, true);
+      await away(page, false);
+      await page.waitForTimeout(1500);
+      expect(await kept(page)).toEqual(before);
+    });
+  });
+
+  test("PLAYER-010 it plays on while the page scrolls: in view on an upright phone, out of the way on a computer", async ({ page }, info) => {
+    info.skip(LIVE || !["chromium", "Mobile Chrome"].includes(info.project.name), "The sample course, in Chromium");
+    const phone = info.project.name === "Mobile Chrome";
+    await playing(page);
+    if (phone) await becomes(page, { lead: "audio" });
+    const foot = () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await foot();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+    const { time } = await state(page);
+    await expect.poll(async () => (await state(page)).time, { timeout: 15_000 }).toBeGreaterThan(time + 2);
+    await becomes(page, { paused: false, muted: false });
+    if (phone) {
+      await expect(page.getByTestId("video-surface")).toBeInViewport({ ratio: 0.98 });
+      await expect.poll(async () => (await picture(page)).paused).toBe(false);
+      await info.attach("scrolled", { body: await page.screenshot(), contentType: "image/png" });
+      // Its menu is over the bar at the foot of the screen.
+      await press(page, true, "Settings");
+      await page.getByRole("menuitem", { name: /Playback speed/ }).tap();
+      await closeGear(page);
+      // On its side it would take the whole screen, so it scrolls away, and plays on.
+      await page.setViewportSize({ width: 800, height: 360 });
+      await foot();
+      await expect(page.getByTestId("video-surface")).not.toBeInViewport();
+      await becomes(page, { paused: false });
+    } else await expect(page.getByTestId("video-surface")).not.toBeInViewport();
+  });
+
   test("PLAYER-003 the sleep timer pauses the lesson when its minutes are up", async ({ page }, info) => {
     info.skip(info.project.name === "firefox" || info.project.name === "webkit", "Chromium and Android");
     await playing(page, { clock: true });

@@ -32,7 +32,7 @@ test("a tab opens the series' other course on its own page, by press or by keybo
   await expect(page.getByRole("heading", { level: 1, name: "AI Governance Season 2" })).toBeVisible();
 });
 
-test("beside the lessons the tabs keep to the lessons, without the cover", async ({ page }) => {
+test("beside lessons to read the tabs keep to the lessons, without the cover", async ({ page }) => {
   await openApp(page, `${at("quantum-computing-basics")}?learn=1`);
   const nav = tabs(page, "Quantum Computing");
   await expect(nav.getByRole("link")).toHaveCount(3);
@@ -75,19 +75,32 @@ test("on a phone the cover is a slim band, and Start course is on the first scre
 for (const [width, height] of [[1280, 800], [390, 844]] as const)
   test(`the tabs stay in view while scrolling, and a tab pressed from there opens the next course at its top (${width} wide)`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const lessons of ["", "?learn=1"]) {
-      await openApp(page, `${at("ai-governance-foundations")}${lessons}`);
-      const nav = tabs(page, "AI Governance");
-      await expect(nav).toBeVisible();
-      if (!lessons) await page.getByRole("heading", { name: "Requirements" }).waitFor();
-      await page.evaluate(() => window.scrollTo(0, 1500));
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
-      const advanced = nav.getByRole("link", { name: /^Advanced/ });
-      await expect(advanced).toBeInViewport({ ratio: WHOLE });
-      // Nothing lies over it: a plain press reaches it.
-      await advanced.click();
-      const title = page.getByRole("heading", { level: 1, name: "AI Governance Season 3" });
-      await expect(title).toBeInViewport({ ratio: WHOLE });
-      await expect(nav).toBeInViewport({ ratio: WHOLE });
-    }
+    await openApp(page, at("ai-governance-foundations"));
+    const nav = tabs(page, "AI Governance");
+    await expect(nav).toBeVisible();
+    await page.getByRole("heading", { name: "Requirements" }).waitFor();
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+    const advanced = nav.getByRole("link", { name: /^Advanced/ });
+    await expect(advanced).toBeInViewport({ ratio: WHOLE });
+    // Nothing lies over it: a plain press reaches it.
+    await advanced.click();
+    const title = page.getByRole("heading", { level: 1, name: "AI Governance Season 3" });
+    await expect(title).toBeInViewport({ ratio: WHOLE });
+    await expect(nav).toBeInViewport({ ratio: WHOLE });
+  });
+
+for (const [width, height] of [[1280, 800], [390, 844]] as const)
+  test(`beside a video the tabs are under it, and one opens the next course on its own video (${width} wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openApp(page, `${at("ai-governance-foundations")}?learn=1`);
+    const nav = tabs(page, "AI Governance");
+    const video = page.locator("#lesson");
+    await expect(nav).toBeVisible();
+    expect((await nav.boundingBox())!.y).toBeGreaterThan((await video.boundingBox())!.y + (await video.boundingBox())!.height);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await nav.getByRole("link", { name: /^Advanced/ }).click();
+    await expect(page).toHaveURL(new RegExp(`${at("ai-governance-season-3")}\\?learn=1$`));
+    await expect(video).toBeInViewport({ ratio: WHOLE });
+    await expect(nav.locator("[aria-current=page]")).toBeFocused();
   });
