@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_MIN, feedbackPage, kindLabel, type FeedbackKind, type MyFeedback } from "@/domain/feedback/feedback";
+import { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_MIN, FEEDBACK_NAME, feedbackPage, kindLabel, type FeedbackKind, type MyFeedback } from "@/domain/feedback/feedback";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
 import { Button } from "@/components/common/Button";
 import { Chip, Textarea } from "@/components/common/Input";
@@ -10,7 +10,7 @@ import { toast } from "@/components/feedback/Toast";
 import { relativeTime } from "@/lib/format";
 
 /**
- * Send feedback (owner, 2026-12-23): what it's about, the words, Send; then what the member sent before. The same page
+ * Feedback / complaints (owner, 2026-12-23 and 2026-12-29): what it's about, the words, Send; then what the member sent before. The same page
  * in every module, opened from the account menu, which says which page they were on.
  */
 export default function FeedbackPage() {
@@ -59,7 +59,7 @@ function Feedback() {
       setSent(d.items);
       setMessage("");
       setKind(null);
-      toast.success("Feedback sent", "Thank you. It's with the WonderWorks team.");
+      toast.success(`${kindLabel(kind)} sent`, "Thank you. It's with the WonderWorks team.");
     } catch {
       setError("Couldn't send it. Check your connection and try again.");
     } finally {
@@ -69,7 +69,7 @@ function Feedback() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Send feedback" back={from ? { href: from } : undefined} />
+      <PageHeader title={FEEDBACK_NAME} back={from ? { href: from } : undefined} />
       <form onSubmit={send} noValidate className="flex flex-col gap-4">
         <div role="group" aria-label="What it's about" className="flex flex-wrap gap-2">
           {FEEDBACK_KINDS.map((k) => (
@@ -78,7 +78,7 @@ function Feedback() {
             </Chip>
           ))}
         </div>
-        <Textarea aria-label="Your feedback" rows={6} maxLength={FEEDBACK_MAX} value={message} onChange={(e) => ((id.current = null), setMessage(e.target.value))} placeholder={FEEDBACK_KINDS.find((k) => k.id === kind)?.ask ?? "What would you like to tell us?"} />
+        <Textarea aria-label="Your message" rows={6} maxLength={FEEDBACK_MAX} value={message} onChange={(e) => ((id.current = null), setMessage(e.target.value))} placeholder={FEEDBACK_KINDS.find((k) => k.id === kind)?.ask ?? "What would you like to tell us?"} />
         {error && (
           <p role="alert" className="text-[13px] text-danger-600">
             {error}
@@ -86,7 +86,7 @@ function Feedback() {
         )}
         <p className="text-[12px] text-ink-3">Sent to the WonderWorks team with your name, email and browser version{from ? `, and the page you came from (${from})` : ""}.</p>
         <Button type="submit" loading={busy} className="w-full sm:w-auto sm:self-start">
-          Send feedback
+          Send
         </Button>
       </form>
 

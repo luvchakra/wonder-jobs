@@ -153,7 +153,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
               { id: "helper", href: "/extension", label: "Install browser helper", icon: Puzzle },
               { id: "help", href: "/help", label: "Get Help", icon: LifeBuoy },
               // About WonderWorks itself (owner, 2026-12-23); it carries the page they were on.
-              { id: "feedback", href: feedbackHref(pathname), label: "Send feedback", icon: MessageSquarePlus },
+              { id: "feedback", href: feedbackHref(pathname), label: "Feedback / complaints", icon: MessageSquarePlus },
             ],
             // The order and hidden items a platform admin set for everyone (Admin → Settings → App menus).
             menuConfig,

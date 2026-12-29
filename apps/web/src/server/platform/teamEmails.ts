@@ -50,7 +50,7 @@ export const TEAM_EMAILS = {
   "member-report": { category: "alerts", name: "Report to review", subject: "[WonderWorks] Something was reported", about: "A member reported a person, post, message or listing.", often: "The first report of each, at most 20 a day", own: "team" },
   "import-finished": { category: "reports", name: "Data collection finished", subject: "WonderWorks: The scheduled collection finished, with the new entries in Find", about: "How many new entries a collection or import brought to each part of Find.", often: "Up to every 3 hours, only when something is new", own: "import" },
   "contact-message": { category: "messages", name: "Contact form", subject: "[WonderWorks contact] The topic and the sender", about: "Someone wrote through the contact form.", often: "Each message", own: "team" },
-  feedback: { category: "messages", name: "Feedback", subject: "[WonderWorks contact] Feedback", about: "A member used Send feedback.", often: "Each message", own: "team" },
+  feedback: { category: "messages", name: "Feedback / complaints", subject: "[WonderWorks contact] The kind and the sender", about: "A member sent feedback or a complaint.", often: "Each message", own: "team" },
   "course-request": { category: "messages", name: "Course request", subject: "[WonderWorks contact] Course request", about: "A member asked for a course in Skill Up.", often: "Each new request", own: "team" },
   "verify-company": { category: "messages", name: "Company to verify", subject: "[WonderWorks] Verify a company", about: "A company asked to be verified.", often: "Each request", own: "team" },
 } as const satisfies Record<string, TeamEmail>;
