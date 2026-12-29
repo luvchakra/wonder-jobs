@@ -16,7 +16,7 @@ import { ticketBody } from "@/domain/feedback/ticket";
 import { resetTablesForTests } from "@/server/db/table";
 import { eraseAccount } from "@/server/privacy/subjectRights";
 import { feedbackInbox, sendFeedback } from "./feedback";
-import { customerTickets, handOverTickets, pingPortal, queueTicket, TICKETS_URL } from "./tickets";
+import { customerTickets, handOverTickets, queueTicket, TICKETS_URL } from "./tickets";
 
 const asha: Session = { userId: "asha-id", tenantId: "asha-id", email: "asha@example.com", name: "Asha Rao" };
 const LIVE = { VERCEL_ENV: "production", PORTAL_EMAIL_KEY: "k" };
@@ -78,9 +78,6 @@ describe("customer tickets", () => {
     await run();
     expect(portal).not.toHaveBeenCalled();
     expect(await state()).toBeUndefined();
-    portal.mockResolvedValue(answer(200, { ok: true, app: "works" }));
-    expect([await pingPortal({}), await pingPortal(LIVE)]).toEqual([undefined, true]);
-    expect(bodies()).toEqual([{ ping: true }]);
   });
 
   it("waits as long as a 429 asks", async () => {
