@@ -1,4 +1,4 @@
-import { clock, isWritten, lessonsOf, type Course, type CourseLesson } from "./courses";
+import { clock, lessonsLabel, type Course, type CourseLesson } from "./courses";
 
 /**
  * Sharing a course or a lesson the way The Ways Of Wise shares an episode (owner, 2026-12-23): a message the sender can
@@ -40,7 +40,7 @@ export const shareQuery = (start: number, code?: string) => {
 
 /** One line under a shared link's title in a chat: what it teaches, its length and where it starts. */
 export function previewText(course: Course, lesson?: CourseLesson, start = 0): string {
-  if (!lesson) return `${course.summary} ${lessonsOf(course).length} ${isWritten(course) ? "lessons to read" : "video lessons"}${course.charged ? "" : ", free"}.`;
+  if (!lesson) return `${course.summary} ${lessonsLabel(course)}${course.charged ? "" : ", free"}.`;
   return [lesson.goal, `${clock(lesson.seconds)} min${start ? `, starts at ${clock(start)}` : ""}`].join(" ");
 }
 
