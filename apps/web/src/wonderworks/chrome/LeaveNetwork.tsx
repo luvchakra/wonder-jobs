@@ -14,7 +14,7 @@ export function useFindHref(): string {
  * (In the first look it is also one of MobileNav's quick actions, with the same icon.) */
 export function LeaveNetwork() {
   return (
-    <Link href={useFindHref()} aria-label={LEAVE_NETWORK_LABEL} title={LEAVE_NETWORK_LABEL} className="wj-top-icon order-[-2] grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-2 hover:bg-bg-soft hover:text-ink active:scale-95 md:hidden">
+    <Link href={useFindHref()} aria-label={LEAVE_NETWORK_LABEL} title={LEAVE_NETWORK_LABEL} className="wj-top-icon order-[-2] grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-2 hover:bg-bg-soft active:scale-95 md:hidden">
       <FindJobsIcon className="size-5" />
     </Link>
   );
