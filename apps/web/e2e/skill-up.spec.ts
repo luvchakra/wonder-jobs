@@ -75,3 +75,67 @@ for (const [ui, width] of [[1, 390], [3, 390], [3, 1280]] as const)
     const rail = page.getByRole("region", { name: "Identity" }).getByRole("listitem").first();
     expect(await look(rail.getByText("IAM Season 1", { exact: true }))).toEqual(find.title);
   });
+
+// Owner, 2026-12-29: "When user clicks in the search box and it is empty … Show the last 5 … like you are showing it for find jobs."
+for (const ui of [1, 3])
+  test(`SKILL-UP-003 a tap in the empty search box lists the last five searches (UI ${ui})`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 870 });
+    await page.addInitScript((v) => localStorage.setItem("wj.look.preview", v), String(ui));
+    await openApp(page, "/app/skill-up", { learning: { ...learning, recentCourseSearches: ["cloud security", "excel", "iam", "ai governance", "python"] } });
+    const box = page.getByRole("searchbox", { name: "Search courses and lessons" });
+    const list = page.getByRole("list", { name: "Recent searches" });
+    const items = list.getByRole("button", { name: /^(?!Remove)/ });
+    await expect(list).toBeHidden();
+    await box.click();
+    await expect(items).toHaveText(["cloud security", "excel", "iam", "ai governance", "python"]);
+    // A phone's keyboard takes about the bottom 310 pixels.
+    const at = (await list.boundingBox())!;
+    expect(at.y + at.height).toBeLessThanOrEqual(870 - 310);
+
+    // One is removed without the list closing.
+    await list.getByRole("button", { name: "Remove “python” from recent searches" }).click();
+    await expect(items).toHaveCount(4);
+    await expect(box).toBeFocused();
+
+    // A tap runs one, closes the keyboard and puts it first.
+    await items.filter({ hasText: "iam" }).click();
+    await expect(box).toHaveValue("iam");
+    await expect(box).not.toBeFocused();
+    await expect(list).toBeHidden();
+    await expect(page.getByRole("status").filter({ hasText: "for “iam”" })).toBeVisible();
+
+    // Typed words narrow the list; half-typed ones are never kept, Enter keeps them.
+    await page.getByRole("button", { name: "Clear the search" }).click();
+    await box.click();
+    await expect(items).toHaveText(["iam", "cloud security", "excel", "ai governance"]);
+    await box.fill("gov");
+    await expect(items).toHaveText(["ai governance"]);
+    await box.fill("identity");
+    await expect(list).toBeHidden();
+    await box.press("Enter");
+    await expect(box).not.toBeFocused();
+    await box.fill("");
+    await expect(items).toHaveText(["identity", "iam", "cloud security", "excel", "ai governance"]);
+
+    // By keyboard: Tab goes into the list, Escape closes it and comes back to the box.
+    await page.keyboard.press("Tab");
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+    await expect(box).toBeFocused();
+
+    // Opening a course a search found keeps its words, and they are there after a reload.
+    await box.fill("cloud");
+    await page.getByRole("region", { name: "Courses found" }).getByRole("link").first().click();
+    await page.waitForURL(/skill-up\/courses\//);
+    await page.goto("/app/skill-up");
+    await box.click();
+    await expect(items.first()).toHaveText("cloud");
+    await expect(items).toHaveCount(5);
+  });
+
+test("SKILL-UP-004 with no earlier searches a tap in the search box shows no list", async ({ page }) => {
+  await openApp(page, "/app/skill-up", { learning });
+  await page.getByRole("searchbox", { name: "Search courses and lessons" }).click();
+  await expect(page.getByRole("list", { name: "Recent searches" })).toHaveCount(0);
+});

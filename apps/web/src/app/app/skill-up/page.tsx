@@ -2,7 +2,7 @@
 import { Fragment, Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronRight, GraduationCap, Search, SlidersHorizontal, Target, X } from "lucide-react";
+import { ChevronRight, GraduationCap, Search, SlidersHorizontal, Target } from "lucide-react";
 import { EXPERIENCE, LEVELS, interestLabel, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "@/domain/skills/courseCatalogue";
 import { placeRows, topicOfCourses } from "@/domain/skills/relatedJobs";
 import { TOPIC_MAX } from "@/domain/skills/courseRequests";
@@ -11,6 +11,7 @@ import type { Course, CourseLevel, InterestId } from "@/domain/skills/courses";
 import { EmptyState, ErrorState, PageLoading } from "@/components/common/States";
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
+import { CourseSearch } from "@/components/skillup/CourseSearch";
 import { MyLearning } from "@/components/skillup/MyLearning";
 import { RelatedRow, useRelatedJobs } from "@/components/skillup/RelatedRow";
 import { MyCertificates } from "@/components/skillup/study/MyCertificates";
@@ -99,6 +100,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
   const dna = useCareerStore((s) => s.dna);
   const chosen = useCareerStore((s) => s.coursePrefs);
   const savePrefs = useCareerStore((s) => s.setCoursePrefs);
+  const rememberSearch = useCareerStore((s) => s.rememberCourseSearch);
   const prefs = useMemo(() => chosen ?? prefsFromProfile(dna), [chosen, dna]);
   const { report } = useSkillGaps();
   const path = usePath();
@@ -134,16 +136,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
     <>
       <div className="flex flex-col gap-2 md:gap-3">
         <div className="flex gap-2">
-          <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-full border border-line bg-surface shadow-xs focus-within:border-brand-400 md:h-12">
-            <Search className="pointer-events-none absolute left-3.5 size-4 text-ink-4" aria-hidden />
-            <span className="sr-only">Search courses and lessons</span>
-            <input type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search courses, lessons or skills" className={cn("h-full w-full min-w-0 rounded-full bg-transparent pl-10 pr-12 outline-none [&::-webkit-search-cancel-button]:hidden", text.box)} />
-            {query && (
-              <button type="button" aria-label="Clear the search" onClick={() => setQuery("")} className="absolute right-1 grid size-10 place-items-center rounded-full text-ink-3 hover:text-ink">
-                <X className="size-4" aria-hidden />
-              </button>
-            )}
-          </label>
+          <CourseSearch value={query} onValue={setQuery} />
           <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("h-11 shrink-0 rounded-full border bg-surface px-4 max-sm:hidden md:h-12", text.pill, text.pillTone, level ? "border-brand-600 text-brand-700" : "border-line")}>
             <option value="">Any level</option>
             {LEVELS.map((l) => (
@@ -228,7 +221,8 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
           </div>
           {topic && topic !== "mine" && <TopicLinks topic={topic} />}
           {hits.length ? (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            // A course opened from a search: its words are kept, as Enter in the box keeps them.
+            <ul onClick={(e) => (e.target as HTMLElement).closest("a") && rememberSearch(query)} className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {hits.map((h) => (
                 <li key={h.course.slug}>
                   <CourseCard compact course={h.course} lessons={h.lessons} />

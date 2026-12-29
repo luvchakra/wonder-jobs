@@ -12,6 +12,8 @@ export interface CourseLesson {
   file?: string;
   /** A lesson to read, not watch; its text is asked for when it's opened. */
   written?: true;
+  /** A video lesson that can be read too: its text is under the video. */
+  reading?: true;
 }
 export type CourseLevel = "beginner" | "intermediate" | "advanced";
 export type InterestId = "identity" | "cybersecurity" | "cloud" | "development" | "privacy" | "ai" | "operations" | "marketing" | "hr" | "finance" | "sales" | "data" | "support" | "quantum" | "management" | "communication" | "sap" | "design";
@@ -60,6 +62,12 @@ export function courseFor<T extends Pick<Course, "skills">>(courses: readonly T[
 export const lessonsOf = (c: Pick<Course, "modules">) => c.modules.flatMap((m) => m.lessons);
 /** A course with nothing to play: every lesson is to read. */
 export const isWritten = (c: Pick<Course, "modules">) => lessonsOf(c).every((l) => l.written);
+/** What its lessons are: to read, to watch, or some of each. */
+export const courseKind = (c: Pick<Course, "modules">): "read" | "watch" | "both" => (isWritten(c) ? "read" : lessonsOf(c).some((l) => l.written) ? "both" : "watch");
+/** Something in it opens only from the video storage: a course that can all be read doesn't wait for it. */
+export const needsVideos = (c: Pick<Course, "modules">) => lessonsOf(c).some((l) => !l.written && !l.reading);
+/** "9 lessons to read", "12 video lessons", or just "9 lessons" when it has both. */
+export const lessonsLabel = (c: Pick<Course, "modules">) => `${lessonsOf(c).length} ${{ read: "lessons to read", watch: "video lessons", both: "lessons" }[courseKind(c)]}`;
 export const courseMinutes = (c: Pick<Course, "modules">) => Math.max(1, Math.round(lessonsOf(c).reduce((n, l) => n + l.seconds, 0) / 60));
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 

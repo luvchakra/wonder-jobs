@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inline, layersOf, type ReadingBlock } from "@/domain/skills/reading";
-import { isWritten, lessonsOf } from "@/domain/skills/courses";
+import { courseKind, lessonsOf, needsVideos } from "@/domain/skills/courses";
 import { COURSES } from "./courses";
 import { listed, readingOf } from "./written";
 import { WRITTEN_COURSES } from "./written/index";
@@ -13,7 +13,9 @@ describe("written courses", () => {
   it("are listed without their text, which is found by course and lesson", () => {
     for (const w of WRITTEN_COURSES) {
       const c = COURSES.find((x) => x.slug === w.slug)!;
-      expect(isWritten(c)).toBe(true);
+      // Every lesson can be read, so the course opens without the video storage; those with a video play it first.
+      expect(needsVideos(c)).toBe(false);
+      expect(courseKind(c)).toBe(w.slug === "quantum-gates-and-entanglement" ? "both" : "read");
       expect(c).toEqual(listed(w));
       expect(JSON.stringify(c)).not.toContain("blocks");
       for (const l of lessonsOf(c)) expect(readingOf(WRITTEN_COURSES, c.slug, l.id)?.blocks.length).toBeGreaterThan(3);

@@ -8,6 +8,7 @@ import type { ActivityItem, CareerDNA, CareerInsight, Notification, UpcomingItem
 import { EMPTY_DNA } from "@/domain/career/types";
 import { computeLearnedSignals, type InteractionRecord, type LearnedSignal, type RejectionRecord, type SearchRecord } from "@/domain/career/learning";
 import { newId } from "@/lib/ids";
+import { remembered } from "@/wonderworks/catalog";
 import { MAX_SAVED_RESUMES, type SavedResume } from "@/domain/resume/saved";
 import type { BaseResumeRef } from "@/domain/resume/files";
 import { MAX_ROLES, withoutResume, type CareerRole, type RoleInput } from "@/domain/career/roles";
@@ -108,6 +109,10 @@ interface CareerState {
   /** What the member said they want from Skill Up's courses: their work experience and interests. Unset: read from their Career Profile. */
   coursePrefs?: CoursePrefs;
   setCoursePrefs: (prefs: CoursePrefs) => void;
+  /** The last searches of Skill Up's courses, newest first; apart from Find's, which are each kind's own. */
+  recentCourseSearches: string[];
+  rememberCourseSearch: (text: string) => void;
+  forgetCourseSearch: (text: string) => void;
   markLessonWatched: (key: string) => void;
   /** The member's learning path: the courses they chose, in their order. */
   learningPath: string[];
@@ -126,6 +131,9 @@ interface CareerState {
   /** The candidate's own rating of their progress, 0 (not started) to 4. */
   setSkillUpLevel: (name: string, level: SavedSkill["level"]) => void;
 }
+
+/** How many searches Skill Up keeps (owner, 2026-12-29: "Show the last 5"). */
+export const RECENT_COURSE_SEARCHES = 5;
 
 /** Every learned signal, recomputed from the full history; confirmed ones stay confirmed, dismissed ones stay gone. */
 function relearn(s: Pick<CareerState, "rejectionHistory" | "interactionHistory" | "searchHistory" | "dismissedSignals" | "learnedSignals" | "dna">) {
@@ -172,6 +180,14 @@ export const useCareerStore = create<CareerState>()(
         }),
       courseLessonsWatched: [],
       setCoursePrefs: (coursePrefs) => set({ coursePrefs }),
+      recentCourseSearches: [],
+      rememberCourseSearch: (text) =>
+        set((s) => {
+          const was = s.recentCourseSearches ?? [];
+          const next = remembered(was, text, RECENT_COURSE_SEARCHES);
+          return next === was || (next.length === was.length && next.every((x, i) => x === was[i])) ? {} : { recentCourseSearches: [...next] };
+        }),
+      forgetCourseSearch: (text) => set((s) => ({ recentCourseSearches: (s.recentCourseSearches ?? []).filter((x) => x !== text) })),
       markLessonWatched: (key) =>
         set((s) => {
           const seen = s.courseLessonsWatched ?? [];
