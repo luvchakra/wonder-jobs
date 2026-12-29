@@ -23,6 +23,9 @@ import { cn } from "@/lib/cn";
 
 type Topic = InterestId | "mine" | null;
 
+/** On a phone this page is compact (owner, 2026-12-29): the line of help and the button beside it share one middle line. */
+const HEADER = "max-md:mb-2.5 max-md:items-center max-md:[&>div]:pt-0 max-md:[&_p]:mt-0";
+
 /**
  * Skill Up (owner, 2026-12-23: "all the courses and everything appears in a very nice layout, and users can basically
  * choose based on their work experience and interest … very Udemy style and easy to search"): one search box over every
@@ -43,15 +46,15 @@ function SkillUp() {
   if (courses === null) return <ErrorState page title="Couldn't open the courses" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }]} />;
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Skill Up" description={courses.some((c) => c.charged) ? "Courses in short lessons." : "Free courses, in short lessons."} actions={<Button size="sm" variant="outline" href="/app/skill-up/request">Request a course</Button>} />
+      <PageHeader title="Skill Up" description={courses.some((c) => c.charged) ? "Courses in short lessons." : "Free courses, in short lessons."} actions={<Button size="sm" variant="outline" href="/app/skill-up/request" className="max-md:h-9 max-md:px-3">Request a course</Button>} className={HEADER} />
       {courses.length ? <Catalogue courses={courses} received={sharing?.received} /> : <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="No courses open yet" body="WonderWorks' own courses will be listed here." />}
       <MyCertificates />
       {sharing && sharing.sent.length > 0 && (
-        <div className="mt-8">
+        <div className="mt-5 md:mt-8">
           <SharedList title="Your shares" courses={courses} rows={sharing.sent.map((s) => ({ item: s.item, note: s.opened ? `Opened by ${s.opened} ${s.opened === 1 ? "friend" : "friends"}` : "Not opened yet" }))} />
         </div>
       )}
-      <Link href="/app/skill-up/skills" className="mt-8 flex min-h-16 items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 hover:bg-bg-soft">
+      <Link href="/app/skill-up/skills" className="mt-5 flex min-h-14 items-center gap-3 rounded-[16px] border border-line bg-surface px-3 py-2 hover:bg-bg-soft md:mt-8 md:min-h-16 md:px-4 md:py-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand-100 text-brand-700">
           <Target className="size-5" aria-hidden />
         </span>
@@ -112,13 +115,13 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
     setLevel("");
   };
   const said = [EXPERIENCE.find((e) => e.id === prefs.experience)?.label, ...prefs.interests.map(interestLabel)].filter(Boolean) as string[];
-  const chip = (on: boolean) => cn("min-h-10 shrink-0 rounded-full border px-4 text-[13.5px] font-medium transition-colors", on ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-surface text-ink-2 hover:border-brand-200 hover:bg-brand-50/60");
+  const chip = (on: boolean) => cn("min-h-9 shrink-0 rounded-full border px-3.5 text-[13.5px] font-medium transition-colors md:min-h-10 md:px-4", on ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-surface text-ink-2 hover:border-brand-200 hover:bg-brand-50/60");
 
   return (
     <>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 md:gap-3">
         <div className="flex gap-2">
-          <label className="relative flex h-12 min-w-0 flex-1 items-center rounded-full border border-line bg-surface shadow-xs focus-within:border-brand-400">
+          <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-full border border-line bg-surface shadow-xs focus-within:border-brand-400 md:h-12">
             <Search className="pointer-events-none absolute left-4 size-5 text-ink-4" aria-hidden />
             <span className="sr-only">Search courses and lessons</span>
             <input type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search courses, lessons or skills" className="h-full w-full min-w-0 rounded-full bg-transparent pl-12 pr-12 text-[16px] text-ink outline-none placeholder:text-ink-4 [&::-webkit-search-cancel-button]:hidden" />
@@ -128,7 +131,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
               </button>
             )}
           </label>
-          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("h-12 shrink-0 rounded-full border bg-surface px-4 text-[14px] font-medium max-sm:hidden", level ? "border-brand-600 text-brand-700" : "border-line text-ink-2")}>
+          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("h-11 shrink-0 rounded-full border bg-surface px-4 text-[14px] font-medium max-sm:hidden md:h-12", level ? "border-brand-600 text-brand-700" : "border-line text-ink-2")}>
             <option value="">Any level</option>
             {LEVELS.map((l) => (
               <option key={l.id} value={l.id}>
@@ -137,9 +140,9 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
             ))}
           </select>
         </div>
-        <div role="group" aria-label="Topics" className="wj-scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+        <div role="group" aria-label="Topics" className="wj-scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0 md:pb-1">
           {/* On a phone the level is the first choice in the row, so the search box keeps the full width. */}
-          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("min-h-10 shrink-0 rounded-full border bg-surface px-3 text-[13.5px] font-medium sm:hidden", level ? "border-brand-600 text-brand-700" : "border-line text-ink-2")}>
+          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("min-h-9 shrink-0 rounded-full border bg-surface px-3 text-[13.5px] font-medium sm:hidden", level ? "border-brand-600 text-brand-700" : "border-line text-ink-2")}>
             <option value="">Any level</option>
             {LEVELS.map((l) => (
               <option key={l.id} value={l.id}>
@@ -164,40 +167,40 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
       </div>
 
       {browsing ? (
-        <div className="mt-6 flex flex-col gap-8">
+        <div className="mt-3.5 flex flex-col gap-5 md:mt-6 md:gap-8">
           <MyLearning learning={learning} courses={courses} suggested={suggested} />
           <SharedList title="Shared with you" courses={courses} rows={received.map((item) => ({ item }))} />
           {suggested.length > 0 ? (
-            <CourseRail title="Recommended for you" hint={said.length ? `For: ${said.slice(0, 4).join(", ")}${said.length > 4 ? ` and ${said.length - 4} more` : ""}` : undefined} action={{ label: "Change", onClick: () => setChoosing(true) }}>
+            <CourseRail compact title="Recommended for you" hint={said.length ? `For: ${said.slice(0, 4).join(", ")}${said.length > 4 ? ` and ${said.length - 4} more` : ""}` : undefined} action={{ label: "Change", onClick: () => setChoosing(true) }}>
               {suggested.map((s) => (
-                <CourseCard key={s.course.slug} course={s.course} why={s.why} />
+                <CourseCard key={s.course.slug} compact course={s.course} why={s.why} />
               ))}
             </CourseRail>
           ) : (
-            <button type="button" onClick={() => setChoosing(true)} className="flex min-h-20 items-center gap-4 rounded-[18px] border border-brand-200 bg-brand-50 px-4 py-4 text-left hover:border-brand-400 md:px-6">
-              <span className="wj-gradient-bg grid size-11 shrink-0 place-items-center rounded-full text-white">
+            <button type="button" onClick={() => setChoosing(true)} className="flex min-h-16 items-center gap-3 rounded-[18px] border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-left hover:border-brand-400 md:min-h-20 md:gap-4 md:px-6 md:py-4">
+              <span className="wj-gradient-bg grid size-10 shrink-0 place-items-center rounded-full text-white md:size-11">
                 <SlidersHorizontal className="size-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-semibold text-ink">Find the right course for you</span>
-                <span className="block text-[13px] text-ink-3">Choose your work experience and interests</span>
+                <span className="block text-[16px] font-semibold text-ink max-md:leading-tight">Find the right course for you</span>
+                <span className="block text-[13px] text-ink-3 max-md:leading-snug">Choose your work experience and interests</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
             </button>
           )}
           {areas.map((a) => (
-            <CourseRail key={a} title={a}>
+            <CourseRail key={a} compact title={a}>
               {courses
                 .filter((c) => c.area === a)
                 .map((c) => (
-                  <CourseCard key={c.slug} course={c} />
+                  <CourseCard key={c.slug} compact course={c} />
                 ))}
             </CourseRail>
           ))}
         </div>
       ) : (
-        <section aria-label="Courses found" className="mt-5">
-          <div className="mb-3 flex min-h-11 items-center justify-between lg:justify-start gap-3">
+        <section aria-label="Courses found" className="mt-1.5 md:mt-5">
+          <div className="mb-1 flex min-h-11 items-center justify-between lg:justify-start gap-3 md:mb-3">
             <p role="status" className="text-[14px] text-ink-2">
               <span className="font-semibold text-ink">{hits.length}</span> {hits.length === 1 ? "course" : "courses"}
               {typed.trim() && <> for “{typed.trim()}”</>}
@@ -211,7 +214,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {hits.map((h) => (
                 <li key={h.course.slug}>
-                  <CourseCard course={h.course} lessons={h.lessons} />
+                  <CourseCard compact course={h.course} lessons={h.lessons} />
                 </li>
               ))}
             </ul>
