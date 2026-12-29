@@ -175,6 +175,8 @@ export class GatewayListingsTable {
     }
     if (places.length) req = req.or(places.map((p) => `location.ilike.%${p}%`).join(","));
     const { data, error, count } = await req.order("sort_at", { ascending: false }).order("id").range(plan.offset, plan.offset + plan.limit - 1);
+    // A page past the last listing is an empty page, not a failure (PostgREST answers it with an error, WJ-1766).
+    if (error?.code === "PGRST103") return { rows: [], matched: count ?? 0 };
     if (error) throw new Error(`Could not search gateway listings: ${error.message}`);
     const found = (data ?? []).map((r) => (r as { doc: GatewayListing }).doc);
     return { rows: found, matched: plan.noCount ? found.length : (count ?? 0) };
