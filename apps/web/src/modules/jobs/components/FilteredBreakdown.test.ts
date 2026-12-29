@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FilteredBreakdown, CLEAR_FILTERS_PATCH } from "./FilteredBreakdown";
+import { FilteredBreakdown } from "./FilteredBreakdown";
+import { CLEAR_FILTERS_PATCH } from "@/domain/jobs/closest";
 import type { FilterResult } from "@/domain/jobs/filterExplain";
 
 const result = (hiddenByReason: FilterResult["hiddenByReason"]): FilterResult => {

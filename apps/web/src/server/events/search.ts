@@ -4,6 +4,7 @@
  */
 import { search, visiting } from "@/server/jobslake/core";
 import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import { EVENTS, seatsLeft, type EventListing } from "@/modules/events/domain";
 import { openEventPosts, seatCounts } from "./listings";
 import { dedupeOutside, isOutsideEvent, toOutsideEvent } from "./outside";
@@ -22,6 +23,8 @@ export interface EventsSourceLine {
 export interface EventsSearchResult {
   searched: { query: string; places: string[] };
   results: EventListing[];
+  /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */
+  closest?: Closest;
   sources: EventsSourceLine[];
 }
 
@@ -37,7 +40,7 @@ export async function searchEvents(input: { query: string; places: string[]; ref
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, posted] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: EVENTS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", ...visiting(input) }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: EVENTS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: (o) => o.sourceRecords.some((r) => r.sourceId === WONDERWORKS_EVENTS) || (isOutsideEvent(o) && !!toOutsideEvent(o)), ...visiting(input) }),
     openEventPosts(),
   ]);
   const byPosting = new Map(posted.map((p) => [p.posting.id, p]));
@@ -63,5 +66,5 @@ export async function searchEvents(input: { query: string; places: string[]; ref
     ...(s.message ? { message: s.message } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }
