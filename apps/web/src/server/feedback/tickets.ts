@@ -70,15 +70,6 @@ export interface TicketRun {
   left: number;
 }
 
-/** Whether the portal knows our key. Creates nothing. Asked hourly while tickets are off, so the log says it is ready to switch on. */
-export async function pingPortal(env: Env = process.env): Promise<boolean | undefined> {
-  const key = liveKey(env);
-  if (!key || TICKETS_ON) return undefined;
-  const ready = (await call(key, { ping: true })).is === "done";
-  console.info("[customer tickets] ping", ready ? "ok" : "failed");
-  return ready;
-}
-
 /** Hands over what waits: deletions first, then messages, oldest first. Stops at the first sign the portal can't take more now. */
 export async function handOverTickets(now = new Date(), deadline = now.getTime() + 60_000, env: Env = process.env): Promise<TicketRun> {
   const out: TicketRun = { sent: 0, forgotten: 0, left: 0 };

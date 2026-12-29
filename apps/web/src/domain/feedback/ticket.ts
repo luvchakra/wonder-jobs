@@ -6,10 +6,11 @@
 import { FEEDBACK_MAX, type FeedbackKind } from "./feedback";
 
 /**
- * Off until the privacy notice that says messages are shared with WonderApps is live (owner, 2026-12-29: "Yes, add it
- * and turn on tickets"; the notice first). Only messages sent from then on are handed over.
+ * On since the privacy notice that says messages are shared with WonderApps went live (owner, 2026-12-29: "Yes, add it
+ * and turn on tickets"). Messages sent before that were never handed over. Off again: false here, and what already
+ * became a ticket is still forgotten there when its account goes.
  */
-export const TICKETS_ON: boolean = false;
+export const TICKETS_ON: boolean = true;
 
 /** The portal's own kinds. */
 export type TicketKind = "feedback" | "complaint" | "problem" | "idea" | "question" | "other";
