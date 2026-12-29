@@ -71,11 +71,18 @@ describe("a shared link", () => {
     expect(sourceOf(link, "https://wa.me/")).toEqual({ source: "share", medium: "member", campaign: "course", landing: "/s/skillup" });
   });
 
-  it("to a course or its video needs no tags to be counted the same way", () => {
+  it("to a job, a listing, a course or its video needs no tags to be counted the same way", () => {
     const from = (path: string) => sourceOf(`${site}${path}`, "https://wa.me/");
     expect(from("/s/skillup/iam-season-1--1-2?t=42")).toEqual({ source: "share", medium: "member", campaign: "video", landing: "/s/skillup" });
     expect(from("/s/skillup/iam-season-1")).toEqual({ source: "share", medium: "member", campaign: "course", landing: "/s/skillup" });
     expect(from("/s/skillup/iam-season-1?utm_source=youtube")).toMatchObject({ source: "youtube" });
-    expect(from("/s/events/1")).toMatchObject({ source: "whatsapp" });
+    for (const [path, campaign, landing] of [
+      ["/j/adzuna%3A42", "job", "/j"], ["/s/teaching/t1", "teaching-job", "/s/teaching"], ["/s/events/1", "event", "/s/events"], ["/s/internships/1", "internship", "/s/internships"],
+      ["/s/services/1", "service", "/s/services"], ["/s/therapists/1", "practitioner", "/s/therapists"], ["/s/marketplace/1", "listing", "/s/marketplace"], ["/s/scholarships/1", "scholarship", "/s/scholarships"],
+    ])
+      expect(from(path), path).toEqual({ source: "share", medium: "member", campaign, landing });
+    // From another page of ours, or to a page anyone can come to by themselves.
+    expect(sourceOf(`${site}/j/1`, `${site}/find`)).toMatchObject({ source: "direct", landing: "/j" });
+    for (const other of ["/p/asha", "/c/com_1", "/careers/acme/1", "/s/nothing/1"]) expect(from(other), other).toMatchObject({ source: "whatsapp" });
   });
 });
