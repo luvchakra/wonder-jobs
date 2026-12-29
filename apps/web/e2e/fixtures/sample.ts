@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { test, type Page } from "@playwright/test";
 import { PRIVACY_NOTICE_VERSION } from "../../src/content/privacy";
 import { defaultPolicy, POLICY_VERSION, type AutomationPolicy } from "../../src/domain/automation/policy";
+import type { LastLessons } from "../../src/domain/skills/learningPath";
 import { SEED_DNA } from "../../src/testing/sample/seed";
 import { sampleDocs } from "./sampleDocs";
 
@@ -32,6 +33,8 @@ export interface SampleOptions {
   baseURL?: string;
   /** Work history to have instead of the sample's, from the first page on. */
   experience?: (sample: Experience[]) => Experience[];
+  /** Skill Up as this candidate left it: lessons finished ("<course>/<lesson>"), the lesson last opened in each course, and the learning path. */
+  learning?: { courseLessonsWatched?: string[]; courseLastLessons?: LastLessons; learningPath?: string[] };
 }
 type Experience = NonNullable<typeof SEED_DNA.history>["experience"][number];
 
@@ -49,6 +52,10 @@ export async function openApp(page: Page, next = "/app", opts: SampleOptions = {
     const career = JSON.parse(seed["wj.career"]) as { state: { dna: { history: { experience: Experience[] } } } };
     career.state.dna.history.experience = opts.experience(career.state.dna.history.experience);
     seed["wj.career"] = JSON.stringify(career);
+  }
+  if (opts.learning) {
+    const career = JSON.parse(seed["wj.career"]) as { state: object };
+    seed["wj.career"] = JSON.stringify({ ...career, state: { ...career.state, ...opts.learning } });
   }
   if (opts.applyUrls) {
     const jobs = JSON.parse(seed["wj.jobs"]) as { state: { jobs: Record<string, { applyUrl: string; companyDomain?: string; lake?: unknown }> } };
