@@ -8,6 +8,7 @@
  */
 import { search, visiting } from "@/server/jobslake/core";
 import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import type { Session } from "../auth";
 import { COFOUNDERS, type CofounderListing } from "@/modules/cofounders/domain";
 import { openProfiles } from "./profiles";
@@ -31,6 +32,8 @@ export interface CofoundersSourceLine {
 export interface CofoundersSearchResult {
   searched: { query: string; places: string[] };
   results: CofounderListing[];
+  /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */
+  closest?: Closest;
   sources: CofoundersSourceLine[];
 }
 
@@ -44,7 +47,7 @@ export async function searchCofounders(s: Session | null, input: { query: string
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, people, teams, hidden, mine] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: COFOUNDERS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", ...visiting(input) }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: COFOUNDERS, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: (o) => o.sourceRecords.some((r) => (s && r.sourceId === WONDERWORKS_COFOUNDERS) || [COF_OUTSIDE, COF_REDDIT, COF_PRODUCT_HUNT].includes(r.sourceId)), ...visiting(input) }),
     s ? openProfiles() : [],
     s ? openTeams() : [],
     s ? hiddenFor(s.tenantId) : { people: new Set<string>(), teams: new Set<string>() },
@@ -79,5 +82,5 @@ export async function searchCofounders(s: Session | null, input: { query: string
     ...(!s && src.sourceId === WONDERWORKS_COFOUNDERS ? { state: "skipped" as const, message: "Shown once you sign in" } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }

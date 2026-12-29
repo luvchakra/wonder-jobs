@@ -8,10 +8,6 @@ import { FILTER_REASON_LABEL } from "@/domain/jobs/filterExplain";
 import { useUIStore } from "@/store/ui";
 import { preferencesHide } from "@/domain/jobs/showHidden";
 
-/** The exact patch that clears every preference-driven filter without touching search text — matches
- *  `JobFiltersBar`'s own internal "Clear filters" so "Show me anyway" behaves identically. */
-export const CLEAR_FILTERS_PATCH = { workModes: [] as never[], locations: [] as string[], levels: [] as never[], jobTypes: [] as never[], company: "", salaryListed: false, strictProfile: false, hideInPipeline: false, savedEasyApply: false, sourceIds: [] as never[], minFit: null, exactFit: false, freshnessDays: null, minSalary: undefined, onlySaved: false, includeOld: true };
-
 /** One filter's own undo, for when it is what hides the jobs: the patch, and the button's words. */
 const ONE_FIX: Partial<Record<FilterReason, { patch: Record<string, unknown>; label: string }>> = {
   job_type: { patch: { jobTypes: [] }, label: "Show every job type" },

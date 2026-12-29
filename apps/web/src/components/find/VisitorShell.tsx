@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { WonderLogo } from "@/components/brand/WonderLogo";
 import { Button } from "@/components/common/Button";
@@ -7,6 +7,7 @@ import { Toaster } from "@/components/feedback/Toast";
 import { findOpenToVisitors, visitorFindHref } from "@/domain/growth/visitorFind";
 import { readUserCookie } from "@/lib/auth/browser";
 import { cn } from "@/lib/cn";
+import { isNotCounted, setNotCounted, takeCountChoice } from "@/lib/notCounted";
 import { MODULES, isLive } from "@/modules/registry";
 import { markHydrated } from "@/store/hydration";
 import { VisitorFind } from "@/wonderworks/find/visitor";
@@ -23,7 +24,10 @@ const PLACES = MODULES.filter(isLive);
 export function VisitorShell({ module, children }: { module: ModuleId; children: ReactNode }) {
   const row = useRef<HTMLElement>(null);
   const find = PLACES.find((m) => m.id === module)!.routes.find;
+  const [notCounted, showNotCounted] = useState(false);
   useBeforePaint(() => {
+    takeCountChoice(window.location.search);
+    showNotCounted(isNotCounted());
     const inApp = `${find}${window.location.search}`;
     if (readUserCookie()) window.location.replace(inApp);
     else if (!findOpenToVisitors()) window.location.replace(`/sign-in?next=${encodeURIComponent(inApp)}`);
@@ -68,6 +72,21 @@ export function VisitorShell({ module, children }: { module: ModuleId; children:
       </nav>
       <main id="main" className="w-full max-w-[1400px] flex-1 px-4 pb-10 pt-5 md:px-6 lg:px-8">
         {module === "cofounders" && <p className="-mt-2 mb-4 text-[13px] text-ink-3">People and teams on WonderWorks show once you sign in. Here you can search posts and startups from public sources.</p>}
+        {notCounted && (
+          <p className="-mt-2 mb-4 text-[13px] text-ink-3">
+            Searches in this browser aren&apos;t counted.{" "}
+            <button
+              type="button"
+              className="min-h-10 font-medium text-brand-700 underline"
+              onClick={() => {
+                setNotCounted(false);
+                showNotCounted(false);
+              }}
+            >
+              Count them
+            </button>
+          </p>
+        )}
         <VisitorFind find={find}>{children}</VisitorFind>
       </main>
       <Toaster />

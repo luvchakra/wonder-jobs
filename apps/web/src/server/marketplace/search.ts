@@ -5,6 +5,7 @@
  */
 import { search, visiting } from "@/server/jobslake/core";
 import type { VisitorReach } from "@/domain/growth/visitorFind";
+import type { Closest } from "@/domain/jobslake/closest";
 import type { Session } from "@/server/auth";
 import type { CanonicalOpportunity } from "@/domain/jobslake/protocol";
 import { categoryOfProductType, CONDITIONS, MARKETPLACE, MAX_PRICE, type MarketListing } from "@/modules/marketplace/domain";
@@ -14,7 +15,7 @@ import { proxiedImage } from "@/server/imageProxy";
 
 export type SourceState = "ok" | "empty" | "needs_setup" | "unavailable" | "skipped";
 export interface MarketplaceSourceLine { id: string; name: string; state: SourceState; count: number; message?: string }
-export interface MarketplaceSearchResult { searched: { query: string; places: string[] }; results: MarketListing[]; sources: MarketplaceSourceLine[] }
+export interface MarketplaceSearchResult { searched: { query: string; places: string[] }; results: MarketListing[]; /** Nothing answered in full: these are the closest (wonderworks/find/closest.ts). */ closest?: Closest; sources: MarketplaceSourceLine[] }
 
 const MAX_RESULTS = 200;
 const str = (v: unknown, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -88,7 +89,7 @@ export async function searchMarketplace(s: Session | null, input: { query: strin
   const query = input.query.trim().slice(0, 120);
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 5);
   const [{ response, plan }, open] = await Promise.all([
-    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: MARKETPLACE, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", ...visiting(input) }),
+    search({ query: { text: query, locations: places }, searchMode: "balanced", limit: MAX_RESULTS, module: MARKETPLACE, cache: input.refresh ? "refresh" : "use" }, { trigger: "search", closest: (o) => o.sourceRecords.some((r) => r.sourceId === WONDERWORKS_MARKETPLACE) || !!outsideListing(o), ...visiting(input) }),
     openMarketListings(s?.tenantId ?? null),
   ]);
   const byId = new Map(open.map((r) => [r.id, r]));
@@ -110,5 +111,5 @@ export async function searchMarketplace(s: Session | null, input: { query: strin
     ...(x.message ? { message: x.message } : {}),
   }));
   for (const sk of plan.skipped) if (!lines.some((l) => l.id === sk.id)) lines.push({ id: sk.id, name: sk.name, state: /credential/i.test(sk.reason) ? "needs_setup" : "skipped", count: 0, message: /credential/i.test(sk.reason) ? "Needs setup" : sk.reason });
-  return { searched: { query, places }, results, sources: lines };
+  return { searched: { query, places }, results, ...(response.closest && results.length ? { closest: response.closest } : {}), sources: lines };
 }
