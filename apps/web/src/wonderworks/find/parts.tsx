@@ -396,19 +396,23 @@ export function ClosestNote({ text, action }: { text: string; action?: { label: 
   );
 }
 
+/** How many results come before `between` (owner, 2026-12-29: "at least after three entries, not just below the first one"). */
+const BEFORE_BETWEEN = 3;
+
 /**
  * The results, one column on a phone and up to three on a wide screen. `between`: a full-width list item after the
- * first result, so it's on a phone's first screen; in two or three columns the next results move up beside the first, so it sits under the first row.
+ * third result, and left out when there are fewer. In two columns the fourth result moves up beside the third, so no gap is left above it.
  */
 export function ResultsGrid({ label, children, between }: { label: string; children: React.ReactNode; between?: React.ReactNode }) {
   const items = between ? Children.toArray(children) : null;
+  const room = !!items && items.length >= BEFORE_BETWEEN;
   return (
     <ul className="wj-stagger grid grid-flow-row-dense grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 [&>li]:flex [&>li>*]:min-w-0 [&>li>*]:flex-1" aria-label={label}>
-      {items ? (
+      {room ? (
         <>
-          {items.slice(0, 1)}
+          {items.slice(0, BEFORE_BETWEEN)}
           {between}
-          {items.slice(1)}
+          {items.slice(BEFORE_BETWEEN)}
         </>
       ) : (
         children
