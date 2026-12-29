@@ -162,7 +162,7 @@ export function SharedJobView({ job, applyUrl }: { job: SharedJob; applyUrl: str
             <Button full href={signUp}>
               Create account
             </Button>
-            <Button full variant="outline" href={signIn}>
+            <Button full variant="outline" className="h-auto min-h-11 whitespace-normal py-2" href={signIn}>
               I already have an account — sign in
             </Button>
           </div>

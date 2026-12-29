@@ -32,8 +32,8 @@ export function MarketingNav({ full = false, pricing = true }: { /** Whether the
   return (
     // `top` follows the install banner (WJ-301) while it's on screen, so the banner never sits under this bar.
     <header style={{ top: "var(--wj-install-offset, 0px)" }} className={cn("fixed inset-x-0 z-50 transition-colors", scrolled || open ? "bg-white/80 shadow-xs backdrop-blur-md" : "bg-transparent")}>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <WonderLogo />
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+        <WonderLogo className="min-w-0 shrink" />
         <nav aria-label="Marketing" className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
             <a key={l.href} href={l.href} className="whitespace-nowrap text-[13.5px] font-medium text-ink-2 transition-colors hover:text-ink">
@@ -49,7 +49,7 @@ export function MarketingNav({ full = false, pricing = true }: { /** Whether the
             Get Started
           </Button>
         </div>
-        <button type="button" className="flex size-10 items-center justify-center rounded-full text-ink lg:hidden" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
+        <button type="button" className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink lg:hidden" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
           {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
         </button>
       </div>

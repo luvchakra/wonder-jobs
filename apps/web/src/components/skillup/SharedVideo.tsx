@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { ArrowRight, BookOpen, PlayCircle } from "lucide-react";
-import { WonderLogo } from "@/components/brand/WonderLogo";
+import { VisitorBar } from "@/components/brand/VisitorBar";
 import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { LessonPlayer } from "@/components/skillup/LessonPlayer";
@@ -43,19 +43,7 @@ export function SharedVideo({ course, lesson, start, mark }: { course: Course; l
   const width = cn("mx-auto w-full", wide ? "max-w-6xl" : "max-w-4xl");
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
-      <header className={cn(width, "flex items-center justify-between gap-3 px-4 py-2 md:px-6")}>
-        <button type="button" aria-label="WonderWorks home" onClick={() => need("go on")} className="flex min-h-11 min-w-0 items-center">
-          <WonderLogo href={null} size={24} />
-        </button>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button variant="ghost" size="sm" onClick={go(`/sign-in?next=${encodeURIComponent(hrefOf(lesson, start))}`)}>
-            Sign in
-          </Button>
-          <Button variant="outline" size="sm" className="max-[360px]:hidden" onClick={go(`/sign-up?next=${encodeURIComponent(hrefOf(lesson, start))}`)}>
-            Create account
-          </Button>
-        </div>
-      </header>
+      <VisitorBar className={cn(width, "py-2")} onHome={() => need("go on")} signIn={`/sign-in?next=${encodeURIComponent(hrefOf(lesson, start))}`} signUp={`/sign-up?next=${encodeURIComponent(hrefOf(lesson, start))}`} />
       <main id="main" className={cn(width, "flex-1 pb-8 md:px-6")}>
         <section id="lesson" aria-label={`Lesson ${lesson.id}`}>
           <LessonPlayer
@@ -150,7 +138,7 @@ export function SharedVideo({ course, lesson, start, mark }: { course: Course; l
             <Button full onClick={go(`/sign-up?next=${encodeURIComponent(ask?.next ?? "")}`)}>
               Create account
             </Button>
-            <Button full variant="outline" onClick={go(`/sign-in?next=${encodeURIComponent(ask?.next ?? "")}`)}>
+            <Button full variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={go(`/sign-in?next=${encodeURIComponent(ask?.next ?? "")}`)}>
               I already have an account — sign in
             </Button>
           </div>

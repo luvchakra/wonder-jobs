@@ -7,7 +7,7 @@ export function CareersShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh overflow-x-hidden bg-bg text-ink">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <WonderLogo size={24} href="/" />
+          <WonderLogo size={24} href="/" className="min-w-0 max-w-full shrink" />
           <Link href="/careers" className="text-[14px] font-medium text-ink-2 hover:text-ink">
             Careers
           </Link>
