@@ -46,7 +46,7 @@ const RAZORPAY_ENV = { RAZORPAY_KEY_ID: "rzp_test_id", RAZORPAY_KEY_SECRET: "rzp
 const asAdmin = () => session.mockResolvedValue({ userId: "u-admin", tenantId: "t-admin", email: ADMIN });
 const asCandidate = () => session.mockResolvedValue({ userId: "u-c", tenantId: "t-c", email: "candidate@example.com" });
 const signedOut = () => session.mockRejectedValue(new AuthRequiredError());
-const req = (method: string, body?: unknown) => new Request("https://wonderjobs.test/api/billing/admin/x", { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+const req = (method: string, body?: unknown) => new Request("https://wonderworks.test/api/billing/admin/x", { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
 const audit = () => jobsLakeStore().listAudit(100, "billing");
 
 type Call = { url: string; method: string; body: string; headers: Record<string, string> };

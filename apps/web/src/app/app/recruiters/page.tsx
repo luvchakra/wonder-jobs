@@ -19,7 +19,7 @@ import { Select } from "@/components/common/Input";
 import { useResumeFilesStore } from "@/store/resumeFiles";
 
 /**
- * Recruiters (owner, 2026-10-20): whether companies on WonderJobs can find the job seeker and write to them —
+ * Recruiters (owner, 2026-10-20): whether companies on WonderWorks can find the job seeker and write to them —
  * off until they turn it on, showing exactly what recruiters see — and their conversations with companies.
  */
 function RecruitersPage() {

@@ -1,6 +1,6 @@
 # E2E Test Execution Report — `auth.spec.ts` + `golden-journeys.spec.ts`
 
-This report covers the first real, executed runs of WonderJobs' Playwright E2E suite. It follows the "never fake coverage" rule: every result below reflects an actual `npx playwright test` run against a real, running build of the app — nothing here is inferred or assumed.
+This report covers the first real, executed runs of WonderWorks' Playwright E2E suite. It follows the "never fake coverage" rule: every result below reflects an actual `npx playwright test` run against a real, running build of the app — nothing here is inferred or assumed.
 
 ## Environment
 

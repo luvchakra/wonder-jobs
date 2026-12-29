@@ -1,6 +1,6 @@
 import { stagesOf, type ModuleManifest } from "@/wonderworks/manifest";
 
-/** WonderJobs' manifest: it describes the jobs portal that exists today and only points at its routes. */
+/** Jobs' manifest: it describes the jobs portal that exists today and only points at its routes. */
 export const jobsManifest: ModuleManifest = {
   id: "jobs",
   label: "Jobs",

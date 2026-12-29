@@ -17,7 +17,7 @@ export function getSupabaseAdmin(): AdminClient | null {
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
   // Every request goes through the database guard (dbGuard.ts): capped concurrency, deadlines, back-off when failing.
-  // All WonderJobs tables live in their own schema so the project can host other products too.
+  // All WonderWorks tables live in their own schema so the project can host other products too.
   client = url && key ? createClient(url, key, { db: { schema: "wonderjobs" }, auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: dbGuard.fetch } }) : null;
   return client;
 }

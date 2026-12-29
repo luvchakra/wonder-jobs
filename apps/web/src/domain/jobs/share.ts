@@ -5,10 +5,10 @@ import { emailHref, sections, whatsappHref, xPost, type ShareMessage, type Share
 import { branded } from "@/lib/brand/current";
 
 /**
- * Sharing a job with someone else (owner, 2026-10-19): a link to its public page on WonderJobs, whose
+ * Sharing a job with someone else (owner, 2026-10-19): a link to its public page on WonderWorks, whose
  * preview card shows the job, and a message that reads well in WhatsApp and email. Every detail is the
  * posting's own — nothing the candidate's profile says about it (fit, score, notes) leaves the account.
- * The WonderJobs line is the marketing, kept to one sentence.
+ * The WonderWorks line is the marketing, kept to one sentence.
  */
 export type ShareJob = Pick<CanonicalJob, "id" | "title" | "company" | "location" | "workMode" | "salaryMin" | "salaryMax" | "currency" | "jobType" | "jobTypeFrom">;
 

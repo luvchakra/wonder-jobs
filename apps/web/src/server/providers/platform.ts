@@ -4,7 +4,7 @@ import { loadPlatformKeys, withPlatformKeys } from "@/server/jobslake/platformKe
 /** Read the admin's settings (Admin → Settings → Platform keys) before `platformAI()`; at most once a minute. */
 export const loadPlatformAI = () => loadPlatformKeys();
 
-/** The vendors "WonderJobs AI" (the platform-billed default) can run on. */
+/** The vendors "WonderWorks AI" (the platform-billed default) can run on. */
 export type PlatformVendor = "anthropic" | "openai" | "gemini";
 
 /** Cost-conscious defaults — the mid/small tier per vendor, not the flagship, matching the existing choice of Sonnet over Opus. */
@@ -31,7 +31,7 @@ function vendorApiKey(vendor: PlatformVendor, env: Env): string | undefined {
 }
 
 /**
- * Platform-billed model behind "WonderJobs AI". Configured with a server-side key for any of the three
+ * Platform-billed model behind "WonderWorks AI". Configured with a server-side key for any of the three
  * supported vendors — `WONDERJOBS_AI_PROVIDER` picks which one (default `anthropic`, preserving every
  * existing deployment's behavior when the variable is unset). Without a key for the chosen vendor, the
  * client falls back to deterministic template drafts and says so.

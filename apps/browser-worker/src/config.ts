@@ -1,8 +1,8 @@
 /**
  * Cloud browser worker configuration — all from the environment, validated once at startup.
  *
- *   CLOUD_BROWSER_SECRET   shared with the WonderJobs app: authorises its calls here and signs stream tokens (32+ chars)
- *   WONDERJOBS_ORIGIN      the app the helper script talks to, e.g. https://jobs.wonderapps.biz
+ *   CLOUD_BROWSER_SECRET   shared with the WonderWorks app: authorises its calls here and signs stream tokens (32+ chars)
+ *   WONDERJOBS_ORIGIN      the app the helper script talks to, e.g. https://works.wonderapps.biz
  *   CLOUD_BROWSER_ALLOWED_ORIGINS  comma-separated browser origins allowed to open a stream (defaults to WONDERJOBS_ORIGIN)
  *   PORT                   default 4100
  *   CLOUD_BROWSER_MAX_SESSIONS / _IDLE_MS / _MAX_MS   capacity and lifetimes
@@ -24,7 +24,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const secret = env.CLOUD_BROWSER_SECRET ?? "";
   const appOrigin = (env.WONDERJOBS_ORIGIN ?? "").trim().replace(/\/$/, "");
   if (secret.length < 32) throw new Error("CLOUD_BROWSER_SECRET must be at least 32 characters.");
-  if (!/^https?:\/\/[^/]+$/.test(appOrigin)) throw new Error("WONDERJOBS_ORIGIN must be an origin like https://jobs.wonderapps.biz");
+  if (!/^https?:\/\/[^/]+$/.test(appOrigin)) throw new Error("WONDERJOBS_ORIGIN must be an origin like https://works.wonderapps.biz");
   const allowed = (env.CLOUD_BROWSER_ALLOWED_ORIGINS ?? "")
     .split(",")
     .map((s) => s.trim().replace(/\/$/, ""))

@@ -12,7 +12,7 @@ primary_region = 'sin'
 [env]
   CLOUD_BROWSER_MAX_SESSIONS = '6'
   PORT = '4100'
-  WONDERJOBS_ORIGIN = 'https://jobs.wonderapps.biz'
+  WONDERJOBS_ORIGIN = 'https://works.wonderapps.biz'
 
 [http_service]
   internal_port = 4100

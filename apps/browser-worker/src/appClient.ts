@@ -1,5 +1,5 @@
 /**
- * The helper's line to WonderJobs: the same five session routes the Chrome extension's background
+ * The helper's line to WonderWorks: the same five session routes the Chrome extension's background
  * script may call, with the session's bearer token, and nothing else. The worker holds no other
  * credential for the app, and the token only ever reaches this one session's helper.
  */

@@ -172,7 +172,7 @@ function Page({ l }: { l: CofounderListing }) {
             <Button full external href={l.url} icon={<ExternalLink className="size-4" aria-hidden />}>
               {openOn(l)}
             </Button>
-            {/* A hiring startup's openings are jobs: WonderJobs' Find, with its name in the search box. */}
+            {/* A hiring startup's openings are jobs: the Jobs module's Find, with its name in the search box. */}
             {l.kind === "startup" && t.hiring && (
               <Button full variant="outline" href={`/app/jobs?q=${encodeURIComponent(l.title)}`} icon={<Briefcase className="size-4" aria-hidden />}>
                 Find their jobs

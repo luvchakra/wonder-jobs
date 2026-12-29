@@ -3,7 +3,7 @@
 Checked against Microsoft's registration, publishing and policy pages on 2026-12-28
 (learn.microsoft.com/microsoft-edge/extensions). Registration is free.
 
-`node scripts/pack-extension.mjs --edge` writes `dist/wonderjobs-helper-edge-<version>.zip`: the Chrome Web Store package with
+`node scripts/pack-extension.mjs --edge` writes `dist/wonderworks-helper-edge-<version>.zip`: the Chrome Web Store package with
 "Chrome" written as "Microsoft Edge" in its words. The code is otherwise the same, so one version number covers both.
 
 Everything in `docs/CHROME_WEB_STORE.md` applies here too (listing text, permission reasons, privacy answers, pictures). Only the

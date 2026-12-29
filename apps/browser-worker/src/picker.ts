@@ -6,7 +6,7 @@
  *
  *   - reads its options: focus its own text box, ArrowDown to open the list, read the list, Escape to close;
  *   - chooses an answer: the same, then one click on the single option whose text is exactly the answer the
- *     helper sent (WonderJobs' fill plan: the candidate's own answer). No exact match, no click.
+ *     helper sent (WonderWorks' fill plan: the candidate's own answer). No exact match, no click.
  *
  * For a search-as-you-type dropdown, the answer is typed into that dropdown's own text box to list its choices.
  * Never Enter, never Tab, no other typing, never a click on anything but that option. Every other gesture in the
@@ -90,7 +90,7 @@ export function optionFor(opts: string[], value: string): string | null {
 
 /**
  * Choose the option that is the answer (optionFor). `ok` when it was chosen; nothing is pressed otherwise, and the
- * choices the dropdown listed come back so WonderJobs can ask the candidate with them.
+ * choices the dropdown listed come back so WonderWorks can ask the candidate with them.
  */
 export async function comboPick(frame: Frame, mark: string, value: string): Promise<{ ok: boolean; options?: string[] }> {
   if (typeof value !== "string" || !value.trim() || value.length > 500) return { ok: false };

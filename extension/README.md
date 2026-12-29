@@ -137,5 +137,5 @@ out of the store package.
 npm run pack:extension   # from the repo root
 ```
 
-That rewrites `apps/web/public/wonderjobs-extension.zip`, which is what the
+That rewrites `apps/web/public/wonderworks-helper.zip`, which is what the
 site's `/extension` page serves.

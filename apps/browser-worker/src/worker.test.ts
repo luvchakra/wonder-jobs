@@ -65,7 +65,7 @@ describe("the worker never acts on the page by itself", () => {
     // Only a plain <a href> whose whole text is an apply phrase, and only when every such link agrees.
     expect(src).toMatch(/document\.querySelectorAll\("a\[href\]"\)/);
     expect(src).toMatch(/return hrefs\.size === 1 \? \[\.\.\.hrefs\]\[0\] : null;/);
-    // The session follows it only when WonderJobs asked (a listing's background fill), keeping the helper out meanwhile.
+    // The session follows it only when WonderWorks asked (a listing's background fill), keeping the helper out meanwhile.
     const session = readFileSync(path.join(SRC, "session.ts"), "utf8");
     expect(session).toMatch(/if \(init\.followListing\) void opened\.then\(\(\) => s\.followListingLink\(\)\);/);
     expect(session).toMatch(/if \(this\.following \|\| \(offSite && frame && frame\.parentFrame\(\)\)\) return JSON\.stringify\(\{ sessionId: null \}\);/);
@@ -94,7 +94,7 @@ describe("the worker never acts on the page by itself", () => {
     const script = pageScript();
     expect(script.startsWith(SHIM)).toBe(true);
     expect(script).toContain("window.__wonderjobsHelper");
-    // In the cloud the helper submits only when WonderJobs' plan says so for a background fill the candidate
+    // In the cloud the helper submits only when WonderWorks' plan says so for a background fill the candidate
     // asked to submit (WJ-311); the extension's own unit test holds the rest of that gate.
     expect(script).toContain("state.submit = (!IN_CLOUD || !!r.data.plan.cloudSubmit) && !!r.data.plan.submit;");
   });

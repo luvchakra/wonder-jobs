@@ -24,7 +24,7 @@ import { useApplicationsStore } from "@/store/applications";
 import { track } from "@/lib/analytics";
 import { getClientMode } from "@/lib/mode";
 import { PROTOCOL_VERSION, type SearchEvent, type SearchResponse, type SourceSearchStatus } from "@/domain/jobslake/protocol";
-import { breadthEvidence, contributionBySource, phrasingEvidence, searchRequestFor, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderjobs";
+import { breadthEvidence, contributionBySource, phrasingEvidence, searchRequestFor, sourceEvidence, toCanonicalJob } from "@/domain/jobslake/wonderworks";
 import { MAX_VARIANTS, ruleVariants } from "@/domain/jobs/variants";
 import { historyOf } from "@/domain/career/history";
 import { JobsLakeError, reportContribution, searchJobs, searchJobsStream } from "@/services/jobs/jobsLakeClient";

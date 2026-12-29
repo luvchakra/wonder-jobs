@@ -8,7 +8,7 @@ import { WorkflowEngine } from "@/domain/workflow/engine";
 import { STAGE_KEYS, STAGES, type StageKey } from "@/domain/workflow/stages";
 import { isActive, isTerminal } from "@/domain/workflow/status";
 import type { RunConfig, WorkflowRun } from "@/domain/workflow/types";
-import { FallbackProvider, TemplateAIService, WonderJobsAIProvider, type AIService } from "@/services/ai/service";
+import { FallbackProvider, TemplateAIService, WonderWorksAIProvider, type AIService } from "@/services/ai/service";
 import { RemoteBYOKProvider } from "@/services/ai/client";
 import { createExecutors, inheritCaches, seedCachesFromCatalog } from "./executors";
 import { useAutomationStore } from "@/store/automation";
@@ -98,10 +98,10 @@ class WorkflowService {
     const run = this.engine.getRun(runId);
     const snapshot = run?.config.provider ?? { provider: "wonderjobs", model: "wonder-1", billing: "platform" as const };
     const record = (r: AIUsageRecord) => useAIStore.getState().recordUsage(r);
-    if (snapshot.provider === "wonderjobs") return new TemplateAIService(new WonderJobsAIProvider(), record, null);
+    if (snapshot.provider === "wonderjobs") return new TemplateAIService(new WonderWorksAIProvider(), record, null);
     const cost = { anthropic: { input: 5, output: 25 }, openai: { input: 2.5, output: 10 }, gemini: { input: 1.25, output: 10 } }[snapshot.provider];
     const primary = new RemoteBYOKProvider(snapshot.provider, snapshot.model ?? "");
-    const provider = new FallbackProvider(primary, new WonderJobsAIProvider(), () => useAIStore.getState().config.allowPlatformFallback, (reason) =>
+    const provider = new FallbackProvider(primary, new WonderWorksAIProvider(), () => useAIStore.getState().config.allowPlatformFallback, (reason) =>
       useCareerStore.getState().notify(fallbackNotice(reason)),
     );
     return new TemplateAIService(provider, record, cost);

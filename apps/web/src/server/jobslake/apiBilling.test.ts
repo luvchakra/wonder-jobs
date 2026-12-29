@@ -51,7 +51,7 @@ const session = (over: Record<string, unknown> = {}) => ({ id: "cs_test_1", mode
 
 describe("pay-as-you-go checkout", () => {
   it("opens a metered subscription checkout marked purpose=jobslake_api, with an idempotency key", async () => {
-    const { url } = await startApiCheckout({ ownerId: OWNER, email: "a@example.com", origin: "https://wonderjobs.test" });
+    const { url } = await startApiCheckout({ ownerId: OWNER, email: "a@example.com", origin: "https://wonderworks.test" });
     expect(url).toBe("https://checkout.stripe.com/c/cs_test_1");
     const c = calls.find((x) => x.path === "/checkout/sessions")!;
     expect(c.body.get("mode")).toBe("subscription");
@@ -61,7 +61,7 @@ describe("pay-as-you-go checkout", () => {
     expect(c.body.get("metadata[purpose]")).toBe("jobslake_api");
     expect(c.body.get("subscription_data[metadata][purpose]")).toBe("jobslake_api");
     expect(c.body.get("subscription_data[metadata][tenant_id]")).toBe(OWNER);
-    expect(c.body.get("success_url")).toBe("https://wonderjobs.test/api/jobs-lake/api-billing/confirm?session_id={CHECKOUT_SESSION_ID}");
+    expect(c.body.get("success_url")).toBe("https://wonderworks.test/api/jobs-lake/api-billing/confirm?session_id={CHECKOUT_SESSION_ID}");
     expect(c.idempotencyKey).toMatch(/^jlapi-checkout:tenant-a:/);
   });
 

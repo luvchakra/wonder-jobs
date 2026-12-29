@@ -7,7 +7,7 @@ import { applyMapping, toIsoDate, validateMapping, type ResponseMapping } from "
 import { deriveAlerts, summarizeHealth, type SourceRun } from "./health";
 import { planSearch, type PlannableSource } from "./planner";
 import { PROTOCOL_VERSION, validateOpportunity, type JobSourceDescriptor } from "./protocol";
-import { toCanonicalJob } from "./wonderjobs";
+import { toCanonicalJob } from "./wonderworks";
 import { readableJobId } from "@/domain/jobs/types";
 
 const NOW = Date.parse("2026-09-24T08:00:00Z");

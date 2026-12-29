@@ -6,7 +6,7 @@ recruiter outreach, follow-ups, application tracking — let's design this for t
 ## Goal
 
 Wherever the candidate is looking at a job — a company careers page, Greenhouse/Lever/Ashby/Workday, LinkedIn, Naukri — the
-helper answers four questions in one place, without opening WonderJobs:
+helper answers four questions in one place, without opening WonderWorks:
 
 1. **Is this job for me?** (match)
 2. **Keep it.** (save → tracked in Pipeline)
@@ -38,7 +38,7 @@ window onto the app, not a second brain: no logic, keys or AI calls live in the 
 
 | Page / state | Shows | Primary action |
 |---|---|---|
-| Not a job page | Follow-ups due today (if any) | Open WonderJobs |
+| Not a job page | Follow-ups due today (if any) | Open WonderWorks |
 | Job page, new to you | Match score + 3 reasons / 1 gap, "Read from this page" | **Save** |
 | Saved, no tailored résumé | Status, match | **Tailor my résumé** |
 | Saved, ready | Résumé chosen | **Apply with Wonder** (existing flow) |
@@ -87,13 +87,13 @@ window onto the app, not a second brain: no logic, keys or AI calls live in the 
 
 - `POST /api/extension/draft` with `{ kind: "resume" | "cover", jobRef }`.
 - This needs one new server piece: run `AIService.generateResume / generateCoverLetter` server-side through the same
-  provider boundary (WonderJobs template AI, or the candidate's encrypted BYOK key, decrypted only on the server).
+  provider boundary (WonderWorks template AI, or the candidate's encrypted BYOK key, decrypted only on the server).
 - The draft goes through `resolveCapability("generate_resume" | "generate_cover_letter")`:
   - The default policy is "ask", and the button press is the asking.
   - If a policy forbids it, the button says why instead of running.
   - A failed lookup fails closed.
 - The output is a **draft labelled AI-generated**. The panel shows what changed (for example "+ IAM governance, SailPoint
-  moved up") and offers *Review in WonderJobs*, which opens the Application Pack, and *Use for this application*.
+  moved up") and offers *Review in WonderWorks*, which opens the Application Pack, and *Use for this application*.
 - Nothing leaves the candidate's account.
 
 ### 5. Apply
@@ -145,7 +145,7 @@ Unchanged: Apply with Wonder (JobsApply session, gated fill, Next, opt-in Submit
   `docs/CHROME_WEB_STORE.md` with the justifications:
   - "reads the job you're viewing when you open the panel";
   - "daily reminder count".
-- Privacy notice: page text is sent to WonderJobs only when the candidate opens the panel on that page. It is stored only
+- Privacy notice: page text is sent to WonderWorks only when the candidate opens the panel on that page. It is stored only
   if they press Save.
 
 ## Phases (each one PR, each shippable)

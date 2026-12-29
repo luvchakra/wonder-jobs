@@ -1,5 +1,5 @@
 /**
- * WonderWorks' persisted-catalog helpers, taken from WonderJobs' store (store/jobs.ts): what a reload needs of a
+ * WonderWorks' persisted-catalog helpers, taken from Jobs' store (store/jobs.ts): what a reload needs of a
  * module's last search, capped and trimmed, and recomputed only when what it's made from changed. Every module's
  * store persists through these instead of writing its own (CLAUDE.md, Performance: small, rarely written stores).
  */

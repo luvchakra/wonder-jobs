@@ -81,7 +81,7 @@ function ShareGlyph() {
 
 /**
  * "Install the app" banner (WJ-301) — phones and tablets only, and only when this browser can really
- * install WonderJobs and it isn't installed here already. The decision itself is `decideInstallBanner`
+ * install WonderWorks and it isn't installed here already. The decision itself is `decideInstallBanner`
  * (lib/installBanner.ts, unit-tested); this component gathers its inputs and draws it.
  *
  * Sits in the page flow above everything (root layout), so it pushes the page down instead of covering

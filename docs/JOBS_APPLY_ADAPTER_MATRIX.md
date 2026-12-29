@@ -1,6 +1,6 @@
 # JobsApply — adapter matrix (spec §146–§148, §162)
 
-_2026-09-25._ Every adapter runs in the candidate's own browser, through the WonderJobs helper.
+_2026-09-25._ Every adapter runs in the candidate's own browser, through the WonderWorks helper.
 
 - No authorized, documented application API is configured for any provider, so no adapter uses one (§3, §61–§63).
 - Submission is **candidate-controlled** for every row. There is no code path that submits.
@@ -30,7 +30,7 @@ In `e2e/jobs-apply.spec.ts` → "Adapter contract ADAPTER-001…010":
    - on Workday, the next step was read and filled;
    - nothing was submitted before the candidate's click.
 5. The candidate answers the human-only question and submits.
-6. WonderJobs shows the confirmation number as evidence.
+6. WonderWorks shows the confirmation number as evidence.
 
 Provider detection from a URL is unit-tested for all nine providers (`jobsApply.test.ts`).
 

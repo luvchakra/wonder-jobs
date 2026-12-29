@@ -22,7 +22,7 @@ export function HelperSetup({ onSetUp }: { onSetUp: () => void }) {
     </Button>
   ) : (
     // A plain link: the file downloads and the page stays.
-    <a href="/wonderjobs-extension.zip" download onClick={onSetUp} className="inline-flex min-h-10 items-center gap-2 rounded-[12px] bg-brand-500 px-4 text-[13px] font-semibold text-white hover:bg-brand-600">
+    <a href="/wonderworks-helper.zip" download onClick={onSetUp} className="inline-flex min-h-10 items-center gap-2 rounded-[12px] bg-brand-500 px-4 text-[13px] font-semibold text-white hover:bg-brand-600">
       <Download className="size-4" aria-hidden /> Download the helper
     </a>
   );

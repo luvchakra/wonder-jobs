@@ -1,7 +1,7 @@
 /**
  * AI provider abstraction (spec §22). Application code talks to `AIService`;
  * providers implement a single `complete` primitive plus optional native
- * task overrides. WonderJobs AI runs locally (deterministic templates) so the
+ * task overrides. WonderWorks AI runs locally (deterministic templates) so the
  * product works without any external key; BYOK providers call vendor APIs
  * from the server only.
  */
@@ -93,21 +93,21 @@ export interface AIService {
 const approxTokens = (s: string) => Math.max(1, Math.round(s.length / 4));
 
 /**
- * WonderJobs AI. When the deployment has a platform model (see
+ * WonderWorks AI. When the deployment has a platform model (see
  * server/providers/platform.ts) requests go through `/api/ai/complete` with
  * provider "wonderjobs"; otherwise, and when signed out, the deterministic
  * template draft is returned so the product always works. Which one happened
  * is visible in the usage record's model ("wonder-1" = template).
  */
-export class WonderJobsAIProvider implements AIProvider {
+export class WonderWorksAIProvider implements AIProvider {
   readonly id: AIProviderId = "wonderjobs";
   readonly model = "wonder-1";
   /** Null = unknown; the first request finds out. */
   private static remote: boolean | null = null;
-  constructor(private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)), private readonly platformEnabled: () => boolean | null = () => WonderJobsAIProvider.remote) {}
+  constructor(private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)), private readonly platformEnabled: () => boolean | null = () => WonderWorksAIProvider.remote) {}
 
   static setRemote(v: boolean | null) {
-    WonderJobsAIProvider.remote = v;
+    WonderWorksAIProvider.remote = v;
   }
 
   async complete(req: CompletionRequest): Promise<CompletionResult> {
@@ -117,12 +117,12 @@ export class WonderJobsAIProvider implements AIProvider {
         const res = await fetch("/api/ai/complete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: "wonderjobs", task: req.task, promptId: req.promptId, prompt: composePrompt(req), maxTokens: req.maxTokens }) });
         const data = (await res.json().catch(() => ({}))) as Partial<CompletionResult> & { error?: string; kind?: ProviderError["kind"]; paused?: boolean };
         if (res.ok && typeof data.text === "string") {
-          WonderJobsAIProvider.remote = true;
+          WonderWorksAIProvider.remote = true;
           return { text: data.text, model: data.model ?? "wonderjobs", inputTokens: data.inputTokens ?? 0, outputTokens: data.outputTokens ?? 0 };
         }
         if (data.paused) {
           // Off or at its monthly limit for now: a template this time, and asked again next time.
-        } else if (res.status === 409 || res.status === 401) WonderJobsAIProvider.remote = false; // not configured / not signed in → templates
+        } else if (res.status === 409 || res.status === 401) WonderWorksAIProvider.remote = false; // not configured / not signed in → templates
         else throw new ProviderError("wonderjobs", data.kind ?? "unknown", data.error ?? `WonderWorks AI request failed (${res.status})`);
       } catch (e) {
         if (e instanceof ProviderError) throw e;
@@ -345,7 +345,7 @@ export function providerErrorMessage(e: unknown): { message: string; kind: Provi
 
 /**
  * Wraps a BYOK provider so that, only when the user opted in, a failed request
- * is retried on WonderJobs AI (platform-billed). Never silent: the caller sees
+ * is retried on WonderWorks AI (platform-billed). Never silent: the caller sees
  * `fellBack` on the result via usage records carrying provider "wonderjobs".
  */
 export class FallbackProvider implements AIProvider {
