@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Every arranged menu's order and hidden items, whether pages show the Feedback / complaints button, and whether
+ * Every arranged menu's order and hidden items, whether the sidebar shows the Feedback / complaints button, and whether
  * Find shows the job type bar: the same for everyone (set in WonderWorks Admin). Nothing in it is
  * anyone's data, so it's cached briefly at the edge: a change reaches every user within a minute.
  */

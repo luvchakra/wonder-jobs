@@ -35,7 +35,7 @@ function usePlatformSwitch(name: "feedbackButton" | "moduleRow"): boolean {
   return on;
 }
 
-/** Whether pages show the Feedback / complaints button (Admin → Feedback). */
+/** Whether the sidebar shows the Feedback / complaints button (Admin → Feedback). */
 export const useFeedbackButton = () => usePlatformSwitch("feedbackButton");
 
 /** Whether Find shows the job type bar on phones and tablets (Admin → Settings → App menus). */

@@ -134,7 +134,9 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
             [
               // The account holder's own things; what Wonder works from is under You, the week's activity under Pipeline.
               { id: "account", href: "/app/profile", label: "Account", icon: User },
-              // For phones (the sidebar has it from 768px). Communities are on Network, which the top bar opens.
+              // For phones: the sidebar has these two from 768px. Ask moved here from the page's foot (owner, 2026-12-29).
+              { id: "ask", href: ASK_TAB.href, label: ASK_TAB.label, icon: ASK_TAB.icon, phone: true },
+              // Communities are on Network, which the top bar opens.
               { id: "portfolio", href: PORTFOLIO_TAB.href, label: "My portfolio", icon: PORTFOLIO_TAB.icon, phone: true },
               // One tap from anywhere (signed-in accounts only); Plan & billing and Your data are on Account itself.
               ...(mode === "user"
@@ -300,7 +302,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
       </div>
 
       {/* The bell opens Notifications, a page with two tabs: what happened, and what needs you (Needs attention, counted
-          on the badge). Ask Wonder is in the sidebar, a button above a phone's bottom bar, and ⌘K on a computer. */}
+          on the badge). Ask Wonder is in the sidebar, a phone's account menu, and ⌘K on a computer. */}
       {/* On My network the bar carries the network's own icons (owner, 2026-11-22): Messages, then a bell for invitations. */}
       {onNetwork ? (
         <NetworkBar />
