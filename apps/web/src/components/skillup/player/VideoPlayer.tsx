@@ -1,12 +1,13 @@
 "use client";
 import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref, type RefObject } from "react";
-import { Captions, CaptionsOff, Cast, ChevronsLeft, ChevronsRight, Headphones, Loader2, LockOpen, Maximize, Minimize, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, Settings, Share2, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
+import { Captions, CaptionsOff, Cast, ChevronDown, ChevronsLeft, ChevronsRight, Headphones, Loader2, LockOpen, Maximize, Minimize, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, Settings, Share2, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
 import { clock } from "@/domain/skills/courses";
 import { cueAt, keyAction, parseCues, speedLabel, stepSpeed, type PlayerAction, type PlayerPrefs } from "@/domain/skills/player";
 import { cn } from "@/lib/cn";
 import { SeekBar } from "./SeekBar";
 import { SettingsMenu, Switch, type Sleep } from "./SettingsMenu";
 import { branded } from "@/lib/brand/current";
+import type { Still } from "../watch/store";
 
 /** What Safari on iPhone and iPad offers in place of the standard calls. */
 type AppleVideo = HTMLVideoElement & { webkitDisplayingFullscreen?: boolean; webkitCurrentPlaybackTargetIsWireless?: boolean; webkitEnterFullscreen?: () => void; webkitShowPlaybackTargetPicker?: () => void };
@@ -30,6 +31,10 @@ export interface PlayerControl {
   hold: () => { at: number; resume: () => void };
   /** Plays it, from the learner's own press. */
   start: () => void;
+  /** Plays, pauses or, at its end, plays again. */
+  toggle: () => void;
+  /** Tells the page the second it's at, at once. */
+  save: () => void;
 }
 
 interface Flash {
@@ -90,6 +95,10 @@ export function VideoPlayer({
   onLeft,
   control,
   onShare,
+  id,
+  small,
+  onSmall,
+  onStill,
 }: {
   /** The box that goes full screen; it outlives each lesson, so the next one stays full screen. */
   shell: RefObject<HTMLDivElement | null>;
@@ -132,6 +141,12 @@ export function VideoPlayer({
   control?: Ref<PlayerControl>;
   /** Absent where the lesson can't be shared. */
   onShare?: () => void;
+  /** The lesson, unlike any other course's. */
+  id: string;
+  /** In the small window its controls, captions and keys are away: the window has its own. */
+  small: boolean;
+  onSmall?: () => void;
+  onStill: (still: Still) => void;
 }) {
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -186,7 +201,7 @@ export function VideoPlayer({
   const cues = useMemo(() => parseCues(words), [words]);
   const cue = cueAt(cues, time);
   // On touch a tap may hide the controls while paused; with a mouse they stay until it plays.
-  const visible = !locked && hushed === null && (resting || awake || menu || scrubbing || (paused && !touch));
+  const visible = !small && !locked && hushed === null && (resting || awake || menu || scrubbing || (paused && !touch));
 
   /** Brings the muted video to where the sound is. */
   const follow = () => {
@@ -282,6 +297,12 @@ export function VideoPlayer({
       m?.pause();
       return { at: m && !over ? m.currentTime : 0, resume: () => void (playing && m.play().catch(() => {})) };
     },
+    toggle,
+    save: () => {
+      const m = main();
+      if (m && !over) reached(m.currentTime);
+      tell();
+    },
   }));
   const seekTo = (t: number) => {
     const v = main();
@@ -312,12 +333,12 @@ export function VideoPlayer({
       // Refused, or this device doesn't turn: the video plays on as it is.
     }
   };
-  const miniPlayer = async () => {
+  const floatOver = async () => {
     try {
       if (document.pictureInPictureElement) await document.exitPictureInPicture();
       else {
         await video.current?.requestPictureInPicture();
-        // The mini player floats over the page, so an empty full screen mustn't stay behind it.
+        // The browser's window floats over the page, so an empty full screen mustn't stay behind it.
         if (document.fullscreenElement) await document.exitFullscreen();
       }
     } catch {
@@ -329,7 +350,7 @@ export function VideoPlayer({
     if (v?.webkitShowPlaybackTargetPicker) v.webkitShowPlaybackTargetPicker();
     else void v?.remote?.prompt().catch(() => {});
   };
-  const canMini = !audioOnly && typeof document !== "undefined" && document.pictureInPictureEnabled;
+  const canFloat = !audioOnly && typeof document !== "undefined" && document.pictureInPictureEnabled;
 
   const act = (a: PlayerAction) => {
     const v = main();
@@ -349,7 +370,8 @@ export function VideoPlayer({
       case "wide":
         return full ? undefined : onWide();
       case "mini":
-        return canMini ? void miniPlayer() : undefined;
+        if (!onSmall) return canFloat ? void floatOver() : undefined;
+        return resting ? undefined : full ? void document.exitFullscreen().then(onSmall, () => {}) : onSmall();
       case "next":
         return onNext?.();
       case "previous":
@@ -375,6 +397,8 @@ export function VideoPlayer({
     const el = e.target as HTMLElement;
     if (busy || locked || e.defaultPrevented || el.closest?.("input, textarea, select, [contenteditable=true], [role=menu], [role=dialog]")) return;
     const inside = !!shell.current?.contains(el);
+    // The rest of the app has the keyboard while the video is in its small window.
+    if (small && !inside) return;
     const presses = !!el.closest?.("button, a, summary, [role=button]");
     const focus = el === document.body ? "page" : !inside ? "other" : "player";
     if (presses && (e.key === " " || e.key === "Enter")) return;
@@ -512,7 +536,7 @@ export function VideoPlayer({
   useEffect(() => {
     // Another lesson: the last one's place isn't its.
     spot.current = { at: 0, news: false };
-  }, [title]);
+  }, [id]);
   useEffect(() => {
     const leave = () => tellPlace();
     const hidden = () => document.hidden && leave();
@@ -597,6 +621,12 @@ export function VideoPlayer({
     const g = gesture.current;
     if (!g.fingers.has(e.pointerId)) return;
     g.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // Held and then pulled down: it's on its way to the small window, at its own speed.
+    if (g.held && !full && e.clientY - g.y > 24) {
+      release();
+      g.held = false;
+      g.moved = true;
+    }
     if (!g.held && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 12) {
       g.moved = true;
       clearTimeout(g.hold);
@@ -737,6 +767,19 @@ export function VideoPlayer({
     tellRunning(running);
     return () => tellRunning(false);
   }, [running]);
+  const still: Still = over ? "over" : paused && !(waiting && !resting) ? "paused" : "playing";
+  const tellStill = useEffectEvent((to: Still) => onStill(to));
+  useEffect(() => tellStill(still), [still]);
+  // Shrunk, whatever was open over it is closed.
+  const [wasSmall, setWasSmall] = useState(small);
+  if (small !== wasSmall) {
+    setWasSmall(small);
+    setMenu(false);
+    setLocked(false);
+    setFast(false);
+    // They've pressed or pulled something, so the browser lets it have its sound.
+    setHushed(null);
+  }
   const PlayIcon = over ? RotateCcw : paused ? Play : Pause;
   const playLabel = over ? "Watch again" : paused ? "Play" : "Pause";
   const playIcon = <PlayIcon fill={over ? "none" : "currentColor"} aria-hidden />;
@@ -785,7 +828,7 @@ export function VideoPlayer({
   const live = visible ? "pointer-events-auto" : "pointer-events-none";
 
   return (
-    <div className={cn("@container absolute inset-0 select-none overflow-hidden bg-black", !visible && !paused && "cursor-none")} onFocusCapture={wake} onClickCapture={() => soundUrl && !leading && void lead()} onPointerLeave={(e) => e.pointerType === "mouse" && !paused && setAwake(false)}>
+    <div className={cn("@container absolute inset-0 select-none overflow-hidden bg-black", !visible && !paused && !small && "cursor-none")} onFocusCapture={wake} onClickCapture={() => soundUrl && !leading && void lead()} onPointerLeave={(e) => e.pointerType === "mouse" && !paused && setAwake(false)}>
       <video
         ref={video}
         src={film}
@@ -824,7 +867,7 @@ export function VideoPlayer({
             if ((e.currentTarget as AppleVideo).webkitDisplayingFullscreen) void audio.current?.play().catch(() => {});
             return;
           }
-          // By the browser's own controls: a headset, the mini player.
+          // By the browser's own controls: a headset, its floating window.
           if (resting) onStart();
           setPaused(false);
           setOver(false);
@@ -864,7 +907,7 @@ export function VideoPlayer({
         <div className="absolute inset-0 bg-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {picture && <img src={picture} alt="" className="size-full object-contain opacity-60" />}
-          <p className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
+          <p className={cn("absolute flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white", small ? "bottom-2 left-2" : "left-3 top-3")}>
             <Headphones className="size-4" aria-hidden /> Audio only
           </p>
         </div>
@@ -896,12 +939,17 @@ export function VideoPlayer({
       />
 
       {loading && <Loader2 className="pointer-events-none absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 animate-spin text-white" aria-label="Loading" />}
+      {small && (
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-white/30">
+          <span className="block h-full bg-brand-500" style={{ width: `${duration ? Math.min(100, (time / duration) * 100) : 0}%` }} />
+        </span>
+      )}
       {fast && (
         <p role="status" className="pointer-events-none absolute left-1/2 top-4 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/60 px-3 py-1 text-[14px] font-semibold text-white">
           {FAST}× <ChevronsRight className="size-4" aria-hidden />
         </p>
       )}
-      {flash && (
+      {flash && !small && (
         <p className={cn("pointer-events-none absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 whitespace-nowrap rounded-[16px] bg-black/60 p-3 text-[14px] font-semibold text-white [&>svg]:size-7", flash.side === "left" ? "left-[18%]" : flash.side === "right" ? "left-[82%]" : "left-1/2", !flash.side && compact && visible && "hidden")}>
           {flash.icon}
           {flash.text}
@@ -909,12 +957,17 @@ export function VideoPlayer({
       )}
 
       {/* The controls. While hidden they let every tap through to the picture. */}
-      <div className={cn("pointer-events-none absolute inset-0 transition-opacity duration-200", visible ? "opacity-100" : "opacity-0")}>
+      <div inert={small} className={cn("pointer-events-none absolute inset-0 transition-opacity duration-200", visible ? "opacity-100" : "opacity-0", small && "hidden")}>
         <div className={cn("absolute inset-0", compact ? "bg-black/40" : "bg-gradient-to-t from-black/70 via-transparent via-40% to-transparent")} />
         {compact ? (
           <>
             <div className={cn("absolute inset-x-2 top-1 flex items-center justify-end", live)}>
               {full && !audioOnly && <p className="min-w-0 flex-1 truncate pl-2 text-[14px] font-semibold text-white">{title}</p>}
+              {onSmall && !full && !resting && (
+                <Press label="Small window" onClick={onSmall} className="mr-auto">
+                  <ChevronDown aria-hidden />
+                </Press>
+              )}
               {autoplay}
               {castable && !audioOnly && (
                 <Press label="Play on TV" onClick={cast}>
@@ -976,8 +1029,8 @@ export function VideoPlayer({
                   <Cast aria-hidden />
                 </Press>
               )}
-              {canMini && (
-                <Press label="Mini player" keys="i" onClick={() => void miniPlayer()}>
+              {onSmall && !resting && (
+                <Press label="Small window" keys="i" onClick={() => act({ do: "mini" })}>
                   <PictureInPicture2 aria-hidden />
                 </Press>
               )}
@@ -992,13 +1045,13 @@ export function VideoPlayer({
         )}
       </div>
 
-      {over && !busy && onShare && !menu && !locked && (
+      {over && !busy && onShare && !menu && !locked && !small && (
         <button type="button" onClick={onShare} className={cn("absolute left-1/2 flex min-h-[44px] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-semibold text-ink", compact ? "top-[calc(50%+36px)]" : "top-1/2 -translate-y-1/2")}>
           <Share2 className="size-4" aria-hidden /> Share this lesson
         </button>
       )}
 
-      {hushed !== null && !leading && !over && (
+      {hushed !== null && !small && !leading && !over && (
         <button type="button" onClick={unhush} aria-label="Tap for sound" className="absolute inset-0 outline-none [&:focus-visible>span]:ring-2">
           <span className="absolute left-3 top-3 flex min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-ink shadow-lg ring-brand-500">
             <VolumeX className="size-5" aria-hidden /> Tap for sound
@@ -1006,7 +1059,7 @@ export function VideoPlayer({
         </button>
       )}
 
-      {(prefs.captions || hushed !== null) && cue && !resting && !scrubbing && !over && (
+      {(prefs.captions || hushed !== null) && cue && !small && !resting && !scrubbing && !over && (
         <p className={cn("pointer-events-none absolute inset-x-4 text-center transition-[bottom]", visible ? (compact ? full ? "bottom-[72px]" : "bottom-[58px]" : "bottom-20") : "bottom-[max(5%,16px)]")}>
           <span className={cn("whitespace-pre-line rounded-[4px] bg-black/75 box-decoration-clone px-2 py-0.5 leading-[1.5] text-white", CAPTION_TEXT[prefs.captionSize])}>{cue}</span>
         </p>
@@ -1021,7 +1074,7 @@ export function VideoPlayer({
           onLoop={() => setLoop((x) => !x)}
           sleep={sleep}
           onSleep={setSleep}
-          onMini={compact && canMini ? () => void miniPlayer() : undefined}
+          onMini={canFloat ? () => void floatOver() : undefined}
           onLock={touch ? () => setLocked(true) : undefined}
           tall={touch}
           onClose={() => {

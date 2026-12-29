@@ -52,7 +52,7 @@ export function SettingsMenu({
   onLoop: () => void;
   sleep: Sleep;
   onSleep: (s: Sleep) => void;
-  /** Absent where the browser can't, or where a button already does it. */
+  /** The browser's own picture in picture. Absent where the browser can't. */
   onMini?: () => void;
   onLock?: () => void;
   /** On touch the panel may cover the controls under it, so every row fits a phone held sideways. */
@@ -105,7 +105,7 @@ export function SettingsMenu({
             <Row icon={<Moon />} label="Sleep timer" value={sleepLabel(sleep)} more onClick={() => setView("sleep")} />
             <Row icon={<ListVideo />} label="Autoplay next lesson" role="menuitemcheckbox" checked={prefs.autoplay} onClick={() => onPrefs({ autoplay: !prefs.autoplay })} />
             <Row icon={<Repeat />} label="Loop lesson" role="menuitemcheckbox" checked={loop} onClick={onLoop} />
-            {onMini && <Row icon={<PictureInPicture2 />} label="Mini player" onClick={then(onMini)} />}
+            {onMini && <Row icon={<PictureInPicture2 />} label="Float over other apps" onClick={then(onMini)} />}
             {onLock && <Row icon={<Lock />} label="Lock screen" onClick={then(onLock)} />}
           </>
         )}
