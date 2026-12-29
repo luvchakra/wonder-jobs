@@ -10,6 +10,10 @@ describe("a community's topics", () => {
     expect(communityTopics(c("Friday club", "Qiskit practice"))).toEqual(["quantum"]);
     expect(communityTopics(c("Teachers of physics", "", "teaching"))).toEqual([]);
   });
+  it("a topic's own name counts, with “&” or “and”", () => {
+    expect(topicsIn("Identity & Access Leaders")).toEqual(["identity"]);
+    expect(topicsIn("Identity and access people")).toEqual(["identity"]);
+  });
   it("a loose word alone names no topic", () => {
     expect(topicsIn("civil engineer")).toEqual([]);
     expect(topicsIn("security guard")).toEqual([]);
