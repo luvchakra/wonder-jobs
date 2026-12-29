@@ -72,6 +72,26 @@ describe("my learning path", () => {
     expect(useCareerStore.getState()).toMatchObject({ courseLessonsWatched: ["ab/1.1", "a/1.1"], courseLastLessons: { a: { lesson: "1.2" } } });
   });
 
+  it("remembers the second a course's last video was left at, until another lesson is opened or it's watched to its end", () => {
+    const s = useCareerStore.getState();
+    const a = () => useCareerStore.getState().courseLastLessons.a;
+    s.leftLesson("a", "1.1", 40);
+    expect(a()).toBeUndefined();
+    s.openedLesson("a", "1.1");
+    s.leftLesson("a", "1.1", 252.9);
+    expect(a()).toMatchObject({ lesson: "1.1", seconds: 252 });
+    s.openedLesson("a", "1.1");
+    expect(a().seconds).toBe(252);
+    // A page still on another lesson doesn't move it.
+    s.leftLesson("a", "1.2", 10);
+    expect(a()).toMatchObject({ lesson: "1.1", seconds: 252 });
+    s.leftLesson("a", "1.1", 0);
+    expect(a()).not.toHaveProperty("seconds");
+    s.leftLesson("a", "1.1", 30);
+    s.openedLesson("a", "1.2");
+    expect(a()).toEqual({ lesson: "1.2", at: expect.any(String) });
+  });
+
   it("remembers the last lesson of each course, for the hundred opened latest", () => {
     const s = useCareerStore.getState();
     s.openedLesson("a", "1.1");

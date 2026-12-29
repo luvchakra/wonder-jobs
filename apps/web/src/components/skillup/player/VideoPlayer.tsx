@@ -20,12 +20,16 @@ const HIDE_AFTER = 3000;
 const DOUBLE_TAP = 300;
 const HOLD = 500;
 const FAST = 2;
+/** While it plays, its place is told this often, in case the device stops without a word; pausing and leaving tell it at once. */
+const TELL_PLACE_MS = 5 * 60_000;
 const CAPTION_TEXT = { small: "text-[clamp(11px,2.2cqw,20px)]", medium: "text-[clamp(13px,3cqw,28px)]", large: "text-[clamp(16px,4cqw,38px)]" } as const;
 
 /** What the page around the player may ask of it. */
 export interface PlayerControl {
   /** Pauses it, and says where it is and how to go on: `resume` does nothing if it wasn't playing. */
   hold: () => { at: number; resume: () => void };
+  /** Plays it, from the learner's own press. */
+  start: () => void;
 }
 
 interface Flash {
@@ -80,6 +84,10 @@ export function VideoPlayer({
   onError,
   onEnded,
   startAt,
+  resting,
+  restAt,
+  onStart,
+  onLeft,
   control,
   onShare,
 }: {
@@ -114,6 +122,13 @@ export function VideoPlayer({
   onEnded: (advance: boolean) => void;
   /** The second to start this lesson at. */
   startAt: () => number;
+  /** Not started yet: it waits at `restAt` with its controls showing. */
+  resting: boolean;
+  restAt: number;
+  /** Started by a control here, not by the page. */
+  onStart: () => void;
+  /** Paused, or the page hidden or left: the second it's at. Told only when that has moved. */
+  onLeft: (at: number) => void;
   control?: Ref<PlayerControl>;
   /** Absent where the lesson can't be shared. */
   onShare?: () => void;
@@ -169,7 +184,7 @@ export function VideoPlayer({
   const cues = useMemo(() => parseCues(words), [words]);
   const cue = cueAt(cues, time);
   // On touch a tap may hide the controls while paused; with a mouse they stay until it plays.
-  const visible = !locked && (awake || menu || scrubbing || (paused && !touch));
+  const visible = !locked && (resting || awake || menu || scrubbing || (paused && !touch));
 
   /** Brings the muted video to where the sound is. */
   const follow = () => {
@@ -217,6 +232,18 @@ export function VideoPlayer({
       onPlaying();
     }
   };
+  /** The second this lesson has reached, and whether that's news to the page. */
+  const spot = useRef({ at: 0, news: false });
+  const reached = (at: number) => {
+    setTime(at);
+    if (!resting && (leading || !busy)) spot.current = { at, news: true };
+  };
+  /** Tells the page the second they've reached, once each. */
+  const tell = () => {
+    if (!spot.current.news) return;
+    spot.current.news = false;
+    onLeft(spot.current.at);
+  };
   /** Tells the phone's lock screen where the lesson is. */
   const place = () => {
     const m = main();
@@ -232,11 +259,13 @@ export function VideoPlayer({
   const toggle = () => {
     const v = main();
     if (!v) return;
+    if (resting) onStart();
     if (v.paused) void v.play().catch(() => {});
     else v.pause();
     wake();
   };
   useImperativeHandle(control, () => ({
+    start: () => void main()?.play().catch(() => {}),
     hold: () => {
       const m = main();
       const playing = !!m && !m.paused;
@@ -248,7 +277,7 @@ export function VideoPlayer({
     const v = main();
     if (!v || !Number.isFinite(v.duration)) return;
     put(v, { currentTime: Math.min(Math.max(0, t), v.duration) });
-    setTime(v.currentTime);
+    reached(v.currentTime);
     setOver(false);
   };
   const seekBy = (by: number, total = Math.abs(by)) => {
@@ -445,6 +474,35 @@ export function VideoPlayer({
     };
   }, []);
 
+  // Where they are, for when they come back.
+  const tellPlace = useEffectEvent(() => tell());
+  useEffect(() => {
+    // Another lesson: the last one's place isn't its.
+    spot.current = { at: 0, news: false };
+  }, [title]);
+  useEffect(() => {
+    const leave = () => tellPlace();
+    const hidden = () => document.hidden && leave();
+    // Ahead of the account's own save on leaving (store/remoteStorage.ts), so the place goes with it.
+    document.addEventListener("visibilitychange", hidden, true);
+    window.addEventListener("pagehide", leave, true);
+    const timer = setInterval(leave, TELL_PLACE_MS);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden, true);
+      window.removeEventListener("pagehide", leave, true);
+      clearInterval(timer);
+      leave();
+    };
+  }, []);
+  // The learner opened it from the page: it plays from where it waits. The place may still move while it does, once the
+  // account's newer copy arrives.
+  const rested = useRef(resting);
+  const awaitAt = useEffectEvent(() => {
+    const v = video.current;
+    if (resting && v?.readyState && Math.abs(v.currentTime - restAt) > 1) put(v, { currentTime: restAt });
+  });
+  useEffect(() => awaitAt(), [restAt]);
+
   // The phone's lock screen, notification and headset buttons.
   const begin = useEffectEvent(() => void main()?.play().catch(() => {}));
   const goTo = useEffectEvent((t: number) => seekTo(t));
@@ -558,7 +616,7 @@ export function VideoPlayer({
       if (full && e.pointerType !== "mouse" && dy > 80 && dy > Math.abs(e.clientX - g.x) * 1.5) void fullScreen();
       return;
     }
-    if (e.pointerType === "mouse") act({ do: "toggle" });
+    if (e.pointerType === "mouse" || resting) act({ do: "toggle" });
     else tap(e.clientX, e.currentTarget.getBoundingClientRect());
   };
 
@@ -569,6 +627,7 @@ export function VideoPlayer({
       return void main()?.play().catch(() => {});
     }
     const stop = sleep === "end";
+    spot.current.news = false;
     if (stop) setSleep(null);
     setOver(true);
     setAwake(true);
@@ -580,6 +639,10 @@ export function VideoPlayer({
   useEffect(() => {
     if (replay) again();
   }, [replay]);
+  useEffect(() => {
+    if (rested.current && !resting && !busy) again();
+    rested.current = resting;
+  }, [resting, busy]);
   const takeOver = useEffectEvent(() => void lead());
   const keepStep = useEffectEvent(() => {
     follow();
@@ -598,7 +661,7 @@ export function VideoPlayer({
     const a = audio.current;
     if (!a || !leading) return;
     if (e.type === "timeupdate") {
-      setTime(a.currentTime);
+      reached(a.currentTime);
       return follow();
     }
     if (e.type === "ended") return ended();
@@ -612,6 +675,7 @@ export function VideoPlayer({
       setPaused(true);
       setAwake(true);
       clearTimeout(hideTimer.current);
+      if (!a.ended) tellPlace();
     }
     keepStep();
   });
@@ -633,12 +697,12 @@ export function VideoPlayer({
   }, [film, leading, busy]);
 
   // The sound is here whole, so once it leads there's nothing to wait for.
-  const loading = !leading && ((waiting && !over) || audioOnly);
+  const loading = !resting && !leading && ((waiting && !over) || audioOnly);
   const running = !paused && !over && (leading || (!busy && !loading));
-  const tell = useEffectEvent((on: boolean) => onRunning(on));
+  const tellRunning = useEffectEvent((on: boolean) => onRunning(on));
   useEffect(() => {
-    tell(running);
-    return () => tell(false);
+    tellRunning(running);
+    return () => tellRunning(false);
   }, [running]);
   const PlayIcon = over ? RotateCcw : paused ? Play : Pause;
   const playLabel = over ? "Watch again" : paused ? "Play" : "Pause";
@@ -692,7 +756,9 @@ export function VideoPlayer({
       <video
         ref={video}
         src={film}
-        autoPlay={!leading}
+        autoPlay={!leading && !resting}
+        preload={resting ? "metadata" : undefined}
+        poster={picture ?? undefined}
         playsInline
         aria-label={title}
         className={cn("absolute inset-0 size-full", audioOnly && "invisible", fill ? "object-cover" : "object-contain")}
@@ -710,7 +776,7 @@ export function VideoPlayer({
           setDuration(e.currentTarget.duration);
         }}
         onDurationChange={(e) => !leading && film && setDuration(e.currentTarget.duration || 0)}
-        onTimeUpdate={(e) => !leading && film && setTime(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => !leading && film && reached(e.currentTarget.currentTime)}
         onSeeked={(e) => {
           // Moved in the iPhone's own full screen: the sound goes with it.
           const v = e.currentTarget as AppleVideo;
@@ -725,6 +791,8 @@ export function VideoPlayer({
             if ((e.currentTarget as AppleVideo).webkitDisplayingFullscreen) void audio.current?.play().catch(() => {});
             return;
           }
+          // By the browser's own controls: a headset, the mini player.
+          if (resting) onStart();
           setPaused(false);
           setOver(false);
           wake();
@@ -738,6 +806,10 @@ export function VideoPlayer({
           setPaused(true);
           setAwake(true);
           clearTimeout(hideTimer.current);
+          if (!e.currentTarget.ended && !busy) {
+            reached(e.currentTarget.currentTime);
+            tell();
+          }
         }}
         onWaiting={() => !leading && setWaiting(true)}
         onCanPlay={() => {
@@ -825,7 +897,7 @@ export function VideoPlayer({
               <Press label="Previous lesson" onClick={() => onPrevious?.()} className={cn(live, "bg-black/40", !onPrevious && "invisible")}>
                 <SkipBack fill="currentColor" aria-hidden />
               </Press>
-              <Press big label={playLabel} onClick={toggle} className={cn(live, loading && "invisible")}>
+              <Press big label={playLabel} onClick={toggle} className={cn(live, (loading || resting) && "invisible")}>
                 {playIcon}
               </Press>
               <Press label="Next lesson" onClick={() => onNext?.()} className={cn(live, "bg-black/40", !onNext && "invisible")}>
@@ -893,7 +965,7 @@ export function VideoPlayer({
         </button>
       )}
 
-      {prefs.captions && cue && !scrubbing && !over && (
+      {prefs.captions && cue && !resting && !scrubbing && !over && (
         <p className={cn("pointer-events-none absolute inset-x-4 text-center transition-[bottom]", visible ? (compact ? full ? "bottom-[72px]" : "bottom-[58px]" : "bottom-20") : "bottom-[5%]")}>
           <span className={cn("whitespace-pre-line rounded-[4px] bg-black/75 box-decoration-clone px-2 py-0.5 leading-[1.5] text-white", CAPTION_TEXT[prefs.captionSize])}>{cue}</span>
         </p>

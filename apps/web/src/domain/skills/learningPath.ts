@@ -1,4 +1,5 @@
 import { courseMinutes, courseProgress, lessonKey, lessonsOf, type Course, type CourseLesson } from "./courses";
+import { startOf } from "./sharing";
 
 /**
  * A member's own learning path, and the courses they're taking (owner, 2026-12-23: "my own learning path, and then the
@@ -10,6 +11,8 @@ export interface LastLesson {
   lesson: string;
   /** When, as an ISO date. */
   at: string;
+  /** A video's: the second it was left at. None when it's to start at its beginning. */
+  seconds?: number;
 }
 /** The lesson last opened in each course, by the course's slug. */
 export type LastLessons = Record<string, LastLesson>;
@@ -52,9 +55,14 @@ export function pathProgress(path: readonly Course[], watched: readonly string[]
   return { watched: total - left.length, total, minutesLeft: left.length ? courseMinutes({ modules: [{ title: "", lessons: left }] }) : 0 };
 }
 
-/** Where to carry on: the lesson last opened if it isn't finished, else the next unfinished one after it, else the first unfinished. */
+/** The second this lesson's video carries on at; 0 for its beginning, also when it was left at another lesson or the video is shorter now. */
+export const placeIn = (lesson: CourseLesson, last: LastLesson | undefined): number => (last?.lesson === lesson.id ? startOf(last.seconds, lesson) : 0);
+
+/** Where to carry on: the video left part-way, also one watched before; else the lesson last opened if it isn't finished, else the next unfinished one after it, else the first unfinished. */
 export function resumeLesson(course: Course, last: LastLesson | undefined, watched: readonly string[]): CourseLesson | undefined {
   const lessons = lessonsOf(course);
+  const partway = lessons.find((l) => placeIn(l, last));
+  if (partway) return partway;
   const at = Math.max(0, lessons.findIndex((l) => l.id === last?.lesson));
   const left = (l: CourseLesson) => !watched.includes(lessonKey(course, l));
   return lessons.slice(at).find(left) ?? lessons.find(left);
