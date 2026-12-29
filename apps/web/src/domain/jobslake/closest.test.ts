@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { closestTo, partOf, reallyIn, wordsApart } from "./closest";
 
-const l = (id: string, title: string, location: string, over: Record<string, unknown> = {}) => ({ id, title, description: "", skills: [] as string[], locations: [location], workplaceType: "onsite" as const, enrichment: { tags: [] as string[] }, ...over }) as never as Parameters<typeof partOf>[0] & { id: string };
+const l = (id: string, title: string, location: string, over: Record<string, unknown> = {}) => ({ id, title, description: "", skills: [] as string[], locations: [location], workplaceType: "onsite" as const, enrichment: { tags: [] as string[] }, ...over }) as never as Parameters<typeof reallyIn>[0] & { id: string };
 const ids = (r: ReturnType<typeof closestTo<ReturnType<typeof l>>>) => r?.list.map((x) => x.id);
 
 describe("the closest listings when nothing answers a search", () => {
