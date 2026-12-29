@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { accessNote, cleanControl, cleanSetting, forSale, hasLessons, inOrder, mayOpen, withSetting, type CourseControl, type CourseSetting } from "@/domain/skills/courseControl";
 import { cleanCoupons, COUPON_CODE, couponCode, freeLessons, priceNow, COURSE_CURRENCY, type CourseOffer } from "@/domain/skills/coursePrice";
-import { isWritten, lessonsOf, type Course, type CourseLesson } from "@/domain/skills/courses";
+import { lessonsOf, needsVideos, type Course, type CourseLesson } from "@/domain/skills/courses";
 import { planAtLeast, type PaidPlanId } from "@/domain/billing/plans";
 import type { Session } from "../auth";
 import { razorpayConfig, razorpayMode } from "../billing/config";
@@ -84,7 +84,7 @@ export async function coursesListedFor(session: Session, all: readonly Course[] 
   // The plan is looked up only when a course asks for one, and an unknown plan opens nothing.
   const plans: PaidPlanId[] = listed.some(({ set }) => set?.access === "plan" || set?.pricing?.plan) ? await plansOf(session.tenantId) : [];
   return listed.flatMap(({ own, set, shown }) => {
-    if (!hasLessons(shown) || !(storage || isWritten(own))) return [];
+    if (!hasLessons(shown) || !(storage || !needsVideos(own))) return [];
     const offer = offers(shown, own, set);
     const open = mayOpen(own, set, { email: session.email, plans, bought });
     if (!open) return offer ? [{ ...shown, offer, locked: true as const }] : [];
@@ -132,7 +132,7 @@ export async function coursesOpenToAll(all: readonly Course[] = COURSES): Promis
   return all.flatMap((c) => {
     const set = control.courses[c.slug];
     const shown = withSetting(c, set);
-    if (!hasLessons(shown) || !(storage || isWritten(c))) return [];
+    if (!hasLessons(shown) || !(storage || !needsVideos(c))) return [];
     if (mayOpen(c, set, ANYONE)) return [shown];
     const offer = offers(shown, c, set);
     return offer ? [{ ...shown, offer, locked: true as const }] : [];

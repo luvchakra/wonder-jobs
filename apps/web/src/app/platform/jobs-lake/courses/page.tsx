@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, Pencil } from "lucide-react";
 import { COURSE_ACCESS, accessNote, accessOf, inOrder, withSetting, type CourseAccess, type CourseControl, type CourseSetting } from "@/domain/skills/courseControl";
 import { courseFacts, levelLabel, searchCourses } from "@/domain/skills/courseCatalogue";
-import { isWritten, type Course } from "@/domain/skills/courses";
+import { courseKind, type Course } from "@/domain/skills/courses";
 import type { PaidPlanId } from "@/domain/billing/plans";
 import { accessDraft, AccessFields, accessProblem, accessSetting, type AccessDraft } from "@/components/admin/courses/AccessFields";
 import { CourseEditor } from "@/components/admin/courses/CourseEditor";
@@ -137,7 +137,7 @@ function Manager({ data }: { data: Data }) {
                         {c.title}
                       </Link>
                       <span className="block text-[12px] text-ink-3">
-                        {levelLabel(c.level)} · {courseFacts(c)} · {isWritten(c) ? "To read" : "Video"}
+                        {levelLabel(c.level)} · {courseFacts(c)} · {{ read: "To read", watch: "Video", both: "Video and reading" }[courseKind(c)]}
                         {set?.lessonsOff?.length ? ` · ${set.lessonsOff.length} off` : ""}
                       </span>
                     </span>

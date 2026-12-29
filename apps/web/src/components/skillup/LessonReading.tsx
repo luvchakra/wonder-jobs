@@ -103,12 +103,12 @@ function Block({ block: b }: { block: ReadingBlock }) {
 }
 
 /** One written lesson: its text, then questions to try before opening each answer, then the way to the next lesson. */
-export function LessonReading({ course, lesson, done, last, onDone }: { course: string; lesson: CourseLesson; done: boolean; last: boolean; onDone: () => void }) {
+export function LessonReading({ course, lesson, done, last, counts = true, onDone }: { course: string; lesson: CourseLesson; done: boolean; last: boolean; /** Not while it's folded away, or while its video counts the time. */ counts?: boolean; onDone: () => void }) {
   const [reading, setReading] = useState<Reading | null>(null);
   const [error, setError] = useState("");
   const seen = useSyncExternalStore(watchPage, () => !document.hidden, () => false);
   // A page left open isn't being read: at most twice the time the lesson takes.
-  useLearnTime(course, lesson.id, !!reading && seen, false, lesson.seconds * 2);
+  useLearnTime(course, lesson.id, !!reading && seen && counts, false, lesson.seconds * 2);
   const ask = useCallback(async (): Promise<Reading | string> => {
     try {
       const r = await fetch(`/api/skill-up/courses/reading?course=${encodeURIComponent(course)}&lesson=${encodeURIComponent(lesson.id)}`);
