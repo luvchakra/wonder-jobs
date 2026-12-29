@@ -214,3 +214,53 @@ for (const ui of [1, 3])
     await page.goBack();
     await expect(heading("Design")).toBeFocused();
   });
+
+// Owner, 2026-12-29: "I can't find the video even if I search with the full name."
+for (const [ui, width] of [[1, 390], [3, 390], [3, 1280]] as const)
+  test(`SKILL-UP-006 a video is found by its name, and a tap opens that lesson playing (UI ${ui}, ${width} wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript((v) => localStorage.setItem("wj.look.preview", v), String(ui));
+    // They left this course on another lesson: the search still opens the one that was tapped.
+    await openApp(page, "/app/skill-up", { learning: { ...learning, courseLastLessons: { "quantum-gates-and-entanglement": { lesson: "2.1", at: "2026-12-29T09:00:00.000Z" } } } });
+    const box = page.getByRole("searchbox", { name: "Search courses and lessons" });
+    await box.fill("the phase gate");
+    const found = page.getByRole("region", { name: "Courses found" });
+    await expect(found.getByRole("status")).toHaveText("1 video and 1 course for “the phase gate”");
+    const first = found.getByRole("link").first();
+    await expect(first).toContainText("The phase gates");
+    await expect(first).toContainText("Quantum Gates and Entanglement");
+    await expect(first).toContainText(/Play video · \d+:\d\d/);
+    // The row is on the first screen, above the course's card.
+    const row = (await first.boundingBox())!;
+    expect(row.y + row.height).toBeLessThan((await found.getByRole("list", { name: "Courses" }).boundingBox())!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+    const asked = page.waitForRequest(/\/api\/skill-up\/courses\/video\?course=quantum-gates-and-entanglement&lesson=1\.1/);
+    await first.click();
+    await asked;
+    await expect(page.getByRole("heading", { name: "1.1 The phase gates" })).toBeVisible();
+    // Back shows the same results, and the words are kept among the last searches.
+    await page.goBack();
+    await expect(box).toHaveValue("the phase gate");
+    await expect(first).toContainText("The phase gates");
+    await page.getByRole("button", { name: "Clear the search" }).click();
+    await box.click();
+    await expect(page.getByRole("list", { name: "Recent searches" }).getByRole("button").first()).toHaveText("the phase gate");
+  });
+
+test("SKILL-UP-007 a lesson to read says so, courses lead for a subject, and a search with no exact match offers the closest", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openApp(page, "/app/skill-up", { learning });
+  const box = page.getByRole("searchbox", { name: "Search courses and lessons" });
+  const found = page.getByRole("region", { name: "Courses found" });
+  await box.fill("rotation gates");
+  await expect(found.getByRole("link").first()).toContainText(/Rotation gates.*To read · \d+ min/);
+  await box.fill("python");
+  await expect(found.getByRole("link").first()).toContainText("Python for Data Analysis Season 1");
+  await expect(found.getByRole("region", { name: "Videos" })).toBeVisible();
+  await box.fill("saml pickle");
+  await expect(found.getByRole("status")).toHaveText("Nothing matches all of “saml pickle”. The closest:");
+  await expect(found.getByRole("link", { name: "Request this course" })).toHaveAttribute("href", "/app/skill-up/request?topic=saml%20pickle");
+  await box.fill("plumber");
+  await expect(page.getByText("No course or lesson matches")).toBeVisible();
+});
