@@ -1,18 +1,15 @@
 # Deploys the cloud browser (apps/browser-worker) to Fly.io. The worker bakes in the extension's helper
-# script, so a change to either ships here too. Needs only the FLY_API_TOKEN repository secret (a deploy
+# script, so a deploy takes both. Needs only the FLY_API_TOKEN repository secret (a deploy
 # token for the app, from the Fly dashboard or `fly tokens create deploy --app wonderjobs-browser-worker`)
 # and is skipped until it's set. The app and its CLOUD_BROWSER_SECRET must exist already (Fly dashboard,
 # or scripts/deploy-browser-worker.sh). Run it by hand from the Actions tab for a first deploy: it also
 # gives the app its public addresses and keeps it to one machine, which the dashboard can't do.
+# By hand only since 2026-12-29 (WJ-1761, WORKS-107): the cloud browser is retired (WJ-347), nothing on the live site
+# calls it, and its Fly app no longer exists. The code is kept.
 name: Deploy cloud browser
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - apps/browser-worker/**
-      - extension/content/autofill.js
 
 concurrency:
   group: browser-worker-deploy
