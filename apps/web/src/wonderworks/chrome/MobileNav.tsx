@@ -1,5 +1,4 @@
 "use client";
-import { branded } from "@/lib/brand/current";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -17,7 +16,6 @@ const PostSheet = dynamic(() => import("@/components/network/PostSheet").then((m
 const NewMessageSheet = dynamic(() => import("@/components/network/NewMessageSheet").then((m) => m.NewMessageSheet), { ssr: false });
 import { useModuleNav, useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
-import { FeedbackLink } from "./FeedbackLink";
 import { useNetworkMode } from "./networkMode";
 import { useLeaveNetwork } from "./LeaveNetwork";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
@@ -176,19 +174,12 @@ export function MobileNav() {
       {/* The quick actions: one small, plain round up arrow (owner, 2026-11-22: "should not have any colour to it, should
           be smaller"); pressed, the actions rise from it one after another, each with its name. */}
       {/* The second UI: the + lives in the top bar (CreateButton) and the account menu behind the avatar, so the round
-          arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Under it, Ask
-          Wonder, one tap from every page (owner, 2026-12-25). Both stay under the header (z-30), whose open account menu
-          reaches down to them on a short screen. */}
-      {!barShown && !boxAtFoot(pathname) && !askHidden(pathname) && <FeedbackLink as="pill" />}
+          arrow only takes the page back to its top (owner, 2026-11-28), and shows only once there is a way up. Ask Wonder and
+          Feedback / complaints are in the account menu (owner, 2026-12-29). It stays under the header (z-30), whose open
+          account menu reaches down to it on a short screen. */}
       {!barShown && !boxAtFoot(pathname) && floating && (
-        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-20 flex flex-col items-end gap-2.5 md:hidden">
+        <div className="pointer-events-none fixed bottom-[calc(var(--wj-mobile-nav-h)+1rem)] right-4 z-20 md:hidden">
           <ToTop />
-          {!askHidden(pathname) && (
-            <Link href={ASK_TAB.href} aria-label={ASK_TAB.label} title={branded(ASK_TAB.label)} className="wj-float pointer-events-auto flex h-11 items-center gap-1.5 rounded-full border border-[#fcd34d] bg-surface/95 pl-3 pr-3.5 text-[14px] font-semibold text-ink shadow-md backdrop-blur active:scale-95">
-              <ASK_TAB.icon className={cn("size-5", FEATURE_TINTS.ask.icon)} aria-hidden />
-              Ask
-            </Link>
-          )}
         </div>
       )}
       {!barShown && !boxAtFoot(pathname) && !floating && (
@@ -351,9 +342,6 @@ function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string })
 
 /** Ask Wonder and a conversation keep the box you type in at the screen's foot: no round button may cover its Send. */
 const boxAtFoot = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`);
-
-/** A running search has its own bar where the Ask and Feedback buttons would sit. */
-const askHidden = (pathname: string) => pathname.startsWith("/app/runs/");
 
 /** Back to the top of the page, shown once the page has scrolled past a screen's worth. */
 function ToTop() {

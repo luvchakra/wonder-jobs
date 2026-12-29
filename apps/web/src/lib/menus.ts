@@ -22,7 +22,7 @@ export function useMenu<M extends MenuId>(menu: M): MenuConfig<M> {
   return config;
 }
 
-/** Whether pages show the Feedback / complaints button (Admin → Feedback). Not until the platform has answered, so one that's off never flashes. */
+/** Whether the sidebar shows the Feedback / complaints button (Admin → Feedback). Not until the platform has answered, so one that's off never flashes. */
 export function useFeedbackButton(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {

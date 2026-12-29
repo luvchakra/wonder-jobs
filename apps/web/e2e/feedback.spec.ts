@@ -79,4 +79,19 @@ test.describe("Feedback / complaints", () => {
     await send.click();
     await expect(page.getByRole("listitem").filter({ hasText: words })).toHaveCount(1);
   });
+
+  test("FEEDBACK-002 on a phone, Feedback / complaints and Ask Wonder are in the account menu, not over the page", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openApp(page, "/app/saved");
+    const avatar = page.getByRole("button", { name: "Profile menu" });
+    await expect(avatar).toBeVisible();
+    // The page has asked which buttons to show: nothing floats once it knows.
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("link", { name: "Feedback / complaints" })).toBeHidden();
+    await expect(page.getByRole("link", { name: "Ask Wonder" })).toBeHidden();
+    await avatar.click();
+    await expect(page.getByRole("menuitem", { name: "Feedback / complaints" })).toHaveCount(1);
+    await page.getByRole("menuitem", { name: "Ask Wonder" }).click();
+    await expect(page).toHaveURL(/\/app\/ask$/);
+  });
 });
