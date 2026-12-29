@@ -1154,6 +1154,10 @@ html[data-ui="3"],
 [data-ui="3"] :is(h1, h2, h3) {
   letter-spacing: -0.015em;
 }
+/* So does a listing's title, whatever its tag (wonderworks/find/text.ts). */
+[data-ui="3"] .wj-find-title {
+  letter-spacing: -0.015em;
+}
 /* Weights: 500 for emphasis in a line, 600 for labels and buttons, 700 for titles. */
 [data-ui="3"] :is(.font-bold, .font-extrabold, .font-black) {
   font-weight: 700;

@@ -21,6 +21,7 @@ import { useSkillGaps } from "@/components/skillup/useSkillGaps";
 import { useCareerStore } from "@/store/career";
 import { Button } from "@/components/common/Button";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
+import { useFindText } from "@/wonderworks/find/text";
 import { cn } from "@/lib/cn";
 
 type Topic = InterestId | "mine" | null;
@@ -44,11 +45,12 @@ export default function SkillUpPage() {
 function SkillUp() {
   const courses = useCourses();
   const sharing = useSharing();
+  const text = useFindText();
   if (courses === undefined) return <PageLoading label="Opening the courses…" />;
   if (courses === null) return <ErrorState page title="Couldn't open the courses" body="Check your connection and try again." actions={[{ label: "Try again", onClick: () => window.location.reload() }]} />;
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Skill Up" description={courses.some((c) => c.charged) ? "Courses in short lessons." : "Free courses, in short lessons."} actions={<Button size="sm" variant="outline" href="/app/skill-up/request" className="max-md:h-9 max-md:px-3">Request a course</Button>} className={HEADER} />
+      <PageHeader title="Skill Up" description={courses.some((c) => c.charged) ? "Courses in short lessons." : "Free courses, in short lessons."} actions={<Button size="sm" variant="outline" href="/app/skill-up/request" className={cn("max-md:h-9 max-md:px-3", text.strong)}>Request a course</Button>} className={HEADER} descriptionClassName={cn(text.line, "md:text-[13px]")} />
       {courses.length ? <Catalogue courses={courses} received={sharing?.received} /> : <EmptyState icon={<GraduationCap className="size-5" aria-hidden />} title="No courses open yet" body="WonderWorks' own courses will be listed here." />}
       <MyCertificates />
       {sharing && sharing.sent.length > 0 && (
@@ -61,8 +63,8 @@ function SkillUp() {
           <Target className="size-5" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-ink">Skills to build</span>
-          <span className="block text-[13px] text-ink-3">What the jobs that fit you ask for, and where to learn it</span>
+          <span className={cn("block", text.title)}>Skills to build</span>
+          <span className={cn("block", text.facts)}>What the jobs that fit you ask for, and where to learn it</span>
         </span>
         <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
       </Link>
@@ -81,6 +83,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
   const [level, setLevel] = useState<CourseLevel | "">(() => LEVELS.find((l) => l.id === params.get("level"))?.id ?? "");
   const [choosing, setChoosing] = useState(false);
   const typed = useDeferredValue(query);
+  const text = useFindText();
 
   // Coming back from a course finds the page as it was left.
   useEffect(() => {
@@ -123,23 +126,23 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
     setLevel("");
   };
   const said = [EXPERIENCE.find((e) => e.id === prefs.experience)?.label, ...prefs.interests.map(interestLabel)].filter(Boolean) as string[];
-  const chip = (on: boolean) => cn("min-h-9 shrink-0 rounded-full border px-3.5 text-[13.5px] font-medium transition-colors md:min-h-10 md:px-4", on ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-surface text-ink-2 hover:border-brand-200 hover:bg-brand-50/60");
+  const chip = (on: boolean) => cn("min-h-9 shrink-0 rounded-full border px-3.5 transition-colors md:min-h-10 md:px-4", text.pill, on ? "border-brand-600 bg-brand-600 text-white" : cn("border-line bg-surface", text.pillTone), !on && "hover:border-brand-200 hover:bg-brand-50/60");
 
   return (
     <>
       <div className="flex flex-col gap-2 md:gap-3">
         <div className="flex gap-2">
           <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-full border border-line bg-surface shadow-xs focus-within:border-brand-400 md:h-12">
-            <Search className="pointer-events-none absolute left-4 size-5 text-ink-4" aria-hidden />
+            <Search className="pointer-events-none absolute left-3.5 size-4 text-ink-4" aria-hidden />
             <span className="sr-only">Search courses and lessons</span>
-            <input type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search courses, lessons or skills" className="h-full w-full min-w-0 rounded-full bg-transparent pl-12 pr-12 text-[16px] text-ink outline-none placeholder:text-ink-4 [&::-webkit-search-cancel-button]:hidden" />
+            <input type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search courses, lessons or skills" className={cn("h-full w-full min-w-0 rounded-full bg-transparent pl-10 pr-12 outline-none [&::-webkit-search-cancel-button]:hidden", text.box)} />
             {query && (
               <button type="button" aria-label="Clear the search" onClick={() => setQuery("")} className="absolute right-1 grid size-10 place-items-center rounded-full text-ink-3 hover:text-ink">
                 <X className="size-4" aria-hidden />
               </button>
             )}
           </label>
-          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("h-11 shrink-0 rounded-full border bg-surface px-4 text-[14px] font-medium max-sm:hidden md:h-12", level ? "border-brand-600 text-brand-700" : "border-line text-ink-2")}>
+          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("h-11 shrink-0 rounded-full border bg-surface px-4 max-sm:hidden md:h-12", text.pill, text.pillTone, level ? "border-brand-600 text-brand-700" : "border-line")}>
             <option value="">Any level</option>
             {LEVELS.map((l) => (
               <option key={l.id} value={l.id}>
@@ -150,7 +153,7 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
         </div>
         <div role="group" aria-label="Topics" className="wj-scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0 md:pb-1">
           {/* On a phone the level is the first choice in the row, so the search box keeps the full width. */}
-          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("min-h-9 shrink-0 rounded-full border bg-surface px-3 text-[13.5px] font-medium sm:hidden", level ? "border-brand-600 text-brand-700" : "border-line text-ink-2")}>
+          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as CourseLevel | "")} className={cn("min-h-9 shrink-0 rounded-full border bg-surface px-3 sm:hidden", text.pill, text.pillTone, level ? "border-brand-600 text-brand-700" : "border-line")}>
             <option value="">Any level</option>
             {LEVELS.map((l) => (
               <option key={l.id} value={l.id}>
@@ -190,8 +193,8 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
                 <SlidersHorizontal className="size-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-semibold text-ink max-md:leading-tight">Find the right course for you</span>
-                <span className="block text-[13px] text-ink-3 max-md:leading-snug">Choose your work experience and interests</span>
+                <span className={cn("block", text.title)}>Find the right course for you</span>
+                <span className={cn("block", text.facts)}>Choose your work experience and interests</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
             </button>
@@ -212,11 +215,11 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
       ) : (
         <section aria-label="Courses found" className="mt-1.5 md:mt-5">
           <div className="mb-1 flex min-h-11 items-center justify-between lg:justify-start gap-3 md:mb-3">
-            <p role="status" className="text-[14px] text-ink-2">
+            <p role="status" className={text.line}>
               <span className="font-semibold text-ink">{hits.length}</span> {hits.length === 1 ? "course" : "courses"}
               {typed.trim() && <> for “{typed.trim()}”</>}
             </p>
-            <button type="button" onClick={clear} className="min-h-11 text-[13px] font-semibold text-brand-600 hover:underline">
+            <button type="button" onClick={clear} className={cn("min-h-11", text.link)}>
               Show all courses
             </button>
           </div>

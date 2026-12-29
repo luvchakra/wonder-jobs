@@ -11,6 +11,7 @@ import { CourseCover } from "@/components/skillup/CourseCard";
 import { courseHref, learnHref, playHref, useLastLessons, usePath, usePaused, useWatched } from "@/components/skillup/Courses";
 import { useCareerStore } from "@/store/career";
 import { toast } from "@/components/feedback/Toast";
+import { useFindText } from "@/wonderworks/find/text";
 import { cn } from "@/lib/cn";
 
 /** Path steps shown before "Show all"; one more is simply shown. */
@@ -20,8 +21,9 @@ const ALSO = 2;
 
 function Bar({ course }: { course: Course }) {
   const p = courseProgress(course, useWatched());
+  const text = useFindText();
   return (
-    <span className="flex items-center gap-2 text-[12px] text-ink-3">
+    <span className={cn("flex items-center gap-2", text.facts)}>
       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
         <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((p.watched / p.total) * 100)}%` }} />
       </span>
@@ -33,6 +35,7 @@ function Bar({ course }: { course: Course }) {
 /** The course to open now, the lesson it opens at, and one press to get there. */
 function Current({ course }: { course: Course }) {
   const watched = useWatched();
+  const text = useFindText();
   const next = resumeLesson(course, useLastLessons()[course.slug], watched);
   return (
     <div className="flex flex-col gap-2.5 md:gap-3">
@@ -41,9 +44,9 @@ function Current({ course }: { course: Course }) {
           <CourseCover course={course} small />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-1">
-          <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{course.title}</span>
+          <span className={cn("line-clamp-2", text.title)}>{course.title}</span>
           {next && (
-            <span className="line-clamp-2 text-[13px] leading-snug text-ink-3">
+            <span className={cn("line-clamp-2", text.facts)}>
               Lesson {next.id}: {next.title}
             </span>
           )}
@@ -56,7 +59,7 @@ function Current({ course }: { course: Course }) {
       <span className="max-md:hidden">
         <Bar course={course} />
       </span>
-      <Button href={playHref(course, usePath().includes(course.slug))} full className="max-md:h-10" icon={<Play className="size-4" fill="currentColor" aria-hidden />} aria-label={`Continue ${course.title}`}>
+      <Button href={playHref(course, usePath().includes(course.slug))} full className={cn(text.button, "max-md:h-10")} icon={<Play className="size-4" fill="currentColor" aria-hidden />} aria-label={`Continue ${course.title}`}>
         Continue
       </Button>
     </div>
@@ -66,6 +69,7 @@ function Current({ course }: { course: Course }) {
 /** One course on the path: its place, how far the member has got, play, and more to do with it. */
 function Step({ course, n, onMore }: { course: Course; n: number; onMore: (c: Course) => void }) {
   const p = courseProgress(course, useWatched());
+  const text = useFindText();
   const started = !!useLastLessons()[course.slug] || p.watched > 0;
   const done = !p.next;
   const paused = usePaused().includes(course.slug) && !done;
@@ -75,8 +79,8 @@ function Step({ course, n, onMore }: { course: Course; n: number; onMore: (c: Co
       <Link href={started ? learnHref(course) : courseHref(course)} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[12px] py-0.5 hover:bg-bg-soft md:min-h-[52px] md:py-1.5">
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold", done ? "bg-success-600 text-white" : started && !paused ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700")}>{done ? <Check className="size-4" strokeWidth={2.6} aria-hidden /> : n}</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold text-ink">{course.title}</span>
-          <span className="block truncate text-[12px] text-ink-3">{done ? "Completed" : paused ? `Paused · ${p.watched} of ${p.total} lessons done` : started ? `${p.watched} of ${p.total} lessons done` : courseFacts(course)}</span>
+          <span className={cn("block truncate", text.title)}>{course.title}</span>
+          <span className={cn("block truncate", text.facts)}>{done ? "Completed" : paused ? `Paused · ${p.watched} of ${p.total} lessons done` : started ? `${p.watched} of ${p.total} lessons done` : courseFacts(course)}</span>
         </span>
       </Link>
       {!done && !course.locked && (
@@ -164,6 +168,7 @@ function StepMenu({ course, onClose }: { course: Course; onClose: () => void }) 
 /** The whole path: how far along it is, what's next, and one press that plays it in order. */
 function PlayPath({ path, next, main }: { path: Course[]; next: Course | undefined; /** No course is being continued, so this is the page's main button. */ main: boolean }) {
   const watched = useWatched();
+  const text = useFindText();
   const last = useLastLessons();
   const p = pathProgress(path, watched);
   const lesson = next && resumeLesson(next, last[next.slug], watched);
@@ -172,27 +177,27 @@ function PlayPath({ path, next, main }: { path: Course[]; next: Course | undefin
       <span className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
         <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((p.watched / p.total) * 100)}%` }} />
       </span>
-      <p className="text-[12px] text-ink-3">
+      <p className={text.facts}>
         {p.watched} of {p.total} lessons done{p.minutesLeft > 0 && ` · ${p.minutesLeft} min left`}
       </p>
       {next && lesson ? (
-        <Button href={playHref(next, true)} variant={main ? "primary" : "secondary"} full className="max-md:h-10" icon={<ListVideo className="size-4 shrink-0" aria-hidden />} aria-label={`Play my path: ${next.title}, lesson ${lesson.id}`}>
+        <Button href={playHref(next, true)} variant={main ? "primary" : "secondary"} full className={cn(text.button, "max-md:h-10")} icon={<ListVideo className="size-4 shrink-0" aria-hidden />} aria-label={`Play my path: ${next.title}, lesson ${lesson.id}`}>
           <span className="truncate">Play my path</span>
         </Button>
       ) : (
-        <p className="text-[13px] font-medium text-ink-2">{p.minutesLeft ? path.some((c) => c.locked) ? "What's left is paused or still to be bought. Open one to go on." : "Every course left is paused. Press play on one to go on." : "You've finished your path."}</p>
+        <p className={cn(text.facts, text.fact)}>{p.minutesLeft ? path.some((c) => c.locked) ? "What's left is paused or still to be bought. Open one to go on." : "Every course left is paused. Press play on one to go on." : "You've finished your path."}</p>
       )}
     </div>
   );
 }
 
 const card = "min-w-0 rounded-[18px] border border-line bg-surface p-3 md:p-4";
-const heading = "text-[16px] font-semibold leading-tight text-ink";
-const quiet = "min-h-11 text-[13px] font-semibold text-brand-600 hover:underline";
 
 /** First under Skill Up's search and topics: the course to continue and the others being taken, beside the member's own path. */
 export function MyLearning({ learning, courses, suggested }: { learning: Learning; courses: Course[]; suggested: Suggestion[] }) {
   const { taking, path } = learning;
+  const text = useFindText();
+  const quiet = cn("min-h-11", text.link);
   const current = taking[0];
   const [more, setMore] = useState<Course>();
   const [editing, setEditing] = useState(false);
@@ -206,7 +211,7 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
     <div className={cn("grid gap-3 md:gap-4", current && "md:grid-cols-2")}>
       {current && (
         <section aria-labelledby={`${id}-now`} className={card}>
-          <h2 id={`${id}-now`} className={cn(heading, "mb-2 md:mb-3")}>
+          <h2 id={`${id}-now`} className={cn("mb-2 md:mb-3", text.title)}>
             {taking.length > 1 ? "Courses I'm taking" : "Continue learning"}
           </h2>
           <Current course={current} />
@@ -216,7 +221,7 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
                 <li key={c.slug}>
                   <Link href={learnHref(c)} className="flex min-h-11 items-center gap-3 rounded-[12px] py-0.5 hover:bg-bg-soft md:min-h-[52px] md:py-1.5">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-semibold text-ink">{c.title}</span>
+                      <span className={cn("block truncate", text.title)}>{c.title}</span>
                       <Bar course={c} />
                     </span>
                     <ChevronRight className="size-4 shrink-0 text-ink-4" aria-hidden />
@@ -230,7 +235,7 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
       {path.length ? (
         <section aria-labelledby={`${id}-path`} className={card}>
           <div className="-mt-3 flex items-center justify-between lg:justify-start gap-3">
-            <h2 id={`${id}-path`} className={heading}>
+            <h2 id={`${id}-path`} className={text.title}>
               My learning path
             </h2>
             <button type="button" onClick={() => setEditing(true)} aria-label="Edit my learning path" className={quiet}>
@@ -255,8 +260,8 @@ export function MyLearning({ learning, courses, suggested }: { learning: Learnin
             <Route className="size-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[16px] font-semibold text-ink max-md:leading-tight">Create my learning path</span>
-            <span className="block text-[13px] text-ink-3 max-md:leading-snug">Choose courses and put them in your order</span>
+            <span className={cn("block", text.title)}>Create my learning path</span>
+            <span className={cn("block", text.facts)}>Choose courses and put them in your order</span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-brand-600" aria-hidden />
         </button>

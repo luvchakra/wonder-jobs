@@ -12,6 +12,7 @@ import { PlaceInput } from "@/components/common/PlaceInput";
 import type { Dictation } from "@/lib/dictation";
 import { cn } from "@/lib/cn";
 import { useSecondLayout } from "@/lib/ui";
+import { findText, useFindText } from "./text";
 
 /**
  * Find's building blocks, shared by every WonderWorks module (docs/WONDERWORKS_PLATFORM.md §4.1): the search box, the
@@ -111,7 +112,7 @@ export function SearchBox({ value, onValue, onClear, placeholder, label, dictati
         placeholder={placeholder}
         aria-label={label}
         enterKeyHint="search"
-        className={cn("h-10 rounded-full pl-10", dictation.supported ? "pr-20" : "pr-10")}
+        className={cn("h-10 rounded-full pl-10", findText(false).box, dictation.supported ? "pr-20" : "pr-10")}
       />
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
         {value && (
@@ -215,7 +216,7 @@ export function DictationNotes({ dictation, hint }: { dictation: Dictation; hint
 }
 
 /** The second UI's action pills (Refine, a place or salary pill, Sort): outlined in the accent. */
-const ACCENT_PILL = "border-brand-300 text-brand-700 hover:border-brand-500";
+const ACCENT_PILL = `border-brand-300 hover:border-brand-500 ${findText(true).pillTone}`;
 
 /** Opens and closes Refine: the first control in the row under the search box. */
 export function RefineToggle({ open, count, onToggle, className }: { open: boolean; count: number; onToggle: () => void; className?: string }) {
@@ -232,7 +233,7 @@ export function RefineToggle({ open, count, onToggle, className }: { open: boole
 export function PillButton({ label, shown, open, onClick, className }: { label: string; shown: string; open: boolean; onClick: () => void; className?: string }) {
   const second = useSecondLayout();
   return (
-    <button type="button" onClick={onClick} aria-label={`${label}: ${shown}`} aria-expanded={open} className={cn(PILL, "gap-1 pl-3.5 pr-2.5 text-left text-[14px] max-[430px]:pl-2.5 max-[430px]:pr-1.5 max-[430px]:text-[12.5px]", second && ACCENT_PILL, className)}>
+    <button type="button" onClick={onClick} aria-label={`${label}: ${shown}`} aria-expanded={open} className={cn(PILL, "gap-1 pl-3.5 pr-2.5 text-left max-[430px]:pl-2.5 max-[430px]:pr-1.5", findText(second).pill, second && ACCENT_PILL, className)}>
       <span className="min-w-0 flex-1 truncate">{shown}</span>
       <ChevronDown className={cn("size-4 shrink-0 max-[430px]:size-3.5", second ? "text-brand-600" : "text-ink-2")} aria-hidden />
     </button>
@@ -368,9 +369,10 @@ export function SortSelect<T extends string>({ value, labels, onChange, classNam
  * phone, and a summary too long even then ends in "…" with the whole of it on hover.
  */
 export function ResultsLine({ summary, sort, pinned = true }: { summary: React.ReactNode; sort?: React.ReactNode; /** From 1024px, stays under Find's pinned search row while the results scroll (not on Saved, which has none). */ pinned?: boolean }) {
+  const text = useFindText();
   return (
     <div className={cn("mb-3 flex items-center gap-2 whitespace-nowrap sm:gap-3 [&_label]:text-[11.5px] sm:[&_label]:text-[13px]", pinned && FIND_RESULTS_PIN)}>
-      <p className="min-w-0 flex-1 truncate text-[11.5px] text-ink-3 sm:text-[13px]" title={typeof summary === "string" ? summary : undefined}>
+      <p className={cn("min-w-0 flex-1 truncate", text.line)} title={typeof summary === "string" ? summary : undefined}>
         {summary}
       </p>
       {/* From 1024px Sort comes first, before the count (owner, 2026-11-06: "bring this before 'Showing 68..'"). */}
@@ -387,7 +389,7 @@ export function ClosestNote({ text, action }: { text: string; action?: { label: 
       {action && (
         <>
           {" "}
-          <button type="button" onClick={action.onClick} className="-my-1 inline-block py-1 font-medium text-brand-600 hover:underline">
+          <button type="button" onClick={action.onClick} className={cn("-my-1 inline-block py-1", findText(false).link)}>
             {action.label}
           </button>
         </>
@@ -476,7 +478,7 @@ export function SearchingBanner({ aside, children }: { aside: React.ReactNode; c
 /* ------------------------------------------------------------------ Result card */
 
 /** The small Apply button under a card's logo. */
-export const APPLY_BTN = "wj-gradient-bg wj-press wj-apply shadow-brand relative z-10 mt-1.5 inline-flex h-8 items-center gap-0.5 rounded-full px-3 text-[12px] font-semibold text-white";
+export const APPLY_BTN = `wj-gradient-bg wj-press wj-apply shadow-brand relative z-10 mt-1.5 inline-flex h-8 items-center gap-0.5 rounded-full px-3 text-white ${findText(true).button}`;
 
 /** A card title's link or button: the whole card is its tap target. */
 export const CARD_TARGET = "after:absolute after:inset-0 after:content-['']";
@@ -544,6 +546,7 @@ export function SaveButton({ saved, onToggle, noun }: { saved: boolean; onToggle
 export function ResultCard({ className, premium = true, cover, aside, title, facts, tags = [], reasons = [], summary, summaryTitle, trailing, status, footnote, share, actions, children }: { className?: string; /** The roomier, bolder look (owner, 2026-11-12: Jobs first, then every module); false for the old flat card. */ premium?: boolean; /** Share, in the footer beside Save: what to share, or null where the module draws its own (Jobs). */ share: ListingShareProps | null; aside: React.ReactNode; title: React.ReactNode; facts: React.ReactNode[]; tags?: string[]; reasons?: string[]; summary?: string; summaryTitle?: string; trailing?: React.ReactNode; status?: React.ReactNode; footnote: React.ReactNode; actions?: React.ReactNode; /** A picture across the top of the card (Events' cover), full width; none for most modules. */ cover?: React.ReactNode; children?: React.ReactNode }) {
   const shown = facts.filter((f) => f !== null && f !== undefined && f !== false && f !== "");
   const second = useSecondLayout();
+  const text = findText(second);
   // Someone without an account (./visitor.tsx): the card opens the listing's public page, and isn't offered to post it.
   const visitor = useVisitor();
   const visitorPage = visitor ? (share?.originalUrl && !share.url.startsWith("/s/") ? share.originalUrl : share?.url) : undefined;
@@ -558,8 +561,8 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
           <div className="flex shrink-0 flex-col items-center gap-1.5">{aside}</div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div>
-              <h3 data-as-written="" className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{title}</h3>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-ink-3">
+              <h3 data-as-written="" className={cn("line-clamp-2", text.title)}>{title}</h3>
+              <p className={cn("mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5", text.facts)}>
                 {shown.map((f, i) => (
                   <span key={i} className="line-clamp-3 min-w-0 break-words">
                     {f}
@@ -579,7 +582,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
             {reasons.length > 0 && (
               <ul className="flex flex-wrap gap-x-3 gap-y-0.5 rounded-[8px] bg-brand-50 px-2.5 py-1.5" aria-label="Why it fits">
                 {reasons.map((r) => (
-                  <li key={r} className="flex items-center gap-1 text-[12.5px] font-medium text-brand-700">
+                  <li key={r} className={cn("flex items-center gap-1", text.reason)}>
                     <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
                     {r}
                   </li>
@@ -588,7 +591,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
             )}
             {summary && (
               <div className="wj-fill min-h-0 flex-1" title={summaryTitle}>
-                <p className="wj-fill-text text-[12.5px] leading-[1.4] text-ink-3">{summary}</p>
+                <p className={cn("wj-fill-text", text.summary)}>{summary}</p>
               </div>
             )}
           </div>
@@ -596,7 +599,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
         </div>
         <div className="mt-3 flex items-center gap-2 border-t border-line pt-2.5">
           {status}
-          <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3" title={typeof footnote === "string" && footnote !== shortSourceNames(footnote) ? footnote : undefined}>
+          <span className={cn("min-w-0 flex-1 truncate", text.meta)} title={typeof footnote === "string" && footnote !== shortSourceNames(footnote) ? footnote : undefined}>
             {typeof footnote === "string" ? shortSourceNames(footnote) : footnote}
           </span>
           {(share || actions) && (
@@ -619,8 +622,8 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
         <div className="flex shrink-0 flex-col items-center gap-1">{aside}</div>
         <div className="flex min-w-0 flex-1 flex-col">
           {/* The title leads (two lines at most); the facts share the line below it. */}
-          <h3 data-as-written="" className={cn("line-clamp-2 font-semibold leading-snug text-ink", premium ? "text-[16px] tracking-tight" : "text-[15px]")}>{title}</h3>
-          <p className={cn("flex flex-wrap items-center text-ink-3", premium ? "mt-1 gap-x-3 gap-y-1 text-[13px]" : "mt-0.5 gap-x-1.5 text-[12.5px]")}>
+          <h3 data-as-written="" className={cn("line-clamp-2", text.title, !premium && "text-[15px] tracking-normal")}>{title}</h3>
+          <p className={cn("flex flex-wrap items-center", text.facts, premium ? "mt-1 gap-x-3 gap-y-1" : "mt-0.5 gap-x-1.5 text-[12.5px]")}>
             {shown.map((f, i) => (
               <Fragment key={i}>
                 {i > 0 && !premium && <span aria-hidden>·</span>}
@@ -641,7 +644,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
           {reasons.length > 0 && (
             <ul className={cn("flex flex-wrap gap-x-3 gap-y-0.5", premium ? "mt-2.5" : "mt-1.5")} aria-label="Why it fits">
               {reasons.map((r) => (
-                <li key={r} className="flex items-center gap-1 text-[12.5px] text-ink-2">
+                <li key={r} className={cn("flex items-center gap-1", text.reason)}>
                   <CheckCircle2 className="size-3.5 shrink-0 fill-success-600 text-white" aria-hidden />
                   {r}
                 </li>
@@ -651,7 +654,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
           {/* Fills whatever room is left beside the logo column — never makes the card taller, and shows only when two lines fit. */}
           {summary && (
             <div className="wj-fill mt-1.5 min-h-0 flex-1" title={summaryTitle}>
-              <p className="wj-fill-text text-[12.5px] leading-[1.4] text-ink-3">{summary}</p>
+              <p className={cn("wj-fill-text", text.summary)}>{summary}</p>
             </div>
           )}
         </div>
@@ -659,7 +662,7 @@ export function ResultCard({ className, premium = true, cover, aside, title, fac
       </div>
       <div className={cn("flex items-center gap-2", premium ? "mt-3 border-t border-line pt-2.5" : "mt-1")}>
         {status}
-        <span className="min-w-0 flex-1 truncate text-[12px] text-ink-4" title={typeof footnote === "string" && footnote !== shortSourceNames(footnote) ? footnote : undefined}>
+        <span className={cn("min-w-0 flex-1 truncate", text.meta)} title={typeof footnote === "string" && footnote !== shortSourceNames(footnote) ? footnote : undefined}>
           {typeof footnote === "string" ? shortSourceNames(footnote) : footnote}
         </span>
         {(share || actions) && (
