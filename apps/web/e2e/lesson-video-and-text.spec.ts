@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { test, expect } from "@playwright/test";
 import { openApp } from "./fixtures/sample";
 
-/** A lesson with both a video and its text (WJ-1803): the video first, the text folded under it; the course's other lessons are to read. */
+/** A lesson with both a video and its text (WJ-1804): the video first, the text folded under it; the course's other lessons are to read. */
 test.skip(!!process.env.PLAYWRIGHT_BASE_URL, "Uses the sample candidate, which only a local server has.");
 
 const COURSE = "/app/skill-up/courses/quantum-gates-and-entanglement";

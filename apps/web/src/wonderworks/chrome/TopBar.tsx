@@ -22,7 +22,7 @@ import { useSelectedModule } from "./useModuleNav";
 import { useChromeSlots, type ChromeSlots } from "./slots";
 import { ModuleMark } from "./ModuleMenu";
 import { useNetworkMode } from "./networkMode";
-import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB } from "./nav";
+import { ASK_TAB, NETWORK_HREF, PORTFOLIO_TAB, SKILL_UP_TAB } from "./nav";
 import { NetworkIcon } from "@/wonderworks/brand/NetworkMark";
 import { LeaveNetwork } from "./LeaveNetwork";
 import { CreateButton } from "./CreateButton";
@@ -89,6 +89,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   // Find is every module's first place; only there does its title carry the module menu's down arrow (owner, 2026-12-06).
   const onFind = !!place2 && place2 === nav2[0];
 
+  const onSkillUp = place2?.href === SKILL_UP_TAB.href;
   const name2 = place2?.label ?? "WonderWorks";
   const title2 = <p style={{ "--wj-title-em": emWidth(name2) } as React.CSSProperties} className={cn("wj-top-title truncate text-ink", name2.length > 9 && "wj-top-title-long")}>{name2}</p>;
 
@@ -252,13 +253,14 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
             // The page keeps its own <h1>; this names the place it belongs to.
             // A long name ("Applications", "Connections") is set smaller, so it fits beside the icons on a phone (globals.css, wj-top-place).
             // Before it, the category's icon, on every place of the bottom bar and the pages under them (owner, 2026-12-29);
-            // on Find it opens the module menu, as the down arrow after the title does (owner, 2026-12-06).
+            // on Find it opens the module menu, as the down arrow after the title does (owner, 2026-12-06). Skill Up, the same
+            // in every category, has its own icon there, the bottom bar's (owner, 2026-12-29).
             <div className="wj-top-place relative flex min-w-0 items-center gap-1">
               {onFind && hydrated && slots.FindMenu ? (
                 <slots.FindMenu title={title2} />
               ) : (
                 <>
-                  {!onAsk && <CurrentModule ready={hydrated} />}
+                  {onSkillUp ? <span className="wj-top-mark mr-1 shrink-0"><ModuleMark icon={SKILL_UP_TAB.icon} /></span> : !onAsk && <CurrentModule ready={hydrated} />}
                   {title2}
                 </>
               )}
