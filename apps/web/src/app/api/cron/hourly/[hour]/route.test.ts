@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CronRun } from "@/domain/scheduler/settings";
 
-const s = vi.hoisted(() => ({ runs: [] as unknown[], enabled: true, due: vi.fn(), run: vi.fn(), modules: vi.fn(), suspended: [] as string[], reminders: vi.fn(), collect: vi.fn() }));
+const s = vi.hoisted(() => ({ runs: [] as unknown[], enabled: true, due: vi.fn(), run: vi.fn(), modules: vi.fn(), suspended: [] as string[], reminders: vi.fn(), collect: vi.fn(), totals: vi.fn() }));
 vi.mock("@/server/workflow/reminderPass", () => ({ runReminderPass: (...a: unknown[]) => s.reminders(...a) }));
 vi.mock("@/server/gateway/collectionTimer", () => ({ startScheduledCollection: (...a: unknown[]) => s.collect(...a) }));
+vi.mock("@/server/skillup/totals", () => ({ keepSkillUpTotals: (...a: unknown[]) => s.totals(...a) }));
 vi.mock("@/server/platform/teamEmails", () => ({ listTeamEmails: async () => undefined }));
 vi.mock("@/server/scheduler/store", () => ({ loadScheduler: async () => ({ scheduledRuns: { enabled: s.enabled, maxTenants: 200, tenantBudgetSec: 60, reminders: true, digests: true } }), recordCronRun: async (r: unknown) => void s.runs.push(r) }));
 vi.mock("@/server/workflow/dueTenants", () => ({ listTenantsWithDueSchedules: (...a: unknown[]) => s.due(...a) }));
@@ -26,6 +27,7 @@ describe("the hourly check for scheduled searches", () => {
     s.suspended = [];
     s.reminders.mockReset().mockResolvedValue({ tenants: 1, raised: 1, failures: [] });
     s.collect.mockReset().mockResolvedValue({ ok: true, started: true, summary: "Collection started on GitHub" });
+    s.totals.mockReset().mockResolvedValue({ updated: true });
     s.due.mockReset().mockResolvedValue(["person-1", "person-2"]);
     s.run.mockReset().mockResolvedValue({ ran: 1 });
     s.modules.mockReset().mockResolvedValue({ tenants: 1, ran: 2, notified: 1, failed: 0, failures: [] });
@@ -76,6 +78,13 @@ describe("the hourly check for scheduled searches", () => {
     s.reminders.mockClear();
     expect((await call()).status).toBe(500);
     expect(s.reminders).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps Skill Up's totals last, and a failure there stops nothing else", async () => {
+    s.totals.mockRejectedValue(new Error("no database"));
+    expect((await call(SECRET, "5")).status).toBe(500);
+    expect(s.totals).toHaveBeenCalledWith(5);
+    expect(last()).toMatchObject({ outcome: "ok" });
   });
 
   it("does nothing without the secret or for an hour that doesn't exist", async () => {
