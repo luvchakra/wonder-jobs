@@ -92,7 +92,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       "Wonder checks the jobs on screen against their own sites. A posting that has closed leaves your list — the job's page says why, and it stays in Saved if you saved it.",
       "Searching the same thing again within a day doesn't re-download everything: sources that can filter by date are asked only for jobs posted since their last answer, and the new ones are merged with the earlier results. Clearing what you typed brings back the results Wonder already had, without a new search.",
       "If a search finds nothing, Wonder searches once more, wider, and says what it let go: first a more common title for the same role (picked by AI from your own Career Profile, when WonderWorks AI is connected, and only if every word is already yours), otherwise the same search without the location and then without the level words. If that finds nothing too, the list says so — name your field rather than one title in Career Profile.",
-      "A single note below the list points out anything that weakens your matches — a scheduled search looking outside your field, skills that are all general ones, a role without a field, no location — with one fix.",
+      "A single note below the list points out anything that may weaken your matches — a scheduled search that may be outside your field, skills that are all general ones, a role without a field, no location — with one fix.",
     ],
   },
   {
