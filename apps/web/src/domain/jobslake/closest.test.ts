@@ -30,6 +30,8 @@ describe("the closest listings when nothing answers a search", () => {
     const wix = l("w", "Wix landing page", "Remote", { enrichment: { tags: ["Engineering", "Engineer"] } });
     expect(partOf(wix, "marine engineer")).toBe(0);
     expect(partOf(l("c", "Civil engineer", "Pune"), "marine engineer")).toBeGreaterThan(0);
+    // Not by its synonyms: "developer" would bring these in.
+    for (const t of ["Need a website developer", "Business Development Manager", "Photography exhibition website development"]) expect(partOf(l("x", t, "Remote"), "marine engineer")).toBe(0);
     expect(partOf(l("s", "Deck hand", "Goa", { enrichment: { tags: ["marine"] } }), "marine engineer")).toBeGreaterThan(0);
     expect(wordsApart("marine robotics engineer")).toEqual(["marine", "robotics"]);
     expect(wordsApart("robotics")).toEqual([]);
