@@ -379,26 +379,20 @@ export function ResultsLine({ summary, sort, pinned = true }: { summary: React.R
   );
 }
 
-/**
- * Above the closest results, when nothing met the search or Refine in full (./closest.ts): what they are and why they may
- * not be an ideal fit, with the way to change what was asked right after it.
- */
-export function ClosestNote({ title, body, action }: { title: string; body: string; action?: { label: string; onClick: () => void } }) {
+/** Above the closest results, when nothing met the search or Refine in full (./closest.ts): one line, with the way to change what was asked at its end. */
+export function ClosestNote({ text, action }: { text: string; action?: { label: string; onClick: () => void } }) {
   return (
-    <div role="status" className="mb-3 max-w-4xl rounded-[14px] border border-line bg-bg-soft px-3.5 py-2.5 text-[13px] text-ink-2">
-      <p className="font-semibold text-ink">{title}</p>
-      <p>
-        {body}
-        {action && (
-          <>
-            {" "}
-            <button type="button" onClick={action.onClick} className="-my-1 inline-block py-1 font-medium text-brand-600 hover:underline">
-              {action.label}
-            </button>
-          </>
-        )}
-      </p>
-    </div>
+    <p role="status" className="mb-3 max-w-4xl rounded-[14px] border border-line bg-bg-soft px-3 py-2.5 text-[12px] text-ink-2 sm:px-3.5 sm:text-[13px]">
+      {text}
+      {action && (
+        <>
+          {" "}
+          <button type="button" onClick={action.onClick} className="-my-1 inline-block py-1 font-medium text-brand-600 hover:underline">
+            {action.label}
+          </button>
+        </>
+      )}
+    </p>
   );
 }
 

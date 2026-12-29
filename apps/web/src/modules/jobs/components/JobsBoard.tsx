@@ -12,13 +12,14 @@ import { useDebounced } from "@/lib/useDebounce";
 import { useNow } from "@/lib/motion";
 import { Button } from "@/components/common/Button";
 import { useUIStore } from "@/store/ui";
+import { CLOSEST_LINE } from "@/wonderworks/find/closest";
 import { ClosestNote, ResultsGrid, ResultsLine, ShowMore } from "@/wonderworks/find/parts";
 import { JobCard } from "@/modules/jobs/components/JobCard";
 import { EASY_APPLY_SOURCE, JobFiltersBar, SortMenu, type SourceSearch } from "@/modules/jobs/components/JobFilters";
 import { CourseHints } from "@/components/skillup/CourseHints";
 import { savedTextMatches } from "@/domain/jobs/savedText";
 import { FilteredBreakdown } from "@/modules/jobs/components/FilteredBreakdown";
-import { CLEAR_FILTERS_PATCH, closestJobs, closestReasons } from "@/domain/jobs/closest";
+import { CLEAR_FILTERS_PATCH, closestJobs } from "@/domain/jobs/closest";
 import { applyJobFilters } from "@/domain/jobs/filterExplain";
 import { findModeOf } from "@/domain/jobs/findMode";
 import { JOB_TYPE_LABEL, jobTypeOf } from "@/domain/jobs/jobType";
@@ -324,8 +325,7 @@ export function JobsBoard({ header, footer, lead, refineTop, searchAs, empty, so
           <h2 className="wj-sr-only">Job results</h2>
           {(near || lowFitsOnly) && (
             <ClosestNote
-              title={near ? "No jobs meet everything you picked. These are the closest." : `No strong matches${typed || searched?.query ? ` for “${typed || searched!.query}”` : ""} right now. These are the closest.`}
-              body={`They may not be an ideal fit${near ? `: ${closestReasons(results, filterResult)}` : ""}.`}
+              text={CLOSEST_LINE}
               action={{
                 label: "Change Refine",
                 onClick: () => {

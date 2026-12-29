@@ -1,5 +1,5 @@
 import type { CanonicalJob, JobFilters, JobMatch } from "./types";
-import { applyJobFilters, FILTER_REASON_LABEL, type FilterReason, type FilterResult } from "./filterExplain";
+import { applyJobFilters, type FilterResult } from "./filterExplain";
 import { partOf } from "@/domain/jobslake/closest";
 
 /** The exact patch that clears every preference-driven filter without touching the search text (Find's "Show me anyway"). */
@@ -40,17 +40,4 @@ export function closestJobs(p: {
   if (!visibleIds.length) return null;
   const most = part.get(visibleIds[0])!;
   return { ...any, visibleIds, hiddenTotal: any.totalCatalog - visibleIds.length, relevance: Object.fromEntries(visibleIds.map((id) => [id, part.get(id)! / most])) };
-}
-
-/** Why the closest jobs aren't an ideal fit, the main reason first: "272 below your minimum fit, 27 posted more than 2 weeks ago". */
-export function closestReasons(ids: string[], hidden: Pick<FilterResult, "hiddenReason">): string {
-  const n: Partial<Record<FilterReason, number>> = {};
-  for (const id of ids) {
-    const r = hidden.hiddenReason[id];
-    if (r) n[r] = (n[r] ?? 0) + 1;
-  }
-  return (Object.entries(n) as [FilterReason, number][])
-    .sort((a, b) => b[1] - a[1])
-    .map(([r, count]) => `${count.toLocaleString("en-IN")} ${r === "search_text" ? "with only part of your search" : FILTER_REASON_LABEL[r]}`)
-    .join(", ");
 }
