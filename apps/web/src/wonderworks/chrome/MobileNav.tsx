@@ -3,10 +3,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { ArrowUp, ChevronUp, MessageSquarePlus, MoreHorizontal, Plus, Undo2, Users } from "lucide-react";
+import { ArrowUp, ChevronUp, MessageSquarePlus, MoreHorizontal, Plus, Users } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { cn } from "@/lib/cn";
-import { ASK_TAB, NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, rememberAppPath, type NavItem } from "./nav";
+import { ASK_TAB, NETWORK_HREF, NETWORK_TAB, SKILL_UP_HREF, isActivePath, type NavItem } from "./nav";
 import { Modal } from "@/components/common/Modal";
 import { getClientMode } from "@/lib/mode";
 import { useHydration } from "@/store/hydration";
@@ -17,7 +17,8 @@ const NewMessageSheet = dynamic(() => import("@/components/network/NewMessageShe
 import { useModuleNav, useSelectedModule } from "./useModuleNav";
 import { useChromeSlots } from "./slots";
 import { useNetworkMode } from "./networkMode";
-import { useLeaveNetwork } from "./LeaveNetwork";
+import { LEAVE_NETWORK_LABEL, useFindHref } from "./LeaveNetwork";
+import { FindJobsIcon } from "@/wonderworks/brand/FindJobsIcon";
 import { NetworkMark } from "@/wonderworks/brand/NetworkMark";
 import { FEATURE_TINTS } from "@/wonderworks/brand/tiles";
 import { useSecondLayout, useUi } from "@/lib/ui";
@@ -60,17 +61,15 @@ export function MobileNav() {
   const [create, setCreate] = useState<"choose" | "post" | "message" | null>(null);
   const signedIn = useHydration((h) => h.hydrated) && getClientMode().mode === "user";
   // Network mode (owner, 2026-11-22: "once the network icon is clicked, hide the bottom bar completely"): on Network's
-  // pages the bar goes, and what sits above it (toasts, action bars) drops to the screen's foot. Elsewhere the page is
-  // remembered, so the top bar's way back returns to it.
+  // pages the bar goes, and what sits above it (toasts, action bars) drops to the screen's foot.
   useEffect(() => {
     const root = document.documentElement;
     if (onNetwork) root.dataset.networkMode = "";
-    else rememberAppPath(`${pathname}${window.location.search}`);
     return () => {
       delete root.dataset.networkMode;
     };
-  }, [onNetwork, pathname]);
-  const away = useLeaveNetwork();
+  }, [onNetwork]);
+  const findHref = useFindHref();
   // The second UI's bar floats: a pill off the screen's edge (domain/platform/ui.ts). Same places, same links.
   const floating = useSecondLayout();
   // The third UI has its own bar (NotchBar).
@@ -133,11 +132,11 @@ export function MobileNav() {
     onNetwork
       ? {
           key: "back",
-          label: away.label,
+          label: LEAVE_NETWORK_LABEL,
           node: (
-            <button type="button" aria-label={away.label} onClick={away.leave} className={cn("border border-line bg-surface text-ink", round)}>
-              <Undo2 className="size-6" strokeWidth={2.2} aria-hidden />
-            </button>
+            <Link href={findHref} aria-label={LEAVE_NETWORK_LABEL} className={cn("border border-line bg-surface text-ink", round)}>
+              <FindJobsIcon className="size-6" />
+            </Link>
           ),
         }
       : {
@@ -343,14 +342,22 @@ function NotchBar({ places, pathname }: { places: NavItem[]; pathname: string })
 /** Ask Wonder and a conversation keep the box you type in at the screen's foot: no round button may cover its Send. */
 const boxAtFoot = (pathname: string) => isActivePath(pathname, ASK_TAB) || pathname.startsWith(`${NETWORK_HREF}/messages/`);
 
-/** Back to the top of the page, shown once the page has scrolled past a screen's worth. */
+/** How close to the end of the page the round arrow steps aside: its own height and the gap under it. */
+const ARROW_ROOM = 64;
+
+/**
+ * Back to the top of the page, shown once the page has scrolled past a screen's worth. At the very end it steps aside, so
+ * it never covers the last line and no room is kept for it; the keyboard and a screen reader still reach it there.
+ */
 function ToTop() {
-  const [shown, setShown] = useState(false);
+  const [at, setAt] = useState<"top" | "middle" | "end">("top");
   useEffect(() => {
     let frame = 0;
     const read = () => {
       frame = 0;
-      setShown(window.scrollY > window.innerHeight * 0.75);
+      const y = window.scrollY;
+      const left = document.documentElement.scrollHeight - window.innerHeight - y;
+      setAt(y <= window.innerHeight * 0.75 ? "top" : left < ARROW_ROOM ? "end" : "middle");
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(read);
@@ -366,12 +373,13 @@ function ToTop() {
     <button
       type="button"
       aria-label="Back to top"
-      inert={!shown}
-      aria-hidden={!shown}
+      inert={at === "top"}
+      aria-hidden={at === "top"}
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
       className={cn(
         "grid size-11 place-items-center rounded-full border border-line bg-surface/95 text-ink-2 shadow-md backdrop-blur transition-all duration-200 active:scale-95 motion-reduce:transition-none",
-        shown ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+        at === "middle" ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+        at === "end" && "focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100",
       )}
     >
       <ArrowUp className="size-5" strokeWidth={2.4} aria-hidden />

@@ -230,7 +230,7 @@ test.describe("Golden journey — mobile navigation", () => {
     await expect(page.getByRole("menuitem", { name: "Account" }).first()).toBeVisible();
   });
 
-  test("GJ-008b Network opens network mode without the bottom bar, and the module icon leads back", async ({ page }) => {
+  test("GJ-008b Network opens network mode without the bottom bar, and the magnifying glass leads to Find", async ({ page }) => {
     // The same account as beforeEach: a second openApp would be a new one without a CV, sent to onboarding mid-test.
     await page.goto("/app/saved");
     const quick = page.getByRole("button", { name: "Quick actions" });
@@ -242,13 +242,13 @@ test.describe("Golden journey — mobile navigation", () => {
     await page.goto("/app/network/communities");
     await page.locator("[data-top-bar]").getByRole("link", { name: "My network", exact: true }).click();
     await expect(page).toHaveURL(/\/app\/network$/);
-    // The way back is right of the avatar, and in the quick actions in Network's place.
-    await expect(page.getByRole("button", { name: /^Back to / })).toHaveCount(1);
+    // The way back to Find is right of the avatar, and in the quick actions in Network's place.
+    await expect(page.getByRole("link", { name: "Back to Find", exact: true })).toHaveCount(1);
     await quick.click();
     await expect(page.getByRole("link", { name: "Network", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Back to / })).toHaveCount(2);
-    await page.getByRole("button", { name: /^Back to / }).last().click();
-    await expect(page).toHaveURL(/\/app\/saved$/);
+    await expect(page.getByRole("link", { name: "Back to Find", exact: true })).toHaveCount(2);
+    await page.getByRole("link", { name: "Back to Find", exact: true }).last().click();
+    await expect(page).toHaveURL(/\/app\/jobs$/);
     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   });
 

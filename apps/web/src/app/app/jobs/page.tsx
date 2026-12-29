@@ -192,7 +192,7 @@ function JobsHome() {
         // A role picked under "Search as" counts as one Refine setting; Clear goes back to My profile (Part Time: none).
         searchAs={{ set: typeof searchAs === "string", clear: () => pickSearchAs(mode === "part_time" ? false : null) }}
         footer={
-          <div className="mt-6">
+          <div className="mt-3 md:mt-6">
             <h1 className="wj-sr-only">Find jobs</h1>
             {/* What the list is from — every source's count a tap away — under the jobs, out of the way. */}
             {!search.active && !switchedTo && <SearchStatusLine search={search} monitoring={attention.isMonitoring} />}

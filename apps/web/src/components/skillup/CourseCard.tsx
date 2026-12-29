@@ -72,14 +72,14 @@ export function CourseCover({ course, small }: { course: Pick<Course, "slug" | "
 }
 
 /** One course as a card: its cover, what it covers, its level and length, how far this member has got, and + for their learning path. */
-export function CourseCard({ course, why, lessons }: { course: Course; /** Why it's suggested. */ why?: string; /** Lessons a search found. */ lessons?: CourseLesson[] }) {
+export function CourseCard({ course, why, lessons, compact }: { course: Course; /** Closer together on a phone, for Skill Up's own page. */ compact?: boolean; /** Why it's suggested. */ why?: string; /** Lessons a search found. */ lessons?: CourseLesson[] }) {
   const p = courseProgress(course, useWatched());
   const done = !p.next;
   return (
     <div className="relative h-full">
       <Link href={courseHref(course)} className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-line bg-surface transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-500">
         <CourseCover course={course} />
-        <span className="flex flex-1 flex-col gap-1.5 p-3.5">
+        <span className={cn("flex flex-1 flex-col gap-1.5 p-3.5", compact && "max-md:gap-1 max-md:px-3 max-md:py-2.5")}>
           <span className="text-[15px] font-semibold leading-snug text-ink group-hover:text-brand-700">{course.title}</span>
           <span className="line-clamp-2 text-[13px] leading-snug text-ink-3">{course.summary}</span>
           {lessons?.map((l) => (
@@ -87,7 +87,7 @@ export function CourseCard({ course, why, lessons }: { course: Course; /** Why i
               Lesson {l.id}: {l.title}
             </span>
           ))}
-          <span className="mt-auto pr-9 pt-1 text-[12px] text-ink-3">
+          <span className={cn("mt-auto pr-9 pt-1 text-[12px] text-ink-3", compact && "max-md:pt-0")}>
             <span className="font-semibold text-ink-2">{levelLabel(course.level)}</span> · {lessonsOf(course).length} lessons · {courseMinutes(course)} min
           </span>
           {course.offer && !course.bought && <Price offer={course.offer} className="pr-9" />}
@@ -107,7 +107,7 @@ export function CourseCard({ course, why, lessons }: { course: Course; /** Why i
               )}
             </span>
           ) : why ? (
-            <span className="truncate pr-9 text-[12px] font-medium text-brand-700">{why}</span>
+            <span className={cn("truncate pr-9 text-[12px] font-medium text-brand-700", compact && "max-md:whitespace-normal")}>{why}</span>
           ) : null}
           {course.note && <span className="self-start rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-600">{course.note}</span>}
         </span>
@@ -118,23 +118,23 @@ export function CourseCard({ course, why, lessons }: { course: Course; /** Why i
 }
 
 /** A heading over a row of cards that scrolls sideways: by touch on a phone (the next card peeks in), with arrows from 768px. */
-export function CourseRail({ title, hint, action, children }: { title: string; hint?: string; action?: { label: string; onClick: () => void }; children: React.ReactNode[] }) {
+export function CourseRail({ title, hint, action, compact, children }: { title: string; /** Closer together on a phone, for Skill Up's own page. */ compact?: boolean; hint?: string; action?: { label: string; onClick: () => void }; children: React.ReactNode[] }) {
   const id = useId();
   const row = useRef<HTMLUListElement>(null);
   const move = (d: 1 | -1) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.9, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   const arrow = "hidden size-9 place-items-center rounded-full border border-line bg-surface text-ink-2 hover:bg-bg-soft md:grid";
   return (
     <section aria-labelledby={id}>
-      <div className="mb-3 flex items-end justify-between gap-3 lg:justify-start lg:gap-5">
+      <div className={cn("mb-3 flex items-end justify-between gap-3 lg:justify-start lg:gap-5", compact && "max-md:mb-2 max-md:items-center")}>
         <div className="min-w-0">
           <h2 id={id} className="text-[18px] font-semibold leading-tight tracking-tight text-ink">
             {title}
           </h2>
-          {hint && <p className="mt-0.5 text-[13px] text-ink-3">{hint}</p>}
+          {hint && <p className={cn("mt-0.5 text-[13px] text-ink-3", compact && "max-md:leading-snug")}>{hint}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {action && (
-            <button type="button" onClick={action.onClick} className="min-h-11 text-[13px] font-semibold text-brand-600 hover:underline">
+            <button type="button" onClick={action.onClick} className={cn("min-h-11 text-[13px] font-semibold text-brand-600 hover:underline", compact && "max-md:-my-2")}>
               {action.label}
             </button>
           )}
@@ -150,9 +150,9 @@ export function CourseRail({ title, hint, action, children }: { title: string; h
           )}
         </div>
       </div>
-      <ul ref={row} className="wj-scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 md:mx-0 md:scroll-px-0 md:gap-4 md:px-0">
+      <ul ref={row} className={cn("wj-scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 md:mx-0 md:scroll-px-0 md:gap-4 md:px-0", compact && "max-md:pb-0")}>
         {children.map((c, i) => (
-          <li key={i} className="w-[76%] max-w-[300px] shrink-0 snap-start md:w-[calc((100%-2rem)/3)] md:max-w-none xl:w-[calc((100%-3rem)/4)]">
+          <li key={i} className={cn("w-[76%] max-w-[300px] shrink-0 snap-start md:w-[calc((100%-2rem)/3)] md:max-w-none xl:w-[calc((100%-3rem)/4)]", compact && "max-md:w-[68%]")}>
             {c}
           </li>
         ))}

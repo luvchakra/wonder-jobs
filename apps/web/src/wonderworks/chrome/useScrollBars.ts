@@ -2,14 +2,15 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useUIStore } from "@/store/ui";
-import { offsets, settle, slide } from "@/lib/scrollBars";
+import { atPageEnd, offsets, scrolledBy, settle, slide } from "@/lib/scrollBars";
 
 const PHONE = "(max-width: 767px)";
 
 /**
  * Phones only: slides the top bar, then the bottom bar, away as the page scrolls down and back as it
  * scrolls up (lib/scrollBars.ts), through two CSS variables the bars and everything sitting above the
- * bottom bar read (`--wj-top-hidden`, `--wj-bottom-hidden`; `--wj-mobile-nav-h` follows the bottom bar).
+ * bottom bar read (`--wj-top-hidden`, `--wj-bottom-hidden`; `--wj-mobile-nav-h` follows the bottom bar, and
+ * `--wj-page-foot`, the room under a page's last line, follows that).
  * Both bars are shown again on a new page, while a menu or a screen's own bottom action bar is open, and on a wider screen.
  */
 export function useScrollBars() {
@@ -32,6 +33,8 @@ export function useScrollBars() {
       return;
     }
     const size = () => ({ top: document.querySelector<HTMLElement>("[data-top-bar]")?.offsetHeight ?? 0, bottom: document.querySelector<HTMLElement>("[data-bottom-bar]")?.offsetHeight ?? 0 });
+    // The furthest the page scrolls just now; the bottom bar's room is part of it (--wj-page-foot).
+    const end = () => root.scrollHeight - window.innerHeight;
     let hidden = 0;
     let lastY = window.scrollY;
     let frame = 0;
@@ -42,12 +45,12 @@ export function useScrollBars() {
         frame = 0;
         const { top, bottom } = size();
         const y = window.scrollY;
-        hidden = slide(hidden, y - lastY, y, top, bottom);
+        hidden = slide(hidden, y < lastY ? scrolledBy(lastY, y, end()) : y - lastY, y, top, bottom);
         lastY = y;
         write(hidden, top, bottom);
         clearTimeout(idle);
         idle = setTimeout(() => {
-          hidden = settle(hidden, top, bottom);
+          hidden = settle(hidden, top, bottom, atPageEnd(window.scrollY, end(), hidden, top, bottom));
           write(hidden, top, bottom);
         }, 180);
       });

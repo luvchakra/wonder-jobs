@@ -319,8 +319,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
         </button>
         {profileOpen && (menu === "fab" ? createPortal(<div data-menu-trigger>{accountMenu}</div>, document.body) : accountMenu)}
       </div>
-      {/* Network mode's way out (owner, 2026-11-22): right of the avatar, the module the member came from, back to the
-          page they left. */}
+      {/* Network mode's way out (owner, 2026-11-22): right of the avatar, back to Find (owner, 2026-12-29). */}
       {/* Outside network mode the same spot opens it (owner, 2026-11-22: "add network icon on the right of avatar icon
           when not in network mode"). */}
       {onNetwork ? <LeaveNetwork /> : <OpenNetwork />}

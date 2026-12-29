@@ -70,7 +70,7 @@ export function VisitorShell({ module, children }: { module: ModuleId; children:
           ))}
         </ul>
       </nav>
-      <main id="main" className="w-full max-w-[1400px] flex-1 px-4 pb-10 pt-5 md:px-6 lg:px-8">
+      <main id="main" className="w-full max-w-[1400px] flex-1 px-4 pb-5 pt-5 md:pb-10 md:px-6 lg:px-8">
         {module === "cofounders" && <p className="-mt-2 mb-4 text-[13px] text-ink-3">People and teams on WonderWorks show once you sign in. Here you can search posts and startups from public sources.</p>}
         {notCounted && (
           <p className="-mt-2 mb-4 text-[13px] text-ink-3">
