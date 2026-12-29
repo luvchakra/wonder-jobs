@@ -20,7 +20,7 @@ export async function careerJobMetadata(id: string): Promise<Metadata> {
   return { title, description, openGraph: { title, description, type: "website" } };
 }
 
-/** One of WonderJobs' own open positions: the description (plain text, rendered as text), Share and the apply form. */
+/** One of WonderWorks' own open positions: the description (plain text, rendered as text), Share and the apply form. */
 export async function CareerJobPage({ id }: { id: string }) {
   const r = await getCareerJob(id);
   if (r.state === "not_found")

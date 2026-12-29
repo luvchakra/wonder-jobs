@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** The company's open positions: the jobs it linked to this hosted page while they're open. */
 export default async function HostedCareersPage({ params }: Props) {
   const { slug } = await params;
-  // /careers/<job id>: one of WonderJobs' own open positions, read from the careers API.
+  // /careers/<job id>: one of WonderWorks' own open positions, read from the careers API.
   if (!SLUG_PATTERN.test(slug)) return <CareerJobPage id={decodeURIComponent(slug)} />;
   const site = await hostedSite(slug);
   // The layout answers "not found" too, but both render at once: without this the page itself failed first.

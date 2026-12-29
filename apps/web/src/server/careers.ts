@@ -2,7 +2,7 @@
  * Career sites and applications (owner, 2026-10-21). A hiring workspace links its jobs to outside career pages
  * (WonderID's landing page first, other apps later). The page's server calls `/api/careers/v1/*` with the site's
  * secret key: it lists the jobs linked to that site, submits applications and shows an applicant their status.
- * WonderJobs stores and runs everything else: the applicant's confirmation, the hiring team's email, reminders
+ * WonderWorks stores and runs everything else: the applicant's confirmation, the hiring team's email, reminders
  * when nobody acts, and an email to the applicant on every decision.
  *
  * Workspace functions take the caller's session and check their role on the server (`domain/org/permissions.ts`)
@@ -147,7 +147,7 @@ export async function listSites(s: Session, orgId: string): Promise<{ sites: Car
 export interface SiteInput {
   name: string;
   /**
-   * Short company name: WonderJobs hosts the careers page at /careers/<slug> and `publicUrl` is ignored.
+   * Short company name: WonderWorks hosts the careers page at /careers/<slug> and `publicUrl` is ignored.
    * Empty: the company shows the jobs on its own page (`publicUrl`), integrating with the careers API.
    */
   slug?: string;
@@ -158,7 +158,7 @@ export interface SiteInput {
   retentionMonths: number;
 }
 
-/** The address of a careers page WonderJobs hosts. */
+/** The address of a careers page WonderWorks hosts. */
 export const hostedUrl = (slug: string) => new URL(`/careers/${slug}`, siteUrl().origin).toString();
 
 async function cleanSite(input: SiteInput, siteId?: string): Promise<Pick<SiteRow, "name" | "public_url" | "notify_emails" | "retention_months" | "slug">> {
@@ -234,7 +234,7 @@ export interface Site {
 
 const toPublicSite = (r: SiteRow): Site => ({ id: r.id, orgId: r.org_id, name: r.name, publicUrl: r.public_url, notifyEmails: siteEmails(r), retentionMonths: r.retention_months ?? undefined, slug: r.slug ?? undefined });
 
-/** A careers page WonderJobs hosts, by its short name; null when there is none (or it was revoked). */
+/** A careers page WonderWorks hosts, by its short name; null when there is none (or it was revoked). */
 export async function hostedSite(slug: string): Promise<(Site & { company: string; verified: boolean }) | null> {
   const s = slug.trim().toLowerCase();
   if (!SLUG_PATTERN.test(s)) return null;
@@ -381,7 +381,7 @@ export async function submitApplication(site: Site, jobId: string, input: Applic
   return { id: row.id, notify: () => notifySubmitted(row, job, site) };
 }
 
-// ---- Easy Apply (WonderJobs listings) -----------------------------------------------------------------------
+// ---- Easy Apply (WonderWorks listings) -----------------------------------------------------------------------
 /** The key a résumé copy is encrypted under: the company's, bound to the application (see resume/files.ts). */
 const fileOwner = (orgId: string) => `org:${orgId}`;
 
@@ -389,7 +389,7 @@ const saveResumeCopy = (a: Pick<AppRow, "id" | "org_id" | "created_at">, f: { fi
   files().insert({ application_id: a.id, org_id: a.org_id, filename: f.filename, mime: f.mime, ciphertext: encryptFile(fileOwner(a.org_id), a.id, f.bytes), size_bytes: f.bytes.length, created_at: a.created_at });
 
 export interface EasyApplyInput {
-  /** The listing as the candidate has it: its id and any it was merged with. One of them is the WonderJobs listing. */
+  /** The listing as the candidate has it: its id and any it was merged with. One of them is the WonderWorks listing. */
   listingIds: string[];
   name: string;
   phone?: string;
@@ -405,7 +405,7 @@ export interface EasyApplyInput {
   profile?: unknown;
 }
 
-/** The WonderJobs listing behind one of the ids a candidate has for a job (it may have been merged with others). */
+/** The WonderWorks listing behind one of the ids a candidate has for a job (it may have been merged with others). */
 async function easyApplyListing(listingIds: string[]) {
   const listing = new Set(listingIds.filter((x) => x.startsWith("employers_")));
   return (await openJobs()).find(({ job }) => listing.has(`employers_${hashKey(`employers:${job.id}`)}`)) ?? null;
@@ -437,8 +437,8 @@ export async function withdrawEasyApply(s: Session, applicationId: string): Prom
 }
 
 /**
- * WonderJobs Easy Apply (owner, 2026-10-23): a signed-in candidate applies to a job a company posted in its
- * WonderJobs workspace, from inside WonderJobs, on their own press. Their account email, the details they
+ * WonderWorks Easy Apply (owner, 2026-10-23): a signed-in candidate applies to a job a company posted in its
+ * WonderWorks workspace, from inside WonderWorks, on their own press. Their account email, the details they
  * confirmed and a copy of the résumé file they chose go into that company's applications — the same table,
  * emails, reminders and decisions as a career site's. One application per job and email (a second is a 409).
  */
@@ -538,7 +538,7 @@ export interface ApplicationView extends Application {
   siteName?: string;
   /** The job's screening questions as they are now, to show each answer with its question. */
   questions: Pick<ScreeningQuestion, "id" | "prompt">[];
-  /** Must-have questions the answers don't meet (shown to the team; WonderJobs never acts on them). */
+  /** Must-have questions the answers don't meet (shown to the team; WonderWorks never acts on them). */
   unmet: string[];
   /** The job's skills the applicant shared, and those they didn't; null when either side lists none. */
   fit: { matched: string[]; missing: string[] } | null;

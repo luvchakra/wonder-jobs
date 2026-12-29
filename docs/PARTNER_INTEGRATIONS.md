@@ -36,13 +36,13 @@ Send them this list. Their written answers are what you enter in the admin porta
 4. **Authentication**: API key (header name or URL parameter), Bearer token, or OAuth 2.0 client credentials (token URL, client ID, client secret, scope). Also ask how to rotate credentials.
 5. **Rate limits and freshness**: requests per minute/day, recommended refresh interval, maximum results per call.
 6. **Permitted use, in writing**:
-   - showing their jobs to WonderJobs candidates inside our product;
+   - showing their jobs to WonderWorks candidates inside our product;
    - linking each job to its apply page (theirs or the employer's);
    - storing postings for a limited time (WorksLake keeps postings it has seen in a warm pool, and serves search answers from the last 24 hours out of a cache; agree retention limits with them);
    - required attribution or branding;
    - whether their jobs can be combined and de-duplicated with other sources;
    - anything forbidden (e.g. auto-applying, contacting employers, re-selling data).
-7. **Their IP allowlist needs**, if any. WonderJobs calls from Vercel serverless functions, which don't have a fixed outbound IP unless one is configured.
+7. **Their IP allowlist needs**, if any. WonderWorks calls from Vercel serverless functions, which don't have a fixed outbound IP unless one is configured.
 
 ## Entering it in the admin portal
 
@@ -58,7 +58,7 @@ You need to be on the admin allowlist (`JOBSLAKE_ADMIN_EMAILS`).
 3. Under **Credential** (or **Client secret** for OAuth), paste the key, token or client secret and save. It is stored encrypted and shown masked from then on. It never appears in the config, logs, API responses or audit trail.
 4. For a JSON API, open **Mapping**. Click **Preview with live data**, set where the job list is and which field is which, then **Save mapping**.
 5. Click **Run test**. This is a real fetch through the partner's API, validated against the WorksLake protocol (jobs returned, ≥ 90 % valid records, valid apply URLs). Fix anything it flags and test again.
-6. Click **Activate**. Tick the box confirming that *a signed agreement with the portal permits WonderJobs to show these jobs to candidates and link to apply*, and optionally add the contract reference. Activation is refused without that tick, without a credential, or without a passing test from the last 24 hours. Your name, the time and the reference are recorded on the source and in its **Audit** tab.
+6. Click **Activate**. Tick the box confirming that *a signed agreement with the portal permits WonderWorks to show these jobs to candidates and link to apply*, and optionally add the contract reference. Activation is refused without that tick, without a credential, or without a passing test from the last 24 hours. Your name, the time and the reference are recorded on the source and in its **Audit** tab.
 
 From then on, the portal is searched like every other source. Candidates see its jobs with their provenance, and its health shows on the Sources list.
 

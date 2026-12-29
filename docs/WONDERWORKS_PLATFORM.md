@@ -1,7 +1,7 @@
 # WonderWorks — one platform, many modules
 
 Owner request (2026-10-28): research every module and design a common platform, where each module inherits shared
-features and keeps its own flavour. Jobs (WonderJobs) is the first module. The platform is called **WonderWorks**.
+features and keeps its own flavour. Jobs is the first module. The platform is called **WonderWorks**.
 
 Status: design. Nothing here changes the product until a module is built; Jobs keeps working as it is while the core
 is extracted from it step by step (§8).
@@ -28,7 +28,7 @@ is extracted from it step by step (§8).
   stage pipeline with analytics (time in stage, conversion per stage); Lever leans on a CRM of candidates before a role
   opens. Knock-out screening questions (work authorization, minimum years, location) are table stakes. LinkedIn
   Easy Apply pre-fills screening answers the candidate gave before and lets them review before sending.
-  → WonderJobs now has: screening questions with must-haves, a stage pipeline per job, skills fit, team scorecards
+  → Jobs now has: screening questions with must-haves, a stage pipeline per job, skills fit, team scorecards
   (WJ-412).
 - **Internships** — listings carry a stipend (monthly, sometimes a range), a duration (typically weeks to six months),
   a start date, work-from-home or a city, and an application deadline, often with one or two short questions.
@@ -107,7 +107,7 @@ its own flavour of each.
 
 ## 3. What the platform provides (inherited by every module)
 
-| Core capability | Today in WonderJobs (reused) | Generalised in WonderWorks |
+| Core capability | Today in Jobs (reused) | Generalised in WonderWorks |
 | --- | --- | --- |
 | **Identity & tenancy** | Supabase Auth, tenant = user id, `server/auth.ts`, tenant filter on every query | Same, for every module. One account across all modules. |
 | **Profile** | Career Profile (Career DNA), résumé import, Application answers | `Profile` core (name, photo, contact, places, languages, verification) + one **persona** per module (Career DNA is the Jobs persona; a Tutor persona, a Founder persona…). Saved answers become a platform-wide answer bank keyed by question. |
@@ -204,7 +204,7 @@ Real data only, so nothing is listed until it comes from one of these:
 
 Find, Saved and You are WonderWorks' (`src/wonderworks/`) and identical across modules, with Jobs' look as the
 reference; a module supplies only its own fields, filters, card details and data. Only the Pipeline tab varies: its
-name, stages and views come from the module's manifest (`moduleTabs`). WonderJobs keeps "Pipeline"; Internships' is
+name, stages and views come from the module's manifest (`moduleTabs`). Jobs keeps "Pipeline"; Internships' is
 "Applications" (owner, 2026-10-29).
 
 Every module uses **the jobs portal's own four tabs and page structure** (owner, 2026-10-28 and 2026-10-29: "reuse the
@@ -272,7 +272,7 @@ Rules carried over unchanged: RLS on and service-role only; every query filters 
 
 ## 6. Code layout
 
-WonderWorks is the shared layer. WonderJobs, Internships and every other module inherit from it and extend it.
+WonderWorks is the shared layer. Jobs, Internships and every other module inherit from it and extend it.
 Anything shared lives in WonderWorks. No module contains another module's code. A change in one module never breaks
 another (owner, 2026-10-29).
 
@@ -281,7 +281,7 @@ apps/web/src/
   wonderworks/            # the shared layer; imports no module (boundaries.test.ts)
     manifest.ts          # ModuleManifest and its parts, shellRoutes, stagesOf, isLive
     store.ts             # one capped, synced store per module (saves, responses, history, persona, last search, closed listings, link checks)
-    catalog.ts           # persisted-catalog helpers taken from WonderJobs (caps, trims, memoisation)
+    catalog.ts           # persisted-catalog helpers taken from Jobs (caps, trims, memoisation)
     find/parts.tsx       # Find's parts: SearchBox, RefineToggle, PillButton, SearchSubmit, RefinePanel, RefineField,
                          #   ChoiceChips, RefineSelect, RefineCheck, RefinePlaces, SortSelect, ResultsLine, ResultsGrid,
                          #   ShowMore, SearchingBanner, ResultCard, FitPill, SaveButton, FilterBox, TogglePill
@@ -297,7 +297,7 @@ apps/web/src/
     nav.ts               # composition root: each module's tabs (moduleNav) and a page's module (moduleFromPath)
     chrome.tsx           # composition root: fills WonderWorks' chrome slots (tabs, sections, Find menu, Tasks/status)
     savedCards.tsx       # composition root: each module's card in the shared Saved
-    jobs/                # WonderJobs: manifest, nav (PRIMARY_NAV, SECTION_TABS), chrome, components/ (Find, Saved,
+    jobs/                # Jobs: manifest, nav (PRIMARY_NAV, SECTION_TABS), chrome, components/ (Find, Saved,
                          #   cards), pipeline/ (Applications), you/ (JobsYou and its rows)
     internships/         # Internships: manifest (Pipeline tab "Applications"), components, store, domain
   app/app/               # routes and AppShell (composition); app/app/m/[module]/ find · saved · pipeline · you

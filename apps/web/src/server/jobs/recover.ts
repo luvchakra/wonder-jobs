@@ -1,10 +1,10 @@
 /**
- * Find jobs again by their WonderJobs id after they left the candidate's catalog — from WorksLake's durable
+ * Find jobs again by their WonderWorks id after they left the candidate's catalog — from WorksLake's durable
  * record of every posting it has found (`jobslake_opportunities`). Postings are public job data, not
  * tenant data; what comes back is the posting as the source published it, never filled in.
  */
 import type { CanonicalJob } from "@/domain/jobs/types";
-import { toCanonicalJob } from "@/domain/jobslake/wonderjobs";
+import { toCanonicalJob } from "@/domain/jobslake/wonderworks";
 import { jobsLakeStore } from "@/server/jobslake/store";
 
 export const MAX_LOOKUP = 50;

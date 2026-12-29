@@ -100,7 +100,7 @@ export default function ExtensionPage() {
                 <li>Open WonderWorks and sign in. The helper connects by itself.</li>
               </ol>
               <p className="mt-2">
-                <a href="/wonderjobs-extension.zip" download className={BUTTON}>
+                <a href="/wonderworks-helper.zip" download className={BUTTON}>
                   <Download className="size-4" aria-hidden /> Download version {version}
                 </a>
               </p>

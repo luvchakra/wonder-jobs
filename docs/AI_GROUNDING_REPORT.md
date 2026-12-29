@@ -1,4 +1,4 @@
-# WonderJobs — AI Grounding Report
+# WonderWorks — AI Grounding Report
 
 **Date:** 2026-09-19
 **Scope:** Critical Gap #1 ("Never invent candidate facts in AI-generated content") and spec §7/§34.

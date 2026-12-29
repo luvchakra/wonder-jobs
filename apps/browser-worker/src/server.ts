@@ -1,5 +1,5 @@
 /**
- * WonderJobs cloud browser worker.
+ * WonderWorks cloud browser worker.
  *
  *   POST   /sessions                 open a session for an Apply with Wonder session   (app → worker, shared secret)
  *   POST   /sessions/:id/fill        the candidate chose Fill in the app                (app → worker)
@@ -8,7 +8,7 @@
  *   GET    /health
  *   WS     /stream?token=…           frames out, the candidate's taps and typing in     (candidate's browser → worker)
  *
- * Only the WonderJobs app may open, fill or end a session (`x-wonder-secret`). Only the holder of a
+ * Only the WonderWorks app may open, fill or end a session (`x-wonder-secret`). Only the holder of a
  * stream token the worker minted for that session may watch and drive it, from an allowed origin.
  */
 import http from "node:http";

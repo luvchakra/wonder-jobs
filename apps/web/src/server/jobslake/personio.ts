@@ -18,7 +18,7 @@ export const PERSONIO_COMPANIES: { slug: string; company: string; domain: string
   { slug: "hokify", company: "hokify", domain: "hokify.com" },
 ];
 
-const UA = "WonderWorks/1.0 (+https://wonderjobs-wonder-team4.vercel.app; job search agent)";
+const UA = "WonderWorks/1.0 (+https://works.wonderapps.biz; job search agent)";
 const unescape = (s: string) => s.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").trim();
 const field = (b: string, tag: string) => {
   const m = b.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));

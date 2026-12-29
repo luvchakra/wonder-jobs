@@ -41,10 +41,10 @@ function job(over: Partial<Job> = {}): Job {
   return { id: "careers_1", sourceId: "careers", externalId: "gh:acme:1", title: "Senior Director, Identity Security", company: "Acme", location: "Bengaluru, India", country: "IN", workMode: "hybrid", currency: "INR", postedAt: RECENT_POSTED, observedAt: RECENT_OBSERVED, description: LONG, requirements: [], niceToHave: [], skills: [], seniority: "director", industry: "Technology", applyUrl: "https://boards.greenhouse.io/acme/jobs/1", applyPath: "employer_site", onEmployerSite: true, repostCount: 0, tags: [], ...over };
 }
 
-const ADMIN = "ops@wonderjobs.test";
+const ADMIN = "ops@wonderworks.test";
 const TOKEN = "t".repeat(32);
 const SECRET = "sk_live_THIS_IS_THE_SECRET_9876";
-const url = (p: string) => `https://wonderjobs.test/api/jobs-lake${p}`;
+const url = (p: string) => `https://wonderworks.test/api/jobs-lake${p}`;
 const post = (p: string, body?: unknown, headers: Record<string, string> = {}) => new Request(url(p), { method: "POST", headers: { "content-type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 const asAdmin = () => session.mockResolvedValue({ userId: "u-admin", tenantId: "t-admin", email: ADMIN });

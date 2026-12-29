@@ -1,6 +1,6 @@
 # Hardening against AI-assisted reverse engineering
 
-What protects WonderJobs from someone using an AI model or agent to read, crawl and rebuild it (WJ-334, 2026-10-21).
+What protects WonderWorks from someone using an AI model or agent to read, crawl and rebuild it (WJ-334, 2026-10-21).
 
 ## In code
 

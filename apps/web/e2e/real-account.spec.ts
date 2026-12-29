@@ -123,8 +123,8 @@ test.describe("Real account walk-through", () => {
     expect([200, 403], await switched.text()).toContain(switched.status());
     const paid = switched.status() === 200;
     await page.goto("/app/jobs");
-    // A posting on an employer's own site: a job posted on WonderJobs (its card's Apply is "Easy Apply to …") is
-    // applied to on WonderJobs itself with one tap, not through the guided page.
+    // A posting on an employer's own site: a job posted on WonderWorks (its card's Apply is "Easy Apply to …") is
+    // applied to on WonderWorks itself with one tap, not through the guided page.
     const firstJob = page.locator("#main article").filter({ hasNot: page.getByRole("link", { name: /^Easy Apply to / }) }).locator("h3 a[href^='/app/jobs/']").first();
     await expect(firstJob).toBeVisible({ timeout: 30_000 });
     await firstJob.click();

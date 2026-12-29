@@ -1,4 +1,4 @@
-# WonderJobs — UX Baseline Audit
+# WonderWorks — UX Baseline Audit
 
 **Phase:** UX Simplification, Phase 1 / Step 1 (baseline audit)
 **Audited against:** `main` @ `cc7ef05` (2026-09-21) — the actual codebase, not the requirements spec or `docs/PROGRESS.md`'s claims
@@ -195,7 +195,7 @@ All confirmed working as specced, no defects found beyond the two copy issues al
 
 ## 23. AI providers / platform AI / BYOK
 
-`services/ai/service.ts` (provider abstraction — app code never calls a vendor SDK directly), three real BYOK adapters (Anthropic via the official SDK; OpenAI and Gemini via direct REST), a deterministic `TemplateAIService` ("WonderJobs AI") that becomes a real platform-billed LLM call only when the deployment sets `WONDERJOBS_AI_KEY`, otherwise honestly falling back to the grounded template draft. Keys are AES-256-GCM encrypted server-side, masked on read, never exposed to the browser. `FallbackProvider` only switches to platform billing on a failure when the user has explicitly opted in — matches the "never switch billing silently" copy. Usage transparency (tokens/cost/request log) is real and disclosed as an estimate.
+`services/ai/service.ts` (provider abstraction — app code never calls a vendor SDK directly), three real BYOK adapters (Anthropic via the official SDK; OpenAI and Gemini via direct REST), a deterministic `TemplateAIService` ("WonderWorks AI") that becomes a real platform-billed LLM call only when the deployment sets `WONDERJOBS_AI_KEY`, otherwise honestly falling back to the grounded template draft. Keys are AES-256-GCM encrypted server-side, masked on read, never exposed to the browser. `FallbackProvider` only switches to platform billing on a failure when the user has explicitly opted in — matches the "never switch billing silently" copy. Usage transparency (tokens/cost/request log) is real and disclosed as an estimate.
 
 **Concern — redundant surface area, not a bug.** Three separate provider-selection UIs exist with overlapping purpose: the dashboard `AIProviderCard`, the `ProviderSelector` embedded in Run/Schedule setup, and the full `/app/settings/ai` page — a consolidation candidate for the redesign, not a defect.
 

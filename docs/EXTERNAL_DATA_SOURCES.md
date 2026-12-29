@@ -929,7 +929,7 @@ Gateway change (shared layer): `publicBusinesses` is now also allowed for `marke
 | `THESPORTSDB_API_KEY` | TheSportsDB (Events) | Paid supporter key (optional) | Not set: the free test key 123 is used |
 | `JOBSLAKE_ADMIN_EMAILS` | Admin portal access | — | **Unverified** |
 
-To verify: authorise the Vercel team once (`authorize_team_access`), then read the variable *names* on the `wonderjobs` project (never the values).
+To verify: authorise the Vercel team once (`authorize_team_access`), then read the variable *names* on the `wonder-jobs` project (never the values).
 
 ---
 

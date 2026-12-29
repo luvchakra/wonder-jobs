@@ -19,7 +19,7 @@ import { routeFailed } from "@/server/platform/crash";
  * (GDPR Art. 17; DPDP s.12). Everything is scoped to the session's tenant explicitly.
  */
 
-/** Everything WonderJobs holds about this account, as one machine-readable document. */
+/** Everything WonderWorks holds about this account, as one machine-readable document. */
 export async function buildExport(session: Session) {
   const { tenantId } = session;
   const sb = getSupabaseAdmin();
@@ -48,7 +48,7 @@ export async function buildExport(session: Session) {
     account = { ...(account as object), ...(tenant.data ?? {}) };
   }
   return {
-    format: "wonderjobs-export",
+    format: "wonderworks-export",
     version: 1,
     exportedAt: new Date().toISOString(),
     noticeVersion: PRIVACY_NOTICE_VERSION,

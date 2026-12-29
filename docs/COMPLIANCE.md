@@ -1,4 +1,4 @@
-# WonderJobs — payments, privacy, financial controls and security
+# WonderWorks — payments, privacy, financial controls and security
 
 Status as of 2026-10-02 (WJ-166). This is the map from each requirement to the code that meets it, the operator
 steps needed to turn it on, and what is **not** done. Landing-page and legal-page copy must stay consistent with
@@ -62,7 +62,7 @@ this file — if a control here changes, change the copy in
 
 ## 3. Financial controls (SOX-style)
 
-WonderJobs is not an issuer under the Sarbanes-Oxley Act and has not been audited. These are the IT general
+WonderWorks is not an issuer under the Sarbanes-Oxley Act and has not been audited. These are the IT general
 controls (ITGC) and application controls a SOX 404 audit would test, implemented for the billing flow.
 
 | Control | Implementation |
@@ -73,7 +73,7 @@ controls (ITGC) and application controls a SOX 404 audit would test, implemented
 | Reconciliation | Daily, in the cron: every open subscription (paged, including ones awaiting a first confirmation) is checked against the provider's live status; drift is corrected and ledgered (`reconciliation.<status>`) |
 | Segregation of duties | `BILLING_AUDITOR_TOKEN`: read-only verify + CSV export (`/api/admin/billing-ledger`), separate from deploy, migration (service-role key) and cron secrets |
 | Change management | All changes through PRs with CI (lint, typecheck, tests, build, dependency audit); schema only via versioned migrations whose registry is test-checked against the SQL |
-| Access control | Supabase security advisor clean for WonderJobs objects (migration 0009 pinned `forbid_mutation`'s search_path; migration 0011 revoked EXECUTE on Supabase's `public.rls_auto_enable()` event-trigger function from anon/authenticated/service_role/PUBLIC — the `ensure_rls` trigger still enables RLS on new `public` tables; the remaining "RLS enabled, no policy" notices are the deliberate server-only design). Service-role key server-side only; no anon/authenticated grants on any table; ledger function `execute` granted to `service_role` only |
+| Access control | Supabase security advisor clean for WonderWorks objects (migration 0009 pinned `forbid_mutation`'s search_path; migration 0011 revoked EXECUTE on Supabase's `public.rls_auto_enable()` event-trigger function from anon/authenticated/service_role/PUBLIC — the `ensure_rls` trigger still enables RLS on new `public` tables; the remaining "RLS enabled, no policy" notices are the deliberate server-only design). Service-role key server-side only; no anon/authenticated grants on any table; ledger function `execute` granted to `service_role` only |
 | Retention | At least 8 years (Companies Act 2013 s.128; CGST Act s.36). Not deleted automatically afterwards yet (the table refuses deletes) — see gaps |
 | PCI DSS | Out of scope beyond SAQ A: hosted payment pages only |
 

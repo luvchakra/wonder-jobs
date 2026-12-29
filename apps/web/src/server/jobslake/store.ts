@@ -312,7 +312,7 @@ class SupabaseStore implements JobsLakeStore {
     const { data, error } = await this.data("jobslake_opportunities", module).select("data").eq("id", opportunityRowId(module, id)).eq("module", module).maybeSingle();
     if (error) this.fail("load the opportunity", error);
     if (data) return data.data as CanonicalOpportunity;
-    // A legacy WonderJobs job id: look for the opportunity whose source records carry it.
+    // A legacy WonderWorks job id: look for the opportunity whose source records carry it.
     const { data: byLegacy, error: e2 } = await this.data("jobslake_opportunities", module).select("data").eq("module", module).contains("data", { sourceRecords: [{ legacyJobId: id }] }).limit(1);
     if (e2) this.fail("load the opportunity", e2);
     return (byLegacy?.[0]?.data as CanonicalOpportunity | undefined) ?? undefined;

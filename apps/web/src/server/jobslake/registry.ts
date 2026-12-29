@@ -1,5 +1,5 @@
 /**
- * The WorksLake source registry (spec §48): built-in sources (today's WonderJobs fetchers, with the
+ * The WorksLake source registry (spec §48): built-in sources (today's WonderWorks fetchers, with the
  * combined "careers" source split into its Greenhouse / Lever / Ashby platforms), the partnership
  * catalogue, and admin-added sources. Also resolves each source to the connector that fetches it.
  *
@@ -176,7 +176,7 @@ export interface ConnectorResult {
 
 /**
  * Fetch one source. Throws NeedsSetupError for missing credentials; any other throw is the source
- * being unavailable. Every job carries the source's own id (or its legacy WonderJobs id for ATS and
+ * being unavailable. Every job carries the source's own id (or its legacy WonderWorks id for ATS and
  * built-ins, so existing job ids never change).
  */
 /** The source can be asked for only what's new since its last answer (a built-in connector that filters by date). */
@@ -199,7 +199,7 @@ export async function runConnector(s: SourceRecord, c: SearchCriteria, depth: De
       if (sourceModule(s) === "marketplace") return runMarketplaceSource(s, c, (m) => new NeedsSetupError(m));
       if (sourceModule(s) === "scholarships") return runScholarshipSource(s, c, (m) => new NeedsSetupError(m));
       if (sourceModule(s) !== "jobs") return runInternshipSource(s, c, depth, (m) => new NeedsSetupError(m));
-      // WonderJobs employers stays real under the fixture: its listings are the test's own jobs, posted in a hiring workspace.
+      // WonderWorks employers stays real under the fixture: its listings are the test's own jobs, posted in a hiring workspace.
       if (fixtureJobsOn() && s.id !== "employers") return { jobs: await fixtureJobs(s, c, BUILTIN_SOURCES), warnings: [] };
       if (s.id === "greenhouse" || s.id === "lever" || s.id === "ashby" || s.id === "workday") {
         const r = await fetchAtsBoards(s.id === "workday" ? workdayBoards() : boardsOf(s.id), c, depth);

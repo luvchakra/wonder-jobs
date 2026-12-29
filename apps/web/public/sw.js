@@ -1,5 +1,5 @@
 /**
- * WonderJobs service worker — installability only, deliberately not a cache.
+ * WonderWorks service worker — installability only, deliberately not a cache.
  *
  * This app is local-first with its own sync/dirty-tracking layer
  * (store/remoteStorage.ts) so every screen already reflects real,
@@ -8,7 +8,7 @@
  * what that layer exists to prevent — so this one caches nothing.
  * It exists only so the app can be installed as a PWA, and it shows a
  * small, honest page (no fabricated data) when a page can't be fetched even on
- * a second try, saying whether the device is offline or WonderJobs isn't answering.
+ * a second try, saying whether the device is offline or WonderWorks isn't answering.
  */
 
 /**
@@ -30,8 +30,8 @@ async function brand() {
 
 /**
  * Shown only when the page itself can't be fetched, after a second try. It says which it is — no connection
- * on this device, or WonderJobs not answering (a moment's blip, or the app updating) — and, while the page is
- * open, keeps trying by itself and reloads as soon as WonderJobs answers. Nothing here is cached or invented.
+ * on this device, or WonderWorks not answering (a moment's blip, or the app updating) — and, while the page is
+ * open, keeps trying by itself and reloads as soon as WonderWorks answers. Nothing here is cached or invented.
  */
 const UNREACHABLE_HTML = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -123,7 +123,7 @@ self.addEventListener("push", (event) => {
         body: payload.body,
         icon,
         badge: icon,
-        tag: payload.tag || "wonderjobs",
+        tag: payload.tag || "wonderworks",
         data: { url: payload.url || "/app" },
       }),
     ),

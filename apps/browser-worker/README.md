@@ -1,9 +1,9 @@
-# WonderJobs cloud browser
+# WonderWorks cloud browser
 
 "Wonder fills, you press submit" — without the Chrome extension, so it works from a phone.
 
 The worker opens the employer's application page in an isolated browser (Playwright Chromium), streams
-it to the candidate inside WonderJobs, and runs the same helper script the extension runs
+it to the candidate inside WonderWorks, and runs the same helper script the extension runs
 (`extension/content/autofill.js`): it reads the form's structure, asks the app what may be filled, fills
 exactly that, and never submits. The candidate signs in, solves any verification and presses the
 employer's own submit button in the stream. The browser context is discarded when the session ends —
@@ -11,7 +11,7 @@ no cookies or storage survive it.
 
 ## Trust boundaries
 
-- Only the WonderJobs app can open, fill or end a session: `x-wonder-secret` (`CLOUD_BROWSER_SECRET`, shared).
+- Only the WonderWorks app can open, fill or end a session: `x-wonder-secret` (`CLOUD_BROWSER_SECRET`, shared).
 - Only the candidate's browser, from an allowed origin and holding the stream token minted for that one
   session, can watch and drive it (`/stream?token=…`).
 - The helper's calls to the app carry the session's own bearer token and may reach only the five
