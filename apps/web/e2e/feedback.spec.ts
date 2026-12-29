@@ -80,7 +80,7 @@ test.describe("Feedback / complaints", () => {
     await expect(page.getByRole("listitem").filter({ hasText: words })).toHaveCount(1);
   });
 
-  test("FEEDBACK-002 on a phone, Feedback / complaints and Ask Wonder are in the account menu, not over the page", async ({ page }) => {
+  test("FEEDBACK-003 on a phone, Feedback / complaints and Ask Wonder are in the account menu, not over the page", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openApp(page, "/app/saved");
     const avatar = page.getByRole("button", { name: "Profile menu" });
