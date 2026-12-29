@@ -20,8 +20,8 @@ The mockup conflicts with both documents in three places. Each is built the way 
 | Mockup | Why it can't ship as drawn | What ships instead |
 |---|---|---|
 | Method card "Auto apply on company portal — Wonder logs in and securely fills… (Recommended)" | Wonder never logs in for the candidate or submits (spec §3, §35; CLAUDE.md) | "Fill it in with the browser helper": the candidate's own browser, on the employer's own site. Recommended only when the helper is installed. |
-| Screen 3 "Connect to Google Careers": email + password form, "credentials are encrypted and not stored" | Spec §14 says the extension should not ask for the portal password. Spec §35 says: "Wonder does not need your portal password." | "Sign in on the employer's site": Open sign-in → the candidate signs in there (SSO or password, on the employer's page) → the helper sees the form. There is no password field anywhere in WonderJobs. |
-| Screen 5 "Submit Application" button inside WonderJobs → Screen 6 "Application submitted!" | "submitted" is set only by the candidate's own confirmation (CLAUDE.md). Wonder never clicks Submit (§53, §67). | "Submit on the employer's site" focuses the employer's tab. Then "Did you submit the application? Yes / Not yet / I'm not sure" (§54). Only "Yes" marks it submitted. A confirmation page the helper saw is shown as evidence; it never marks the application submitted on its own. |
+| Screen 3 "Connect to Google Careers": email + password form, "credentials are encrypted and not stored" | Spec §14 says the extension should not ask for the portal password. Spec §35 says: "Wonder does not need your portal password." | "Sign in on the employer's site": Open sign-in → the candidate signs in there (SSO or password, on the employer's page) → the helper sees the form. There is no password field anywhere in WonderWorks. |
+| Screen 5 "Submit Application" button inside WonderWorks → Screen 6 "Application submitted!" | "submitted" is set only by the candidate's own confirmation (CLAUDE.md). Wonder never clicks Submit (§53, §67). | "Submit on the employer's site" focuses the employer's tab. Then "Did you submit the application? Yes / Not yet / I'm not sure" (§54). Only "Yes" marks it submitted. A confirmation page the helper saw is shown as evidence; it never marks the application submitted on its own. |
 
 Also in the mockup: work authorization pre-filled as "India". Work authorization is HUMAN_ONLY (§21). It is never filled; it appears in "Needs you".
 
@@ -75,7 +75,7 @@ Work authorization, sponsorship, salary expectation, notice period and relocatio
 
 ## 4. Out of scope (not faked)
 
-- **Authorized application APIs (§62–65).** WonderJobs has no documented, authorized candidate-side application API for any provider. The provider registry records every provider's method as `browser`, and no API adapter is registered. The admin page says so.
+- **Authorized application APIs (§62–65).** WonderWorks has no documented, authorized candidate-side application API for any provider. The provider registry records every provider's method as `browser`, and no API adapter is registered. The admin page says so.
 - **Auto-submit (§68, §112).** Excluded by CLAUDE.md, as above.
 - **Chrome `sidePanel` API.** The existing in-page shadow-DOM panel, docked right, serves as the side panel (§94). The Chrome Side Panel would need a new permission and a store review.
-- **Confirmation-email evidence (§55).** Not built: WonderJobs has no mailbox access.
+- **Confirmation-email evidence (§55).** Not built: WonderWorks has no mailbox access.

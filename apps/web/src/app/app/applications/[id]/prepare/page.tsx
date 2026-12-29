@@ -19,7 +19,7 @@ import { useAutomationStore } from "@/store/automation";
 import type { ArtifactType } from "@/domain/applications/types";
 import { APPLICATION_STATUS_META } from "@/domain/applications/types";
 import { ProviderError } from "@/domain/ai/types";
-import { FallbackProvider, TemplateAIService, WonderJobsAIProvider } from "@/services/ai/service";
+import { FallbackProvider, TemplateAIService, WonderWorksAIProvider } from "@/services/ai/service";
 import { RemoteBYOKProvider } from "@/services/ai/client";
 import { track } from "@/lib/analytics";
 import { PageHeader } from "@/wonderworks/chrome/PageHeader";
@@ -86,8 +86,8 @@ export default function PrepareApplicationPage({ params }: { params: Promise<{ i
   const ai = () => {
     const p = aiConfig.activeProvider;
     const cost = { anthropic: { input: 5, output: 25 }, openai: { input: 2.5, output: 10 }, gemini: { input: 1.25, output: 10 } } as const;
-    if (p === "wonderjobs") return new TemplateAIService(new WonderJobsAIProvider(), recordUsage, null);
-    const provider = new FallbackProvider(new RemoteBYOKProvider(p, aiConfig.activeModel), new WonderJobsAIProvider(), () => aiConfig.allowPlatformFallback, (reason) => toast.info("Used WonderWorks AI for this request", reason));
+    if (p === "wonderjobs") return new TemplateAIService(new WonderWorksAIProvider(), recordUsage, null);
+    const provider = new FallbackProvider(new RemoteBYOKProvider(p, aiConfig.activeModel), new WonderWorksAIProvider(), () => aiConfig.allowPlatformFallback, (reason) => toast.info("Used WonderWorks AI for this request", reason));
     return new TemplateAIService(provider, recordUsage, cost[p]);
   };
   const artifact = (t: ArtifactType) => app.artifacts.find((a) => a.type === t);

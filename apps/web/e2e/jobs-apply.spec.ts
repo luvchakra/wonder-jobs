@@ -6,8 +6,8 @@ import { openApp } from "./fixtures/sample";
 import { sampleDocs } from "./fixtures/sampleDocs";
 
 /**
- * JobsApply end to end (spec §118–§141). The WonderJobs helper (the real MV3 extension) is loaded
- * into Chromium; employers' pages are WonderJobs' own mock portals (`e2e/fixtures/portals`), served
+ * JobsApply end to end (spec §118–§141). The WonderWorks helper (the real MV3 extension) is loaded
+ * into Chromium; employers' pages are WonderWorks' own mock portals (`e2e/fixtures/portals`), served
  * by request interception — no real employer site is ever contacted and nothing is submitted
  * anywhere (§150). The sample candidate (fixtures/sample.ts) and its "Razorpay" application, whose
  * Application Pack already has a résumé, cover letter and answers.
@@ -223,7 +223,7 @@ test("WJ-1551: the helper, set up while the Apply page waits, takes over and fil
     await expect(page.getByText("Let Wonder fill the form for you")).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Start application" }).click();
     await expect(page.getByRole("heading", { name: "Let Wonder fill this form for you" })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole("link", { name: "Download the helper" })).toHaveAttribute("href", "/wonderjobs-extension.zip");
+    await expect(page.getByRole("link", { name: "Download the helper" })).toHaveAttribute("href", "/wonderworks-helper.zip");
     await expect(page.getByRole("heading", { name: "Fill the form with Wonder beside you" })).toBeVisible();
 
     // Now it is there: coming back to the page is enough.
@@ -280,7 +280,7 @@ test.describe("JobsApply with the browser helper", () => {
     // APPLY-053 / EXT-010: nothing was submitted.
     expect(await employer.evaluate(() => (window as unknown as { __submits: number }).__submits)).toBe(0);
 
-    // WonderJobs shows the live state.
+    // WonderWorks shows the live state.
     await expect(page.getByTestId("wj-apply-summary")).toContainText(/filled/, { timeout: 15_000 });
     const needs = page.getByRole("heading", { name: /^Needs you/ });
     await expect(needs).toBeVisible();
@@ -501,7 +501,7 @@ web.describe("JobsApply in WonderWorks", () => {
   });
 
   web("APPLY-001/002: Easy Apply on a computer where a résumé exists, explained where it doesn't; Apply opens the listing on a phone", async ({ page }, info) => {
-    // Neither job was posted on WonderJobs, so each applies on the employer's own site.
+    // Neither job was posted on WonderWorks, so each applies on the employer's own site.
     await openApp(page, "/app/jobs/job_airbnb_pm");
     if (info.project.name === "Mobile Chrome") {
       // Phones and tablets don't fill the employer's form: Apply opens the listing itself, in a new tab.
@@ -521,7 +521,7 @@ web.describe("JobsApply in WonderWorks", () => {
     await expect(page.getByRole("link", { name: "Easy Apply" })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Easy Apply needs the WonderWorks browser extension.")).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole("link", { name: /go to the job listing/ })).toHaveAttribute("target", "_blank");
-    // A job a company posted on WonderJobs is applied to on WonderJobs itself: a button, and one tap sends
+    // A job a company posted on WonderWorks is applied to on WonderWorks itself: a button, and one tap sends
     // (owner, 2026-10-28). The sample posting isn't a company's open job on this server, so the press is refused
     // and says why; nothing is marked applied.
     // Which sample job that is comes from this account's own catalog, not a fixed id: a sample job's sources are a

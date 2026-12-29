@@ -1,5 +1,5 @@
 /**
- * Zips `extension/` into `apps/web/public/wonderjobs-extension.zip`, which is
+ * Zips `extension/` into `apps/web/public/wonderworks-helper.zip`, which is
  * what the site's /extension page hands to people who want to install it.
  *
  * Deliberately dependency-free and self-contained: a ZIP with STORED (no
@@ -20,7 +20,7 @@ const source = join(root, "extension");
 const edge = process.argv.includes("--edge");
 const store = edge || process.argv.includes("--store");
 const manifestVersion = JSON.parse(readFileSync(join(source, "manifest.json"), "utf8")).version;
-const target = store ? join(root, `dist/wonderjobs-helper${edge ? "-edge" : ""}-${manifestVersion}.zip`) : join(root, "apps/web/public/wonderjobs-extension.zip");
+const target = store ? join(root, `dist/wonderworks-helper${edge ? "-edge" : ""}-${manifestVersion}.zip`) : join(root, "apps/web/public/wonderworks-helper.zip");
 
 /** The store manifest: no localhost host permission or content-script match. */
 function forStore(json) {

@@ -38,7 +38,7 @@ export function vapidConfig(env: Record<string, string | undefined> = withPlatfo
   const privateKey = env.VAPID_PRIVATE_KEY?.trim();
   if (!publicKey || !privateKey) return null;
   // RFC 8292 wants a contact the push service can reach if this sender misbehaves.
-  const subject = env.VAPID_SUBJECT?.trim() || "mailto:support@wonderjobs.app";
+  const subject = env.VAPID_SUBJECT?.trim() || "mailto:connect@wonderapps.biz";
   return { publicKey, privateKey, subject };
 }
 

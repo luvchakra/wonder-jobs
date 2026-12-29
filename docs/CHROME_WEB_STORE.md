@@ -2,7 +2,7 @@
 
 Checked against the store's program policies, listing, privacy and trader pages on 2026-12-25 (developer.chrome.com/docs/webstore).
 
-`node scripts/pack-extension.mjs --store` writes the store package, `dist/wonderjobs-helper-<version>.zip`: the direct download's
+`node scripts/pack-extension.mjs --store` writes the store package, `dist/wonderworks-helper-<version>.zip`: the direct download's
 files without the localhost entries and the README. `.github/workflows/extension-publish.yml` packs it and, once the secrets below exist, can
 upload and submit an update (*publish* is off unless ticked).
 

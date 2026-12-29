@@ -10,7 +10,7 @@ import { search } from "./core";
 import { getSource, isAvailable, listSources, PARTNERSHIP_SOURCES } from "./registry";
 import { __MemoryStore, __setJobsLakeStore, jobsLakeStore } from "./store";
 
-const ADMIN = "ops@wonderjobs.test";
+const ADMIN = "ops@wonderworks.test";
 const SECRET = "partner_secret_DO_NOT_LEAK_4242";
 const LONG = "We are hiring an experienced leader to build our identity platform. You will own strategy, roadmap and delivery across teams, partner with security engineering, and grow a world class organization serving millions of customers every single day.";
 const MAPPING = { itemsPath: "data.jobs", fields: { sourceJobId: "id", title: "title", employer: "company", location: "city", description: "body", applyUrl: "link", postedAt: "posted" } };
@@ -261,15 +261,15 @@ describe("activation is governed (WJ-256)", () => {
     expect((await jobsLakeStore().listAudit()).some((a) => a.action === "source.activated")).toBe(false);
 
     // Everything in place: active, with who/when recorded and audited.
-    const ok = await activateSource("partner_naukri", "lead@wonderjobs.test", { agreementConfirmed: true, agreementReference: "MSA-2026-17" });
+    const ok = await activateSource("partner_naukri", "lead@wonderworks.test", { agreementConfirmed: true, agreementReference: "MSA-2026-17" });
     expect(ok.ok).toBe(true);
     const src = (await getSource("partner_naukri"))!;
-    expect(src).toMatchObject({ status: "active", agreement: { confirmedBy: "lead@wonderjobs.test", reference: "MSA-2026-17" } });
+    expect(src).toMatchObject({ status: "active", agreement: { confirmedBy: "lead@wonderworks.test", reference: "MSA-2026-17" } });
     expect(Date.parse(src.agreement!.confirmedAt)).toBeGreaterThan(Date.now() - 60_000);
     const audit = await jobsLakeStore().listAudit();
     expect(audit.slice(0, 2).map((a) => [a.action, a.actor])).toEqual([
-      ["source.activated", "lead@wonderjobs.test"],
-      ["partner.agreement_confirmed", "lead@wonderjobs.test"],
+      ["source.activated", "lead@wonderworks.test"],
+      ["partner.agreement_confirmed", "lead@wonderworks.test"],
     ]);
     expect(audit[1].detail).toEqual({ reference: "MSA-2026-17" });
     expect(JSON.stringify(audit)).not.toContain(SECRET);

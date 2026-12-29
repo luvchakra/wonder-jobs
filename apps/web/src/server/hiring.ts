@@ -228,7 +228,7 @@ export async function verifyByWorkEmail(s: Session, orgId: string): Promise<Orga
   return toOrg({ ...org, verified: true });
 }
 
-/** An Owner asks WonderJobs to review the company; the team gets an email. Returns whether it was sent. */
+/** An Owner asks WonderWorks to review the company; the team gets an email. Returns whether it was sent. */
 export async function requestVerificationReview(s: Session, orgId: string, note: string): Promise<{ sent: boolean }> {
   await requirePermission(s, orgId, "org.manage");
   const org = await orgs().one({ id: orgId });

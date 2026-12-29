@@ -71,7 +71,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
   const email = useAuthStore((s) => s.email);
   const displayName = dna.name || email?.split("@")[0] || "You";
   const selected = useSelectedModule();
-  // The bell's Needs attention count and the career status come from the modules (WonderJobs: its applications), through the chrome's slots.
+  // The bell's Needs attention count and the career status come from the modules (Jobs: its applications), through the chrome's slots.
   const { careerStatus } = slots.useStatus(hydrated, selected);
   const { available: canInstall, promptInstall } = useInstallPrompt();
   const profileRef = useRef<HTMLDivElement>(null);
@@ -143,7 +143,7 @@ export function TopBar({ place = "top" }: { place?: "top" | "side" }) {
                     { id: "notifications", href: "/app/settings/notifications", label: "Notifications", icon: Bell },
                   ] as const)
                 : []),
-              // Which AI writes Wonder's drafts (WonderJobs AI or the candidate's own key).
+              // Which AI writes Wonder's drafts (WonderWorks AI or the candidate's own key).
               { id: "ai_provider", href: "/app/settings/ai", label: "AI provider", icon: Sparkles },
               // How much Wonder does on its own: the level, a rule per action, schedules.
               { id: "automation", href: "/app/automation/settings", label: "Automation", icon: Bot },

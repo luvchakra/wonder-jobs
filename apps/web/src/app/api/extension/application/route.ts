@@ -24,9 +24,9 @@ function safeFilename(company: string, label: string): string {
  * GET /api/extension/application?url=<the employer page the candidate is on>
  *
  * The prepared materials for *that specific posting*, if the candidate has an
- * application for it in WonderJobs: the current resume as a real .docx (base64,
+ * application for it in WonderWorks: the current resume as a real .docx (base64,
  * so the extension can attach it to a file input) and the cover letter as plain
- * text for a textarea. A page WonderJobs doesn't know, or knows but has no
+ * text for a textarea. A page WonderWorks doesn't know, or knows but has no
  * prepared materials for, answers `matched: false` — the extension then fills
  * only the base profile rather than attaching someone else's resume.
  */

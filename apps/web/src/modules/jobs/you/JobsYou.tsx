@@ -10,7 +10,7 @@ import { useResumeRow } from "@/wonderworks/you/useResumeRow";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** WonderJobs' You: WonderWorks' You with Jobs' rows — what Wonder works with, in the order a search uses it. */
+/** Jobs' You: WonderWorks' You with Jobs' rows — what Wonder works with, in the order a search uses it. */
 export function JobsYou() {
   const resumeRow = useResumeRow();
   const sources = useJobsStore((s) => s.sources);

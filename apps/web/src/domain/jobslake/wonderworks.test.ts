@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchRequestFor, sourceEvidence } from "./wonderjobs";
+import { searchRequestFor, sourceEvidence } from "./wonderworks";
 
 describe("sourceEvidence — a paid source is always accounted for", () => {
   it("shows why a skipped paid source wasn't asked, and still hides other skipped sources", () => {

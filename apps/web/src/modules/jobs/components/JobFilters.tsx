@@ -99,7 +99,7 @@ export function SortMenu({ className }: { className?: string }) {
   return <SortSelect value={sort} labels={SORT_LABEL} onChange={setSort} className={className} />;
 }
 
-/** Easy Apply works only on jobs posted on WonderJobs: the "WonderJobs employers" source. */
+/** Easy Apply works only on jobs posted on WonderWorks: the "WonderWorks employers" source. */
 export const EASY_APPLY_SOURCE = "employers";
 export const easyApplyOnly = (sourceIds: string[]) => sourceIds.length === 1 && sourceIds[0] === EASY_APPLY_SOURCE;
 
@@ -261,7 +261,7 @@ export function JobFiltersBar({ filters, onChange, views = true, compare, onComp
         <RefinePanel
           backLabel="Back to jobs"
           onBack={() => setMore(false)}
-          // Easy Apply is for jobs companies posted on WonderJobs, so this narrows the list to that one source.
+          // Easy Apply is for jobs companies posted on WonderWorks, so this narrows the list to that one source.
           corner={<RefineCheck label="Easy Apply only" title="Only jobs you can send with Easy Apply" checked={easyApplyOnly(filters.sourceIds)} onChange={(on) => onChange({ sourceIds: on ? [EASY_APPLY_SOURCE] : [] })} />}
           top={refineTop}
           onSave={() => {

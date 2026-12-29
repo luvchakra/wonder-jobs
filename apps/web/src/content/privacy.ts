@@ -69,7 +69,7 @@ export function grievanceContact(env: Record<string, string | undefined> = { nam
   return { name: env.name?.trim() || undefined, email: env.email?.trim() || undefined };
 }
 
-/** Everyone who processes personal data for WonderJobs, and what for. Shown on /privacy by type of service, not by name (owner, 2026-12-23). */
+/** Everyone who processes personal data for WonderWorks, and what for. Shown on /privacy by type of service, not by name (owner, 2026-12-23). */
 export const SUB_PROCESSORS: { name: string; purpose: string; data: string }[] = [
   { name: "Database and sign-in provider", purpose: "Authentication and database", data: "Account, everything you store in the app, including résumé files you upload (encrypted before they reach it)" },
   { name: "Hosting provider", purpose: "Hosting (Mumbai region)", data: "Requests in transit, short-lived server logs" },

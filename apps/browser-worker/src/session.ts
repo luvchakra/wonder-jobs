@@ -1,12 +1,12 @@
 /**
  * One cloud session: an isolated browser context (its own cookies and storage, discarded when the
  * session ends) on the employer's page, streamed to the candidate as JPEG frames over a WebSocket,
- * driven only by what the candidate taps and types, with the WonderJobs helper script in every page.
+ * driven only by what the candidate taps and types, with the WonderWorks helper script in every page.
  *
  * Wonder's part — reading the form and filling what the candidate's own profile can fill — happens
  * inside the helper script, gated by the app on every call. Nothing in this file clicks or submits; a
  * searchable dropdown the helper asks about is opened and chosen in picker.ts (WJ-312).
- * With no viewer attached nothing is streamed: that is a background fill (WJ-311), driven from WonderJobs.
+ * With no viewer attached nothing is streamed: that is a background fill (WJ-311), driven from WonderWorks.
  */
 import { randomUUID } from "node:crypto";
 import type { Browser, BrowserContext, CDPSession, Frame, Page } from "playwright";
@@ -20,7 +20,7 @@ import { followListing } from "./listing.js";
 import { portalSignIn, type SignInMode, type SignInResult } from "./portal.js";
 
 export interface SessionInit {
-  /** The WonderJobs Apply with Wonder session this browser belongs to. */
+  /** The WonderWorks Apply with Wonder session this browser belongs to. */
   sessionId: string;
   tenantId: string;
   url: string;
@@ -80,7 +80,7 @@ export class CloudSession {
 
   /* ----------------------------------------------------------- helper line */
 
-  /** Open the listing's Apply link, tell WonderJobs where it led, then let the helper start on that page. */
+  /** Open the listing's Apply link, tell WonderWorks where it led, then let the helper start on that page. */
   private async followListingLink(): Promise<void> {
     try {
       const followed = await followListing(this.page).catch((e: unknown) => ({ url: null, note: `follow failed: ${e instanceof Error ? e.message.slice(0, 120) : "error"}` }));
@@ -140,7 +140,7 @@ export class CloudSession {
         return JSON.stringify(m.type === "comboOptions" ? { options: [] } : { ok: false });
       }
     }
-    // The legacy "Fill with WonderJobs" button has no place here: every cloud page belongs to a session.
+    // The legacy "Fill with WonderWorks" button has no place here: every cloud page belongs to a session.
     if (m.type === "profile" || m.type === "application") return JSON.stringify({ error: "not_connected" });
     return null;
   }

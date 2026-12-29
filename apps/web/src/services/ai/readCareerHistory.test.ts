@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_HISTORY_DRAFT, type HistoryDraft } from "@/domain/career/historyImport";
-import { composePrompt, TemplateAIService, WonderJobsAIProvider, type AIProvider, type CompletionRequest } from "./service";
+import { composePrompt, TemplateAIService, WonderWorksAIProvider, type AIProvider, type CompletionRequest } from "./service";
 
 const rules: HistoryDraft = { ...EMPTY_HISTORY_DRAFT, experience: [{ employer: "Stripe", title: "Engineer", startDate: "2020", bullets: [], from: "", by: "rules" }] };
 
@@ -24,14 +24,14 @@ describe("AIService.readCareerHistory (the one boundary to a model)", () => {
   });
 
   it("says when no model read anything: the template returns the rules' own reading", async () => {
-    WonderJobsAIProvider.setRemote(false);
+    WonderWorksAIProvider.setRemote(false);
     try {
-      const svc = new TemplateAIService(new WonderJobsAIProvider(async () => {}, () => false));
+      const svc = new TemplateAIService(new WonderWorksAIProvider(async () => {}, () => false));
       const out = await svc.readCareerHistory({ resumeText: "Jane", rules });
       expect(out.byModel).toBe(false);
       expect(JSON.parse(out.reply).experience[0].employer).toBe("Stripe");
     } finally {
-      WonderJobsAIProvider.setRemote(null);
+      WonderWorksAIProvider.setRemote(null);
     }
   });
 

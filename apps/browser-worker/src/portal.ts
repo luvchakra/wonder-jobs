@@ -1,6 +1,6 @@
 /**
  * Signing in to an employer's application portal, or creating the account, in a background fill (owner decision
- * 2026-10-17, WJ-316). WonderJobs sends the candidate's own saved sign-in — or one it made for them, with their
+ * 2026-10-17, WJ-316). WonderWorks sends the candidate's own saved sign-in — or one it made for them, with their
  * consent — for this one sign-in; it is typed into the portal's own email and password fields, the account form's
  * consent box is ticked when creating, and the form's one Sign In / Create Account button is pressed. Nothing else
  * on the page is touched, hidden fields (honeypots) never are, and the password is never logged or kept here.

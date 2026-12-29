@@ -21,7 +21,7 @@ export async function GET() {
     await recordPrivacyRequest(session.tenantId, "export", "completed");
     await recordServerAudit(session.tenantId, { actionId: `export:${data.exportedAt}`, actionType: "privacy_export", event: "completed" });
     return new NextResponse(JSON.stringify(data, null, 2), {
-      headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="wonderjobs-data-${data.exportedAt.slice(0, 10)}.json"`, "cache-control": "no-store" },
+      headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="wonderworks-data-${data.exportedAt.slice(0, 10)}.json"`, "cache-control": "no-store" },
     });
   } catch (e) {
     routeFailed("privacy export failed", e);
