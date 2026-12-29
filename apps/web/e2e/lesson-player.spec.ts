@@ -604,8 +604,9 @@ test.describe("Lesson player", () => {
     });
     await test.step("A page that only waited says nothing over it", async () => {
       await page.goto(`/app/skill-up/courses/${SLUG}?learn=1`);
-      await waits(page, /^1\.3 /, (await kept(page))!.seconds);
-      const before = await kept(page);
+      const before = (await kept(page))!;
+      // Left in its first five seconds, a video starts at its beginning.
+      await waits(page, /^1\.3 /, before.seconds > 5 ? before.seconds : 0);
       await away(page, true);
       await away(page, false);
       await page.waitForTimeout(1500);

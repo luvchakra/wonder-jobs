@@ -45,7 +45,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
-  reporter: [["list"], ["github"], ["html", { open: "never", outputFolder: "playwright-report" }], ["json", { outputFile: "e2e-results.json" }]],
+  reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }], ["json", { outputFile: "e2e-results.json" }]],
   timeout: 60_000,
   expect: { timeout: 10_000 },
   use: {
