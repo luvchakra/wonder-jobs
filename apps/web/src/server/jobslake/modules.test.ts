@@ -127,6 +127,15 @@ describe("the closest listings, when nothing answers in full", () => {
     expect(connector.mock.calls.length).toBeLessThanOrEqual(3);
   });
 
+  it("look again without the place in our own stores, and never at an outside source", async () => {
+    // Nothing stored yet: only the source itself holds it, and it answers by place.
+    connector.mockImplementation(async (_s: unknown, c: { locations: string[] }) => ({ jobs: c.locations.length ? [] : [job()], warnings: [] }));
+    const { response } = await search(elsewhere, { trigger: "search", closest: () => true });
+    expect(response).toMatchObject({ closest: "place", results: [{ employer: { name: "Acme" } }] });
+    const againAsked = connector.mock.calls.filter((c) => !(c[1] as { locations: string[] }).locations.length).map((c) => (c[0] as SourceRecord).id);
+    expect(againAsked).toEqual(["mkt_wonderworks"]);
+  });
+
   it("name a city's list that holds only the rest of its country for what it is", async () => {
     await seed();
     const { response } = await search(req({ module: "marketplace", query: { text: "identity security", locations: ["Pune"] } }), { trigger: "search", closest: () => true });
