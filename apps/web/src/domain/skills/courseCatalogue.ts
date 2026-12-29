@@ -1,9 +1,9 @@
-import { courseFor, courseMinutes, courseProgress, lessonsOf, type Course, type CourseLesson, type CourseLevel, type InterestId } from "./courses";
+import { courseFor, courseMinutes, courseProgress, lessonsOf, type Course, type CourseLevel, type InterestId } from "./courses";
 import type { RelatedCommunity } from "@/domain/network/topics";
 
 /**
  * Finding a course in Skill Up (owner, 2026-12-23: "users can basically choose based on their work experience and
- * interest … very Udemy style and easy to search"): the search, the filters, and which courses suit a member and why.
+ * interest … very Udemy style and easy to search"): the filters, and which courses suit a member and why (the search is `courseSearch.ts`).
  * Everything is worked out from the courses themselves and what the member said; nothing is scored by others.
  */
 export const INTERESTS: { id: InterestId; label: string; /** Words in a headline, role or skill that show this interest. */ words: string[] }[] = [
@@ -56,44 +56,6 @@ export function prefsFromProfile(p: { yearsExperience: number; headline: string;
   const interests = INTERESTS.filter((i) => i.words.some((w) => text.includes(words(w)))).map((i) => i.id);
   const y = p.yearsExperience;
   return { ...(y > 0 ? { experience: y < 3 ? ("starting" as const) : y < 8 ? ("experienced" as const) : ("senior" as const) } : {}), interests };
-}
-
-export interface CourseHit {
-  course: Course;
-  /** The lessons the words were found in, when the course's own title, topic or skills don't say it. */
-  lessons: CourseLesson[];
-}
-
-/** Courses whose title, topic, skills or lessons hold every word typed, best match first; every course, in order, for no words. */
-export function searchCourses(courses: readonly Course[], query: string): CourseHit[] {
-  const terms = words(query).trim().split(" ").filter(Boolean);
-  if (!terms.length) return courses.map((course) => ({ course, lessons: [] }));
-  const starts = (text: string, t: string) => words(text).includes(` ${t}`);
-  return courses
-    .map((course, i) => {
-      const fields: [string, number][] = [
-        [course.title, 8],
-        [course.skills.join(" | "), 5],
-        [[course.area, ...course.interests.map(interestLabel), levelLabel(course.level)].join(" | "), 3],
-        [course.summary, 2],
-      ];
-      const lessons = lessonsOf(course);
-      const text = lessons.map((l) => `${l.title} | ${l.goal}`);
-      let score = 0;
-      let own = true;
-      for (const t of terms) {
-        const best = Math.max(0, ...fields.map(([f, w]) => (starts(f, t) ? w : 0)));
-        if (!best) own = false;
-        const inLesson = text.some((x) => starts(x, t));
-        if (!best && !inLesson) return null;
-        score += best || 1;
-      }
-      const found = own ? [] : lessons.filter((_, k) => terms.some((t) => starts(text[k], t))).slice(0, 2);
-      return { course, lessons: found, score, i };
-    })
-    .filter((x) => x !== null)
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .map(({ course, lessons }) => ({ course, lessons }));
 }
 
 export interface Suggestion {

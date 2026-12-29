@@ -3,7 +3,8 @@ import { Fragment, Suspense, useDeferredValue, useEffect, useMemo, useState } fr
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, GraduationCap, Search, SlidersHorizontal, Target } from "lucide-react";
-import { EXPERIENCE, LEVELS, interestLabel, prefsFromProfile, searchCourses, suggestCourses, topicsOf } from "@/domain/skills/courseCatalogue";
+import { EXPERIENCE, LEVELS, interestLabel, prefsFromProfile, suggestCourses, topicsOf } from "@/domain/skills/courseCatalogue";
+import { searchSkillUp } from "@/domain/skills/courseSearch";
 import { placeRows, topicOfCourses } from "@/domain/skills/relatedJobs";
 import { TOPIC_MAX } from "@/domain/skills/courseRequests";
 import { myLearning } from "@/domain/skills/learningPath";
@@ -12,6 +13,7 @@ import { EmptyState, ErrorState, PageLoading } from "@/components/common/States"
 import { CourseCard, CourseRail } from "@/components/skillup/CourseCard";
 import { CourseChoices } from "@/components/skillup/CourseChoices";
 import { CourseSearch } from "@/components/skillup/CourseSearch";
+import { LessonsFound, lessonWord } from "@/components/skillup/LessonsFound";
 import { MyLearning } from "@/components/skillup/MyLearning";
 import { RelatedRow, useRelatedJobs } from "@/components/skillup/RelatedRow";
 import { MyCertificates } from "@/components/skillup/study/MyCertificates";
@@ -122,13 +124,22 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
 
   const browsing = !typed.trim() && !topic && !level;
   const hits = useMemo(() => {
-    return searchCourses(topic === "mine" ? mine : courses, typed).filter(({ course: c }) => (!topic || topic === "mine" || c.interests.includes(topic)) && (!level || c.level === level));
+    const found = searchSkillUp(courses, typed, (c) => (!topic || (topic === "mine" ? mine.includes(c) : c.interests.includes(topic))) && (!level || c.level === level));
+    // My courses keep their own order until something is typed.
+    return topic === "mine" && !typed.trim() ? { ...found, courses: mine.flatMap((c) => found.courses.filter((h) => h.course === c)) } : found;
   }, [courses, mine, typed, topic, level]);
+  const listed = useMemo(() => new Set(hits.lessons.map((h) => h.lesson)), [hits]);
+  const lessonsFound = hits.lessons.length > 0 && <LessonsFound key={typed} hits={hits.lessons} heading={!hits.lessonsLead && hits.courses.length > 0} />;
+  const request = { label: "Request this course", href: `/app/skill-up/request?topic=${encodeURIComponent(typed.trim().slice(0, TOPIC_MAX))}` };
   const clear = () => {
     setQuery("");
     setTopic(null);
     setLevel("");
   };
+  // What leads is counted first.
+  const courseCount: [number, string] = [hits.courses.length, hits.courses.length === 1 ? "course" : "courses"];
+  const lessonCount: [number, string] = [hits.lessons.length, lessonWord(hits.lessons)];
+  const counts = (hits.lessonsLead ? [lessonCount, courseCount] : [courseCount, lessonCount]).filter(([n], i, all) => n > 0 || (i === 0 && all.every(([m]) => !m)));
   const said = [EXPERIENCE.find((e) => e.id === prefs.experience)?.label, ...prefs.interests.map(interestLabel)].filter(Boolean) as string[];
   const chip = (on: boolean) => cn("min-h-9 shrink-0 rounded-full border px-3.5 transition-colors md:min-h-10 md:px-4", text.pill, on ? "border-brand-600 bg-brand-600 text-white" : cn("border-line bg-surface", text.pillTone), !on && "hover:border-brand-200 hover:bg-brand-50/60");
 
@@ -212,25 +223,47 @@ function Catalogue({ courses, received = [] }: { courses: Course[]; /** What oth
         <section aria-label="Courses found" className="mt-1.5 md:mt-5">
           <div className="mb-1 flex min-h-11 items-center justify-between lg:justify-start gap-3 md:mb-3">
             <p role="status" className={text.line}>
-              <span className="font-semibold text-ink">{hits.length}</span> {hits.length === 1 ? "course" : "courses"}
-              {typed.trim() && <> for “{typed.trim()}”</>}
+              {hits.closest ? (
+                <>Nothing matches all of “{typed.trim()}”. The closest:</>
+              ) : (
+                <>
+                  {counts.map(([n, word], i) => (
+                    <Fragment key={word}>
+                      {i > 0 && " and "}
+                      <span className="font-semibold text-ink">{n}</span> {word}
+                    </Fragment>
+                  ))}
+                  {typed.trim() && <> for “{typed.trim()}”</>}
+                </>
+              )}
             </p>
-            <button type="button" onClick={clear} className={cn("min-h-11", text.link)}>
+            <button type="button" onClick={clear} className={cn("min-h-11 shrink-0", text.link)}>
               Show all courses
             </button>
           </div>
           {topic && topic !== "mine" && <TopicLinks topic={topic} />}
-          {hits.length ? (
-            // A course opened from a search: its words are kept, as Enter in the box keeps them.
-            <ul onClick={(e) => (e.target as HTMLElement).closest("a") && rememberSearch(query)} className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-              {hits.map((h) => (
-                <li key={h.course.slug}>
-                  <CourseCard compact course={h.course} lessons={h.lessons} />
-                </li>
-              ))}
-            </ul>
+          {hits.courses.length || hits.lessons.length ? (
+            // A course or lesson opened from a search: its words are kept, as Enter in the box keeps them.
+            <div onClick={(e) => (e.target as HTMLElement).closest("a") && rememberSearch(query)} className="flex flex-col gap-3 md:gap-4">
+              {hits.lessonsLead && lessonsFound}
+              {hits.courses.length > 0 && (
+                <ul aria-label="Courses" className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                  {hits.courses.map((h) => (
+                    <li key={h.course.slug}>
+                      <CourseCard compact course={h.course} lessons={h.lessons.filter((l) => !listed.has(l))} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!hits.lessonsLead && lessonsFound}
+              {hits.closest && (
+                <Button variant="outline" href={request.href} className="self-start">
+                  {request.label}
+                </Button>
+              )}
+            </div>
           ) : (
-            <EmptyState icon={<Search className="size-5" aria-hidden />} title="No course matches" body={typed.trim() ? "Try another word, or ask us for this course." : "Choose any level and topic."} action={typed.trim() ? { label: "Request this course", href: `/app/skill-up/request?topic=${encodeURIComponent(typed.trim().slice(0, TOPIC_MAX))}` } : { label: "Show all courses", onClick: clear }} />
+            <EmptyState icon={<Search className="size-5" aria-hidden />} title={typed.trim() ? "No course or lesson matches" : "No course matches"} body={typed.trim() ? "Try another word, or ask us for this course." : "Choose any level and topic."} action={typed.trim() ? request : { label: "Show all courses", onClick: clear }} />
           )}
         </section>
       )}
