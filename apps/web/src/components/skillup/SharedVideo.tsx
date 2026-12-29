@@ -57,7 +57,7 @@ export function SharedVideo({ course, lesson, start, mark }: { course: Course; l
         </div>
       </header>
       <main id="main" className={cn(width, "flex-1 pb-8 md:px-6")}>
-        <section id="lesson" aria-label={`Lesson ${lesson.id}`}>
+        <section id="lesson" aria-label={`Lesson ${lesson.id}`} className={cn("aspect-video w-full", wide && "lg:max-h-[calc(100dvh-7rem)]")}>
           <LessonPlayer
             course={course.slug}
             lesson={lesson}

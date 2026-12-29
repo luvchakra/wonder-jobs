@@ -32,7 +32,7 @@ const watchTouch = (f: () => void) => {
  * lesson. It waits ready to play, its controls showing, at the moment the learner left it (owner, 2026-12-29: "Show it in
  * a YouTube style with all the controls and everything in place, so that user can just click on the play button"): only
  * the picture there is loaded until Play. The link to a video lasts two hours; if it runs out (a long pause), a new one
- * is asked for once and the video carries on from the same place.
+ * is asked for once and the video carries on from the same place. It fills the box it's put in, which has its shape.
  */
 export function LessonPlayer({
   course,

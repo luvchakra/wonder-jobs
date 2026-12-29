@@ -208,6 +208,18 @@ test("SMALL-003 the next lesson follows in the small window, and what's watched 
   await end();
   await expect.poll(async () => (await sound(page)).name, { timeout: 15_000 }).toMatch(/^1\.2 /);
   await expect.poll(async () => (await sound(page)).time, { timeout: 15_000 }).toBeGreaterThan(0.5);
+  // A link that names another of its lessons plays that one, at its place.
+  const to = (path: string) => page.evaluate((p) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(p), path);
+  await to(`${COURSE}?lesson=1.1&play=1`);
+  await expect.poll(async () => (await sound(page)).name).toMatch(/^1\.1 /);
+  await expect(small(page)).toHaveCount(0);
+  await expect.poll(async () => (await sound(page)).paused).toBe(false);
+  await page.waitForTimeout(500);
+  await to("/app/you");
+  await expect(small(page)).toBeVisible();
+  await end();
+  await expect.poll(async () => (await sound(page)).name, { timeout: 15_000 }).toMatch(/^1\.2 /);
+  await expect.poll(async () => (await sound(page)).time, { timeout: 15_000 }).toBeGreaterThan(0.5);
   await end();
   await expect(small(page).getByRole("button", { name: "Watch again" })).toBeVisible({ timeout: 15_000 });
   await press(page, "Open the course", phone);

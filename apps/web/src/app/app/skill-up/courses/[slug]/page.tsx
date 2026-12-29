@@ -171,10 +171,12 @@ function CourseView({ course, courses, shared, from, code, play, coupon, onPath 
   };
   useEffect(() => {
     // A link to another of its lessons takes over from the one in the small window.
-    if (shared && watching && watching.lesson.id !== shared) closeVideo();
+    const first = (shared && chosen) || current;
+    if (!play && watching && watching.lesson.id !== first.id) closeVideo();
     if (!play || !lessons.length) return;
-    opened(course.slug, current.id);
-    if (!current.written) playVideo(course, current, { path: onPath, start: start?.lesson === current.id ? start : undefined });
+    opened(course.slug, first.id);
+    if (!first.written) playVideo(course, first, { path: onPath, start: start?.lesson === first.id ? start : undefined });
+    else if (watching) closeVideo();
     // Reloading the page mustn't start the video again.
     window.history.replaceState(window.history.state, "", here);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the lesson it opened with
