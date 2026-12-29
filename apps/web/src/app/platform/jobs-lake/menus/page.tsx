@@ -11,7 +11,7 @@ type Menu = { id: MenuId; title: string; where: string; items: readonly { id: st
 
 /** The menus every user sees that an admin arranges: their order and which items are shown. */
 export default function MenusPage() {
-  const { data, error, reload } = useAdmin<{ menus: Menu[] }>("menus");
+  const { data, error, reload } = useAdmin<{ menus: Menu[]; moduleRow: boolean }>("menus");
   return (
     <>
       <PageTitle title="App menus" subtitle="The menus every person sees, in every module: the module menu, the account menu, and Jobs' You page. Saving applies to everyone within a minute." />
@@ -20,12 +20,43 @@ export default function MenusPage() {
       {!data && !error && <Loading />}
       {data && (
         <div className="flex max-w-xl flex-col gap-4">
+          <ModuleRowSwitch on={data.moduleRow} onSaved={reload} />
           {data.menus.map((m) => (
             <Editor key={`${m.id}:${m.config.updatedAt ?? "default"}`} menu={m} onSaved={reload} />
           ))}
         </div>
       )}
     </>
+  );
+}
+
+/** The job type bar at the top of Find, on or off for everyone (owner, 2026-12-29). Off, the arrow beside Find's title still opens every job type. */
+function ModuleRowSwitch({ on, onSaved }: { on: boolean; onSaved: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const set = async (next: boolean) => {
+    setBusy(true);
+    setMsg(null);
+    const r = await adminFetch<{ moduleRow: boolean }>("menus", { method: "PATCH", body: JSON.stringify({ moduleRow: next }) });
+    setBusy(false);
+    setMsg(r.ok ? "Saved. Everyone sees the change within a few minutes, when they next load the app." : r.error.message);
+    onSaved();
+  };
+  return (
+    <Panel title="Job type bar">
+      <div className="flex items-start gap-3 text-[13.5px]">
+        <Switch checked={on} disabled={busy} onChange={(next) => void set(next)} label="Show the job type bar on Find" />
+        <span>
+          <span className="font-medium text-ink">Show it at the top of Find</span>
+          <span className="block text-[12.5px] text-ink-3">Full Time Jobs, Part Time Jobs, Internships and the rest, on phones and tablets. When off, they open from the arrow beside Find.</span>
+        </span>
+      </div>
+      {msg && (
+        <p role="status" className="mt-2 text-[12.5px] text-ink-3">
+          {msg}
+        </p>
+      )}
+    </Panel>
   );
 }
 

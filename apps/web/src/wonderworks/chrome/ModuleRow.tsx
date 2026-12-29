@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useModuleRow } from "@/lib/menus";
 import { useSecondLayout, useUi } from "@/lib/ui";
 import { useHydration } from "@/store/hydration";
 import { useChromeSlots } from "./slots";
@@ -24,9 +25,12 @@ const NOTCH = 56;
  * once the page scrolls it collapses into a sticky row of slim chips, the selected one solid. Picking
  * one does exactly what picking it in the module menu does (the same `select` the sidebar's Modules list uses).
  * Phones and tablets only: from 1024px the sidebar lists the modules. Nothing renders in the first UI.
+ * Off for everyone until a platform admin turns it on (owner, 2026-12-29; Admin → Settings → App menus → Job type bar):
+ * without it, the arrow beside Find's title opens the same choices.
  */
 export function ModuleRow() {
   const second = useSecondLayout();
+  const on = useModuleRow();
   // The third UI's row is the bottom bar's shape the other way up (NotchRow).
   const notched = useUi() === 3;
   const pathname = usePathname();
@@ -35,7 +39,7 @@ export function ModuleRow() {
   const slots = useChromeSlots();
   const find = useModuleNav()[0];
   const { items } = slots.useSidebarModules?.() ?? { items: [] };
-  const show = second && hydrated && !onNetwork && !!find && pathname === find.href && items.length > 1;
+  const show = on && second && hydrated && !onNetwork && !!find && pathname === find.href && items.length > 1;
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     if (!show) return;

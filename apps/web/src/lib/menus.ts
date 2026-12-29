@@ -22,15 +22,21 @@ export function useMenu<M extends MenuId>(menu: M): MenuConfig<M> {
   return config;
 }
 
-/** Whether the sidebar shows the Feedback / complaints button (Admin → Feedback). Not until the platform has answered, so one that's off never flashes. */
-export function useFeedbackButton(): boolean {
+/** One of the platform's on/off choices that come with the menus. Off until the platform has answered, so one that's off never flashes. */
+function usePlatformSwitch(name: "feedbackButton" | "moduleRow"): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
     let alive = true;
-    void platformMenus().then((all) => alive && setOn((all as { feedbackButton?: unknown } | null)?.feedbackButton === true));
+    void platformMenus().then((all) => alive && setOn((all as Record<string, unknown> | null)?.[name] === true));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [name]);
   return on;
 }
+
+/** Whether the sidebar shows the Feedback / complaints button (Admin → Feedback). */
+export const useFeedbackButton = () => usePlatformSwitch("feedbackButton");
+
+/** Whether Find shows the job type bar on phones and tablets (Admin → Settings → App menus). */
+export const useModuleRow = () => usePlatformSwitch("moduleRow");
